@@ -1560,7 +1560,18 @@
             </div>
             <button type="button" class="btn btn-primary" id="regVerifyOtpBtn" style="width:100%;">Подтвердить код и войти</button>
           </div>
-          <button type="submit" class="btn btn-primary" id="regSubmitBtn" style="width:100%;">Отправить код и зарегистрироваться</button>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <button type="button" class="btn btn-primary" id="regTgBtn" style="width:100%; background:#229ED9; border-color:#229ED9; color:#fff;">Получить код в Telegram</button>
+            <div id="regTgStep" class="hidden" style="padding:12px; border-radius:12px; background:rgba(34,158,217,0.12); border:1px solid rgba(34,158,217,0.35);">
+              <div class="auth-hint" style="margin-bottom:8px;">Откройте бота <strong>@goroda_arhivy_michurinsk_bot</strong>, нажмите <strong>«Запустить»</strong> и введите 6-значный код:</div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <input class="input" id="regTgCode" type="text" inputmode="numeric" maxlength="6" placeholder="123456" style="flex:1; min-width:120px;" />
+                <button type="button" class="btn btn-primary" id="regTgVerifyBtn" style="background:#229ED9; border-color:#229ED9; color:#fff;">Подтвердить</button>
+              </div>
+              <a id="regTgOpenLink" href="https://t.me/goroda_arhivy_michurinsk_bot" target="_blank" rel="noopener" style="display:inline-block; margin-top:8px; font-size:0.82rem; color:#229ED9; text-decoration:underline;">Открыть бота ещё раз</a>
+            </div>
+            <button type="submit" class="btn btn-outline" id="regSubmitBtn" style="width:100%;">Или получить код на Email</button>
+          </div>
           <div id="regMsg" class="auth-hint" style="margin-top:8px;"></div>
         </form>
         <div class="auth-divider">
@@ -1592,6 +1603,14 @@
             <button type="button" class="btn btn-primary" id="loginVerifyOtpBtn" style="width:100%;">Войти по коду</button>
           </div>
           <button type="submit" class="btn btn-primary" style="width:100%; margin-bottom:8px;">Войти по паролю</button>
+          <button type="button" class="btn btn-primary" id="loginTgBtn" style="width:100%; margin-bottom:8px; background:#229ED9; border-color:#229ED9; color:#fff;">Войти через Telegram</button>
+          <div id="loginTgStep" class="hidden" style="margin-bottom:8px; padding:12px; border-radius:12px; background:rgba(34,158,217,0.12); border:1px solid rgba(34,158,217,0.35);">
+            <div class="auth-hint" style="margin-bottom:8px;">Нажмите <strong>«Запустить»</strong> в боте и введите 6-значный код:</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input class="input" id="loginTgCode" type="text" inputmode="numeric" maxlength="6" placeholder="123456" style="flex:1; min-width:120px;" />
+              <button type="button" class="btn btn-primary" id="loginTgVerifyBtn" style="background:#229ED9; border-color:#229ED9; color:#fff;">Войти</button>
+            </div>
+          </div>
           <button type="button" class="btn btn-outline" id="sendLoginOtpBtn" style="width:100%;">Отправить одноразовый код на Email</button>
           <div id="loginMsg" class="auth-hint" style="margin-top:8px;"></div>
         </form>
@@ -2465,6 +2484,155 @@
             showToast('Email подтверждён, добро пожаловать!');
           } catch (err) {
             msg.textContent = 'Неверный или истёкший код.';
+          }
+        });
+
+
+        // --- Telegram Bot OTP Auth (@goroda_arhivy_michurinsk_bot) ---
+        const TG_BOT_USERNAME = 'goroda_arhivy_michurinsk_bot';
+        const TG_AUTH_URL = SB_URL + '/functions/v1/tg-auth';
+        let _tgRegSession = '';
+        let _tgLoginSession = '';
+
+        function makeTgSessionKey() {
+          const rnd = (crypto && crypto.getRandomValues)
+            ? Array.from(crypto.getRandomValues(new Uint8Array(12))).map(b => b.toString(16).padStart(2, '0')).join('')
+            : (Date.now().toString(36) + Math.random().toString(36).slice(2, 12));
+          return 'km_' + rnd;
+        }
+
+        async function verifyTgCode(sessionKey, code) {
+          const res = await fetch(TG_AUTH_URL, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'apikey': SB_KEY,
+              'Authorization': 'Bearer ' + SB_KEY
+            },
+            body: JSON.stringify({ action: 'verify', session_key: sessionKey, code: String(code || '').trim() })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok) {
+            throw new Error(data.error || 'Неверный или истёкший код');
+          }
+          return data;
+        }
+
+        document.getElementById('regTgBtn')?.addEventListener('click', async () => {
+          const fio = document.getElementById('regFio').value.trim();
+          const email = document.getElementById('regEmail').value.trim().toLowerCase();
+          const phone = document.getElementById('regPhone').value.trim();
+          const birth = document.getElementById('regBirth').value;
+          const pass = document.getElementById('regPass').value;
+          const msg = document.getElementById('regMsg');
+          const consentEl = document.getElementById('regConsent');
+
+          if (!fio || !phone || !birth || pass.length < 6) {
+            msg.textContent = 'Сначала заполните ФИО, телефон, дату рождения и пароль (минимум 6 символов).';
+            return;
+          }
+          if (consentEl && !consentEl.checked) {
+            msg.textContent = 'Необходимо принять Правила сообщества и дать согласие на обработку персональных данных.';
+            return;
+          }
+          if (findProfanity(fio)) {
+            msg.textContent = 'Недопустимые слова в ФИО. Соблюдайте правила сообщества.';
+            showToast('Запрещены нецензурные слова');
+            return;
+          }
+
+          _pendingReg = { fio, email, phone, birth, passHash: await hashPass(pass), rawPass: pass };
+          _tgRegSession = makeTgSessionKey();
+          const url = `https://t.me/${TG_BOT_USERNAME}?start=${encodeURIComponent(_tgRegSession)}`;
+          const openLink = document.getElementById('regTgOpenLink');
+          if (openLink) openLink.href = url;
+          document.getElementById('regTgStep').classList.remove('hidden');
+          msg.textContent = 'Откройте бота в Telegram, нажмите «Запустить» и введите полученный код.';
+          window.open(url, '_blank', 'noopener');
+        });
+
+        document.getElementById('regTgVerifyBtn')?.addEventListener('click', async () => {
+          const code = document.getElementById('regTgCode').value.trim();
+          const msg = document.getElementById('regMsg');
+          if (!_pendingReg || !_tgRegSession) { msg.textContent = 'Сначала нажмите «Получить код в Telegram».'; return; }
+          if (code.length < 4) { msg.textContent = 'Введите 6-значный код из Telegram.'; return; }
+          msg.textContent = 'Проверяем код...';
+          try {
+            const data = await verifyTgCode(_tgRegSession, code);
+            const norm = normalizePhone(_pendingReg.phone);
+            const idx = state.users.findIndex(u => normalizePhone(u.phone) === norm || (data.tg_user_id && u.tgUserId === data.tg_user_id));
+            const uObj = {
+              fio: _pendingReg.fio,
+              email: _pendingReg.email || '',
+              phone: _pendingReg.phone,
+              birth: _pendingReg.birth,
+              passHash: _pendingReg.passHash,
+              verified: true,
+              tgUserId: data.tg_user_id || null,
+              tgUsername: data.tg_username || '',
+              consentAcceptedAt: new Date().toISOString()
+            };
+            if (idx >= 0) state.users[idx] = Object.assign({}, state.users[idx], uObj);
+            else state.users.push(uObj);
+            state.currentUserPhone = _pendingReg.phone;
+            saveState();
+            renderAccountUI();
+            checkCurrentUserModerationBanner();
+            renderIdeas();
+            openAuthModal('profile');
+            showToast('Аккаунт подтверждён через Telegram!');
+          } catch (err) {
+            msg.textContent = err.message || 'Неверный или истёкший код.';
+          }
+        });
+
+        document.getElementById('loginTgBtn')?.addEventListener('click', () => {
+          const msg = document.getElementById('loginMsg');
+          _tgLoginSession = makeTgSessionKey();
+          const url = `https://t.me/${TG_BOT_USERNAME}?start=${encodeURIComponent(_tgLoginSession)}`;
+          document.getElementById('loginTgStep').classList.remove('hidden');
+          msg.textContent = 'Откройте бота в Telegram, нажмите «Запустить» и введите код.';
+          window.open(url, '_blank', 'noopener');
+        });
+
+        document.getElementById('loginTgVerifyBtn')?.addEventListener('click', async () => {
+          const code = document.getElementById('loginTgCode').value.trim();
+          const msg = document.getElementById('loginMsg');
+          if (!_tgLoginSession) { msg.textContent = 'Сначала нажмите «Войти через Telegram».'; return; }
+          if (code.length < 4) { msg.textContent = 'Введите 6-значный код из Telegram.'; return; }
+          msg.textContent = 'Проверяем код...';
+          try {
+            const data = await verifyTgCode(_tgLoginSession, code);
+            let found = state.users.find(u => data.tg_user_id && u.tgUserId === data.tg_user_id);
+            if (!found) {
+              const typed = (document.getElementById('loginEmail').value || '').trim().toLowerCase();
+              const norm = normalizePhone(typed);
+              found = state.users.find(u => (typed && u.email && u.email.toLowerCase() === typed) || (norm && normalizePhone(u.phone) === norm));
+              if (found && data.tg_user_id) {
+                found.tgUserId = data.tg_user_id;
+                found.tgUsername = data.tg_username || found.tgUsername || '';
+                found.verified = true;
+              }
+            }
+            if (!found) {
+              msg.textContent = 'Аккаунт с этим Telegram не найден. Сначала зарегистрируйтесь.';
+              return;
+            }
+            const _modTg = getUserModStatus(found);
+            if (_modTg.type === 'banned') {
+              msg.textContent = 'Аккаунт заблокирован за нарушение правил. Причина: ' + _modTg.reason;
+              showToast('Аккаунт заблокирован');
+              return;
+            }
+            state.currentUserPhone = found.phone;
+            saveState();
+            renderAccountUI();
+            checkCurrentUserModerationBanner();
+            renderIdeas();
+            closeAuthModal();
+            showToast('Вы вошли через Telegram!');
+          } catch (err) {
+            msg.textContent = err.message || 'Неверный или истёкший код.';
           }
         });
 
