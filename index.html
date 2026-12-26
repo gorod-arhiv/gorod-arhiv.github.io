@@ -497,12 +497,31 @@
 
     @media (max-width: 940px) {
       .header-inner {
-        border-radius: 26px;
+        border-radius: 22px;
         justify-content: center;
+        gap: 10px;
+        padding: 10px 12px;
       }
       .nav-tabs {
-        border-radius: 20px;
-        justify-content: center;
+        width: 100%;
+        max-width: 100%;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+        justify-content: flex-start;
+        border-radius: 999px;
+        padding: 4px;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      .nav-tabs::-webkit-scrollbar {
+        display: none;
+      }
+      .nav-btn {
+        white-space: nowrap;
+        flex-shrink: 0;
+        font-size: 0.84rem;
+        padding: 8px 13px;
       }
     }
 
@@ -1042,6 +1061,71 @@
       .hero { grid-template-columns: 1fr; padding: 24px 20px; }
       .form-grid { grid-template-columns: 1fr; }
     }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .footer-link-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      font: inherit;
+      font-size: 0.8rem;
+      color: var(--accent);
+      text-decoration: underline;
+      cursor: pointer;
+    }
+    .consent-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      margin: 8px 0 12px;
+      font-size: 0.83rem;
+      line-height: 1.4;
+      color: var(--ink-muted);
+    }
+    .consent-row input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      margin-top: 2px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .inline-link-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      font: inherit;
+      color: var(--accent);
+      text-decoration: underline;
+      cursor: pointer;
+      display: inline;
+    }
+    .mod-banner {
+      margin: 10px 0 0;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      line-height: 1.4;
+      background: rgba(217, 119, 6, 0.14);
+      border: 1px solid rgba(217, 119, 6, 0.45);
+      color: var(--ink);
+    }
+    .mod-banner.banned {
+      background: rgba(220, 38, 38, 0.14);
+      border-color: rgba(220, 38, 38, 0.45);
+    }
+    .legal-text-body {
+      white-space: pre-wrap;
+      font-size: 0.9rem;
+      line-height: 1.58;
+      color: var(--ink);
+    }
   </style>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -1406,9 +1490,25 @@
     </section>
   </main>
 
-  <footer class="footer" data-sc="footerText">
-    Проект «Города-архивы» · г. Козлов (нынешний Мичуринск) · Автор концепции: Сухарев В. М., МичГАУ · 2026–2045
+  <footer class="footer">
+    <div data-sc="footerText">Проект «Города-архивы» · г. Козлов (нынешний Мичуринск) · Автор концепции: Сухарев В. М., МичГАУ · 2026–2045</div>
+    <div class="footer-links">
+      <button type="button" class="footer-link-btn" data-open-legal="rules">Правила сообщества</button>
+      <button type="button" class="footer-link-btn" data-open-legal="privacy">Соглашение о персональных данных</button>
+    </div>
   </footer>
+
+  <!-- Legal / Rules Modal -->
+  <div class="modal-backdrop hidden" id="legalModal" role="dialog" aria-modal="true" aria-labelledby="legalModalTitle">
+    <div class="modal-card" style="max-width:620px; max-height:88vh; overflow-y:auto;">
+      <button class="modal-close" id="legalCloseBtn" type="button" aria-label="Закрыть">×</button>
+      <h3 id="legalModalTitle" style="font-family:var(--font-serif); font-size:1.28rem; margin-bottom:12px;">Правила сообщества</h3>
+      <div id="legalModalBody" class="legal-text-body"></div>
+      <div style="margin-top:16px; display:flex; justify-content:flex-end;">
+        <button type="button" class="btn btn-primary" id="legalOkBtn">Понятно</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Auth / Profile Modal -->
   <div class="modal-backdrop hidden" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
@@ -1442,6 +1542,15 @@
               <input class="input" id="regPass" type="password" minlength="6" required placeholder="Минимум 6 символов" />
             </div>
           </div>
+          <label class="consent-row" for="regConsent">
+            <input type="checkbox" id="regConsent" required />
+            <span>
+              Я принимаю
+              <button type="button" class="inline-link-btn" data-open-legal="rules">Правила сообщества</button>
+              и даю
+              <button type="button" class="inline-link-btn" data-open-legal="privacy">согласие на обработку персональных данных</button>.
+            </span>
+          </label>
           <div id="regCodeStep" class="hidden" style="margin-bottom:12px; padding:12px; border-radius:12px; background:var(--accent-soft);">
             <div class="form-group" style="margin-bottom:8px;">
               <label class="label" for="regOtpCode">Код из письма (6 цифр)</label>
@@ -1802,17 +1911,25 @@
         const activeBtn = nav.querySelector('.nav-btn.active');
         const droplet = document.getElementById('navDroplet');
         if (!activeBtn || !droplet) return;
-        const navRect = nav.getBoundingClientRect();
-        const btnRect = activeBtn.getBoundingClientRect();
-        const left = btnRect.left - navRect.left;
-        droplet.style.width = btnRect.width + 'px';
-        droplet.style.setProperty('--droplet-tx', `translateX(${left - 4}px)`);
-        droplet.style.transform = `translateX(${left - 4}px)`;
+        const left = activeBtn.offsetLeft;
+        const top = activeBtn.offsetTop;
+        const width = activeBtn.offsetWidth;
+        const height = activeBtn.offsetHeight;
+        droplet.style.width = width + 'px';
+        droplet.style.height = height + 'px';
+        droplet.style.top = '0px';
+        droplet.style.left = '0px';
+        droplet.style.setProperty('--droplet-tx', `translate(${left}px, ${top}px)`);
+        droplet.style.transform = `translate(${left}px, ${top}px)`;
         droplet.classList.remove('squish');
         void droplet.offsetWidth;
         droplet.classList.add('squish');
         clearTimeout(updateDroplet._t);
         updateDroplet._t = setTimeout(() => droplet.classList.remove('squish'), 320);
+        if (nav.scrollWidth > nav.clientWidth + 2) {
+          const targetScroll = left - (nav.clientWidth - width) / 2;
+          nav.scrollTo({ left: Math.max(0, targetScroll), behavior: 'smooth' });
+        }
       }
 
       function switchTab(tab) {
@@ -2234,6 +2351,16 @@
           const pass = document.getElementById('regPass').value;
           const msg = document.getElementById('regMsg');
           if (!fio || !email || !phone || !birth || pass.length < 6) return;
+          const consentEl = document.getElementById('regConsent');
+          if (consentEl && !consentEl.checked) {
+            msg.textContent = 'Необходимо принять Правила сообщества и дать согласие на обработку персональных данных.';
+            return;
+          }
+          if (findProfanity(fio)) {
+            msg.textContent = 'Недопустимые слова в ФИО. Соблюдайте правила сообщества.';
+            showToast('Запрещены нецензурные слова');
+            return;
+          }
 
           _pendingReg = { fio, email, phone, birth, passHash: await hashPass(pass), rawPass: pass };
           msg.textContent = 'Отправляем код подтверждения на ' + email + '...';
@@ -2247,7 +2374,7 @@
             msg.textContent = 'Не удалось отправить письмо (' + (err.message || '').slice(0, 80) + '). Аккаунт сохранён по паролю.';
             const norm = normalizePhone(phone);
             const idx = state.users.findIndex(u => normalizePhone(u.phone) === norm || (u.email && u.email.toLowerCase() === email));
-            const uObj = { fio, email, phone, birth, passHash: _pendingReg.passHash };
+            const uObj = { fio, email, phone, birth, passHash: _pendingReg.passHash, consentAcceptedAt: new Date().toISOString() };
             if (idx >= 0) state.users[idx] = Object.assign({}, state.users[idx], uObj);
             else state.users.push(uObj);
             state.currentUserPhone = phone;
@@ -2271,7 +2398,7 @@
             }
             const norm = normalizePhone(_pendingReg.phone);
             const idx = state.users.findIndex(u => normalizePhone(u.phone) === norm || (u.email && u.email.toLowerCase() === _pendingReg.email));
-            const uObj = { fio: _pendingReg.fio, email: _pendingReg.email, phone: _pendingReg.phone, birth: _pendingReg.birth, passHash: _pendingReg.passHash, verified: true };
+            const uObj = { fio: _pendingReg.fio, email: _pendingReg.email, phone: _pendingReg.phone, birth: _pendingReg.birth, passHash: _pendingReg.passHash, verified: true, consentAcceptedAt: new Date().toISOString() };
             if (idx >= 0) state.users[idx] = Object.assign({}, state.users[idx], uObj);
             else state.users.push(uObj);
             state.currentUserPhone = _pendingReg.phone;
@@ -2311,9 +2438,16 @@
               found = { fio: email.split('@')[0], email, phone: email, birth: '', verified: true };
               state.users.push(found);
             }
+            const _modOtp = getUserModStatus(found);
+            if (_modOtp.type === 'banned') {
+              msg.textContent = 'Аккаунт заблокирован. Причина: ' + _modOtp.reason;
+              showToast('Аккаунт заблокирован');
+              return;
+            }
             state.currentUserPhone = found.phone;
             saveState();
             renderAccountUI();
+            checkCurrentUserModerationBanner();
             renderIdeas();
             openAuthModal('profile');
             showToast('Вы вошли по коду');
@@ -2339,12 +2473,19 @@
                 found = { fio: loginId.split('@')[0], email: loginId, phone: loginId, birth: '', passHash: pHash };
                 state.users.push(found);
               }
+              const _mod = getUserModStatus(found);
+              if (_mod.type === 'banned') {
+                msg.textContent = 'Аккаунт заблокирован за нарушение правил. Причина: ' + _mod.reason;
+                showToast('Аккаунт заблокирован');
+                return;
+              }
               state.currentUserPhone = found.phone;
               saveState();
               renderAccountUI();
+              checkCurrentUserModerationBanner();
               renderIdeas();
               closeAuthModal();
-              showToast('С возвращением, ' + found.fio + '!');
+              showToast(_mod.type === 'frozen' ? ('Аккаунт заморожен до ' + formatFreezeDate(_mod.until)) : ('С возвращением, ' + found.fio + '!'));
               return;
             } catch (err) {}
           }
@@ -2356,6 +2497,12 @@
           );
           if (!found) {
             msg.textContent = 'Неверный логин или пароль. Можно войти по коду на Email.';
+            return;
+          }
+          const _modLoc = getUserModStatus(found);
+          if (_modLoc.type === 'banned') {
+            msg.textContent = 'Аккаунт заблокирован за нарушение правил. Причина: ' + _modLoc.reason;
+            showToast('Аккаунт заблокирован');
             return;
           }
           if (!found.passHash) found.passHash = pHash;
@@ -2462,13 +2609,34 @@
         });
 
         // Memory form
+
+        document.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-open-legal]');
+          if (btn) {
+            e.preventDefault();
+            e.stopPropagation();
+            openLegalModal(btn.getAttribute('data-open-legal'));
+          }
+        });
+        document.getElementById('legalCloseBtn')?.addEventListener('click', closeLegalModal);
+        document.getElementById('legalOkBtn')?.addEventListener('click', closeLegalModal);
+        document.getElementById('legalModal')?.addEventListener('click', (e) => {
+          if (e.target.id === 'legalModal') closeLegalModal();
+        });
+        window.addEventListener('resize', () => requestAnimationFrame(updateDroplet));
+
         document.getElementById('memoryForm').addEventListener('submit', (e) => {
           e.preventDefault();
+          if (!guardUserCanAct()) return;
           const title = document.getElementById('memTitle').value.trim();
           const era = document.getElementById('memEra').value;
           const year = document.getElementById('memYear').value.trim();
           const author = document.getElementById('memAuthor').value.trim() || 'Житель города';
           const desc = document.getElementById('memDesc').value.trim();
+          if (findProfanity([title, author, desc])) {
+            showToast('Текст содержит запрещённые слова. Пожалуйста, уберите нецензурную лексику.');
+            return;
+          }
           const file = document.getElementById('memImage').files[0];
 
           const latInput = parseFloat(document.getElementById('memLat').value);
@@ -2478,8 +2646,10 @@
           const lng = !Number.isNaN(lngInput) ? lngInput : center.lng;
 
           const finish = (imgData) => {
+            const _memOwner = getCurrentUser();
             state.memories.unshift({
               id: 'm' + Date.now(),
+              createdBy: _memOwner ? getUserKey(_memOwner) : '',
               title, era, year, author, desc,
               lat: Number(lat.toFixed(5)),
               lng: Number(lng.toFixed(5)),
@@ -2523,16 +2693,23 @@
 
         document.getElementById('craftForm').addEventListener('submit', (e) => {
           e.preventDefault();
+          if (!guardUserCanAct()) return;
           const cat = document.getElementById('craftCat').value;
           const title = document.getElementById('craftTitle').value.trim();
           const author = document.getElementById('craftAuthor').value.trim();
           const period = document.getElementById('craftPeriod').value.trim();
           const desc = document.getElementById('craftDesc').value.trim();
+          if (findProfanity([title, author, period, desc])) {
+            showToast('Текст содержит запрещённые слова. Пожалуйста, уберите нецензурную лексику.');
+            return;
+          }
           const file = document.getElementById('craftImage').files[0];
 
           const finish = (imgData) => {
+            const _craftOwner = getCurrentUser();
             state.crafts.unshift({
               id: 'c' + Date.now(),
+              createdBy: _craftOwner ? getUserKey(_craftOwner) : '',
               cat, title, author, period, desc,
               img: imgData || ''
             });
@@ -2564,17 +2741,24 @@
 
         document.getElementById('dialogueForm').addEventListener('submit', (e) => {
           e.preventDefault();
+          if (!guardUserCanAct()) return;
           const tag = document.getElementById('dlgTag').value;
           const group = document.getElementById('dlgGroup').value.trim();
           const title = document.getElementById('dlgTitle').value.trim();
           const author = document.getElementById('dlgAuthor').value.trim();
           const desc = document.getElementById('dlgDesc').value.trim();
+          if (findProfanity([group, title, author, desc])) {
+            showToast('Текст содержит запрещённые слова. Пожалуйста, уберите нецензурную лексику.');
+            return;
+          }
           const file = document.getElementById('dlgImage').files[0];
 
           const finish = (imgData) => {
             if (!Array.isArray(state.dialogues)) state.dialogues = [];
+            const _dlgOwner = getCurrentUser();
             state.dialogues.unshift({
               id: 'd' + Date.now(),
+              createdBy: _dlgOwner ? getUserKey(_dlgOwner) : '',
               tag, group, title, author, desc,
               img: imgData || ''
             });
@@ -2597,20 +2781,30 @@
         document.getElementById('ideasGrid').addEventListener('click', (e) => {
           const btn = e.target.closest('[data-vote]');
           if (!btn) return;
+          if (!guardUserCanAct()) return;
           applyVote(btn.dataset.vote);
         });
 
         // Idea form
         document.getElementById('ideaForm').addEventListener('submit', (e) => {
           e.preventDefault();
+          if (!guardUserCanAct()) return;
+          const _iTitle = document.getElementById('ideaTitle').value.trim();
+          const _iPlace = document.getElementById('ideaPlace').value.trim();
+          const _iBefore = document.getElementById('ideaBefore').value.trim();
+          const _iAfter = document.getElementById('ideaAfter').value.trim();
+          if (findProfanity([_iTitle, _iPlace, _iBefore, _iAfter])) {
+            showToast('Текст содержит запрещённые слова. Пожалуйста, уберите нецензурную лексику.');
+            return;
+          }
           const _owner = getCurrentUser();
           state.ideas.unshift({
             id: 'i' + Date.now(),
             createdBy: _owner ? getUserKey(_owner) : '',
-            title: document.getElementById('ideaTitle').value.trim(),
-            place: document.getElementById('ideaPlace').value.trim(),
-            before: document.getElementById('ideaBefore').value.trim(),
-            after: document.getElementById('ideaAfter').value.trim(),
+            title: _iTitle,
+            place: _iPlace,
+            before: _iBefore,
+            after: _iAfter,
             votes: 1
           });
           saveState();
@@ -2658,6 +2852,135 @@
         window.addEventListener('resize', updateDroplet);
       }
 
+
+      const DEFAULT_COMMUNITY_RULES = "1. Уважение к участникам\nОбщайтесь корректно и доброжелательно. Оскорбления, травля, угрозы, дискриминация и переход на личности запрещены.\n\n2. Запрет нецензурной лексики и спама\nНа платформе запрещены матерные слова (в том числе завуалированные), реклама, флуд и публикации не по теме города Козлова — Мичуринска.\n\n3. Достоверность и бережное отношение к памяти\nПубликуйте реальные истории, семейные воспоминания, рецепты и предложения по развитию города. Не выкладывайте заведомо ложную информацию и чужие материалы без указания источника или разрешения.\n\n4. Безопасность и фотографии\nЗапрещено загружать материалы, нарушающие законодательство РФ, сцены насилия, порнографию, а также личные данные других людей (телефоны, адреса, документы) без их согласия.\n\n5. Модерация и санкции\nЗа нарушение правил администрация платформы вправе:\n— удалить публикацию без предупреждения;\n— временно заморозить аккаунт (на 1, 3, 7 или 30 дней — без возможности добавлять записи и голосовать);\n— заблокировать аккаунт навсегда при грубых или повторных нарушениях.";
+      const DEFAULT_PRIVACY_POLICY = "Настоящее Соглашение описывает порядок обработки персональных данных пользователей веб-платформы «Города-архивы: Козлов — Мичуринск (2026–2045)» (далее — Платформа) в соответствии с Федеральным законом РФ от 27.07.2006 № 152-ФЗ «О персональных данных».\n\n1. Какие данные собираются\nПри регистрации и использовании Платформы пользователь добровольно предоставляет:\n— фамилию, имя, отчество (ФИО);\n— адрес электронной почты (Email);\n— номер телефона;\n— дату рождения;\n— публикуемые пользователем тексты, фотографии и отметки на карте.\n\n2. Цели обработки персональных данных\n— создание и обслуживание личного кабинета пользователя;\n— авторизация и подтверждение Email (через сервис Supabase Auth);\n— учёт голосов в разделе «Конструктор будущего» и указание авторства публикаций;\n— модерация контента, обеспечение безопасности и соблюдение Правил сообщества;\n— обратная связь с пользователем по вопросам работы Платформы.\n\n3. Условия хранения и передачи данных\nДанные хранятся в защищённой базе данных с применением технических мер защиты. Платформа не продаёт и не передаёт персональные данные третьим лицам для рекламы. Передача допускается только в случаях, предусмотренных законодательством РФ, либо техническому провайдеру хранения (Supabase) для работы авторизации и синхронизации.\n\n4. Права пользователя\nПользователь имеет право:\n— запрашивать информацию о своих персональных данных;\n— требовать уточнения или удаления своих данных и аккаунта;\n— отозвать согласие на обработку персональных данных, обратившись к администрации Платформы.\n\n5. Согласие пользователя\nОтмечая соответствующий флажок при регистрации, пользователь подтверждает, что ознакомился с настоящим Соглашением и Правилами сообщества, и свободно, своей волей и в своём интересе даёт согласие на обработку указанных персональных данных на описанных условиях.";
+
+      const BASE_PROFANITY_PATTERNS = [
+        /(?:^|[^а-яё])(?:х[уy][йяеёию]|х[уy][еёи]в|п[ие]зд|бл[яь]|б[ля]{2,}|еб[ауиоеёы]|ёб|заеб|уеб|наеб|оху[еия]|аху[еия]|пид[оа]?р|гандон|гондон|муд[аио]?к|мудил|шлюх|сук[аиуео]|сучк|дроч|залуп|ман[дт][аеоуы]|ср[ао]ть|заср[ао]н|обоср|говн[оауе]|п[еи]зд[еёо]ш|п[еи]здабол|пох[уy][йя]|наху[йя]|иди\s*нах)/i
+      ];
+
+      function normalizeForProfanity(str) {
+        if (!str) return '';
+        const map = {
+          'a':'а','b':'в','c':'с','e':'е','h':'н','k':'к','m':'м','o':'о',
+          'p':'р','t':'т','x':'х','y':'у','3':'з','0':'о','6':'б','@':'а','$':'с'
+        };
+        let s = String(str).toLowerCase().replace(/ё/g, 'е');
+        s = s.replace(/[abcehkmoptxy306@$]/g, ch => map[ch] || ch);
+        s = s.replace(/(.)\1{2,}/g, '$1$1');
+        return s;
+      }
+
+      function findProfanity(texts) {
+        const joined = (Array.isArray(texts) ? texts : [texts]).filter(Boolean).join(' ');
+        if (!joined.trim()) return false;
+        const norm = normalizeForProfanity(joined);
+        // Check with original spacing and collapsed single-letter obfuscation (e.g. "х у й")
+        const compact = norm.replace(/([а-я])[^а-я]+(?=[а-я](?:[^а-я]|$))/g, '$1');
+        for (const rx of BASE_PROFANITY_PATTERNS) {
+          if (rx.test(norm) || rx.test(compact)) return true;
+        }
+        const customRaw = (state && state.siteContent && state.siteContent.bannedWords) || '';
+        if (customRaw.trim()) {
+          const customWords = customRaw.split(/[,;\n]+/).map(w => normalizeForProfanity(w.trim())).filter(w => w.length >= 2);
+          for (const w of customWords) {
+            if (norm.includes(w) || compact.includes(w)) return true;
+          }
+        }
+        return false;
+      }
+
+      function openLegalModal(kind) {
+        const modal = document.getElementById('legalModal');
+        const titleEl = document.getElementById('legalModalTitle');
+        const bodyEl = document.getElementById('legalModalBody');
+        if (!modal || !titleEl || !bodyEl) return;
+        const sc = (state && state.siteContent) || {};
+        if (kind === 'privacy') {
+          titleEl.textContent = 'Соглашение об обработке персональных данных';
+          bodyEl.textContent = (sc.privacyPolicy && sc.privacyPolicy.trim()) ? sc.privacyPolicy : DEFAULT_PRIVACY_POLICY;
+        } else {
+          titleEl.textContent = 'Правила сообщества';
+          bodyEl.textContent = (sc.communityRules && sc.communityRules.trim()) ? sc.communityRules : DEFAULT_COMMUNITY_RULES;
+        }
+        modal.classList.remove('hidden');
+      }
+
+      function closeLegalModal() {
+        const modal = document.getElementById('legalModal');
+        if (modal) modal.classList.add('hidden');
+      }
+
+      function getUserModStatus(u) {
+        if (!u) return { type: 'active', until: 0, reason: '' };
+        const st = u.status || 'active';
+        if (st === 'banned') {
+          return { type: 'banned', until: 0, reason: u.banReason || 'Нарушение правил сообщества' };
+        }
+        if (st === 'frozen') {
+          const until = Number(u.frozenUntil) || 0;
+          if (until > Date.now()) {
+            return { type: 'frozen', until, reason: u.banReason || 'Нарушение правил сообщества' };
+          }
+        }
+        return { type: 'active', until: 0, reason: '' };
+      }
+
+      function formatFreezeDate(ts) {
+        if (!ts) return '';
+        try {
+          return new Date(ts).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+        } catch (e) {
+          return new Date(ts).toISOString().slice(0, 16).replace('T', ' ');
+        }
+      }
+
+      function guardUserCanAct() {
+        const u = getCurrentUser();
+        if (!u) return true;
+        const mod = getUserModStatus(u);
+        if (mod.type === 'banned') {
+          state.currentUserPhone = null;
+          saveState();
+          renderAccountUI();
+          showToast('Аккаунт заблокирован: ' + mod.reason);
+          openLegalModal('rules');
+          return false;
+        }
+        if (mod.type === 'frozen') {
+          showToast('Аккаунт заморожен до ' + formatFreezeDate(mod.until) + '. Причина: ' + mod.reason);
+          return false;
+        }
+        return true;
+      }
+
+      function checkCurrentUserModerationBanner() {
+        const u = getCurrentUser();
+        const existing = document.getElementById('globalModBanner');
+        if (existing) existing.remove();
+        if (!u) return;
+        const mod = getUserModStatus(u);
+        if (mod.type === 'banned') {
+          state.currentUserPhone = null;
+          saveState();
+          showToast('Ваш аккаунт заблокирован: ' + mod.reason);
+          return;
+        }
+        if (mod.type === 'frozen') {
+          const header = document.querySelector('.site-header');
+          if (header && header.parentNode) {
+            const div = document.createElement('div');
+            div.id = 'globalModBanner';
+            div.className = 'container';
+            div.style.paddingTop = '10px';
+            div.style.paddingBottom = '0';
+            div.innerHTML = `<div class="mod-banner"><strong>Аккаунт временно заморожен</strong> до ${formatFreezeDate(mod.until)}. Причина: ${escapeHtml(mod.reason)}. Публикация записей и голосование временно недоступны. <button type="button" class="inline-link-btn" data-open-legal="rules">Правила сообщества</button></div>`;
+            header.parentNode.insertBefore(div, header.nextSibling);
+          }
+        }
+      }
+
       function applySiteContent() {
         const sc = (state && state.siteContent) || null;
         if (!sc || typeof sc !== 'object') return;
@@ -2673,6 +2996,7 @@
       function renderAll() {
         applySiteContent();
         renderAccountUI();
+        checkCurrentUserModerationBanner();
         renderStats();
         renderMemories();
         renderCrafts();
