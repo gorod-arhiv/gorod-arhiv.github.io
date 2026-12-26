@@ -1204,6 +1204,13 @@
       line-height: 1.4;
       color: var(--ink-muted);
     }
+    .consent-row.consent-error {
+      border: 1.5px solid #dc2626 !important;
+      background: rgba(220, 38, 38, 0.08) !important;
+      border-radius: 10px;
+      padding: 8px 10px;
+      transition: border-color 0.2s, background 0.2s;
+    }
     .consent-row input[type="checkbox"] {
       width: 17px;
       height: 17px;
@@ -1858,7 +1865,7 @@
               <input class="input" id="regPass" type="password" minlength="6" required placeholder="Минимум 6 символов" />
             </div>
           </div>
-          <label class="consent-row" for="regConsent">
+          <label class="consent-row" for="regConsent" id="regConsentRow">
             <input type="checkbox" id="regConsent" required />
             <span>
               Я принимаю
@@ -1909,6 +1916,15 @@
               <input class="input" id="loginPass" type="password" placeholder="Ваш пароль" />
             </div>
           </div>
+          <label class="consent-row" for="loginConsent" id="loginConsentRow" style="margin-bottom:12px;">
+            <input type="checkbox" id="loginConsent" required />
+            <span>
+              Я принимаю
+              <button type="button" class="inline-link-btn" data-open-legal="rules">Правила сообщества</button>
+              и даю
+              <button type="button" class="inline-link-btn" data-open-legal="privacy">согласие на обработку персональных данных</button>.
+            </span>
+          </label>
           <div id="loginCodeStep" class="hidden" style="margin-bottom:12px; padding:12px; border-radius:12px; background:var(--accent-soft);">
             <div class="form-group" style="margin-bottom:8px;">
               <label class="label" for="loginOtpCode">Код из письма (6 цифр)</label>
@@ -3178,10 +3194,7 @@
           const msg = document.getElementById('regMsg');
           if (!fio || !email || !phone || !birth || pass.length < 6) return;
           const consentEl = document.getElementById('regConsent');
-          if (consentEl && !consentEl.checked) {
-            msg.textContent = 'Необходимо принять Правила сообщества и дать согласие на обработку персональных данных.';
-            return;
-          }
+          if (!ensureConsentChecked('regConsent', 'regConsentRow', msg)) return;
           if (findProfanity(fio)) {
             msg.textContent = 'Недопустимые слова в ФИО. Соблюдайте правила сообщества.';
             showToast('Запрещены нецензурные слова');
@@ -3212,9 +3225,10 @@
         });
 
         document.getElementById('regVerifyOtpBtn').addEventListener('click', async () => {
+          const msg = document.getElementById('regMsg');
+          if (!ensureConsentChecked('regConsent', 'regConsentRow', msg)) return;
           if (!_pendingReg) return;
           const code = document.getElementById('regOtpCode').value.trim();
-          const msg = document.getElementById('regMsg');
           if (code.length < 4) { msg.textContent = 'Введите код из письма.'; return; }
           try {
             const authRes = await sbVerifyEmailOtp(_pendingReg.email, code);
@@ -3282,10 +3296,7 @@
             msg.textContent = 'Сначала заполните ФИО, телефон, дату рождения и пароль (минимум 6 символов).';
             return;
           }
-          if (consentEl && !consentEl.checked) {
-            msg.textContent = 'Необходимо принять Правила сообщества и дать согласие на обработку персональных данных.';
-            return;
-          }
+          if (!ensureConsentChecked('regConsent', 'regConsentRow', msg)) return;
           if (findProfanity(fio)) {
             msg.textContent = 'Недопустимые слова в ФИО. Соблюдайте правила сообщества.';
             showToast('Запрещены нецензурные слова');
@@ -3303,8 +3314,9 @@
         });
 
         document.getElementById('regTgVerifyBtn')?.addEventListener('click', async () => {
-          const code = document.getElementById('regTgCode').value.trim();
           const msg = document.getElementById('regMsg');
+          if (!ensureConsentChecked('regConsent', 'regConsentRow', msg)) return;
+          const code = document.getElementById('regTgCode').value.trim();
           if (!_pendingReg || !_tgRegSession) { msg.textContent = 'Сначала нажмите «Получить код в Telegram».'; return; }
           if (code.length < 4) { msg.textContent = 'Введите 6-значный код из Telegram.'; return; }
           msg.textContent = 'Проверяем код...';
@@ -3337,7 +3349,30 @@
           }
         });
 
+        function ensureConsentChecked(checkboxId, rowId, msgEl) {
+          const cb = document.getElementById(checkboxId);
+          const row = document.getElementById(rowId);
+          if (!cb || cb.checked) {
+            if (row) row.classList.remove('consent-error');
+            return true;
+          }
+          if (row) row.classList.add('consent-error');
+          const txt = 'Отметьте галочку согласия на обработку персональных данных, чтобы продолжить.';
+          if (msgEl) { msgEl.style.color = '#b91c1c'; msgEl.textContent = txt; }
+          showToast(txt);
+          try { cb.focus(); } catch (_) {}
+          return false;
+        }
+        ['regConsent', 'loginConsent'].forEach(id => {
+          document.getElementById(id)?.addEventListener('change', (ev) => {
+            if (ev.target.checked) {
+              document.getElementById(id + 'Row')?.classList.remove('consent-error');
+            }
+          });
+        });
+
         document.getElementById('loginTgBtn')?.addEventListener('click', () => {
+          if (!ensureConsentChecked('loginConsent', 'loginConsentRow', document.getElementById('loginMsg'))) return;
           const msg = document.getElementById('loginMsg');
           const tgMsg = document.getElementById('loginTgMsg');
           _tgLoginSession = makeTgSessionKey();
@@ -3354,6 +3389,10 @@
           const code = (document.getElementById('loginTgCode').value || '').trim();
           const msg = document.getElementById('loginMsg');
           const tgMsg = document.getElementById('loginTgMsg');
+          if (!ensureConsentChecked('loginConsent', 'loginConsentRow', msg)) {
+            if (tgMsg) { tgMsg.style.color = '#b91c1c'; tgMsg.textContent = 'Сначала отметьте галочку согласия.'; }
+            return;
+          }
           const setStatus = (text, color) => {
             if (msg) { msg.style.color = color || ''; msg.textContent = text; }
             if (tgMsg) { tgMsg.style.color = color || ''; tgMsg.textContent = text; }
@@ -3421,6 +3460,7 @@
         document.getElementById('sendLoginOtpBtn').addEventListener('click', async () => {
           const email = document.getElementById('loginEmail').value.trim().toLowerCase();
           const msg = document.getElementById('loginMsg');
+          if (!ensureConsentChecked('loginConsent', 'loginConsentRow', msg)) return;
           if (!email || !email.includes('@')) { msg.textContent = 'Укажите ваш Email для отправки кода.'; return; }
           try {
             await sbSendEmailOtp(email);
@@ -3436,6 +3476,7 @@
           const email = document.getElementById('loginEmail').value.trim().toLowerCase();
           const code = document.getElementById('loginOtpCode').value.trim();
           const msg = document.getElementById('loginMsg');
+          if (!ensureConsentChecked('loginConsent', 'loginConsentRow', msg)) return;
           try {
             const authRes = await sbVerifyEmailOtp(email, code);
             if (authRes && authRes.access_token) localStorage.setItem('km_sb_access_token', authRes.access_token);
@@ -3450,6 +3491,7 @@
               showToast('Аккаунт заблокирован');
               return;
             }
+            if (!found.consentAcceptedAt) found.consentAcceptedAt = new Date().toISOString();
             state.currentUserPhone = found.phone;
             saveState();
             renderAccountUI();
@@ -3467,6 +3509,7 @@
           const loginId = document.getElementById('loginEmail').value.trim().toLowerCase();
           const pass = document.getElementById('loginPass').value;
           const msg = document.getElementById('loginMsg');
+          if (!ensureConsentChecked('loginConsent', 'loginConsentRow', msg)) return;
           if (!loginId || !pass) { msg.textContent = 'Введите Email (или телефон) и пароль.'; return; }
           const pHash = await hashPass(pass);
           // 1. Try Supabase password login if email
@@ -3485,6 +3528,7 @@
                 showToast('Аккаунт заблокирован');
                 return;
               }
+              if (!found.consentAcceptedAt) found.consentAcceptedAt = new Date().toISOString();
               state.currentUserPhone = found.phone;
               saveState();
               renderAccountUI();
