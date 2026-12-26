@@ -957,6 +957,18 @@
 
   <div id="toast" class="toast"></div>
 
+
+  <!-- User Stats Modal -->
+  <div class="modal-backdrop hidden" id="userStatsModal" role="dialog" aria-modal="true" aria-labelledby="userStatsTitle" style="z-index: 1200;">
+    <div class="modal" style="max-width:640px;">
+      <div class="modal-head">
+        <h3 id="userStatsTitle">Статистика пользователя</h3>
+        <button type="button" class="btn btn-outline btn-sm" id="userStatsCloseBtn">Закрыть</button>
+      </div>
+      <div id="userStatsBody"></div>
+    </div>
+  </div>
+
   <script>
     (function () {
       const STORAGE_KEY = 'kozlov_michurinsk_archive_v4';
@@ -1962,15 +1974,6 @@
     })();
   </script>
 
-  <!-- User Stats Modal -->
-  <div class="modal-backdrop hidden" id="userStatsModal" role="dialog" aria-modal="true" aria-labelledby="userStatsTitle">
-    <div class="modal-card" style="max-width:640px; max-height:90vh; overflow-y:auto;">
-      <div class="modal-header">
-        <h3 id="userStatsTitle" style="margin:0;">Статистика пользователя</h3>
-        <button type="button" class="btn btn-outline btn-sm" id="userStatsCloseBtn">Закрыть</button>
-      </div>
-      <div id="userStatsBody" style="margin-top:10px;"></div>
-    </div>
   </div>
 </body>
 </html>
