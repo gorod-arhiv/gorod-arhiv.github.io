@@ -838,6 +838,14 @@
       <!-- Moderation & Reports -->
       <section id="sec-moderation" class="hidden">
         <div class="card" style="margin-bottom:16px;">
+          <h3>Уведомления администратору в Telegram</h3>
+          <p class="muted" style="font-size:0.84rem;">Укажите свой Telegram Chat ID (его можно узнать у <strong>@userinfobot</strong>), чтобы получать уведомления о новых записях и жалобах.</p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+            <input type="text" class="search-input" id="adminTgChatIdInput" placeholder="Например: 123456789" style="max-width:260px;" />
+            <button type="button" class="btn btn-primary btn-sm" id="saveAdminTgChatBtn">Сохранить ID</button>
+          </div>
+        </div>
+        <div class="card" style="margin-bottom:16px;">
           <h3>Премодерация новых публикаций</h3>
           <label class="switch-row" style="cursor:pointer;">
             <input type="checkbox" id="requireModerationToggle" />
@@ -857,6 +865,14 @@
       </section>
 
       <section id="sec-users" class="hidden">
+        <div class="card" style="margin-bottom:16px;">
+          <h3>Настройка автоматических значков (пороги)</h3>
+          <p class="muted" style="font-size:0.83rem; margin-bottom:10px;">Укажите, за какое количество действий участники будут автоматически получать каждый знак. Любой знак также можно выдать вручную в окне «Статистика».</p>
+          <div id="badgeThresholdsWrap" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px;"></div>
+          <div style="margin-top:12px;">
+            <button type="button" class="btn btn-primary btn-sm" id="saveBadgeThresholdsBtn">Сохранить пороги значков</button>
+          </div>
+        </div>
         <div class="toolbar">
           <div class="toolbar-left">
             <input type="text" class="search-input" id="searchUsers" placeholder="Поиск по ФИО или телефону..." />
@@ -1064,6 +1080,7 @@
         currentUserPhone: null,
         userVotes: {},
         reports: [],
+        comments: [],
         siteContent: Object.assign({}, DEFAULT_SITE_CONTENT)
       };
 
@@ -1414,6 +1431,96 @@
         }
       }
 
+
+      const DEFAULT_BADGES_ADMIN = [{"id": "keeper", "name": "Хранитель памяти", "metric": "mems", "threshold": 3, "icon": "🏛"}, {"id": "archivist", "name": "Летописец Козлова", "metric": "mems", "threshold": 5, "icon": "📜"}, {"id": "innovator", "name": "Новатор", "metric": "ideas", "threshold": 1, "icon": "💡"}, {"id": "visionary", "name": "Архитектор 2045", "metric": "ideas", "threshold": 3, "icon": "🚀"}, {"id": "master", "name": "Мастер традиций", "metric": "craftsDlgs", "threshold": 1, "icon": "🎨"}, {"id": "voice", "name": "Голос города", "metric": "votes", "threshold": 5, "icon": "🗳"}, {"id": "elector", "name": "Эксперт голосования", "metric": "votes", "threshold": 10, "icon": "⭐"}, {"id": "speaker", "name": "Собеседник", "metric": "comments", "threshold": 3, "icon": "💬"}, {"id": "activist", "name": "Активист", "metric": "posts", "threshold": 3, "icon": "🌿"}, {"id": "ambassador", "name": "Амбассадор проекта", "metric": "manual", "threshold": 0, "icon": "🏆"}];
+
+      function getBadgeConfigAdmin() {
+        const custom = (state.siteContent && state.siteContent.badgeThresholds) || {};
+        return DEFAULT_BADGES_ADMIN.map(b => ({
+          ...b,
+          threshold: (b.metric !== 'manual' && custom[b.id] !== undefined && Number(custom[b.id]) > 0)
+            ? Number(custom[b.id])
+            : b.threshold
+        }));
+      }
+
+      function renderBadgeThresholdsForm() {
+        const wrap = document.getElementById('badgeThresholdsWrap');
+        if (!wrap) return;
+        const cfgs = getBadgeConfigAdmin().filter(b => b.metric !== 'manual');
+        const metricNames = {
+          mems: 'воспоминаний',
+          ideas: 'идей',
+          craftsDlgs: 'ремёсел / диалогов',
+          votes: 'голосов',
+          comments: 'комментариев',
+          posts: 'всего публикаций'
+        };
+        wrap.innerHTML = cfgs.map(b => `
+          <div style="border:1px solid var(--border); border-radius:10px; padding:10px;">
+            <div style="font-weight:600; font-size:0.86rem; margin-bottom:4px;">${b.icon} ${escapeHtml(b.name)}</div>
+            <div style="display:flex; align-items:center; gap:6px; font-size:0.8rem; color:var(--ink-muted);">
+              <span>От</span>
+              <input type="number" min="1" max="500" data-badge-th="${b.id}" value="${b.threshold}" style="width:72px; padding:4px 8px; border-radius:8px; border:1px solid var(--border);" />
+              <span>${metricNames[b.metric] || ''}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function openJuryReport() {
+        const mems = state.memories || [];
+        const crafts = state.crafts || [];
+        const ideas = state.ideas || [];
+        const dlgs = state.dialogues || [];
+        const users = state.users || [];
+        const comments = state.comments || [];
+        const totalVotes = ideas.reduce((a, i) => a + (Number(i.votes) || 0), 0);
+        const topIdeas = [...ideas].sort((a, b) => (Number(b.votes) || 0) - (Number(a.votes) || 0)).slice(0, 5);
+        const topUsers = users.map(u => ({ u, st: getUserStats(u) })).sort((a, b) => (b.st.totalPosts * 3 + b.st.votesCount) - (a.st.totalPosts * 3 + a.st.votesCount)).slice(0, 5);
+
+        const win = window.open('', '_blank');
+        if (!win) { showToast('Разрешите всплывающие окна в браузере'); return; }
+        win.document.write(`<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><title>Отчёт для жюри — Козлов — Мичуринск</title>
+          <style>
+            body{font-family:Georgia,serif;color:#1d261e;max-width:800px;margin:28px auto;padding:0 20px;line-height:1.5;}
+            h1{font-size:24px;color:#2c5e3b;margin-bottom:4px;}
+            .sub{color:#5a655c;font-size:14px;margin-bottom:20px;}
+            .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 24px;}
+            .kpi{border:1px solid #cbd5cd;border-radius:10px;padding:12px;text-align:center;}
+            .kpi b{display:block;font-size:24px;color:#2c5e3b;}
+            h2{font-size:17px;border-bottom:1.5px solid #2c5e3b;padding-bottom:4px;margin-top:22px;}
+            table{width:100%;border-collapse:collapse;margin-top:10px;font-family:sans-serif;font-size:13px;}
+            th,td{border:1px solid #d5ddd6;padding:8px;text-align:left;}
+            th{background:#eef3ef;}
+            .noprint{margin-bottom:16px;}
+            @media print{.noprint{display:none;}}
+          </style></head><body>
+          <div class="noprint"><button onclick="window.print()" style="padding:10px 18px;background:#2c5e3b;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:14px;">Сохранить в PDF / Печать</button></div>
+          <h1>Паспорт платформы «Города-архивы: Козлов — Мичуринск»</h1>
+          <div class="sub">Всероссийский конкурс «Россия взгляд в будущее» · Сформировано: ${new Date().toLocaleString('ru-RU')} · gorod-arhiv.github.io</div>
+          <div class="kpis">
+            <div class="kpi"><b>${users.length}</b>Участников</div>
+            <div class="kpi"><b>${mems.length}</b>Воспоминаний</div>
+            <div class="kpi"><b>${ideas.length}</b>Идей 2035–2045</div>
+            <div class="kpi"><b>${totalVotes}</b>Голосов</div>
+            <div class="kpi"><b>${crafts.length}</b>Ремёсел</div>
+            <div class="kpi"><b>${dlgs.length}</b>Диалогов</div>
+            <div class="kpi"><b>${comments.length}</b>Комментариев</div>
+            <div class="kpi"><b>${(state.reports || []).length}</b>Жалоб в работе</div>
+          </div>
+          <h2>Топ-5 самых популярных идей будущего</h2>
+          <table><thead><tr><th>№</th><th>Идея</th><th>Место</th><th>Голосов</th></tr></thead><tbody>
+            ${topIdeas.map((i, idx) => `<tr><td>${idx + 1}</td><td>${escapeHtml(i.title || '')}</td><td>${escapeHtml(i.place || '')}</td><td><b>${Number(i.votes || 0)}</b></td></tr>`).join('') || '<tr><td colspan="4">Нет идей</td></tr>'}
+          </tbody></table>
+          <h2>Топ-5 самых активных жителей</h2>
+          <table><thead><tr><th>№</th><th>Участник</th><th>Публикаций</th><th>Голосов</th></tr></thead><tbody>
+            ${topUsers.map((r, idx) => `<tr><td>${idx + 1}</td><td>${escapeHtml(r.u.fio || r.u.name || r.u.email || '—')}</td><td>${r.st.totalPosts}</td><td>${r.st.votesCount}</td></tr>`).join('') || '<tr><td colspan="4">Нет участников</td></tr>'}
+          </tbody></table>
+        </body></html>`);
+        win.document.close();
+      }
+
       function renderAll() {
         const mems = state.memories || [];
         const crafts = state.crafts || [];
@@ -1441,6 +1548,9 @@
         renderDialogues();
         renderUsers();
         renderModeration();
+        renderBadgeThresholdsForm();
+        const tgIn = document.getElementById('adminTgChatIdInput');
+        if (tgIn && document.activeElement !== tgIn) tgIn.value = (state.siteContent && state.siteContent.adminTgChatId) || '';
       }
 
       function renderMemories() {
@@ -1666,6 +1776,19 @@
                 <span>${escapeHtml(c.title || 'Без названия')}</span>
                 <span class="ustats-meta">${escapeHtml(c.cat || '')}</span>
               </li>`)}
+          </div>
+
+          <div class="ustats-section">
+            <h4>Значки участника (авто + ручная выдача)</h4>
+            <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;">
+              ${getBadgeConfigAdmin().map(b => {
+                const man = Array.isArray(u.manualBadges) && u.manualBadges.includes(b.id);
+                const mVals = { mems: s.memories.length, ideas: s.ideas.length, craftsDlgs: s.crafts.length + s.dialogues.length, votes: s.votesCount, comments: (state.comments || []).filter(c => c.createdBy === getUserKeyAdmin(u)).length, posts: s.totalPosts };
+                const isAuto = b.metric !== 'manual' && (mVals[b.metric] || 0) >= b.threshold;
+                const active = man || isAuto;
+                return `<button type="button" class="btn ${active ? 'btn-primary' : 'btn-outline'} btn-sm" data-toggle-badge="${idx}:${b.id}" title="${isAuto ? 'Получен автоматически' : 'Нажмите, чтобы выдать или снять вручную'}">${b.icon} ${escapeHtml(b.name)}${isAuto ? ' ✓' : (man ? ' ★' : '')}</button>`;
+              }).join('')}
+            </div>
           </div>
 
           <div class="ustats-section">
@@ -2013,6 +2136,39 @@
       ['searchCrafts', 'filterCraftCat'].forEach(id => document.getElementById(id).addEventListener('input', renderCrafts));
       document.getElementById('searchIdeas').addEventListener('input', renderIdeas);
       ['searchDialogues', 'filterDialogueTag'].forEach(id => document.getElementById(id).addEventListener('input', renderDialogues));
+
+
+      document.getElementById('juryReportBtn')?.addEventListener('click', openJuryReport);
+      document.getElementById('saveAdminTgChatBtn')?.addEventListener('click', () => {
+        if (!state.siteContent) state.siteContent = {};
+        state.siteContent.adminTgChatId = (document.getElementById('adminTgChatIdInput').value || '').trim();
+        saveState();
+        showToast('Telegram Chat ID для уведомлений сохранён');
+      });
+      document.getElementById('saveBadgeThresholdsBtn')?.addEventListener('click', () => {
+        if (!state.siteContent) state.siteContent = {};
+        if (!state.siteContent.badgeThresholds) state.siteContent.badgeThresholds = {};
+        document.querySelectorAll('[data-badge-th]').forEach(inp => {
+          const id = inp.getAttribute('data-badge-th');
+          state.siteContent.badgeThresholds[id] = Math.max(1, parseInt(inp.value, 10) || 1);
+        });
+        saveState();
+        showToast('Пороги значков сохранены и обновлены на сайте');
+      });
+      document.addEventListener('click', (e) => {
+        const tb = e.target.closest('[data-toggle-badge]');
+        if (!tb) return;
+        const [idxStr, badgeId] = tb.getAttribute('data-toggle-badge').split(':');
+        const u = (state.users || [])[Number(idxStr)];
+        if (!u) return;
+        if (!Array.isArray(u.manualBadges)) u.manualBadges = [];
+        const pos = u.manualBadges.indexOf(badgeId);
+        if (pos >= 0) u.manualBadges.splice(pos, 1);
+        else u.manualBadges.push(badgeId);
+        saveState();
+        openUserStatsModal(Number(idxStr));
+        showToast(pos >= 0 ? 'Знак снят' : 'Знак выдан пользователю!');
+      });
 
       document.getElementById('requireModerationToggle').addEventListener('change', (e) => {
         if (!state.siteContent) state.siteContent = {};
