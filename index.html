@@ -1929,7 +1929,8 @@
         ],
         users: [],
         currentUserPhone: null,
-        userVotes: {}
+        userVotes: {},
+        reports: []
       };
 
       let state = null;
@@ -2412,7 +2413,8 @@
           reporter: u ? (u.fio || u.email || u.phone) : 'Гость',
           createdAt: new Date().toISOString()
         });
-        saveState();
+        saveState(true);
+        pushStateToCloud();
         showToast('Жалоба отправлена модератору');
       }
 
