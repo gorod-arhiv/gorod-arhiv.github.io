@@ -1335,6 +1335,35 @@
       transition: box-shadow 0.4s ease, outline-color 0.4s ease;
     }
     #qrModal { z-index: 2600 !important; }
+    #donateModal { z-index: 2650 !important; }
+    .footer-donate-btn {
+      background: linear-gradient(135deg, #2c5e3b, #3d7d4f) !important;
+      color: #fff !important;
+      border-color: #2c5e3b !important;
+      font-weight: 600;
+      padding: 5px 12px !important;
+      border-radius: 999px !important;
+      box-shadow: 0 3px 10px rgba(44,94,59,0.28);
+    }
+    .footer-donate-btn:hover { filter: brightness(1.06); }
+    .donate-detail-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--accent-soft, rgba(44,94,59,0.08));
+      border: 1px solid rgba(44,94,59,0.2);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      text-align: left;
+    }
+    .donate-detail-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.9rem;
+      font-weight: 700;
+      word-break: break-all;
+    }
 
     /* Before / After Photo Curtain Slider */
     .ba-slider {
@@ -1841,6 +1870,7 @@
       <button type="button" class="footer-link-btn" data-open-legal="rules">Правила сообщества</button>
       <button type="button" class="footer-link-btn" data-open-legal="privacy">Соглашение о персональных данных</button>
       <button type="button" class="footer-link-btn" id="openQrBtn" onclick="document.getElementById('qrModal').classList.remove('hidden')">QR-код сайта</button>
+      <button type="button" class="footer-link-btn footer-donate-btn" id="openDonateBtn" onclick="window._openDonateModal && window._openDonateModal()">Поддержать автора</button>
     </div>
   </footer>
 
@@ -2035,6 +2065,17 @@
       </div>
       <div style="margin-top:10px; font-size:0.82rem; color:var(--ink-muted);">gorod-arhiv.github.io</div>
       <button type="button" class="btn btn-primary" style="width:100%; margin-top:14px;" onclick="document.getElementById('qrModal').classList.add('hidden')">Закрыть</button>
+    </div>
+  </div>
+
+  <!-- Donate / Support Author Modal -->
+  <div class="modal-backdrop hidden" id="donateModal" role="dialog" aria-modal="true" aria-labelledby="donateModalTitle" style="z-index: 2650;" onclick="if(event.target===this)this.classList.add('hidden')">
+    <div class="modal-card" style="max-width:440px; max-height:90vh; overflow-y:auto; text-align:center;">
+      <button class="modal-close" type="button" aria-label="Закрыть" onclick="document.getElementById('donateModal').classList.add('hidden')">×</button>
+      <h3 id="donateModalTitle" style="font-family:var(--font-serif); font-size:1.28rem; margin-bottom:6px;">Поддержать автора</h3>
+      <p id="donateModalText" class="auth-hint" style="margin-bottom:14px;">Если проект «Города-архивы» вам нравится, вы можете поддержать его развитие любой удобной суммой.</p>
+      <div id="donateModalBody"></div>
+      <button type="button" class="btn btn-outline" style="width:100%; margin-top:14px;" onclick="document.getElementById('donateModal').classList.add('hidden')">Закрыть</button>
     </div>
   </div>
 
@@ -4272,6 +4313,55 @@
           }
         }
       }
+
+      function copyDonateText(val, label) {
+        if (!val) return;
+        const done = () => showToast((label || 'Реквизиты') + ' скопированы');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(val).then(done).catch(() => {
+            window.prompt('Скопируйте:', val);
+          });
+        } else {
+          window.prompt('Скопируйте:', val);
+        }
+      }
+      window._copyDonateText = copyDonateText;
+
+      window._openDonateModal = function() {
+        const sc = (state && state.siteContent) ? state.siteContent : {};
+        const modal = document.getElementById('donateModal');
+        const titleEl = document.getElementById('donateModalTitle');
+        const textEl = document.getElementById('donateModalText');
+        const bodyEl = document.getElementById('donateModalBody');
+        if (!modal || !bodyEl) return;
+
+        titleEl.textContent = (sc.donateTitle || '').trim() || 'Поддержать автора';
+        textEl.textContent = (sc.donateText || '').trim() || 'Если проект «Города-архивы» вам нравится, вы можете поддержать его развитие любой удобной суммой.';
+
+        const url = (sc.donateUrl || '').trim();
+        const phone = (sc.donatePhone || '').trim();
+        const bank = (sc.donateBank || '').trim();
+        const card = (sc.donateCard || '').trim();
+
+        let inner = '';
+        if (url && /^https?:\/\//i.test(url)) {
+          inner += `<a href="${escapeHtml(url)}" target="_blank" rel="noopener" class="btn btn-primary" style="display:block; width:100%; margin-bottom:10px; text-decoration:none;">Перейти к поддержке</a>`;
+          inner += `<div style="background:#fff; padding:10px; border-radius:12px; display:inline-block; border:1px solid var(--border); margin-bottom:10px;"><img src="https://api.qrserver.com/v1/create-qr-code/?size=168x168&data=${encodeURIComponent(url)}" alt="QR для поддержки" width="168" height="168" style="display:block;" /></div>`;
+        }
+        if (phone) {
+          const safeP = escapeHtml(phone).replace(/'/g, '&#39;');
+          inner += `<div class="donate-detail-row"><div><div style="font-size:0.74rem; color:var(--ink-muted);">СБП${bank ? ' · ' + escapeHtml(bank) : ''}</div><div class="donate-detail-val">${escapeHtml(phone)}</div></div><button type="button" class="btn btn-outline btn-sm" onclick="window._copyDonateText('${safeP}','Номер СБП')">Копировать</button></div>`;
+        }
+        if (card) {
+          const safeC = escapeHtml(card).replace(/'/g, '&#39;');
+          inner += `<div class="donate-detail-row"><div><div style="font-size:0.74rem; color:var(--ink-muted);">Номер карты${bank && !phone ? ' · ' + escapeHtml(bank) : ''}</div><div class="donate-detail-val">${escapeHtml(card)}</div></div><button type="button" class="btn btn-outline btn-sm" onclick="window._copyDonateText('${safeC}','Номер карты')">Копировать</button></div>`;
+        }
+        if (!inner) {
+          inner = `<div style="padding:14px; border-radius:12px; background:var(--accent-soft, rgba(44,94,59,0.08)); font-size:0.86rem; color:var(--ink-muted); line-height:1.5;">Реквизиты и ссылка для поддержки ещё не указаны.<br>Автор может добавить их в <strong>Панели управления → Тексты сайта → Поддержка автора</strong>.</div>`;
+        }
+        bodyEl.innerHTML = inner;
+        modal.classList.remove('hidden');
+      };
 
       function applySiteContent() {
         const sc = (state && state.siteContent) || null;
