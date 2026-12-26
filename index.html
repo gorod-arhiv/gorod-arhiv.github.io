@@ -1138,6 +1138,74 @@
       line-height: 1.58;
       color: var(--ink);
     }
+
+    .section-tools {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin: 0 0 16px;
+    }
+    .section-tools .input,
+    .section-tools .select {
+      width: auto;
+      min-width: 210px;
+      flex: 1 1 220px;
+      max-width: 360px;
+    }
+    .card-mini-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 8px;
+    }
+    .mini-link-btn {
+      background: rgba(44, 94, 59, 0.08);
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .mini-link-btn:hover { color: var(--ink); border-color: var(--accent); }
+    .mini-link-btn.report:hover { color: #b91c1c; border-color: rgba(220,38,38,0.45); background: rgba(220,38,38,0.08); }
+    .badge-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .leader-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .leader-card {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.48);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    body.dark .leader-card { background: rgba(255,255,255,0.05); }
+    .leader-rank { font-size: 0.75rem; font-weight: 700; color: var(--accent); }
+    .leader-name { font-weight: 700; font-size: 0.94rem; color: var(--ink); }
+    .leader-score { font-size: 0.78rem; color: var(--ink-muted); }
+    #qrModal { z-index: 2600 !important; }
   </style>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -1279,6 +1347,13 @@
           </div>
         </div>
       </div>
+
+      <div class="card" style="margin-top:22px;">
+        <div class="tag-row"><span class="tag-green">Сообщество</span><span class="tag-muted">Рейтинг и бейджи</span></div>
+        <h3>Самые активные жители</h3>
+        <p style="font-size:0.88rem; color:var(--ink-muted); margin-bottom:4px;">Участники, которые делятся историями, предлагают идеи и голосуют за будущее города.</p>
+        <div id="leaderboardGrid" class="leader-grid"></div>
+      </div>
     </section>
 
     <!-- TAB 2: MEMORY MAP & TIME LAYERS -->
@@ -1313,6 +1388,9 @@
         </div>
       </div>
 
+      <div class="section-tools">
+        <input type="search" class="input" id="memorySearchInput" placeholder="Поиск по названию, году, автору..." />
+      </div>
       <div id="memoryGrid" class="grid-3" style="margin-bottom:24px;"></div>
       <input type="file" id="editMemPhotoInput" accept="image/*" style="display:none;" />
 
@@ -1422,6 +1500,13 @@
         </div>
       </div>
 
+      <div class="section-tools">
+        <input type="search" class="input" id="ideaSearchInput" placeholder="Поиск идеи по названию или месту..." />
+        <select class="select" id="ideaSortSelect" style="max-width:220px;">
+          <option value="popular">Сначала популярные</option>
+          <option value="new">Сначала новые</option>
+        </select>
+      </div>
       <div id="ideasGrid" class="grid-2" style="margin-bottom:24px;"></div>
 
       <div class="panel">
@@ -1507,6 +1592,7 @@
     <div class="footer-links">
       <button type="button" class="footer-link-btn" data-open-legal="rules">Правила сообщества</button>
       <button type="button" class="footer-link-btn" data-open-legal="privacy">Соглашение о персональных данных</button>
+      <button type="button" class="footer-link-btn" id="openQrBtn" onclick="document.getElementById('qrModal').classList.remove('hidden')">QR-код сайта</button>
     </div>
   </footer>
 
@@ -1676,6 +1762,21 @@
       <div style="margin-top:16px; display:flex; justify-content:flex-end;">
         <button type="button" class="btn btn-primary" id="legalOkBtn" onclick="document.getElementById('legalModal').classList.add('hidden')">Понятно</button>
       </div>
+    </div>
+  </div>
+
+
+  <!-- QR Code Modal -->
+  <div class="modal-backdrop hidden" id="qrModal" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle" style="z-index: 2600;" onclick="if(event.target===this)this.classList.add('hidden')">
+    <div class="modal-card" style="max-width:360px; text-align:center;">
+      <button class="modal-close" type="button" aria-label="Закрыть" onclick="document.getElementById('qrModal').classList.add('hidden')">×</button>
+      <h3 id="qrModalTitle" style="font-family:var(--font-serif); font-size:1.22rem; margin-bottom:6px;">QR-код платформы</h3>
+      <p class="auth-hint" style="margin-bottom:14px;">Наведите камеру телефона, чтобы открыть «Города-архивы: Козлов — Мичуринск»</p>
+      <div style="background:#fff; padding:12px; border-radius:14px; display:inline-block; border:1px solid var(--border);">
+        <img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=https%3A%2F%2Fgorod-arhiv.github.io%2F" alt="QR-код сайта" width="220" height="220" style="display:block;" />
+      </div>
+      <div style="margin-top:10px; font-size:0.82rem; color:var(--ink-muted);">gorod-arhiv.github.io</div>
+      <button type="button" class="btn btn-primary" style="width:100%; margin-top:14px;" onclick="document.getElementById('qrModal').classList.add('hidden')">Закрыть</button>
     </div>
   </div>
 
@@ -2160,6 +2261,113 @@
       }
 
       /* Stats */
+
+      let memorySearchQuery = '';
+      let ideaSearchQuery = '';
+      let ideaSortMode = 'popular';
+
+      function isVisibleItem(item) {
+        if (!item) return false;
+        const ms = item.modStatus || 'approved';
+        return ms !== 'pending' && ms !== 'rejected';
+      }
+
+      function getNewItemModStatus() {
+        const sc = (state && state.siteContent) || {};
+        return sc.requireModeration === true || sc.requireModeration === '1' ? 'pending' : 'approved';
+      }
+
+      function computeUserStatsPublic(u) {
+        const key = getUserKey(u);
+        const normP = normalizePhone(u.phone);
+        const fioLow = (u.fio || '').trim().toLowerCase();
+        const uv = state.userVotes || {};
+        const votes = Array.from(new Set([
+          ...(normP && Array.isArray(uv[normP]) ? uv[normP] : []),
+          ...(u.phone && Array.isArray(uv[u.phone]) ? uv[u.phone] : [])
+        ])).length;
+        const match = (it) => {
+          if (!isVisibleItem(it)) return false;
+          const cb = (it.createdBy || '').trim().toLowerCase();
+          if (cb && (cb === key || (normP && cb === normP))) return true;
+          const auth = (it.author || '').trim().toLowerCase();
+          return fioLow && fioLow.length >= 3 && auth === fioLow;
+        };
+        const mems = (state.memories || []).filter(match).length;
+        const ideas = (state.ideas || []).filter(match).length;
+        const crafts = (state.crafts || []).filter(match).length;
+        const dlgs = (state.dialogues || []).filter(match).length;
+        const posts = mems + ideas + crafts + dlgs;
+        const badges = [];
+        if (mems >= 3) badges.push('Хранитель памяти');
+        if (ideas >= 1) badges.push('Новатор');
+        if (crafts + dlgs >= 1) badges.push('Мастер традиций');
+        if (votes >= 5) badges.push('Голос города');
+        if (posts >= 3 || votes >= 10) badges.push('Активист');
+        return { votes, mems, ideas, crafts, dlgs, posts, score: posts * 3 + votes, badges };
+      }
+
+      function renderLeaderboard() {
+        const wrap = document.getElementById('leaderboardGrid');
+        if (!wrap) return;
+        const users = (state.users || []).filter(u => (u.status || 'active') !== 'banned');
+        const ranked = users
+          .map(u => ({ name: u.fio || 'Житель города', st: computeUserStatsPublic(u) }))
+          .filter(x => x.st.score > 0)
+          .sort((a, b) => b.st.score - a.st.score)
+          .slice(0, 6);
+        if (!ranked.length) {
+          wrap.innerHTML = '<div style="font-size:0.86rem; color:var(--ink-muted); padding:6px 0;">Пока нет активности — станьте первым участником рейтинга!</div>';
+          return;
+        }
+        const medals = ['1 место', '2 место', '3 место'];
+        wrap.innerHTML = ranked.map((r, idx) => `
+          <div class="leader-card">
+            <div class="leader-rank">${medals[idx] || (idx + 1) + ' место'}</div>
+            <div class="leader-name">${escapeHtml(r.name)}</div>
+            <div class="leader-score">Публикаций: ${r.st.posts} · Голосов: ${r.st.votes}</div>
+            <div style="display:flex; gap:5px; flex-wrap:wrap;">
+              ${r.st.badges.map(b => `<span class="badge-chip">${escapeHtml(b)}</span>`).join('') || '<span class="badge-chip">Участник</span>'}
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function shareItem(title, typeLabel) {
+        const url = 'https://gorod-arhiv.github.io/';
+        const text = `«${title}» (${typeLabel}) на платформе «Города-архивы: Козлов — Мичуринск»`;
+        if (navigator.share) {
+          navigator.share({ title, text, url }).catch(() => {});
+          return;
+        }
+        const full = `${text} — ${url}`;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(full).then(() => showToast('Ссылка скопирована — можно переслать друзьям!')).catch(() => showToast(full));
+        } else {
+          prompt('Скопируйте ссылку:', full);
+        }
+      }
+
+      function reportItem(itemType, itemId, itemTitle) {
+        if (!guardUserCanAct()) return;
+        const reason = prompt(`Пожаловаться на «${itemTitle}». Укажите причину (спам, оскорбление, ошибка и т.п.):`, '');
+        if (reason === null) return;
+        if (!reason.trim()) { showToast('Укажите причину жалобы'); return; }
+        if (!Array.isArray(state.reports)) state.reports = [];
+        const u = getCurrentUser();
+        state.reports.unshift({
+          id: 'r' + Date.now(),
+          itemType,
+          itemId,
+          itemTitle,
+          reason: reason.trim().slice(0, 300),
+          reporter: u ? (u.fio || u.email || u.phone) : 'Гость',
+          createdAt: new Date().toISOString()
+        });
+        saveState();
+        showToast('Жалоба отправлена модератору');
+      }
+
       function renderStats() {
         document.getElementById('statMemories').textContent = state.memories.length;
         document.getElementById('statIdeas').textContent = state.ideas.length;
@@ -2242,7 +2450,13 @@
 
       function renderMemories() {
         const grid = document.getElementById('memoryGrid');
-        const list = activeEra === 'all' ? state.memories : state.memories.filter(m => m.era === activeEra);
+        const qMem = (memorySearchQuery || '').trim().toLowerCase();
+        const list = (state.memories || []).filter(m => {
+          if (!isVisibleItem(m)) return false;
+          if (activeEra !== 'all' && m.era !== activeEra) return false;
+          if (qMem && !`${m.title || ''} ${m.desc || ''} ${m.author || ''} ${m.year || ''}`.toLowerCase().includes(qMem)) return false;
+          return true;
+        });
         renderMapMarkers(list);
         grid.innerHTML = list.map(m => {
           const tagCls = m.era === 'past' ? 'tag-burgundy' : 'tag-green';
@@ -2261,6 +2475,10 @@
                   <button type="button" class="btn btn-outline btn-sm" data-focus-id="${m.id}">На карте</button>
                 </div>
               </div>
+              <div class="card-mini-actions">
+                <button type="button" class="mini-link-btn" data-share-title="${escapeHtml(m.title)}" data-share-type="Карта памяти">Поделиться</button>
+                <button type="button" class="mini-link-btn report" data-report-type="memories" data-report-id="${m.id}" data-report-title="${escapeHtml(m.title)}">Пожаловаться</button>
+              </div>
             </article>
           `;
         }).join('');
@@ -2274,7 +2492,7 @@
         const catSelect = document.getElementById('craftCat');
         if (catSelect && activeCraftCat !== 'Все') catSelect.value = activeCraftCat;
         const grid = document.getElementById('craftsGrid');
-        const list = activeCraftCat === 'Все' ? state.crafts : state.crafts.filter(c => c.cat === activeCraftCat);
+        const list = (state.crafts || []).filter(c => isVisibleItem(c) && (activeCraftCat === 'Все' || c.cat === activeCraftCat));
         grid.innerHTML = list.map(c => {
           const imgHtml = c.img ? `<img src="${c.img}" alt="${escapeHtml(c.title)}" style="width:100%;height:150px;object-fit:cover;border-radius:10px;margin-bottom:6px;" />` : '';
           const metaParts = [c.author, c.period].filter(Boolean).map(escapeHtml).join(' · ');
@@ -2289,6 +2507,10 @@
                 <span>${metaParts || 'Городской каталог'}</span>
                 <button type="button" class="btn btn-outline btn-sm" data-delete-craft="${c.id}">Удалить</button>
               </div>
+              <div class="card-mini-actions">
+                <button type="button" class="mini-link-btn" data-share-title="${escapeHtml(c.title)}" data-share-type="Ремёсла и смыслы">Поделиться</button>
+                <button type="button" class="mini-link-btn report" data-report-type="crafts" data-report-id="${c.id}" data-report-title="${escapeHtml(c.title)}">Пожаловаться</button>
+              </div>
             </article>
           `;
         }).join('');
@@ -2297,7 +2519,7 @@
       function renderDialogues() {
         const grid = document.getElementById('dialogueGrid');
         if (!grid) return;
-        const list = Array.isArray(state.dialogues) ? state.dialogues : [];
+        const list = (Array.isArray(state.dialogues) ? state.dialogues : []).filter(isVisibleItem);
         grid.innerHTML = list.map(d => {
           const tagCls = d.tag === 'Наставничество' ? 'tag-burgundy' : 'tag-green';
           const imgHtml = d.img ? `<img src="${d.img}" alt="${escapeHtml(d.title)}" style="width:100%;height:150px;object-fit:cover;border-radius:10px;margin-bottom:6px;" />` : '';
@@ -2312,6 +2534,10 @@
                 <span>${escapeHtml(d.author || 'Участник диалога')}</span>
                 <button type="button" class="btn btn-outline btn-sm" data-delete-dialogue="${d.id}">Удалить</button>
               </div>
+              <div class="card-mini-actions">
+                <button type="button" class="mini-link-btn" data-share-title="${escapeHtml(d.title)}" data-share-type="Диалог поколений">Поделиться</button>
+                <button type="button" class="mini-link-btn report" data-report-type="dialogues" data-report-id="${d.id}" data-report-title="${escapeHtml(d.title)}">Пожаловаться</button>
+              </div>
             </article>
           `;
         }).join('');
@@ -2321,7 +2547,15 @@
         const user = getCurrentUser();
         const userVoteList = user ? (state.userVotes[normalizePhone(user.phone)] || []) : [];
         const grid = document.getElementById('ideasGrid');
-        const sorted = [...state.ideas].sort((a, b) => b.votes - a.votes);
+        const qIdea = (ideaSearchQuery || '').trim().toLowerCase();
+        const filteredIdeas = (state.ideas || []).filter(i => {
+          if (!isVisibleItem(i)) return false;
+          if (qIdea && !`${i.title || ''} ${i.place || ''} ${i.before || ''} ${i.after || ''}`.toLowerCase().includes(qIdea)) return false;
+          return true;
+        });
+        const sorted = ideaSortMode === 'new'
+          ? [...filteredIdeas].sort((a, b) => String(b.id).localeCompare(String(a.id)))
+          : [...filteredIdeas].sort((a, b) => (Number(b.votes) || 0) - (Number(a.votes) || 0));
         grid.innerHTML = sorted.map(i => {
           const voted = user && userVoteList.includes(i.id);
           return `
@@ -2333,6 +2567,10 @@
               <div class="vote-row">
                 <span class="vote-count">Голосов: ${i.votes}</span>
                 <button class="btn ${voted ? 'btn-outline' : 'btn-primary'}" data-vote="${i.id}">${voted ? 'Голос учтён ✓' : 'Поддержать'}</button>
+              </div>
+              <div class="card-mini-actions">
+                <button type="button" class="mini-link-btn" data-share-title="${escapeHtml(i.title)}" data-share-type="Конструктор будущего">Поделиться</button>
+                <button type="button" class="mini-link-btn report" data-report-type="ideas" data-report-id="${i.id}" data-report-title="${escapeHtml(i.title)}">Пожаловаться</button>
               </div>
             </article>
           `;
@@ -2849,6 +3087,31 @@
         });
         window.addEventListener('resize', () => requestAnimationFrame(updateDroplet));
 
+
+        document.getElementById('memorySearchInput')?.addEventListener('input', (e) => {
+          memorySearchQuery = e.target.value || '';
+          renderMemories();
+        });
+        document.getElementById('ideaSearchInput')?.addEventListener('input', (e) => {
+          ideaSearchQuery = e.target.value || '';
+          renderIdeas();
+        });
+        document.getElementById('ideaSortSelect')?.addEventListener('change', (e) => {
+          ideaSortMode = e.target.value || 'popular';
+          renderIdeas();
+        });
+        document.addEventListener('click', (e) => {
+          const sh = e.target.closest('[data-share-title]');
+          if (sh) {
+            shareItem(sh.getAttribute('data-share-title'), sh.getAttribute('data-share-type') || 'Запись');
+            return;
+          }
+          const rp = e.target.closest('[data-report-id]');
+          if (rp) {
+            reportItem(rp.getAttribute('data-report-type'), rp.getAttribute('data-report-id'), rp.getAttribute('data-report-title') || 'Запись');
+          }
+        });
+
         document.getElementById('memoryForm').addEventListener('submit', (e) => {
           e.preventDefault();
           if (!guardUserCanAct()) return;
@@ -2874,6 +3137,7 @@
             state.memories.unshift({
               id: 'm' + Date.now(),
               createdBy: _memOwner ? getUserKey(_memOwner) : '',
+              modStatus: getNewItemModStatus(),
               title, era, year, author, desc,
               lat: Number(lat.toFixed(5)),
               lng: Number(lng.toFixed(5)),
@@ -2885,7 +3149,7 @@
             e.target.reset();
             document.getElementById('pickedCoordsLabel').textContent = 'Координаты не выбраны';
             if (draftMarker && memoryMap) { memoryMap.removeLayer(draftMarker); draftMarker = null; }
-            showToast('История добавлена на карту');
+            showToast(getNewItemModStatus() === 'pending' ? 'История отправлена на проверку модератору' : 'История добавлена на карту');
           };
 
           if (file) {
@@ -2934,6 +3198,7 @@
             state.crafts.unshift({
               id: 'c' + Date.now(),
               createdBy: _craftOwner ? getUserKey(_craftOwner) : '',
+              modStatus: getNewItemModStatus(),
               cat, title, author, period, desc,
               img: imgData || ''
             });
@@ -2983,6 +3248,7 @@
             state.dialogues.unshift({
               id: 'd' + Date.now(),
               createdBy: _dlgOwner ? getUserKey(_dlgOwner) : '',
+              modStatus: getNewItemModStatus(),
               tag, group, title, author, desc,
               img: imgData || ''
             });
@@ -3025,6 +3291,7 @@
           state.ideas.unshift({
             id: 'i' + Date.now(),
             createdBy: _owner ? getUserKey(_owner) : '',
+            modStatus: getNewItemModStatus(),
             title: _iTitle,
             place: _iPlace,
             before: _iBefore,
@@ -3035,7 +3302,7 @@
           renderIdeas();
           renderStats();
           e.target.reset();
-          showToast('Проект опубликован');
+          showToast(getNewItemModStatus() === 'pending' ? 'Идея отправлена на проверку модератору' : 'Проект опубликован');
         });
 
         // Backup
@@ -3234,6 +3501,7 @@
         renderCrafts();
         renderDialogues();
         renderIdeas();
+        renderLeaderboard();
         requestAnimationFrame(updateDroplet);
       }
 
