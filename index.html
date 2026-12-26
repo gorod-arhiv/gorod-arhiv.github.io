@@ -1214,6 +1214,100 @@
       transition: box-shadow 0.4s ease, outline-color 0.4s ease;
     }
     #qrModal { z-index: 2600 !important; }
+
+    /* Before / After Photo Curtain Slider */
+    .ba-slider {
+      position: relative;
+      width: 100%;
+      height: 210px;
+      border-radius: 12px;
+      overflow: hidden;
+      margin: 6px 0 10px;
+      background: #1a231c;
+      user-select: none;
+      touch-action: pan-y;
+      border: 1px solid var(--border);
+    }
+    .ba-slider img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+    .ba-slider .ba-img-after {
+      clip-path: inset(0 0 0 50%);
+    }
+    .ba-slider .ba-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 2.5px;
+      background: #fff;
+      box-shadow: 0 0 8px rgba(0,0,0,0.45);
+      pointer-events: none;
+    }
+    .ba-slider .ba-handle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #fff;
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.78rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.35);
+      pointer-events: none;
+    }
+    .ba-slider input[type="range"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: ew-resize;
+      margin: 0;
+    }
+    .ba-pill {
+      position: absolute;
+      top: 8px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      background: rgba(0,0,0,0.62);
+      color: #fff;
+      pointer-events: none;
+    }
+    .ba-pill.left { left: 8px; }
+    .ba-pill.right { right: 8px; }
+    .card-audio { width: 100%; height: 34px; margin-top: 6px; border-radius: 999px; }
+    .comment-item {
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.45);
+      font-size: 0.86rem;
+      line-height: 1.42;
+    }
+    body.dark .comment-item { background: rgba(255,255,255,0.05); }
+    .comment-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      margin-bottom: 3px;
+    }
+    #commentsModal { z-index: 2550 !important; }
   </style>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -1438,6 +1532,10 @@
               <label class="label" for="memImage">Фотография (старинная или современная, необязательно)</label>
               <input class="input" id="memImage" type="file" accept="image/*" />
             </div>
+            <div class="form-group">
+              <label class="label" for="memAudio">Аудиоистория (mp3/m4a/wav, до 1 МБ, необязательно)</label>
+              <input class="input" id="memAudio" type="file" accept="audio/*" />
+            </div>
             <div class="form-group full">
               <label class="label" for="memDesc">Рассказ или описание *</label>
               <textarea class="textarea" id="memDesc" required placeholder="Опишите здание, событие или семейное воспоминание..."></textarea>
@@ -1535,7 +1633,15 @@
             </div>
             <div class="form-group">
               <label class="label" for="ideaAfter">Станет (2035–2045) *</label>
-              <textarea class="textarea" id="ideaAfter" required placeholder="Что появится после реализации идеи..."></textarea>
+              <div class="form-group">
+              <label class="label" for="ideaImgBefore">Фото «Было» (для шторки, необязательно)</label>
+              <input class="input" id="ideaImgBefore" type="file" accept="image/*" />
+            </div>
+            <div class="form-group">
+              <label class="label" for="ideaImgAfter">Фото «Станет» (для шторки, необязательно)</label>
+              <input class="input" id="ideaImgAfter" type="file" accept="image/*" />
+            </div>
+            <textarea class="textarea" id="ideaAfter" required placeholder="Что появится после реализации идеи..."></textarea>
             </div>
           </div>
           <button type="submit" class="btn btn-burgundy">Опубликовать проект</button>
@@ -1587,6 +1693,10 @@
             <div class="form-group" style="grid-column:1 / -1;">
               <label class="label" for="dlgImage">Фото или скан рукописи (необязательно)</label>
               <input class="input" id="dlgImage" type="file" accept="image/*" />
+            </div>
+            <div class="form-group">
+              <label class="label" for="dlgAudio">Аудиозапись голоса (до 1 МБ, необязательно)</label>
+              <input class="input" id="dlgAudio" type="file" accept="audio/*" />
             </div>
           </div>
           <button type="submit" class="btn btn-burgundy">Добавить рукопись</button>
@@ -1789,6 +1899,24 @@
     </div>
   </div>
 
+
+  <!-- Comments Modal -->
+  <div class="modal-backdrop hidden" id="commentsModal" role="dialog" aria-modal="true" aria-labelledby="commentsModalTitle" style="z-index: 2550;" onclick="if(event.target===this)this.classList.add('hidden')">
+    <div class="modal-card" style="max-width:560px; max-height:88vh; overflow-y:auto;">
+      <button class="modal-close" type="button" aria-label="Закрыть" onclick="document.getElementById('commentsModal').classList.add('hidden')">×</button>
+      <h3 id="commentsModalTitle" style="font-family:var(--font-serif); font-size:1.2rem; margin-bottom:4px;">Обсуждение</h3>
+      <div id="commentsModalSub" class="auth-hint" style="margin-bottom:12px;"></div>
+      <div id="commentsListWrap" style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px;"></div>
+      <form id="commentForm">
+        <div class="form-group">
+          <label class="label" for="commentTextInput">Ваш комментарий</label>
+          <textarea class="textarea" id="commentTextInput" rows="3" required placeholder="Поделитесь мнением, уточните дату или предложите улучшение..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Отправить комментарий</button>
+      </form>
+    </div>
+  </div>
+
   <script>
     (function () {
       const STORAGE_KEY = 'kozlov_michurinsk_archive_v4';
@@ -1933,7 +2061,8 @@
         users: [],
         currentUserPhone: null,
         userVotes: {},
-        reports: []
+        reports: [],
+        comments: []
       };
 
       let state = null;
@@ -2302,6 +2431,106 @@
         return sc.requireModeration === true || sc.requireModeration === '1' ? 'pending' : 'approved';
       }
 
+      const DEFAULT_BADGES = [{"id": "keeper", "name": "Хранитель памяти", "metric": "mems", "threshold": 3, "icon": "🏛"}, {"id": "archivist", "name": "Летописец Козлова", "metric": "mems", "threshold": 5, "icon": "📜"}, {"id": "innovator", "name": "Новатор", "metric": "ideas", "threshold": 1, "icon": "💡"}, {"id": "visionary", "name": "Архитектор 2045", "metric": "ideas", "threshold": 3, "icon": "🚀"}, {"id": "master", "name": "Мастер традиций", "metric": "craftsDlgs", "threshold": 1, "icon": "🎨"}, {"id": "voice", "name": "Голос города", "metric": "votes", "threshold": 5, "icon": "🗳"}, {"id": "elector", "name": "Эксперт голосования", "metric": "votes", "threshold": 10, "icon": "⭐"}, {"id": "speaker", "name": "Собеседник", "metric": "comments", "threshold": 3, "icon": "💬"}, {"id": "activist", "name": "Активист", "metric": "posts", "threshold": 3, "icon": "🌿"}, {"id": "ambassador", "name": "Амбассадор проекта", "metric": "manual", "threshold": 0, "icon": "🏆"}];
+
+      function getBadgeConfig() {
+        const sc = (state && state.siteContent) || {};
+        const custom = sc.badgeThresholds || {};
+        return DEFAULT_BADGES.map(b => ({
+          ...b,
+          threshold: (b.metric !== 'manual' && custom[b.id] !== undefined && Number(custom[b.id]) > 0)
+            ? Number(custom[b.id])
+            : b.threshold
+        }));
+      }
+
+      function compressImageFile(file, maxW = 900, q = 0.72) {
+        return new Promise((resolve) => {
+          if (!file) { resolve(''); return; }
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              const scale = img.width > maxW ? (maxW / img.width) : 1;
+              const canvas = document.createElement('canvas');
+              canvas.width = Math.round(img.width * scale);
+              canvas.height = Math.round(img.height * scale);
+              canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+              resolve(canvas.toDataURL('image/jpeg', q));
+            };
+            img.onerror = () => resolve(String(reader.result || ''));
+            img.src = String(reader.result || '');
+          };
+          reader.onerror = () => resolve('');
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function readAudioFile(file) {
+        return new Promise((resolve, reject) => {
+          if (!file) { resolve(''); return; }
+          if (file.size > 1024 * 1024) {
+            reject(new Error('Аудиофайл слишком большой (максимум 1 МБ).'));
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result || ''));
+          reader.onerror = () => resolve('');
+          reader.readAsDataURL(file);
+        });
+      }
+
+      async function notifyAdminTg(text) {
+        try {
+          const sc = (state && state.siteContent) || {};
+          const chatId = String(sc.adminTgChatId || '').trim();
+          if (!chatId) return;
+          await fetch(SB_URL + '/functions/v1/tg-auth', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY },
+            body: JSON.stringify({ action: 'notify', chat_id: chatId, text })
+          });
+        } catch (e) {}
+      }
+
+      function getCommentsCount(itemType, itemId) {
+        return (state.comments || []).filter(c => c.itemType === itemType && c.itemId === itemId).length;
+      }
+
+      let _activeCommentCtx = null;
+      function openCommentsModal(itemType, itemId, title) {
+        _activeCommentCtx = { itemType, itemId, title };
+        document.getElementById('commentsModalTitle').textContent = 'Обсуждение';
+        document.getElementById('commentsModalSub').textContent = '«' + (title || 'Запись') + '»';
+        renderCommentsList();
+        document.getElementById('commentsModal').classList.remove('hidden');
+      }
+
+      function renderCommentsList() {
+        const wrap = document.getElementById('commentsListWrap');
+        if (!wrap || !_activeCommentCtx) return;
+        const list = (state.comments || []).filter(c => c.itemType === _activeCommentCtx.itemType && c.itemId === _activeCommentCtx.itemId);
+        if (!list.length) {
+          wrap.innerHTML = '<div style="font-size:0.85rem; color:var(--ink-muted); padding:6px 0;">Пока нет комментариев — станьте первым!</div>';
+          return;
+        }
+        const curU = getCurrentUser();
+        const curKey = curU ? getUserKey(curU) : '';
+        wrap.innerHTML = list.map(c => {
+          const canDel = curKey && c.createdBy && curKey === c.createdBy;
+          const dt = c.createdAt ? new Date(c.createdAt).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+          return `
+            <div class="comment-item">
+              <div class="comment-meta">
+                <strong>${escapeHtml(c.author || 'Житель')}</strong>
+                <span>${dt}${canDel ? ` · <button type="button" class="inline-link-btn" data-del-comment="${escapeHtml(c.id)}">Удалить</button>` : ''}</span>
+              </div>
+              <div>${escapeHtml(c.text)}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
       function computeUserStatsPublic(u) {
         const key = getUserKey(u);
         const normP = normalizePhone(u.phone);
@@ -2322,14 +2551,20 @@
         const ideas = (state.ideas || []).filter(match).length;
         const crafts = (state.crafts || []).filter(match).length;
         const dlgs = (state.dialogues || []).filter(match).length;
+        const comments = (state.comments || []).filter(c => {
+          const cb = (c.createdBy || '').trim().toLowerCase();
+          return (cb && (cb === key || (normP && cb === normP))) || (fioLow && (c.author || '').toLowerCase() === fioLow);
+        }).length;
         const posts = mems + ideas + crafts + dlgs;
+        const metrics = { mems, ideas, craftsDlgs: crafts + dlgs, votes, comments, posts };
+        const manual = Array.isArray(u.manualBadges) ? u.manualBadges : [];
         const badges = [];
-        if (mems >= 3) badges.push('Хранитель памяти');
-        if (ideas >= 1) badges.push('Новатор');
-        if (crafts + dlgs >= 1) badges.push('Мастер традиций');
-        if (votes >= 5) badges.push('Голос города');
-        if (posts >= 3 || votes >= 10) badges.push('Активист');
-        return { votes, mems, ideas, crafts, dlgs, posts, score: posts * 3 + votes, badges };
+        getBadgeConfig().forEach(b => {
+          const earnedAuto = b.metric !== 'manual' && (metrics[b.metric] || 0) >= b.threshold;
+          const earnedManual = manual.includes(b.id);
+          if (earnedAuto || earnedManual) badges.push(`${b.icon} ${b.name}`);
+        });
+        return { votes, mems, ideas, crafts, dlgs, comments, posts, score: posts * 3 + votes + comments, badges };
       }
 
       function renderLeaderboard() {
@@ -2425,6 +2660,7 @@
         });
         saveState(true);
         pushStateToCloud();
+        notifyAdminTg(`Новая жалоба на «${itemTitle}»: ${reason.trim().slice(0, 120)}`);
         showToast('Жалоба отправлена модератору');
       }
 
@@ -2523,7 +2759,7 @@
           const imgHtml = m.img ? `<img src="${m.img}" alt="${escapeHtml(m.title)}" style="width:100%;height:150px;object-fit:cover;border-radius:10px;margin-bottom:4px;" />` : '';
           return `
             <article class="card" data-post-id="${escapeHtml(m.id)}">
-              ${imgHtml}
+              ${imgHtml}${m.audio ? `<audio class="card-audio" controls src="${m.audio}"></audio>` : ''}
               <div class="tag-row"><span class="${tagCls}">${ERA_LABELS[m.era] || m.era}</span><span class="tag-muted">${escapeHtml(m.year)}</span></div>
               <h3>${escapeHtml(m.title)}</h3>
               <p>${escapeHtml(m.desc)}</p>
@@ -2536,6 +2772,7 @@
                 </div>
               </div>
               <div class="card-mini-actions">
+                <button type="button" class="mini-link-btn" data-comments-type="memories" data-comments-id="${escapeHtml(m.id)}" data-comments-title="${escapeHtml(m.title)}">Обсудить (${getCommentsCount('memories', m.id)})</button>
                 <button type="button" class="mini-link-btn" data-share-tab="memory" data-share-id="${escapeHtml(m.id)}" data-share-title="${escapeHtml(m.title)}" data-share-type="Карта памяти">Поделиться</button>
                 <button type="button" class="mini-link-btn report" data-report-type="memories" data-report-id="${m.id}" data-report-title="${escapeHtml(m.title)}">Пожаловаться</button>
               </div>
@@ -2568,6 +2805,7 @@
                 <button type="button" class="btn btn-outline btn-sm" data-delete-craft="${c.id}">Удалить</button>
               </div>
               <div class="card-mini-actions">
+                <button type="button" class="mini-link-btn" data-comments-type="crafts" data-comments-id="${escapeHtml(c.id)}" data-comments-title="${escapeHtml(c.title)}">Обсудить (${getCommentsCount('crafts', c.id)})</button>
                 <button type="button" class="mini-link-btn" data-share-tab="crafts" data-share-id="${escapeHtml(c.id)}" data-share-title="${escapeHtml(c.title)}" data-share-type="Ремёсла и смыслы">Поделиться</button>
                 <button type="button" class="mini-link-btn report" data-report-type="crafts" data-report-id="${c.id}" data-report-title="${escapeHtml(c.title)}">Пожаловаться</button>
               </div>
@@ -2586,7 +2824,7 @@
           const groupTag = d.group ? `<span class="tag-muted">${escapeHtml(d.group)}</span>` : '';
           return `
             <article class="card" data-post-id="${escapeHtml(d.id)}">
-              ${imgHtml}
+              ${imgHtml}${d.audio ? `<audio class="card-audio" controls src="${d.audio}"></audio>` : ''}
               <div class="tag-row"><span class="${tagCls}">${escapeHtml(d.tag || 'Рукопись')}</span>${groupTag}</div>
               <h3>${escapeHtml(d.title)}</h3>
               <p>${escapeHtml(d.desc)}</p>
@@ -2595,6 +2833,7 @@
                 <button type="button" class="btn btn-outline btn-sm" data-delete-dialogue="${d.id}">Удалить</button>
               </div>
               <div class="card-mini-actions">
+                <button type="button" class="mini-link-btn" data-comments-type="dialogues" data-comments-id="${escapeHtml(d.id)}" data-comments-title="${escapeHtml(d.title)}">Обсудить (${getCommentsCount('dialogues', d.id)})</button>
                 <button type="button" class="mini-link-btn" data-share-tab="dialogue" data-share-id="${escapeHtml(d.id)}" data-share-title="${escapeHtml(d.title)}" data-share-type="Диалог поколений">Поделиться</button>
                 <button type="button" class="mini-link-btn report" data-report-type="dialogues" data-report-id="${d.id}" data-report-title="${escapeHtml(d.title)}">Пожаловаться</button>
               </div>
@@ -2622,6 +2861,16 @@
             <article class="card" data-post-id="${escapeHtml(i.id)}">
               <div class="tag-row"><span class="tag-burgundy">Проект 2035–2045</span><span class="tag-muted">${escapeHtml(i.place)}</span></div>
               <h3>${escapeHtml(i.title)}</h3>
+              ${(i.imgBefore && i.imgAfter) ? `
+                <div class="ba-slider">
+                  <img src="${i.imgBefore}" alt="Было" />
+                  <img src="${i.imgAfter}" class="ba-img-after" alt="Станет" />
+                  <div class="ba-divider"></div>
+                  <div class="ba-handle">⇄</div>
+                  <span class="ba-pill left">Было</span>
+                  <span class="ba-pill right">Станет</span>
+                  <input type="range" min="0" max="100" value="50" data-ba-range aria-label="Сравнение было и станет" />
+                </div>` : (i.imgAfter || i.imgBefore ? `<img src="${i.imgAfter || i.imgBefore}" alt="" style="width:100%;height:170px;object-fit:cover;border-radius:10px;margin:6px 0;" />` : '')}
               <div class="ba-box"><div class="ba-label ba-before">Было (2026)</div>${escapeHtml(i.before)}</div>
               <div class="ba-box"><div class="ba-label ba-after">Станет (2035–2045)</div>${escapeHtml(i.after)}</div>
               <div class="vote-row">
@@ -2629,6 +2878,7 @@
                 <button class="btn ${voted ? 'btn-outline' : 'btn-primary'}" data-vote="${i.id}">${voted ? 'Голос учтён ✓' : 'Поддержать'}</button>
               </div>
               <div class="card-mini-actions">
+                <button type="button" class="mini-link-btn" data-comments-type="ideas" data-comments-id="${escapeHtml(i.id)}" data-comments-title="${escapeHtml(i.title)}">Обсудить (${getCommentsCount('ideas', i.id)})</button>
                 <button type="button" class="mini-link-btn" data-share-tab="future" data-share-id="${escapeHtml(i.id)}" data-share-title="${escapeHtml(i.title)}" data-share-type="Конструктор будущего">Поделиться</button>
                 <button type="button" class="mini-link-btn report" data-report-type="ideas" data-report-id="${i.id}" data-report-title="${escapeHtml(i.title)}">Пожаловаться</button>
               </div>
@@ -3179,6 +3429,65 @@
         window.addEventListener('resize', () => requestAnimationFrame(updateDroplet));
 
 
+
+        document.addEventListener('input', (e) => {
+          if (e.target.matches('[data-ba-range]')) {
+            const val = Number(e.target.value);
+            const slider = e.target.closest('.ba-slider');
+            if (!slider) return;
+            const afterImg = slider.querySelector('.ba-img-after');
+            const div = slider.querySelector('.ba-divider');
+            const handle = slider.querySelector('.ba-handle');
+            if (afterImg) afterImg.style.clipPath = `inset(0 0 0 ${val}%)`;
+            if (div) div.style.left = val + '%';
+            if (handle) handle.style.left = val + '%';
+          }
+        });
+        document.addEventListener('click', (e) => {
+          const cb = e.target.closest('[data-comments-id]');
+          if (cb) {
+            openCommentsModal(cb.getAttribute('data-comments-type'), cb.getAttribute('data-comments-id'), cb.getAttribute('data-comments-title'));
+            return;
+          }
+          const dc = e.target.closest('[data-del-comment]');
+          if (dc) {
+            const cid = dc.getAttribute('data-del-comment');
+            state.comments = (state.comments || []).filter(x => x.id !== cid);
+            saveState(true);
+            pushStateToCloud();
+            renderCommentsList();
+            renderAll();
+            showToast('Комментарий удалён');
+          }
+        });
+        document.getElementById('commentForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (!guardUserCanAct() || !_activeCommentCtx) return;
+          const text = document.getElementById('commentTextInput').value.trim();
+          if (!text) return;
+          if (findProfanity(text)) {
+            showToast('Комментарий содержит запрещённые слова.');
+            return;
+          }
+          const u = getCurrentUser();
+          if (!Array.isArray(state.comments)) state.comments = [];
+          state.comments.push({
+            id: 'cm' + Date.now(),
+            itemType: _activeCommentCtx.itemType,
+            itemId: _activeCommentCtx.itemId,
+            author: u ? (u.fio || 'Житель города') : 'Житель города',
+            createdBy: u ? getUserKey(u) : '',
+            text: text.slice(0, 800),
+            createdAt: new Date().toISOString()
+          });
+          document.getElementById('commentTextInput').value = '';
+          saveState(true);
+          pushStateToCloud();
+          renderCommentsList();
+          renderAll();
+          showToast('Комментарий добавлен');
+        });
+
         document.getElementById('memorySearchInput')?.addEventListener('input', (e) => {
           memorySearchQuery = e.target.value || '';
           renderMemories();
@@ -3243,13 +3552,33 @@
             showToast(getNewItemModStatus() === 'pending' ? 'История отправлена на проверку модератору' : 'История добавлена на карту');
           };
 
-          if (file) {
-            const reader = new FileReader();
-            reader.onload = () => finish(reader.result);
-            reader.readAsDataURL(file);
-          } else {
-            finish('');
-          }
+          const audioFile = document.getElementById('memAudio')?.files[0] || null;
+          Promise.all([
+            file ? compressImageFile(file, 960, 0.74) : Promise.resolve(''),
+            audioFile ? readAudioFile(audioFile) : Promise.resolve('')
+          ]).then(([imgData, audioData]) => {
+            const _memOwner = getCurrentUser();
+            state.memories.unshift({
+              id: 'm' + Date.now(),
+              createdBy: _memOwner ? getUserKey(_memOwner) : '',
+              modStatus: getNewItemModStatus(),
+              title, era, year, author, desc,
+              lat: Number(lat.toFixed(5)),
+              lng: Number(lng.toFixed(5)),
+              img: imgData || '',
+              audio: audioData || ''
+            });
+            saveState(true);
+            pushStateToCloud();
+            notifyAdminTg(`Новая метка памяти: «${title}» (${author})`);
+            renderMemories();
+            renderStats();
+            renderLeaderboard();
+            e.target.reset();
+            document.getElementById('pickedCoordsLabel').textContent = 'Координаты не выбраны';
+            if (draftMarker && memoryMap) { memoryMap.removeLayer(draftMarker); draftMarker = null; }
+            showToast(getNewItemModStatus() === 'pending' ? 'История отправлена на проверку модератору' : 'История добавлена на карту');
+          }).catch(err => showToast(err.message || 'Ошибка загрузки файла'));
         });
 
         // Craft chips
@@ -3387,13 +3716,28 @@
             place: _iPlace,
             before: _iBefore,
             after: _iAfter,
+            imgBefore: '',
+            imgAfter: '',
             votes: 1
           });
-          saveState();
-          renderIdeas();
-          renderStats();
-          e.target.reset();
-          showToast(getNewItemModStatus() === 'pending' ? 'Идея отправлена на проверку модератору' : 'Проект опубликован');
+          const _fBefore = document.getElementById('ideaImgBefore')?.files[0] || null;
+          const _fAfter = document.getElementById('ideaImgAfter')?.files[0] || null;
+          const _newIdea = state.ideas[0];
+          Promise.all([
+            _fBefore ? compressImageFile(_fBefore, 900, 0.72) : Promise.resolve(''),
+            _fAfter ? compressImageFile(_fAfter, 900, 0.72) : Promise.resolve('')
+          ]).then(([bData, aData]) => {
+            if (bData) _newIdea.imgBefore = bData;
+            if (aData) _newIdea.imgAfter = aData;
+            saveState(true);
+            pushStateToCloud();
+            notifyAdminTg(`Новая идея будущего: «${_iTitle}» (${_iPlace})`);
+            renderIdeas();
+            renderStats();
+            renderLeaderboard();
+            e.target.reset();
+            showToast(getNewItemModStatus() === 'pending' ? 'Идея отправлена на проверку модератору' : 'Проект опубликован');
+          });
         });
 
         // Backup
