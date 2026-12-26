@@ -612,6 +612,7 @@
         <button class="nav-btn" data-section="ideas"><span>Идеи 2035</span><span class="nav-count" id="cntIdeas">0</span></button>
         <button class="nav-btn" data-section="dialogues"><span>Диалог</span><span class="nav-count" id="cntDialogues">0</span></button>
         <button class="nav-btn" data-section="users"><span>Люди</span><span class="nav-count" id="cntUsers">0</span></button>
+        <button class="nav-btn" data-section="moderation"><span>Модерация</span><span class="nav-count" id="cntMod">0</span></button>
         <button class="nav-btn" data-section="database"><span>База данных</span></button>
         <button class="nav-btn" data-section="settings"><span>Настройки</span></button>
       </nav>
@@ -834,6 +835,27 @@
       </section>
 
       <!-- Users -->
+      <!-- Moderation & Reports -->
+      <section id="sec-moderation" class="hidden">
+        <div class="card" style="margin-bottom:16px;">
+          <h3>Премодерация новых публикаций</h3>
+          <label class="switch-row" style="cursor:pointer;">
+            <input type="checkbox" id="requireModerationToggle" />
+            <span>Отправлять все новые истории, ремёсла, идеи и диалоги сначала на проверку (появляются на сайте только после кнопки «Одобрить»)</span>
+          </label>
+        </div>
+
+        <div class="card" style="margin-bottom:16px;">
+          <h3>На проверке (<span id="pendingCountTitle">0</span>)</h3>
+          <div id="pendingListWrap" style="margin-top:10px; display:flex; flex-direction:column; gap:10px;"></div>
+        </div>
+
+        <div class="card">
+          <h3>Жалобы пользователей (<span id="reportsCountTitle">0</span>)</h3>
+          <div id="reportsListWrap" style="margin-top:10px; display:flex; flex-direction:column; gap:10px;"></div>
+        </div>
+      </section>
+
       <section id="sec-users" class="hidden">
         <div class="toolbar">
           <div class="toolbar-left">
@@ -1041,6 +1063,7 @@
         users: [],
         currentUserPhone: null,
         userVotes: {},
+        reports: [],
         siteContent: Object.assign({}, DEFAULT_SITE_CONTENT)
       };
 
@@ -1300,6 +1323,7 @@
         ideas: 'Конструктор будущего',
         dialogues: 'Диалог поколений',
         users: 'Пользователи',
+        moderation: 'Модерация и жалобы',
         database: 'База данных и облако',
         settings: 'Настройки панели'
       };
@@ -1309,7 +1333,85 @@
         document.querySelectorAll('main > section').forEach(s => s.classList.toggle('hidden', s.id !== 'sec-' + name));
         document.getElementById('pageTitle').textContent = TITLES[name] || 'Панель управления';
         if (name === 'content') fillSiteContentForm();
+        if ((name === 'moderation' || name === 'users') && isCloudConfigured()) pullFromCloud(true);
         window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+
+      const TYPE_LABELS_RU = {
+        memories: 'Карта памяти',
+        crafts: 'Ремёсла и смыслы',
+        ideas: 'Конструктор будущего',
+        dialogues: 'Диалог поколений'
+      };
+
+      function getPendingItems() {
+        const out = [];
+        ['memories', 'crafts', 'ideas', 'dialogues'].forEach(type => {
+          (state[type] || []).forEach(it => {
+            if (it && it.modStatus === 'pending') out.push({ type, item: it });
+          });
+        });
+        return out;
+      }
+
+      function renderModeration() {
+        const sc = state.siteContent || {};
+        const toggle = document.getElementById('requireModerationToggle');
+        if (toggle) toggle.checked = Boolean(sc.requireModeration === true || sc.requireModeration === '1');
+
+        const pending = getPendingItems();
+        const reports = Array.isArray(state.reports) ? state.reports : [];
+        const cntMod = document.getElementById('cntMod');
+        if (cntMod) cntMod.textContent = pending.length + reports.length;
+        const pTitle = document.getElementById('pendingCountTitle');
+        if (pTitle) pTitle.textContent = pending.length;
+        const rTitle = document.getElementById('reportsCountTitle');
+        if (rTitle) rTitle.textContent = reports.length;
+
+        const pWrap = document.getElementById('pendingListWrap');
+        if (pWrap) {
+          if (!pending.length) {
+            pWrap.innerHTML = '<div style="font-size:0.86rem; color:var(--ink-muted);">Новых записей на проверке нет.</div>';
+          } else {
+            pWrap.innerHTML = pending.map(({ type, item }) => `
+              <div style="border:1px solid var(--border); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:6px;">
+                <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; align-items:center;">
+                  <strong>${escapeHtml(item.title || 'Без названия')}</strong>
+                  <span class="status-badge status-frozen">${TYPE_LABELS_RU[type] || type}</span>
+                </div>
+                <div style="font-size:0.84rem; color:var(--ink-muted);">${escapeHtml(item.desc || item.after || item.before || '')}</div>
+                <div style="font-size:0.78rem; color:var(--ink-muted);">Автор: ${escapeHtml(item.author || item.createdBy || '—')}</div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
+                  <button class="btn btn-primary btn-sm" data-mod-approve="${type}:${item.id}">Одобрить</button>
+                  <button class="btn btn-danger btn-sm" data-mod-reject="${type}:${item.id}">Отклонить и удалить</button>
+                </div>
+              </div>
+            `).join('');
+          }
+        }
+
+        const rWrap = document.getElementById('reportsListWrap');
+        if (rWrap) {
+          if (!reports.length) {
+            rWrap.innerHTML = '<div style="font-size:0.86rem; color:var(--ink-muted);">Активных жалоб нет.</div>';
+          } else {
+            rWrap.innerHTML = reports.map((r, idx) => `
+              <div style="border:1px solid rgba(220,38,38,0.3); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:6px;">
+                <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; align-items:center;">
+                  <strong>${escapeHtml(r.itemTitle || 'Запись')}</strong>
+                  <span class="status-badge status-banned">${TYPE_LABELS_RU[r.itemType] || r.itemType || 'Запись'}</span>
+                </div>
+                <div style="font-size:0.85rem;"><strong>Причина:</strong> ${escapeHtml(r.reason || '—')}</div>
+                <div style="font-size:0.76rem; color:var(--ink-muted);">Отправил: ${escapeHtml(r.reporter || '—')} · ${r.createdAt ? new Date(r.createdAt).toLocaleString('ru-RU') : ''}</div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
+                  <button class="btn btn-outline btn-sm" data-report-dismiss="${idx}">Закрыть жалобу</button>
+                  <button class="btn btn-danger btn-sm" data-report-delitem="${idx}">Удалить запись</button>
+                </div>
+              </div>
+            `).join('');
+          }
+        }
       }
 
       function renderAll() {
@@ -1338,6 +1440,7 @@
         renderIdeas();
         renderDialogues();
         renderUsers();
+        renderModeration();
       }
 
       function renderMemories() {
@@ -1910,6 +2013,57 @@
       ['searchCrafts', 'filterCraftCat'].forEach(id => document.getElementById(id).addEventListener('input', renderCrafts));
       document.getElementById('searchIdeas').addEventListener('input', renderIdeas);
       ['searchDialogues', 'filterDialogueTag'].forEach(id => document.getElementById(id).addEventListener('input', renderDialogues));
+
+      document.getElementById('requireModerationToggle').addEventListener('change', (e) => {
+        if (!state.siteContent) state.siteContent = {};
+        state.siteContent.requireModeration = e.target.checked;
+        saveState();
+        showToast(e.target.checked ? 'Премодерация включена' : 'Премодерация выключена (публикации видны сразу)');
+      });
+      document.addEventListener('click', (e) => {
+        const appBtn = e.target.closest('[data-mod-approve]');
+        if (appBtn) {
+          const [type, id] = appBtn.dataset.modApprove.split(':');
+          const item = (state[type] || []).find(x => x.id === id);
+          if (item) {
+            item.modStatus = 'approved';
+            saveState();
+            showToast('Запись одобрена и опубликована на сайте');
+          }
+          return;
+        }
+        const rejBtn = e.target.closest('[data-mod-reject]');
+        if (rejBtn) {
+          const [type, id] = rejBtn.dataset.modReject.split(':');
+          if (!confirm('Отклонить и удалить эту запись?')) return;
+          state[type] = (state[type] || []).filter(x => x.id !== id);
+          saveState();
+          showToast('Запись удалена');
+          return;
+        }
+        const disBtn = e.target.closest('[data-report-dismiss]');
+        if (disBtn) {
+          const idx = Number(disBtn.dataset.reportDismiss);
+          if (Array.isArray(state.reports)) state.reports.splice(idx, 1);
+          saveState();
+          showToast('Жалоба закрыта');
+          return;
+        }
+        const delItBtn = e.target.closest('[data-report-delitem]');
+        if (delItBtn) {
+          const idx = Number(delItBtn.dataset.reportDelitem);
+          const rep = (state.reports || [])[idx];
+          if (!rep) return;
+          if (!confirm(`Удалить запись «${rep.itemTitle}» с сайта и закрыть жалобу?`)) return;
+          if (Array.isArray(state[rep.itemType])) {
+            state[rep.itemType] = state[rep.itemType].filter(x => x.id !== rep.itemId);
+          }
+          state.reports.splice(idx, 1);
+          saveState();
+          showToast('Запись удалена, жалоба закрыта');
+        }
+      });
+
       document.getElementById('searchUsers').addEventListener('input', renderUsers);
       document.getElementById('userStatsCloseBtn').addEventListener('click', () => document.getElementById('userStatsModal').classList.add('hidden'));
       document.getElementById('userStatsModal').addEventListener('click', (e) => {
@@ -1971,6 +2125,19 @@
       document.getElementById('mobileLogoutBtn').addEventListener('click', logout);
 
       initAuth();
+      setInterval(() => {
+        const modal = document.getElementById('editModal');
+        const statsModal = document.getElementById('userStatsModal');
+        const modalOpen = (modal && !modal.classList.contains('hidden')) || (statsModal && !statsModal.classList.contains('hidden'));
+        const ae = document.activeElement;
+        const typing = ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT');
+        if (!document.hidden && !modalOpen && !typing && isCloudConfigured()) {
+          pullFromCloud(true);
+        }
+      }, 20000);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && isCloudConfigured()) pullFromCloud(true);
+      });
     })();
   </script>
 
