@@ -1869,6 +1869,7 @@
       async function loadStateFromCloud() {
         try {
           const res = await fetch(`${SB_URL}/rest/v1/${encodeURIComponent(SB_TABLE)}?id=eq.${encodeURIComponent(SB_ROW_ID)}&select=data`, {
+            cache: 'no-store',
             headers: {
               'apikey': SB_KEY,
               'Authorization': 'Bearer ' + SB_KEY
@@ -1884,12 +1885,52 @@
               (Array.isArray(remote.crafts) && remote.crafts.length) ||
               (Array.isArray(remote.ideas) && remote.ideas.length) ||
               (Array.isArray(remote.dialogues) && remote.dialogues.length) ||
+              (Array.isArray(remote.users)) ||
               (remote.siteContent && Object.keys(remote.siteContent).length);
             if (!hasContent) return;
+            const remoteUsers = Array.isArray(remote.users) ? remote.users : [];
+            const prevModKey = (() => {
+              const u = getCurrentUser();
+              return u ? `${u.status || 'active'}|${u.frozenUntil || 0}|${u.banReason || ''}` : '';
+            })();
             state = Object.assign(JSON.parse(JSON.stringify(DEFAULT_DATA)), remote);
             state.currentUserPhone = localPhone || null;
+
+            // If user was logged in, verify they still exist in cloud and aren't banned
+            if (localPhone) {
+              const stillThere = remoteUsers.find(u => normalizePhone(u.phone) === normalizePhone(localPhone));
+              if (!stillThere) {
+                state.currentUserPhone = null;
+                localStorage.removeItem('km_sb_access_token');
+                saveState(true);
+                renderAll();
+                showToast('Ваш аккаунт был удалён администратором');
+                return;
+              }
+              const mod = getUserModStatus(stillThere);
+              if (mod.type === 'banned') {
+                state.currentUserPhone = null;
+                localStorage.removeItem('km_sb_access_token');
+                saveState(true);
+                renderAll();
+                showToast('Ваш аккаунт заблокирован: ' + mod.reason);
+                return;
+              }
+            }
+
             saveState(true);
-            renderAll();
+            const nextModKey = (() => {
+              const u = getCurrentUser();
+              return u ? `${u.status || 'active'}|${u.frozenUntil || 0}|${u.banReason || ''}` : '';
+            })();
+            // Avoid interrupting user typing unless data/mod changed significantly
+            const ae = document.activeElement;
+            const typing = ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT');
+            if (!typing || nextModKey !== prevModKey) {
+              renderAll();
+            } else {
+              checkCurrentUserModerationBanner();
+            }
           }
         } catch (e) {}
       }
@@ -2953,12 +2994,18 @@
 
       function guardUserCanAct() {
         const u = getCurrentUser();
-        if (!u) return true;
+        if (!u) {
+          showToast('Войдите в аккаунт или зарегистрируйтесь, чтобы публиковать и голосовать');
+          if (typeof openAuthModal === 'function') openAuthModal('login');
+          return false;
+        }
         const mod = getUserModStatus(u);
         if (mod.type === 'banned') {
           state.currentUserPhone = null;
-          saveState();
+          localStorage.removeItem('km_sb_access_token');
+          saveState(true);
           renderAccountUI();
+          checkCurrentUserModerationBanner();
           showToast('Аккаунт заблокирован: ' + mod.reason);
           openLegalModal('rules');
           return false;
@@ -2978,7 +3025,9 @@
         const mod = getUserModStatus(u);
         if (mod.type === 'banned') {
           state.currentUserPhone = null;
-          saveState();
+          localStorage.removeItem('km_sb_access_token');
+          saveState(true);
+          renderAccountUI();
           showToast('Ваш аккаунт заблокирован: ' + mod.reason);
           return;
         }
@@ -3024,6 +3073,10 @@
       bindEvents();
       renderAll();
       loadStateFromCloud();
+      setInterval(loadStateFromCloud, 15000);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) loadStateFromCloud();
+      });
     })();
   </script>
   <script>
