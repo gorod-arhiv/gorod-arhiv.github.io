@@ -1,2698 +1,372 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#2c5e3b" />
-  <link rel="manifest" href="manifest.json" />
-  <title>Города-архивы: Козлов — Мичуринск (2026–2045)</title>
-  <link rel="icon" type="image/png" href="./icon-192.png" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#1d5b3e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Города-архивы" />
+  <title>Города-архивы: Козлов — Мичуринск</title>
+
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="./icon.png" />
+  <link rel="apple-touch-icon" href="./icon.png" />
+
   <style>
     :root {
-      --bg: #f5f2eb;
-      --surface: rgba(255, 255, 255, 0.60);
-      --surface-solid: #ffffff;
-      --surface-alt: rgba(236, 230, 217, 0.60);
-      --ink: #1e2420;
-      --ink-muted: #566059;
-      --accent: #2c5e3b;
-      --accent-hover: #21482c;
-      --accent-soft: #e3efe6;
-      --burgundy: #7a2e2b;
-      --burgundy-soft: #f5e5e3;
-      --gold: #b08030;
-      --border: rgba(44, 94, 59, 0.60);
-      --rim-color: rgba(44, 94, 59, 0.60);
-      --rim-glow: rgba(44, 94, 59, 0.22);
-      --radius: 16px;
-      --shadow: 0 8px 28px rgba(30, 36, 32, 0.08);
-      --shadow-lg: 0 16px 42px rgba(30, 36, 32, 0.16);
-      --font-serif: Georgia, "Times New Roman", "Palatino Linotype", serif;
-      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --bg: #f7f5f0;
+      --surface: rgba(255, 255, 255, 0.9);
+      --ink: #17261e;
+      --ink-muted: #52635a;
+      --accent: #1d5b3e;
+      --rim-color: rgba(29, 91, 62, 0.16);
+      --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.16);
     }
 
-    /* Per-page liquid glass rim colors (60% opacity) */
-    body[data-tab="overview"] {
-      --rim-color: rgba(44, 94, 59, 0.60);
-      --rim-glow: rgba(44, 94, 59, 0.24);
-    }
-    body[data-tab="memory"] {
-      --rim-color: rgba(122, 46, 43, 0.60);
-      --rim-glow: rgba(122, 46, 43, 0.24);
-    }
-    body[data-tab="crafts"] {
-      --rim-color: rgba(176, 128, 48, 0.60);
-      --rim-glow: rgba(176, 128, 48, 0.24);
-    }
-    body[data-tab="future"] {
-      --rim-color: rgba(38, 108, 152, 0.60);
-      --rim-glow: rgba(38, 108, 152, 0.24);
-    }
-    body[data-tab="dialogue"] {
-      --rim-color: rgba(104, 62, 148, 0.60);
-      --rim-glow: rgba(104, 62, 148, 0.24);
-    }
-
-    /* === Dark theme variables & overrides === */
-    body.dark {
-      --bg: #0f1411;
-      --surface: rgba(24, 31, 27, 0.72);
-      --surface-solid: #18201b;
-      --surface-alt: rgba(34, 43, 38, 0.72);
-      --ink: #eef2ee;
-      --ink-muted: #a6b0a8;
-      --accent: #4c9a63;
-      --accent-hover: #3e8554;
-      --accent-soft: #1b2f22;
-      --burgundy: #c96964;
-      --burgundy-soft: #361d1c;
-      --gold: #d4a652;
-      --border: rgba(110, 170, 130, 0.42);
-      --shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
-      --shadow-lg: 0 16px 42px rgba(0, 0, 0, 0.55);
-    }
-    body.dark[data-tab="overview"] {
-      --rim-color: rgba(76, 154, 99, 0.62);
-      --rim-glow: rgba(76, 154, 99, 0.20);
-    }
-    body.dark[data-tab="memory"] {
-      --rim-color: rgba(201, 105, 100, 0.62);
-      --rim-glow: rgba(201, 105, 100, 0.20);
-    }
-    body.dark[data-tab="crafts"] {
-      --rim-color: rgba(212, 166, 82, 0.62);
-      --rim-glow: rgba(212, 166, 82, 0.20);
-    }
-    body.dark[data-tab="future"] {
-      --rim-color: rgba(76, 156, 204, 0.62);
-      --rim-glow: rgba(76, 156, 204, 0.20);
-    }
-    body.dark[data-tab="dialogue"] {
-      --rim-color: rgba(154, 112, 202, 0.62);
-      --rim-glow: rgba(154, 112, 202, 0.20);
-    }
-    body.dark .btn-outline:hover {
-      background: rgba(45, 58, 50, 0.85);
-      color: var(--ink);
-    }
-    body.dark .account-trigger:hover {
-      background: rgba(255, 255, 255, 0.22);
-    }
-    body.dark .time-switch {
-      background: rgba(255, 255, 255, 0.08);
-    }
-    body.dark .time-btn.active {
-      background: rgba(255, 255, 255, 0.18);
-      color: var(--ink);
-    }
-    body.dark .chip {
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--ink);
-    }
-    body.dark .chip.active {
-      background: var(--accent);
-      color: #fff;
-    }
-    body.dark .map-legend {
-      background: rgba(20, 26, 22, 0.72);
-      color: var(--ink);
-    }
-    body.dark .leaflet-popup-content-wrapper,
-    body.dark .leaflet-popup-tip {
-      background: #1c241f;
-      color: #eef2ee;
-    }
-    body.dark .modal-close {
-      color: var(--ink-muted);
-    }
-    body.dark .input,
-    body.dark .select,
-    body.dark .textarea {
-      color: var(--ink);
-      border-color: var(--border);
-    }
-    body.dark .input::placeholder,
-    body.dark .textarea::placeholder {
-      color: #7e8a81;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; }
 
     body {
-      background:
-        radial-gradient(circle at 12% 10%, var(--rim-glow) 0%, transparent 42%),
-        radial-gradient(circle at 88% 18%, rgba(176, 128, 48, 0.10) 0%, transparent 45%),
-        var(--bg);
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
       color: var(--ink);
-      font-family: var(--font-sans);
-      line-height: 1.55;
       min-height: 100vh;
+    }
+
+    #splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #f7f5f0;
       display: flex;
-      flex-direction: column;
-      transition: background 0.45s ease, color 0.25s ease;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
     }
-
-    /* === Liquid Glass base across all panels/cards/buttons === */
-    .glass,
-    .panel,
-    .card,
-    .layer-card,
-    .stage-card,
-    .map-wrapper,
-    .backup-bar,
-    .footer,
-    .ba-box {
-      background: linear-gradient(
-        145deg,
-        rgba(255, 255, 255, 0.62) 0%,
-        rgba(255, 255, 255, 0.36) 100%
-      );
-      backdrop-filter: blur(18px) saturate(185%);
-      -webkit-backdrop-filter: blur(18px) saturate(185%);
-      border: 1.5px solid var(--rim-color);
-      box-shadow:
-        0 10px 28px rgba(18, 26, 20, 0.08),
-        0 0 0 1px rgba(255, 255, 255, 0.45) inset,
-        0 0 18px -4px var(--rim-glow);
-      transition: border-color 0.4s ease, box-shadow 0.4s ease, background 0.3s ease, transform 0.2s ease;
-    }
-
-    body.dark .glass,
-    body.dark .panel,
-    body.dark .card,
-    body.dark .layer-card,
-    body.dark .stage-card,
-    body.dark .map-wrapper,
-    body.dark .backup-bar,
-    body.dark .footer,
-    body.dark .ba-box {
-      background: linear-gradient(
-        145deg,
-        rgba(34, 42, 37, 0.68) 0%,
-        rgba(22, 28, 24, 0.52) 100%
-      );
-      box-shadow:
-        0 12px 32px rgba(0, 0, 0, 0.35),
-        0 0 0 1px rgba(255, 255, 255, 0.12) inset,
-        0 0 20px -4px var(--rim-glow);
-    }
-
-    /* === iOS 26 Liquid Glass Header === */
-    .site-header {
-      position: sticky;
-      top: 14px;
-      z-index: 60;
-      padding: 0 16px;
-      background: transparent;
+    #splash-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
       pointer-events: none;
     }
+    #splash-screen img {
+      max-width: 92vw;
+      max-height: 60vh;
+      object-fit: contain;
+    }
 
-    .header-inner {
-      pointer-events: auto;
-      position: relative;
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 9px 14px 9px 18px;
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      border-radius: 999px;
-      overflow: visible;
-
-      background: linear-gradient(
-        135deg,
-        rgba(255, 255, 255, 0.56) 0%,
-        rgba(255, 255, 255, 0.28) 50%,
-        rgba(255, 255, 255, 0.44) 100%
-      );
-      backdrop-filter: url(#liquid-glass-refract) blur(16px) saturate(210%) brightness(1.06);
-      -webkit-backdrop-filter: blur(24px) saturate(205%) brightness(1.06);
-
-      border: 1.5px solid var(--rim-color);
-      box-shadow:
-        0 14px 36px rgba(18, 26, 20, 0.15),
-        0 0 22px -4px var(--rim-glow),
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.9),
-        inset 0 -1.5px 2px rgba(255, 255, 255, 0.35);
-      transition: border-color 0.4s ease, box-shadow 0.4s ease;
-    }
-
-    body.dark .header-inner {
-      background: linear-gradient(
-        135deg,
-        rgba(32, 40, 35, 0.72) 0%,
-        rgba(20, 25, 22, 0.54) 100%
-      );
+      padding: 12px 20px;
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--rim-color);
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 11px;
-      cursor: pointer;
-    }
-
-    .brand-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      background: #fff;
-      padding: 2px;
-      overflow: hidden;
-      flex-shrink: 0;
-      border: 1.5px solid var(--rim-color);
-      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
-      transition: border-color 0.4s ease;
-    }
-
-    .brand-title {
-      font-family: var(--font-serif);
-      font-size: 1.08rem;
+      gap: 10px;
       font-weight: 700;
-      line-height: 1.12;
-      color: var(--ink);
+      color: var(--accent);
+    }
+    .brand img {
+      width: 30px;
+      height: 30px;
+      object-fit: contain;
     }
 
-    .brand-sub {
-      font-size: 0.72rem;
-      color: var(--ink-muted);
-    }
-
-    /* iOS Liquid Droplet Sliding Tabs */
-    .nav-tabs {
-      position: relative;
+    .site-header .nav-links {
       display: flex;
-      align-items: center;
-      gap: 2px;
-      flex-wrap: wrap;
-      padding: 4px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.26);
-      border: 1px solid var(--rim-color);
-      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.08);
-      transition: border-color 0.4s ease;
-    }
-
-    body.dark .nav-tabs {
-      background: rgba(0, 0, 0, 0.30);
-    }
-
-    .nav-droplet {
-      position: absolute;
-      top: 4px;
-      left: 4px;
-      height: calc(100% - 8px);
-      width: 80px;
-      border-radius: 999px;
-      pointer-events: none;
-      z-index: 0;
-      background: linear-gradient(
-        180deg,
-        rgba(255, 255, 255, 0.94) 0%,
-        rgba(255, 255, 255, 0.66) 100%
-      );
-      border: 1.5px solid var(--rim-color);
-      box-shadow:
-        0 6px 16px rgba(18, 26, 20, 0.14),
-        0 0 14px -2px var(--rim-glow),
-        inset 0 1.5px 1px rgba(255, 255, 255, 1);
-      transition:
-        transform 0.48s cubic-bezier(0.34, 1.48, 0.64, 1),
-        width 0.42s cubic-bezier(0.34, 1.38, 0.64, 1),
-        border-color 0.4s ease,
-        box-shadow 0.4s ease;
-    }
-
-    body.dark .nav-droplet {
-      background: linear-gradient(
-        180deg,
-        rgba(255, 255, 255, 0.28) 0%,
-        rgba(255, 255, 255, 0.12) 100%
-      );
-    }
-
-    .nav-droplet.squish {
-      transform: var(--droplet-tx, translateX(0)) scaleX(1.12) scaleY(0.90);
+      gap: 8px;
     }
 
     .nav-btn {
-      position: relative;
-      z-index: 1;
-      background: transparent;
-      border: 1px solid transparent;
+      border: 1px solid var(--rim-color);
+      background: #fff;
       color: var(--ink);
-      font-family: var(--font-sans);
-      font-size: 0.84rem;
-      font-weight: 500;
       padding: 7px 14px;
       border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
       cursor: pointer;
-      transition: color 0.22s ease, transform 0.2s ease;
-      white-space: nowrap;
-    }
-
-    .nav-btn:hover {
-      color: var(--accent);
     }
 
     .nav-btn.active {
-      color: var(--accent);
-      font-weight: 700;
-    }
-
-    body.dark .nav-btn.active {
-      color: #b7f0c8;
-    }
-
-    .header-controls {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      position: relative;
-    }
-
-    /* Perfectly centered Sun/Moon button */
-    .theme-btn {
-      width: 36px;
-      height: 36px;
-      padding: 0;
-      border-radius: 50%;
-      border: 1.5px solid var(--rim-color);
-      background: rgba(255, 255, 255, 0.45);
-      color: var(--ink);
-      cursor: pointer;
-      display: inline-grid;
-      place-items: center;
-      line-height: 1;
-      flex-shrink: 0;
-      transition: all 0.22s ease;
-    }
-    .theme-btn svg {
-      width: 18px;
-      height: 18px;
-      display: block;
-    }
-    .theme-btn:hover {
-      background: rgba(255, 255, 255, 0.72);
-      transform: scale(1.05);
-    }
-    body.dark .theme-btn {
-      background: rgba(255, 255, 255, 0.14);
-      color: #f4d98e;
-    }
-
-    /* Account slide-down mini-menu */
-    .account-wrap {
-      position: relative;
-    }
-    .account-trigger {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 7px 14px;
-      border-radius: 999px;
-      border: 1.5px solid var(--rim-color);
-      background: rgba(255, 255, 255, 0.52);
-      color: var(--ink);
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      white-space: nowrap;
-    }
-    body.dark .account-trigger {
-      background: rgba(255, 255, 255, 0.14);
-    }
-    .account-trigger:hover {
-      background: rgba(255, 255, 255, 0.78);
-    }
-
-    .account-menu {
-      position: absolute;
-      top: calc(100% + 10px);
-      right: 0;
-      min-width: 224px;
-      padding: 8px;
-      border-radius: 16px;
-      z-index: 120;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      background: linear-gradient(155deg, rgba(255,255,255,0.86), rgba(245,242,235,0.78));
-      backdrop-filter: blur(22px) saturate(190%);
-      -webkit-backdrop-filter: blur(22px) saturate(190%);
-      border: 1.5px solid var(--rim-color);
-      box-shadow: var(--shadow-lg);
-      transform-origin: top right;
-      opacity: 0;
-      transform: translateY(-6px) scale(0.96);
-      pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    body.dark .account-menu {
-      background: linear-gradient(155deg, rgba(32,40,35,0.92), rgba(20,25,22,0.86));
-    }
-    .account-menu.open {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-      pointer-events: auto;
-    }
-    .account-menu-item {
-      width: 100%;
-      text-align: left;
-      padding: 9px 12px;
-      border-radius: 10px;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--ink);
-      font-size: 0.86rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      transition: background 0.16s ease;
-    }
-    .account-menu-item:hover {
-      background: rgba(44, 94, 59, 0.12);
-    }
-    .account-menu-item.primary {
       background: var(--accent);
+      border-color: var(--accent);
       color: #fff;
-    }
-    .account-menu-item.primary:hover {
-      background: var(--accent-hover);
-    }
-    .account-badge {
-      padding: 8px 12px;
-      border-radius: 10px;
-      background: rgba(44,94,59,0.10);
-      font-size: 0.78rem;
-      color: var(--ink-muted);
-      line-height: 1.35;
-    }
-
-    @media (max-width: 940px) {
-      .header-inner {
-        border-radius: 26px;
-        justify-content: center;
-      }
-      .nav-tabs {
-        border-radius: 20px;
-        justify-content: center;
-      }
     }
 
     .container {
-      max-width: 1200px;
-      width: 100%;
+      max-width: 960px;
       margin: 0 auto;
-      padding: 28px 20px 60px;
-      flex: 1;
+      padding: 20px 16px 32px;
     }
 
-    /* Hero */
-    .hero {
-      background: linear-gradient(135deg, rgba(31, 51, 38, 0.88) 0%, rgba(61, 36, 34, 0.88) 100%);
-      backdrop-filter: blur(18px) saturate(160%);
-      color: #f8f5ef;
-      border-radius: 20px;
-      padding: 36px 32px;
-      margin-bottom: 26px;
-      border: 1.5px solid var(--rim-color);
-      box-shadow: var(--shadow-lg), 0 0 26px -6px var(--rim-glow);
-      display: grid;
-      grid-template-columns: 1.45fr 1fr;
-      gap: 28px;
-      align-items: center;
-    }
-
-    .hero-kicker {
-      display: inline-block;
-      font-size: 0.78rem;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: #e9cf9c;
-      margin-bottom: 10px;
-      font-weight: 600;
-    }
-
-    .hero h1 {
-      font-family: var(--font-serif);
-      font-size: clamp(1.65rem, 3.1vw, 2.4rem);
-      line-height: 1.18;
-      margin-bottom: 12px;
-    }
-
-    .hero p {
-      color: #e1dbd0;
-      font-size: 0.96rem;
-      margin-bottom: 20px;
-      max-width: 590px;
-    }
-
-    .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 9px 16px;
-      border-radius: 10px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-      border: 1px solid transparent;
-      transition: all 0.18s ease;
-      font-family: var(--font-sans);
-    }
-
-    .btn-primary { background: var(--accent); color: #fff; }
-    .btn-primary:hover { background: var(--accent-hover); }
-    .btn-burgundy { background: var(--burgundy); color: #fff; }
-    .btn-burgundy:hover { background: #5e221f; }
-    .btn-light {
-      background: rgba(255,255,255,0.16);
-      color: #fff;
-      border-color: rgba(255,255,255,0.34);
-      backdrop-filter: blur(8px);
-    }
-    .btn-light:hover { background: rgba(255,255,255,0.26); }
-    .btn-outline {
-      background: rgba(255,255,255,0.55);
-      color: var(--ink);
-      border-color: var(--rim-color);
-      backdrop-filter: blur(10px);
-    }
-    body.dark .btn-outline {
-      background: rgba(30,36,32,0.65);
-      color: var(--ink);
-    }
-    .btn-outline:hover { background: rgba(255,255,255,0.82); }
-
-    .hero-stats {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-    }
-
-    .stat-card {
-      background: rgba(255,255,255,0.10);
-      border: 1px solid rgba(255,255,255,0.22);
-      border-radius: 14px;
-      padding: 14px 16px;
-      backdrop-filter: blur(10px);
-    }
-
-    .stat-num {
-      font-family: var(--font-serif);
-      font-size: 1.55rem;
-      font-weight: 700;
-      color: #f0d7a3;
-      line-height: 1.2;
-    }
-
-    .stat-lbl {
-      font-size: 0.78rem;
-      color: #d7d1c6;
-      margin-top: 2px;
-    }
-
-    .sec-head {
-      margin-bottom: 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .sec-head h2 {
-      font-family: var(--font-serif);
-      font-size: 1.55rem;
-      line-height: 1.2;
-    }
-
-    .sec-head p {
-      color: var(--ink-muted);
-      font-size: 0.92rem;
-      margin-top: 4px;
-    }
-
-    .grid-4 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 16px;
-      margin-bottom: 28px;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 18px;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 18px;
-    }
-
-    .panel, .card, .layer-card, .stage-card {
-      border-radius: var(--radius);
-      padding: 20px;
-    }
-
-    .layer-card {
-      cursor: pointer;
-    }
-    .layer-card:hover {
-      transform: translateY(-3px);
-    }
-
-    .layer-num {
-      display: inline-block;
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: var(--accent);
-      background: var(--accent-soft);
-      padding: 3px 9px;
-      border-radius: 999px;
-      margin-bottom: 10px;
-    }
-
-    .layer-card h3 {
-      font-family: var(--font-serif);
-      font-size: 1.15rem;
-      margin-bottom: 6px;
-    }
-
-    .layer-card p {
-      font-size: 0.88rem;
-      color: var(--ink-muted);
-    }
-
-    .time-switch {
-      display: inline-flex;
-      background: rgba(255,255,255,0.45);
-      backdrop-filter: blur(12px);
-      border: 1.5px solid var(--rim-color);
-      border-radius: 12px;
-      padding: 4px;
-      gap: 4px;
-      flex-wrap: wrap;
-    }
-
-    .time-btn {
-      border: none;
-      background: transparent;
-      padding: 7px 14px;
-      border-radius: 8px;
-      font-size: 0.86rem;
-      font-weight: 600;
-      color: var(--ink-muted);
-      cursor: pointer;
-      transition: all 0.18s ease;
-    }
-
-    .time-btn.active {
-      background: rgba(255,255,255,0.88);
-      color: var(--accent);
-      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-    }
-
-    .tag-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .tag-green { color: var(--accent); }
-    .tag-burgundy { color: var(--burgundy); }
-    .tag-muted { color: var(--ink-muted); font-weight: 500; text-transform: none; }
+    .view-section { display: none; }
+    .view-section.active { display: block; }
 
     .card {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+      background: #fff;
+      border: 1px solid var(--rim-color);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
     }
 
-    .card h3 {
-      font-family: var(--font-serif);
-      font-size: 1.12rem;
-      line-height: 1.28;
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 1.25rem;
+      color: var(--accent);
     }
 
     .card p {
-      font-size: 0.9rem;
+      margin: 0;
       color: var(--ink-muted);
-      flex: 1;
+      line-height: 1.5;
     }
 
-    .ba-box {
-      border-radius: 12px;
-      padding: 12px 14px;
-      font-size: 0.88rem;
-    }
-
-    .ba-label {
-      font-size: 0.72rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      margin-bottom: 4px;
-    }
-
-    .ba-before { color: var(--burgundy); }
-    .ba-after { color: var(--accent); }
-
-    .vote-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-top: 1px solid rgba(120,120,120,0.22);
-      padding-top: 12px;
-      margin-top: 4px;
-      gap: 10px;
-    }
-
-    .vote-count {
-      font-weight: 700;
-      color: var(--ink);
-      font-size: 0.92rem;
-    }
-
-    .chip-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 18px;
-    }
-
-    .chip {
-      padding: 6px 14px;
-      border-radius: 999px;
-      border: 1.5px solid var(--rim-color);
-      background: rgba(255,255,255,0.52);
-      backdrop-filter: blur(10px);
-      color: var(--ink-muted);
-      font-size: 0.84rem;
-      cursor: pointer;
-      transition: all 0.16s ease;
-    }
-
-    .chip.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-      font-weight: 600;
-    }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 12px;
-    }
-
-    .form-group { display: flex; flex-direction: column; gap: 5px; }
-    .form-group.full { grid-column: 1 / -1; }
-
-    .label { font-size: 0.82rem; font-weight: 600; color: var(--ink); }
-
-    .input, .select, .textarea {
-      width: 100%;
-      padding: 9px 12px;
-      border: 1.5px solid var(--rim-color);
-      border-radius: 10px;
-      font-family: var(--font-sans);
-      font-size: 0.9rem;
-      color: var(--ink);
-      background: rgba(255, 255, 255, 0.72);
-      backdrop-filter: blur(8px);
-      outline: none;
-    }
-    body.dark .input, body.dark .select, body.dark .textarea {
-      background: rgba(20, 25, 22, 0.72);
-    }
-
-    .input:focus, .select:focus, .textarea:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--rim-glow);
-    }
-
-    .textarea { min-height: 78px; resize: vertical; }
-
-    .roadmap {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 16px;
-      margin-top: 12px;
-    }
-
-    .stage-card {
-      border-left: 4px solid var(--accent);
-    }
-
-    .stage-card .stage-time {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--burgundy);
-      text-transform: uppercase;
-      margin-bottom: 4px;
-    }
-
-    .stage-card h4 {
-      font-family: var(--font-serif);
-      font-size: 1.05rem;
-      margin-bottom: 6px;
-    }
-
-    .stage-card p {
-      font-size: 0.86rem;
-      color: var(--ink-muted);
-    }
-
-    .backup-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      border-radius: 14px;
-      padding: 12px 16px;
-      margin-top: 32px;
-      font-size: 0.84rem;
-      color: var(--ink-muted);
-    }
-
-    .footer {
-      border-radius: 0;
-      border-left: none;
-      border-right: none;
-      border-bottom: none;
-      text-align: center;
-      padding: 16px 20px;
-      font-size: 0.82rem;
-      color: var(--ink-muted);
-    }
-
-    .map-wrapper {
-      overflow: hidden;
-      margin-bottom: 22px;
-    }
-    .map-toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      padding: 10px 14px;
-      border-bottom: 1px solid rgba(120,120,120,0.20);
-      font-size: 0.84rem;
-    }
-    .map-legend {
-      display: flex;
-      gap: 16px;
-      flex-wrap: wrap;
-      padding: 10px 16px;
-      background: rgba(255,255,255,0.35);
-      border-top: 1px solid rgba(120,120,120,0.18);
-      font-size: 0.82rem;
-      color: var(--ink-muted);
-      align-items: center;
-    }
-    .legend-dot {
-      display: inline-block;
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-      margin-right: 6px;
-      vertical-align: middle;
-    }
-    #memoryMap {
-      width: 100%;
-      height: 430px;
-      z-index: 1;
-    }
-    .leaflet-control-attribution { display: none !important; }
-
-    .mem-card-actions {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      border-top: 1px solid rgba(120,120,120,0.22);
-      padding-top: 8px;
-      font-size: 0.78rem;
-      color: var(--ink-muted);
-    }
-    .btn-sm {
-      padding: 5px 10px;
-      font-size: 0.78rem;
-      border-radius: 8px;
-    }
-
-    /* Auth Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 150;
-      background: rgba(12, 18, 14, 0.52);
-      backdrop-filter: blur(8px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    .modal-card {
-      width: 100%;
-      max-width: 440px;
-      border-radius: 22px;
-      padding: 24px;
-      position: relative;
-      background: linear-gradient(155deg, rgba(255,255,255,0.92), rgba(245,242,235,0.88));
-      backdrop-filter: blur(24px) saturate(190%);
-      border: 1.5px solid var(--rim-color);
-      box-shadow: var(--shadow-lg);
-    }
-    body.dark .modal-card {
-      background: linear-gradient(155deg, rgba(30,38,33,0.95), rgba(18,23,20,0.92));
-    }
-    .modal-close {
-      position: absolute;
-      top: 14px;
-      right: 14px;
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      border: 1px solid var(--rim-color);
-      background: transparent;
-      color: var(--ink);
-      font-size: 1.1rem;
-      cursor: pointer;
-      display: grid;
-      place-items: center;
-    }
-    .auth-divider {
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px solid rgba(120,120,120,0.25);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      text-align: center;
-    }
-    .auth-hint {
-      font-size: 0.8rem;
-      color: var(--ink-muted);
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 22px;
-      left: 50%;
-      transform: translateX(-50%) translateY(16px);
-      background: rgba(20, 26, 22, 0.90);
-      backdrop-filter: blur(12px);
-      color: #fff;
-      padding: 10px 18px;
-      border-radius: 999px;
-      border: 1px solid var(--rim-color);
-      font-size: 0.86rem;
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.22s ease;
-      z-index: 220;
-    }
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-    .hidden { display: none !important; }
+    .mobile-section-bar,
+    .mobile-bottom-nav { display: none; }
 
     @media (max-width: 820px) {
-      .hero { grid-template-columns: 1fr; padding: 24px 20px; }
-      .form-grid { grid-template-columns: 1fr; }
+      .site-header { display: none !important; }
+      .container { padding-top: 14px; padding-bottom: 96px; }
+
+      .mobile-section-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 14px;
+        padding: 10px 14px;
+        border-radius: 14px;
+        background: var(--surface);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1.5px solid var(--rim-color);
+        font-size: 0.82rem;
+        font-weight: 600;
+      }
+
+      .mobile-section-bar label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex: 1;
+        color: var(--ink);
+      }
+
+      .mobile-section-bar input[type="range"] {
+        flex: 1;
+        accent-color: var(--accent);
+        cursor: pointer;
+      }
+
+      .mobile-scale-val {
+        min-width: 44px;
+        text-align: right;
+        color: var(--accent);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .mobile-bottom-nav {
+        position: fixed;
+        left: 10px;
+        right: 10px;
+        bottom: max(10px, env(safe-area-inset-bottom));
+        z-index: 110;
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 4px;
+        padding: 6px;
+        border-radius: 22px;
+        background: var(--surface);
+        backdrop-filter: blur(20px) saturate(180%);
+        -webkit-backdrop-filter: blur(20px) saturate(180%);
+        border: 1.5px solid var(--rim-color);
+        box-shadow: var(--shadow-lg);
+      }
+
+      .mobile-nav-btn {
+        border: none;
+        background: transparent;
+        color: var(--ink-muted);
+        font-size: 0.68rem;
+        font-weight: 600;
+        padding: 8px 4px;
+        border-radius: 16px;
+        cursor: pointer;
+        line-height: 1.15;
+      }
+
+      .mobile-nav-btn.active {
+        background: var(--accent);
+        color: #fff;
+      }
     }
   </style>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 </head>
-<body data-tab="overview">
-
-  <svg width="0" height="0" style="position:absolute; pointer-events:none;" aria-hidden="true">
-    <defs>
-      <filter id="liquid-glass-refract" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
-        <feTurbulence type="fractalNoise" baseFrequency="0.014 0.018" numOctaves="2" seed="7" result="noise"/>
-        <feGaussianBlur in="noise" stdDeviation="2.5" result="smoothNoise"/>
-        <feDisplacementMap in="SourceGraphic" in2="smoothNoise" scale="42" xChannelSelector="R" yChannelSelector="G"/>
-      </filter>
-    </defs>
-  </svg>
+<body>
+  <div id="splash-screen" aria-hidden="true">
+    <img src="./splash.jpg" alt="Города-архивы" />
+  </div>
 
   <header class="site-header">
-    <div class="header-inner">
-      <div class="brand" id="brandHome" role="button" tabindex="0">
-        <div class="brand-icon" aria-hidden="true">
-          <img src="./icon-192.png" alt="Герб Мичуринска" style="width:100%; height:100%; object-fit:contain; display:block;" />
-        </div>
-        <div>
-          <div class="brand-title" data-sc="brandTitle">Козлов — Мичуринск</div>
-          <div class="brand-sub" data-sc="brandSub">Города-архивы · 2026–2045</div>
-        </div>
-      </div>
-
-      <nav class="nav-tabs" aria-label="Разделы платформы">
-        <div class="nav-droplet" id="navDroplet" aria-hidden="true"></div>
-        <button class="nav-btn active" data-tab="overview">Обзор</button>
-        <button class="nav-btn" data-tab="memory">Карта памяти</button>
-        <button class="nav-btn" data-tab="crafts">Ремёсла и смыслы</button>
-        <button class="nav-btn" data-tab="future">Конструктор будущего</button>
-        <button class="nav-btn" data-tab="dialogue">Диалог поколений</button>
-      </nav>
-
-      <div class="header-controls">
-        <div class="account-wrap">
-          <button class="account-trigger" id="accountMenuBtn" type="button" aria-expanded="false">
-            <span id="accountBtnLabel">Личный кабинет</span>
-            <span>▾</span>
-          </button>
-          <div class="account-menu" id="accountMenu" role="menu">
-            <div class="account-badge" id="accountStatusBadge">Гость · голосование закрыто</div>
-            <button class="account-menu-item primary" id="menuRegisterBtn" type="button">Зарегистрироваться</button>
-            <button class="account-menu-item" id="menuLoginBtn" type="button">Войти</button>
-            <button class="account-menu-item hidden" id="menuProfileBtn" type="button">Мой профиль</button>
-            <button class="account-menu-item hidden" id="menuLogoutBtn" type="button">Выйти</button>
-          </div>
-        </div>
-
-        <button class="theme-btn" id="themeToggleBtn" title="Переключить тему" aria-label="Переключить тему"></button>
-      </div>
+    <div class="brand">
+      <img src="./icon.png" alt="Герб Мичуринска" />
+      <span>Города-архивы: Козлов — Мичуринск</span>
     </div>
+    <nav class="nav-links" aria-label="Навигация">
+      <button type="button" class="nav-btn active" data-tab="overview">Обзор</button>
+      <button type="button" class="nav-btn" data-tab="memory">Память</button>
+      <button type="button" class="nav-btn" data-tab="crafts">Ремёсла</button>
+      <button type="button" class="nav-btn" data-tab="future">Будущее</button>
+      <button type="button" class="nav-btn" data-tab="dialogue">Диалог</button>
+    </nav>
   </header>
 
   <main class="container">
-    <!-- TAB 1: OVERVIEW -->
-    <section id="view-overview">
-      <div class="hero">
-        <div>
-          <span class="hero-kicker" data-sc="heroKicker">Всероссийский конкурс «Россия взгляд в будущее»</span>
-          <h1 data-sc="heroTitle">Города-архивы: Козлов, нынешний Мичуринск</h1>
-          <p data-sc="heroDesc">Цифровая и живая память малого города. Здесь прошлое Козлова и научное наследие Мичуринска соединяются с идеями жителей на горизонт 2026–2045 годов — чтобы прошлое стало не грузом, а топливом для будущего.</p>
-          <div class="hero-actions">
-            <button class="btn btn-primary" data-goto="memory" data-sc="heroBtn1">Открыть слои времени</button>
-            <button class="btn btn-light" data-goto="future" data-sc="heroBtn2">Предложить идею развития</button>
-          </div>
-        </div>
-        <div class="hero-stats">
-          <div class="stat-card">
-            <div class="stat-num" data-sc="stat1Num">70%</div>
-            <div class="stat-lbl" data-sc="stat1Lbl">городов России (~1100) — малые и средние</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-num" data-sc="stat2Num">4 слоя</div>
-            <div class="stat-lbl" data-sc="stat2Lbl">архив, ремёсла, будущее, диалог</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-num" id="statMemories">0</div>
-            <div class="stat-lbl" data-sc="stat3Lbl">историй в карте памяти</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-num" id="statIdeas">0</div>
-            <div class="stat-lbl" data-sc="stat4Lbl">идей жителей (2035–2045)</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="sec-head">
-        <div>
-          <h2 data-sc="layersHeading">Четыре взаимосвязанных слоя платформы</h2>
-          <p data-sc="layersSub">Концепция проекта «Город-архив будущего» — автор: Сухарев Владислав Михайлович, г. Мичуринск, МичГАУ.</p>
-        </div>
-      </div>
-
-      <div class="grid-4">
-        <div class="layer-card" data-goto="memory">
-          <span class="layer-num">Слой 1</span>
-          <h3 data-sc="layer1Title">Карта живой памяти</h3>
-          <p data-sc="layer1Desc">Точки города Козлова — Мичуринска с семейными фото, рассказами старожилов, историей утраченных и сохранившихся зданий и легендами.</p>
-        </div>
-        <div class="layer-card" data-goto="crafts">
-          <span class="layer-num">Слой 2</span>
-          <h3 data-sc="layer2Title">Каталог ремёсел и смыслов</h3>
-          <p data-sc="layer2Desc">Старинные ремёсла, местные рецепты, а также современные аграрные, инженерные и экологические инициативы региона.</p>
-        </div>
-        <div class="layer-card" data-goto="future">
-          <span class="layer-num">Слой 3</span>
-          <h3 data-sc="layer3Title">Конструктор будущего (2035–2045)</h3>
-          <p data-sc="layer3Desc">Горожане выкладывают проекты с наглядным макетом «Было» и «Станет» и голосуют за развитие улиц, скверов и мастерских.</p>
-        </div>
-        <div class="layer-card" data-goto="dialogue">
-          <span class="layer-num">Слой 4</span>
-          <h3 data-sc="layer4Title">Городской диалог поколений</h3>
-          <p data-sc="layer4Desc">Старшеклассники и студенты переводят архивы в цифру, а взрослые помогают собирать и доводить до реализации городские идеи.</p>
-        </div>
-      </div>
-
-      <div class="panel">
-        <h3 style="font-family:var(--font-serif); font-size:1.3rem; margin-bottom:6px;" data-sc="roadmapHeading">Этапы реализации проекта</h3>
-        <p style="font-size:0.9rem; color:var(--ink-muted); margin-bottom:14px;" data-sc="roadmapSub">Поэтапный план запуска на период 2026–2045 гг. с минимальными стартовыми затратами.</p>
-        <div class="roadmap">
-          <div class="stage-card">
-            <div class="stage-time" data-sc="stage1Time">Этап 1 · Первые полгода</div>
-            <h4 data-sc="stage1Title">Пилот в Мичуринске</h4>
-            <p data-sc="stage1Desc">Запуск сайта-шаблона на базе школы, музея или библиотеки. Сбор первых 50–100 историй и приём 10 идей от жителей.</p>
-          </div>
-          <div class="stage-card">
-            <div class="stage-time" data-sc="stage2Time">Этап 2 · 6–18 месяцев</div>
-            <h4 data-sc="stage2Title">Готовый набор инструментов</h4>
-            <p data-sc="stage2Desc">Упаковка опыта в понятный методический комплект («коробочное решение») для школ, центров творчества и студенческих объединений.</p>
-          </div>
-          <div class="stage-card">
-            <div class="stage-time" data-sc="stage3Time">Этап 3 · 2–5 лет</div>
-            <h4 data-sc="stage3Title">Общая сеть по стране</h4>
-            <p data-sc="stage3Desc">Объединение местных архивов малых городов в единую карту традиций и проектов, ежегодные форумы авторов инициатив.</p>
-          </div>
-        </div>
+    <section id="view-overview" class="view-section active">
+      <div class="card">
+        <h2>Обзор</h2>
+        <p>Интерактивный архив города Козлов — Мичуринск. Вставьте сюда контент раздела «Обзор» из вашего index_2.html.</p>
       </div>
     </section>
 
-    <!-- TAB 2: MEMORY MAP & TIME LAYERS -->
-    <section id="view-memory" class="hidden">
-      <div class="sec-head">
-        <div>
-          <h2>Карта живой памяти: Козлов — Мичуринск</h2>
-          <p>Переключайте «слои времени», указывайте точки вручную на карте и перетаскивайте метки при уточнении координат.</p>
-        </div>
-        <div class="time-switch" role="tablist" aria-label="Слои времени">
-          <button class="time-btn active" data-era="all">Все слои</button>
-          <button class="time-btn" data-era="past">Козлов (Прошлое)</button>
-          <button class="time-btn" data-era="present">Мичуринск (2026)</button>
-          <button class="time-btn" data-era="future">Видение (2035–2045)</button>
-        </div>
-      </div>
-
-      <div class="map-wrapper">
-        <div class="map-toolbar">
-          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="btn btn-outline btn-sm" id="pickOnMapBtn">Указать место на карте</button>
-            <span id="pickedCoordsLabel" style="color:var(--ink-muted);">Координаты не выбраны</span>
-          </div>
-          <button type="button" class="btn btn-outline btn-sm" id="focusMichgauBtn">Центрировать на МичГАУ</button>
-        </div>
-        <div id="memoryMap" aria-label="Интерактивная карта Козлова и Мичуринска"></div>
-        <div class="map-legend">
-          <span><i class="legend-dot" style="background:#7a2e2b;"></i>Козлов (Прошлое)</span>
-          <span><i class="legend-dot" style="background:#2c5e3b;"></i>Мичуринск (2026)</span>
-          <span><i class="legend-dot" style="background:#b08030;"></i>Видение (2035–2045)</span>
-          <span style="margin-left:auto;">Метки можно перетаскивать для уточнения места</span>
-        </div>
-      </div>
-
-      <div id="memoryGrid" class="grid-3" style="margin-bottom:24px;"></div>
-      <input type="file" id="editMemPhotoInput" accept="image/*" style="display:none;" />
-
-      <div class="panel">
-        <h3 style="font-family:var(--font-serif); font-size:1.25rem; margin-bottom:12px;">Добавить историю в карту памяти</h3>
-        <form id="memoryForm">
-          <div class="form-grid">
-            <div class="form-group">
-              <label class="label" for="memTitle">Название места или события *</label>
-              <input class="input" id="memTitle" required placeholder="Например: Старая улица Советская" />
-            </div>
-            <div class="form-group">
-              <label class="label" for="memEra">Слой времени *</label>
-              <select class="select" id="memEra">
-                <option value="past">Козлов (Прошлое)</option>
-                <option value="present">Мичуринск (2026)</option>
-                <option value="future">Видение (2035–2045)</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label class="label" for="memYear">Год / период *</label>
-              <input class="input" id="memYear" required placeholder="1910 или 2038" />
-            </div>
-            <div class="form-group">
-              <label class="label" for="memAuthor">Кто поделился историей</label>
-              <input class="input" id="memAuthor" placeholder="Семья, школьник, старожил" />
-            </div>
-            <div class="form-group">
-              <label class="label" for="memLat">Широта (lat)</label>
-              <input class="input" id="memLat" type="number" step="any" placeholder="52.8978" />
-            </div>
-            <div class="form-group">
-              <label class="label" for="memLng">Долгота (lng)</label>
-              <input class="input" id="memLng" type="number" step="any" placeholder="40.4907" />
-            </div>
-            <div class="form-group full">
-              <label class="label" for="memImage">Фотография (старинная или современная, необязательно)</label>
-              <input class="input" id="memImage" type="file" accept="image/*" />
-            </div>
-            <div class="form-group full">
-              <label class="label" for="memDesc">Рассказ или описание *</label>
-              <textarea class="textarea" id="memDesc" required placeholder="Опишите здание, событие или семейное воспоминание..."></textarea>
-            </div>
-          </div>
-          <button type="submit" class="btn btn-primary">Сохранить историю</button>
-        </form>
+    <section id="view-memory" class="view-section">
+      <div class="card">
+        <h2>Память</h2>
+        <p>Вставьте сюда контент раздела «Память» из вашего index_2.html.</p>
       </div>
     </section>
 
-    <!-- TAB 3: CRAFTS & MEANINGS -->
-    <section id="view-crafts" class="hidden">
-      <div class="sec-head">
-        <div>
-          <h2>Каталог ремёсел и смыслов</h2>
-          <p>Умения, традиции, рецепты и современные инженерно-экологические направления Козлова — Мичуринска.</p>
-        </div>
-      </div>
-
-      <div class="chip-row" id="craftChips"></div>
-      <div id="craftsGrid" class="grid-3" style="margin-bottom:24px;"></div>
-
-      <div class="panel">
-        <h3 style="font-family:var(--font-serif); font-size:1.25rem; margin-bottom:12px;">Добавить рукопись в раздел «Ремёсла»</h3>
-        <form id="craftForm">
-          <div class="form-grid">
-            <div class="form-group">
-              <label class="label" for="craftCat">Подраздел *</label>
-              <select class="select" id="craftCat">
-                <option value="Ремёсла">Ремёсла</option>
-                <option value="Рецепты и традиции">Рецепты и традиции</option>
-                <option value="Наука и агроинженерия">Наука и агроинженерия</option>
-                <option value="Экология">Экология</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label class="label" for="craftTitle">Название рукописи или традиции *</label>
-              <input class="input" id="craftTitle" required placeholder="Например: Семейный рецепт яблочной пастилы" />
-            </div>
-            <div class="form-group">
-              <label class="label" for="craftAuthor">Автор / источник</label>
-              <input class="input" id="craftAuthor" placeholder="ФИО, семья или архивный фонд" />
-            </div>
-            <div class="form-group">
-              <label class="label" for="craftPeriod">Период / год</label>
-              <input class="input" id="craftPeriod" placeholder="Например: 1950-е гг. или 2026 г." />
-            </div>
-            <div class="form-group" style="grid-column:1 / -1;">
-              <label class="label" for="craftDesc">Текст рукописи *</label>
-              <textarea class="textarea" id="craftDesc" required placeholder="Запишите текст рукописи, рецепт, описание ремесла или воспоминание..."></textarea>
-            </div>
-            <div class="form-group" style="grid-column:1 / -1;">
-              <label class="label" for="craftImage">Фото или скан рукописи (необязательно)</label>
-              <input class="input" id="craftImage" type="file" accept="image/*" />
-            </div>
-          </div>
-          <button type="submit" class="btn btn-burgundy">Добавить рукопись</button>
-        </form>
+    <section id="view-crafts" class="view-section">
+      <div class="card">
+        <h2>Ремёсла</h2>
+        <p>Вставьте сюда контент раздела «Ремёсла» из вашего index_2.html.</p>
       </div>
     </section>
 
-    <!-- TAB 4: FUTURE CONSTRUCTOR (2035-2045) -->
-    <section id="view-future" class="hidden">
-      <div class="sec-head">
-        <div>
-          <h2>Конструктор будущего (2035–2045)</h2>
-          <p>Предлагайте изменения городской среды в формате «Было» → «Станет» и поддерживайте инициативы голосованием (требуется аккаунт).</p>
-        </div>
-      </div>
-
-      <div id="ideasGrid" class="grid-2" style="margin-bottom:24px;"></div>
-
-      <div class="panel">
-        <h3 style="font-family:var(--font-serif); font-size:1.25rem; margin-bottom:12px;">Предложить городскую идею</h3>
-        <form id="ideaForm">
-          <div class="form-grid">
-            <div class="form-group">
-              <label class="label" for="ideaTitle">Название проекта *</label>
-              <input class="input" id="ideaTitle" required placeholder="Например: Лекторий под открытым небом" />
-            </div>
-            <div class="form-group">
-              <label class="label" for="ideaPlace">Локация в городе *</label>
-              <input class="input" id="ideaPlace" required placeholder="Набережная / сквер / улица" />
-            </div>
-            <div class="form-group">
-              <label class="label" for="ideaBefore">Было (сейчас, 2026) *</label>
-              <textarea class="textarea" id="ideaBefore" required placeholder="Как территория выглядит сейчас..."></textarea>
-            </div>
-            <div class="form-group">
-              <label class="label" for="ideaAfter">Станет (2035–2045) *</label>
-              <textarea class="textarea" id="ideaAfter" required placeholder="Что появится после реализации идеи..."></textarea>
-            </div>
-          </div>
-          <button type="submit" class="btn btn-burgundy">Опубликовать проект</button>
-        </form>
+    <section id="view-future" class="view-section">
+      <div class="card">
+        <h2>Будущее</h2>
+        <p>Вставьте сюда контент раздела «Будущее» из вашего index_2.html.</p>
       </div>
     </section>
 
-    <!-- TAB 5: DIALOGUE OF GENERATIONS -->
-    <section id="view-dialogue" class="hidden">
-      <div class="sec-head">
-        <div>
-          <h2>Городской диалог поколений</h2>
-          <p>Как молодёжь и старшее поколение вместе сохраняют историю и строят будущее Козлова — Мичуринска.</p>
-        </div>
-      </div>
-
-      <div id="dialogueGrid" class="grid-3" style="margin-bottom:24px;"></div>
-
-      <div class="panel">
-        <h3 style="font-family:var(--font-serif); font-size:1.25rem; margin-bottom:12px;">Добавить рукопись в «Диалог поколений»</h3>
-        <form id="dialogueForm">
-          <div class="form-grid">
-            <div class="form-group">
-              <label class="label" for="dlgTag">Рубрика *</label>
-              <select class="select" id="dlgTag">
-                <option value="Оцифровка">Оцифровка</option>
-                <option value="Наставничество">Наставничество</option>
-                <option value="Сценарий 2036">Сценарий 2036</option>
-                <option value="Рукопись">Рукопись</option>
-                <option value="Воспоминание">Воспоминание</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label class="label" for="dlgGroup">Участники / поколение</label>
-              <input class="input" id="dlgGroup" placeholder="Например: Школьники и старожилы" />
-            </div>
-            <div class="form-group">
-              <label class="label" for="dlgTitle">Заголовок рукописи *</label>
-              <input class="input" id="dlgTitle" required placeholder="Например: Письмо из 1974 года" />
-            </div>
-            <div class="form-group">
-              <label class="label" for="dlgAuthor">Автор / хранитель</label>
-              <input class="input" id="dlgAuthor" placeholder="ФИО или семейный архив" />
-            </div>
-            <div class="form-group" style="grid-column:1 / -1;">
-              <label class="label" for="dlgDesc">Текст рукописи *</label>
-              <textarea class="textarea" id="dlgDesc" required placeholder="Опишите историю, письмо, диалог или воспоминание..."></textarea>
-            </div>
-            <div class="form-group" style="grid-column:1 / -1;">
-              <label class="label" for="dlgImage">Фото или скан рукописи (необязательно)</label>
-              <input class="input" id="dlgImage" type="file" accept="image/*" />
-            </div>
-          </div>
-          <button type="submit" class="btn btn-burgundy">Добавить рукопись</button>
-        </form>
+    <section id="view-dialogue" class="view-section">
+      <div class="card">
+        <h2>Диалог</h2>
+        <p>Вставьте сюда контент раздела «Диалог» из вашего index_2.html.</p>
       </div>
     </section>
   </main>
 
-  <footer class="footer" data-sc="footerText">
-    Проект «Города-архивы» · г. Козлов (нынешний Мичуринск) · Автор концепции: Сухарев В. М., МичГАУ · 2026–2045
-  </footer>
-
-  <!-- Auth / Profile Modal -->
-  <div class="modal-backdrop hidden" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
-    <div class="modal-card" style="max-height:90vh; overflow-y:auto;">
-      <button class="modal-close" id="authCloseBtn" type="button" aria-label="Закрыть">×</button>
-
-      <!-- Registration View -->
-      <div id="authRegisterView">
-        <h3 id="authModalTitle" style="font-family:var(--font-serif); font-size:1.3rem; margin-bottom:4px;">Регистрация личного кабинета</h3>
-        <p class="auth-hint" style="margin-bottom:14px;">Укажите данные и придумайте пароль. На ваш Email придёт 6-значный код подтверждения.</p>
-        <form id="registerForm">
-          <div class="form-grid" style="grid-template-columns:1fr;">
-            <div class="form-group">
-              <label class="label" for="regFio">ФИО *</label>
-              <input class="input" id="regFio" required placeholder="Иванов Иван Иванович" />
-            </div>
-            <div class="form-group">
-              <label class="label" for="regEmail">Email (для кода подтверждения) *</label>
-              <input class="input" id="regEmail" type="email" required placeholder="name@mail.ru" />
-            </div>
-            <div class="form-group">
-              <label class="label" for="regPhone">Номер телефона *</label>
-              <input class="input" id="regPhone" type="tel" required placeholder="+7 (999) 123-45-67" />
-            </div>
-            <div class="form-group">
-              <label class="label" for="regBirth">Дата рождения *</label>
-              <input class="input" id="regBirth" type="date" required />
-            </div>
-            <div class="form-group">
-              <label class="label" for="regPass">Придумайте пароль *</label>
-              <input class="input" id="regPass" type="password" minlength="6" required placeholder="Минимум 6 символов" />
-            </div>
-          </div>
-          <div id="regCodeStep" class="hidden" style="margin-bottom:12px; padding:12px; border-radius:12px; background:var(--accent-soft);">
-            <div class="form-group" style="margin-bottom:8px;">
-              <label class="label" for="regOtpCode">Код из письма (6 цифр)</label>
-              <input class="input" id="regOtpCode" type="text" inputmode="numeric" maxlength="6" placeholder="123456" />
-            </div>
-            <button type="button" class="btn btn-primary" id="regVerifyOtpBtn" style="width:100%;">Подтвердить код и войти</button>
-          </div>
-          <button type="submit" class="btn btn-primary" id="regSubmitBtn" style="width:100%;">Отправить код и зарегистрироваться</button>
-          <div id="regMsg" class="auth-hint" style="margin-top:8px;"></div>
-        </form>
-        <div class="auth-divider">
-          <span class="auth-hint">Уже есть аккаунт?</span>
-          <button type="button" class="btn btn-outline" id="switchToLoginBtn">Войти в аккаунт</button>
-        </div>
-      </div>
-
-      <!-- Login View -->
-      <div id="authLoginView" class="hidden">
-        <h3 style="font-family:var(--font-serif); font-size:1.3rem; margin-bottom:4px;">Вход в аккаунт</h3>
-        <p class="auth-hint" style="margin-bottom:14px;">Войдите по Email и паролю (или запросите одноразовый код).</p>
-        <form id="loginForm">
-          <div class="form-grid" style="grid-template-columns:1fr;">
-            <div class="form-group">
-              <label class="label" for="loginEmail">Email или телефон *</label>
-              <input class="input" id="loginEmail" type="text" required placeholder="name@mail.ru или +7..." />
-            </div>
-            <div class="form-group">
-              <label class="label" for="loginPass">Пароль</label>
-              <input class="input" id="loginPass" type="password" placeholder="Ваш пароль" />
-            </div>
-          </div>
-          <div id="loginCodeStep" class="hidden" style="margin-bottom:12px; padding:12px; border-radius:12px; background:var(--accent-soft);">
-            <div class="form-group" style="margin-bottom:8px;">
-              <label class="label" for="loginOtpCode">Код из письма (6 цифр)</label>
-              <input class="input" id="loginOtpCode" type="text" inputmode="numeric" maxlength="6" placeholder="123456" />
-            </div>
-            <button type="button" class="btn btn-primary" id="loginVerifyOtpBtn" style="width:100%;">Войти по коду</button>
-          </div>
-          <button type="submit" class="btn btn-primary" style="width:100%; margin-bottom:8px;">Войти по паролю</button>
-          <button type="button" class="btn btn-outline" id="sendLoginOtpBtn" style="width:100%;">Отправить одноразовый код на Email</button>
-          <div id="loginMsg" class="auth-hint" style="margin-top:8px;"></div>
-        </form>
-        <div class="auth-divider">
-          <span class="auth-hint">Нет аккаунта?</span>
-          <button type="button" class="btn btn-outline" id="switchToRegisterBtn">Зарегистрироваться</button>
-        </div>
-      </div>
-
-      <!-- Profile View -->
-      <div id="authProfileView" class="hidden">
-        <h3 style="font-family:var(--font-serif); font-size:1.3rem; margin-bottom:10px;">Личный кабинет</h3>
-        <div class="ba-box" style="margin-bottom:12px;">
-          <div><strong>ФИО:</strong> <span id="profFio"></span></div>
-          <div><strong>Email:</strong> <span id="profEmail">—</span></div>
-          <div><strong>Телефон:</strong> <span id="profPhone"></span></div>
-          <div><strong>Дата рождения:</strong> <span id="profBirth"></span></div>
-        </div>
-
-        <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; margin-bottom:14px;">
-          <div class="ba-box" style="text-align:center; padding:10px;">
-            <div id="profStatVotes" style="font-family:var(--font-serif); font-size:1.45rem; font-weight:700; color:var(--accent);">0</div>
-            <div style="font-size:0.78rem; color:var(--ink-muted);">Голосов отдано</div>
-          </div>
-          <div class="ba-box" style="text-align:center; padding:10px;">
-            <div id="profStatIdeas" style="font-family:var(--font-serif); font-size:1.45rem; font-weight:700; color:var(--accent);">0</div>
-            <div style="font-size:0.78rem; color:var(--ink-muted);">Моих идей</div>
-          </div>
-          <div class="ba-box" style="text-align:center; padding:10px;">
-            <div id="profStatMemories" style="font-family:var(--font-serif); font-size:1.45rem; font-weight:700; color:var(--accent);">0</div>
-            <div style="font-size:0.78rem; color:var(--ink-muted);">Меток памяти</div>
-          </div>
-          <div class="ba-box" style="text-align:center; padding:10px;">
-            <div id="profStatOther" style="font-family:var(--font-serif); font-size:1.45rem; font-weight:700; color:var(--accent);">0</div>
-            <div style="font-size:0.78rem; color:var(--ink-muted);">Ремёсел и диалогов</div>
-          </div>
-        </div>
-
-        <div id="profMyItems" style="margin-bottom:14px; font-size:0.84rem;"></div>
-
-        <form id="profPassForm" style="margin-bottom:14px; padding:12px; border-radius:12px; border:1px solid var(--border);">
-          <div style="font-weight:600; font-size:0.9rem; margin-bottom:8px;">Установить / сменить пароль</div>
-          <div class="form-group" style="margin-bottom:8px;">
-            <input class="input" id="profNewPass" type="password" minlength="6" required placeholder="Новый пароль (от 6 символов)" />
-          </div>
-          <button type="submit" class="btn btn-outline" style="width:100%;">Сохранить новый пароль</button>
-        </form>
-
-        <button type="button" class="btn btn-outline" id="profileLogoutBtn" style="width:100%;">Выйти из аккаунта</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <nav class="mobile-bottom-nav" aria-label="Мобильная навигация">
+    <button type="button" class="mobile-nav-btn active" data-tab="overview">Обзор</button>
+    <button type="button" class="mobile-nav-btn" data-tab="memory">Память</button>
+    <button type="button" class="mobile-nav-btn" data-tab="crafts">Ремёсла</button>
+    <button type="button" class="mobile-nav-btn" data-tab="future">Будущее</button>
+    <button type="button" class="mobile-nav-btn" data-tab="dialogue">Диалог</button>
+  </nav>
 
   <script>
     (function () {
-      const STORAGE_KEY = 'kozlov_michurinsk_archive_v4';
-      const ERA_LABELS = {
-        past: 'Козлов (Прошлое)',
-        present: 'Мичуринск (2026)',
-        future: 'Видение (2035–2045)'
-      };
-      const CRAFT_CATS = ['Все', 'Ремёсла', 'Рецепты и традиции', 'Наука и агроинженерия', 'Экология'];
+      const STORAGE_KEY = 'michurinsk_archive';
+      const SCALE_KEY = STORAGE_KEY + '_mobile_scales';
+      const TABS = ['overview', 'memory', 'crafts', 'future', 'dialogue'];
 
-      const SUN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
-      const MOON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+      window.addEventListener('load', () => {
+        setTimeout(() => {
+          const splash = document.getElementById('splash-screen');
+          if (splash) splash.classList.add('hidden');
+        }, 700);
+      });
 
-      const DEFAULT_DATA = {
-        memories: [
-          {
-            id: 'm1',
-            img: './m1.jpg',
-            lat: 52.88499,
-            lng: 40.50506,
-            era: 'past',
-            year: 'XVII–XIX вв.',
-            title: 'Исторический центр Козлова',
-            author: 'Городской краеведческий материал',
-            desc: 'Купеческая застройка старого Козлова, торговые ряды и жилые кварталы, ставшие основой сегодняшней исторической части Мичуринска.'
-          },
-          {
-            id: 'm2',
-            img: './m2.jpg',
-            lat: 52.89838,
-            lng: 40.52599,
-            era: 'past',
-            year: '1932 г.',
-            title: 'Переименование Козлова в Мичуринск',
-            author: 'Архивная справка',
-            desc: 'Город получил имя учёного-селекционера Ивана Владимировича Мичурина, определив вектор развития как центра отечественного садоводства и аграрной науки.'
-          },
-          {
-            id: 'm3',
-            img: './m3.jpg',
-            lat: 52.8976,
-            lng: 40.4898,
-            era: 'present',
-            year: '2026 г.',
-            title: 'Мичуринский государственный аграрный университет (МичГАУ)',
-            author: 'Студенческий архив',
-            desc: 'Главный корпус МичГАУ (ул. Интернациональная, 101). Координаты можно уточнить перетаскиванием метки на карте.'
-          },
-          {
-            id: 'm4',
-            img: './m4.jpg',
-            lat: 52.8920,
-            lng: 40.5140,
-            era: 'future',
-            year: '2036–2045 гг.',
-            title: 'Открытая цифровая набережная и штаб архива',
-            author: 'Концепция «Города-архивы»',
-            desc: 'Пространство, где на одном экране сменяются три слоя времени: чёрно-белые семейные фото прошлого, текущее состояние 2026 года и 3D-макет будущего от школьников и студентов.'
-          }
-        ],
-        crafts: [
-          {
-            id: 'c1',
-            cat: 'Наука и агроинженерия',
-            title: 'Селекция и плодоводство',
-            desc: 'Выведение и сохранение сортов плодовых культур — визитная карточка наукограда Мичуринска и основа локальной экономики.'
-          },
-          {
-            id: 'c2',
-            cat: 'Рецепты и традиции',
-            title: 'Яблочные и садовые рецепты',
-            desc: 'Семейные традиции заготовок, пастилы, варенья и выпечки, передающиеся из поколения в поколение в козловских и мичуринских семьях.'
-          },
-          {
-            id: 'c3',
-            cat: 'Ремёсла',
-            title: 'Городское и купеческое ремесло',
-            desc: 'Деревянная резьба наличников, ковка и традиционные домашние промыслы, сохранившиеся в архитектуре старого Козлова.'
-          },
-          {
-            id: 'c4',
-            cat: 'Экология',
-            title: 'Зелёные маршруты и урбанистика',
-            desc: 'Волонтерские и студенческие инициативы по озеленению дворов, сохранению парковых зон и бережному благоустройству береговой линии.'
-          }
-        ],
-        ideas: [
-          {
-            id: 'i1',
-            title: 'Ожившая набережная и лекторий под открытым небом',
-            place: 'Береговая зона / сквер',
-            before: 'Малоиспользуемый участок с нехваткой мест для встреч, выставок и спокойного отдыха молодёжи.',
-            after: 'Деревянная прогулочная зона, открытый лекторий, площадка для выставок архивных фото и локальных мастерских.',
-            votes: 420
-          },
-          {
-            id: 'i2',
-            title: 'Цифровой маршрут «От Козлова до Мичуринска»',
-            place: 'Исторический центр города',
-            before: 'Архивные сведения разбросаны по разным фондам и редко попадаются туристам и школьникам.',
-            after: 'Пешеходный маршрут с QR-табличками, аудио-воспоминаниями старожилов и сравнением фото «Тогда и сейчас».',
-            votes: 285
-          },
-          {
-            id: 'i3',
-            title: 'Молодёжная лаборатория городских идей при библиотеке',
-            place: 'Городская библиотека',
-            before: 'Классический читальный зал без площадки для совместных цифровых проектов.',
-            after: 'Открытый штаб проекта «Город-архив»: оцифровка семейных фото, 3D-макеты улиц и встречи поколений.',
-            votes: 194
-          }
-        ],
-        dialogues: [
-          {
-            id: 'd1',
-            tag: 'Оцифровка',
-            group: 'Школьники и студенты',
-            title: 'Семейные альбомы в цифру',
-            author: 'Городской архив',
-            desc: 'Старшеклассники и студенты МичГАУ сканируют старые снимки жителей, записывают короткие аудио-воспоминания и привязывают их к карте города.',
-            img: ''
-          },
-          {
-            id: 'd2',
-            tag: 'Наставничество',
-            group: 'Старшее поколение',
-            title: 'Опыт, который не теряется',
-            author: 'Краеведы Мичуринска',
-            desc: 'Мастера, краеведы и преподаватели помогают ребятам проверять факты, оформлять проекты и доводить городские идеи до реальных презентаций.',
-            img: ''
-          },
-          {
-            id: 'd3',
-            tag: 'Сценарий 2036',
-            group: 'Городская библиотека',
-            title: 'Штаб проекта «Город-архив»',
-            author: 'Концепция «Города-архивы»',
-            desc: 'Открытое пространство для всех поколений, где проходят презентации трёх «слоёв времени» (прошлое — настоящее — будущее) и голосование жителей.',
-            img: ''
-          }
-        ],
-        users: [],
-        currentUserPhone: null,
-        userVotes: {}
-      };
-
-      let state = null;
-      let activeTab = 'overview';
-      let activeEra = 'all';
-      let activeCraftCat = 'Все';
-      let pickMode = false;
-      let pendingVoteIdeaId = null;
-      let editingPhotoMemoryId = null;
-
-      function normalizePhone(p) {
-        return String(p || '').replace(/[^\d+]/g, '');
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
       }
 
-      function loadState() {
+      function loadScales() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (parsed && Array.isArray(parsed.memories) && Array.isArray(parsed.ideas)) {
-              return Object.assign({ users: [], currentUserPhone: null, userVotes: {}, crafts: JSON.parse(JSON.stringify(DEFAULT_DATA.crafts)), dialogues: JSON.parse(JSON.stringify(DEFAULT_DATA.dialogues)) }, parsed);
-            }
-          }
-        } catch (e) {}
-        return JSON.parse(JSON.stringify(DEFAULT_DATA));
-      }
-
-      const SB_URL = 'https://aafhxlhfbvqtxkmbbwyu.supabase.co';
-      const SB_KEY = 'sb_publishable_MWxbACBMtHvZqOHCTazbbw_3UkJugnx';
-      const SB_TABLE = 'archive_store';
-      const SB_ROW_ID = 'main';
-      let _sbPushTimer = null;
-
-      function saveState(skipCloud) {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-        if (!skipCloud) {
-          clearTimeout(_sbPushTimer);
-          _sbPushTimer = setTimeout(pushStateToCloud, 700);
+          return JSON.parse(localStorage.getItem(SCALE_KEY) || '{}');
+        } catch {
+          return {};
         }
       }
 
-      async function pushStateToCloud() {
-        try {
-          const payloadData = Object.assign({}, state);
-          delete payloadData.currentUserPhone;
-          await fetch(`${SB_URL}/rest/v1/${encodeURIComponent(SB_TABLE)}?on_conflict=id`, {
-            method: 'POST',
-            headers: {
-              'apikey': SB_KEY,
-              'Authorization': 'Bearer ' + SB_KEY,
-              'Content-Type': 'application/json',
-              'Prefer': 'resolution=merge-duplicates,return=minimal'
-            },
-            body: JSON.stringify({
-              id: SB_ROW_ID,
-              data: payloadData,
-              updated_at: new Date().toISOString()
-            })
-          });
-        } catch (e) {}
-      }
-
-      async function loadStateFromCloud() {
-        try {
-          const res = await fetch(`${SB_URL}/rest/v1/${encodeURIComponent(SB_TABLE)}?id=eq.${encodeURIComponent(SB_ROW_ID)}&select=data`, {
-            headers: {
-              'apikey': SB_KEY,
-              'Authorization': 'Bearer ' + SB_KEY
-            }
-          });
-          if (!res.ok) return;
-          const rows = await res.json();
-          if (rows && rows.length && rows[0].data && typeof rows[0].data === 'object') {
-            const remote = rows[0].data;
-            const localPhone = state.currentUserPhone;
-            const hasContent =
-              (Array.isArray(remote.memories) && remote.memories.length) ||
-              (Array.isArray(remote.crafts) && remote.crafts.length) ||
-              (Array.isArray(remote.ideas) && remote.ideas.length) ||
-              (Array.isArray(remote.dialogues) && remote.dialogues.length) ||
-              (remote.siteContent && Object.keys(remote.siteContent).length);
-            if (!hasContent) return;
-            state = Object.assign(JSON.parse(JSON.stringify(DEFAULT_DATA)), remote);
-            state.currentUserPhone = localPhone || null;
-            saveState(true);
-            renderAll();
-          }
-        } catch (e) {}
-      }
-
-      function showToast(msg) {
-        const el = document.getElementById('toast');
-        el.textContent = msg;
-        el.classList.add('show');
-        clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
-      }
-
-      function escapeHtml(str) {
-        return String(str || '')
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
-      }
-
-      function getCurrentUser() {
-        if (!state.currentUserPhone) return null;
-        return state.users.find(u => normalizePhone(u.phone) === normalizePhone(state.currentUserPhone)) || null;
-      }
-
-      function renderThemeIcon() {
-        const btn = document.getElementById('themeToggleBtn');
-        const isDark = document.body.classList.contains('dark');
-        btn.innerHTML = isDark ? SUN_SVG : MOON_SVG;
-      }
-
-      function updateDroplet() {
-        const nav = document.querySelector('.nav-tabs');
-        const activeBtn = nav.querySelector('.nav-btn.active');
-        const droplet = document.getElementById('navDroplet');
-        if (!activeBtn || !droplet) return;
-        const navRect = nav.getBoundingClientRect();
-        const btnRect = activeBtn.getBoundingClientRect();
-        const left = btnRect.left - navRect.left;
-        droplet.style.width = btnRect.width + 'px';
-        droplet.style.setProperty('--droplet-tx', `translateX(${left - 4}px)`);
-        droplet.style.transform = `translateX(${left - 4}px)`;
-        droplet.classList.remove('squish');
-        void droplet.offsetWidth;
-        droplet.classList.add('squish');
-        clearTimeout(updateDroplet._t);
-        updateDroplet._t = setTimeout(() => droplet.classList.remove('squish'), 320);
+      function applySectionScale(tab, scale) {
+        const section = document.getElementById('view-' + tab);
+        if (!section) return;
+        const val = Math.min(135, Math.max(80, Number(scale) || 100));
+        section.style.zoom = String(val / 100);
+        const label = section.querySelector('.mobile-scale-val');
+        if (label) label.textContent = val + '%';
+        const slider = section.querySelector('.mobile-scale-slider');
+        if (slider) slider.value = String(val);
+        if (window.memoryMap && typeof window.memoryMap.invalidateSize === 'function') {
+          window.memoryMap.invalidateSize();
+        }
       }
 
       function switchTab(tab) {
-        activeTab = tab;
-        document.body.setAttribute('data-tab', tab);
-        document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-        ['overview', 'memory', 'crafts', 'future', 'dialogue'].forEach(id => {
-          document.getElementById('view-' + id).classList.toggle('hidden', id !== tab);
+        document.querySelectorAll('.view-section').forEach((sec) => {
+          sec.classList.toggle('active', sec.id === 'view-' + tab);
         });
-        updateDroplet();
-        if (tab === 'memory') {
-          setTimeout(() => {
-            initMemoryMap();
-            memoryMap.invalidateSize();
-            renderMemories();
-          }, 60);
-        }
+        document.querySelectorAll('.nav-btn, .mobile-nav-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.tab === tab);
+        });
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
-      /* Account Menu & Modal */
-      function renderAccountUI() {
-        const user = getCurrentUser();
-        const label = document.getElementById('accountBtnLabel');
-        const badge = document.getElementById('accountStatusBadge');
-        const regBtn = document.getElementById('menuRegisterBtn');
-        const logBtn = document.getElementById('menuLoginBtn');
-        const profBtn = document.getElementById('menuProfileBtn');
-        const outBtn = document.getElementById('menuLogoutBtn');
+      function initMobileSectionSliders() {
+        const scales = loadScales();
+        TABS.forEach((tab) => {
+          const section = document.getElementById('view-' + tab);
+          if (!section || section.querySelector('.mobile-section-bar')) return;
 
-        if (user) {
-          label.textContent = user.fio.split(' ')[0] || 'Кабинет';
-          badge.textContent = `В сети: ${user.fio} (${user.phone})`;
-          regBtn.classList.add('hidden');
-          logBtn.classList.add('hidden');
-          profBtn.classList.remove('hidden');
-          outBtn.classList.remove('hidden');
-        } else {
-          label.textContent = 'Личный кабинет';
-          badge.textContent = 'Гость · голосование закрыто';
-          regBtn.classList.remove('hidden');
-          logBtn.classList.remove('hidden');
-          profBtn.classList.add('hidden');
-          outBtn.classList.add('hidden');
-        }
-      }
-
-      function getUserKey(u) {
-        if (!u) return '';
-        return (u.email || normalizePhone(u.phone) || '').toLowerCase();
-      }
-
-      async function hashPass(str) {
-        if (window.crypto && window.crypto.subtle) {
-          const buf = new TextEncoder().encode(String(str));
-          const digest = await crypto.subtle.digest('SHA-256', buf);
-          return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
-        }
-        let h = 2166136261;
-        for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
-        return 'fnv_' + (h >>> 0).toString(16);
-      }
-
-      async function sbSendEmailOtp(email) {
-        const res = await fetch(`${SB_URL}/auth/v1/otp`, {
-          method: 'POST',
-          headers: { 'apikey': SB_KEY, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, create_user: true })
-        });
-        if (!res.ok) throw new Error((await res.text()) || ('HTTP ' + res.status));
-      }
-
-      async function sbVerifyEmailOtp(email, token) {
-        const res = await fetch(`${SB_URL}/auth/v1/verify`, {
-          method: 'POST',
-          headers: { 'apikey': SB_KEY, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, token, type: 'email' })
-        });
-        if (!res.ok) throw new Error((await res.text()) || ('HTTP ' + res.status));
-        return await res.json();
-      }
-
-      async function sbSignInPassword(email, password) {
-        const res = await fetch(`${SB_URL}/auth/v1/token?grant_type=password`, {
-          method: 'POST',
-          headers: { 'apikey': SB_KEY, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, password })
-        });
-        if (!res.ok) throw new Error((await res.text()) || ('HTTP ' + res.status));
-        return await res.json();
-      }
-
-      async function sbUpdatePassword(accessToken, password) {
-        const res = await fetch(`${SB_URL}/auth/v1/user`, {
-          method: 'PUT',
-          headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + accessToken, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ password })
-        });
-        if (!res.ok) throw new Error((await res.text()) || ('HTTP ' + res.status));
-      }
-
-      function renderProfileStats(user) {
-        const key = getUserKey(user);
-        const voteList = (state.userVotes && state.userVotes[normalizePhone(user.phone)]) || [];
-        const myIdeas = (state.ideas || []).filter(i => i.createdBy && i.createdBy === key);
-        const myMems = (state.memories || []).filter(m => m.createdBy && m.createdBy === key);
-        const myCrafts = (state.crafts || []).filter(c => c.createdBy && c.createdBy === key);
-        const myDlgs = (state.dialogues || []).filter(d => d.createdBy && d.createdBy === key);
-
-        const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-        setTxt('profStatVotes', voteList.length);
-        setTxt('profStatIdeas', myIdeas.length);
-        setTxt('profStatMemories', myMems.length);
-        setTxt('profStatOther', myCrafts.length + myDlgs.length);
-
-        const listEl = document.getElementById('profMyItems');
-        if (!listEl) return;
-        const recent = [
-          ...myIdeas.map(x => ({ kind: 'Идея', title: x.title })),
-          ...myMems.map(x => ({ kind: 'Память', title: x.title })),
-          ...myCrafts.map(x => ({ kind: 'Ремесло', title: x.title })),
-          ...myDlgs.map(x => ({ kind: 'Диалог', title: x.title }))
-        ].slice(0, 5);
-        if (!recent.length) {
-          listEl.innerHTML = '<div style="color:var(--ink-muted); font-size:0.82rem;">Вы пока не добавляли свои записи или предложения.</div>';
-        } else {
-          listEl.innerHTML = '<div style="font-weight:600; margin-bottom:4px;">Ваши последние публикации:</div>' +
-            recent.map(r => `<div style="padding:4px 0; border-bottom:1px solid var(--border);"><span style="color:var(--accent); font-weight:600;">${escapeHtml(r.kind)}:</span> ${escapeHtml(r.title)}</div>`).join('');
-        }
-      }
-
-      function openAuthModal(mode) {
-        document.getElementById('accountMenu').classList.remove('open');
-        document.getElementById('authModal').classList.remove('hidden');
-        document.getElementById('authRegisterView').classList.toggle('hidden', mode !== 'register');
-        document.getElementById('authLoginView').classList.toggle('hidden', mode !== 'login');
-        document.getElementById('authProfileView').classList.toggle('hidden', mode !== 'profile');
-        if (mode === 'profile') {
-          const user = getCurrentUser();
-          if (user) {
-            document.getElementById('profFio').textContent = user.fio || '—';
-            const em = document.getElementById('profEmail'); if (em) em.textContent = user.email || '—';
-            document.getElementById('profPhone').textContent = user.phone || '—';
-            document.getElementById('profBirth').textContent = user.birth || '—';
-            renderProfileStats(user);
-          }
-        }
-      }
-
-      function closeAuthModal() {
-        pendingVoteIdeaId = null;
-        document.getElementById('authModal').classList.add('hidden');
-      }
-
-      /* Stats */
-      function renderStats() {
-        document.getElementById('statMemories').textContent = state.memories.length;
-        document.getElementById('statIdeas').textContent = state.ideas.length;
-      }
-
-      /* Map */
-      let memoryMap = null;
-      let mapMarkers = [];
-      let draftMarker = null;
-
-      function eraColor(era) {
-        if (era === 'past') return '#7a2e2b';
-        if (era === 'future') return '#b08030';
-        return '#2c5e3b';
-      }
-
-      function setDraftCoords(lat, lng, pan) {
-        const rLat = Number(lat.toFixed(5));
-        const rLng = Number(lng.toFixed(5));
-        document.getElementById('memLat').value = rLat;
-        document.getElementById('memLng').value = rLng;
-        document.getElementById('pickedCoordsLabel').textContent = `Выбрано: ${rLat}, ${rLng}`;
-        if (memoryMap) {
-          if (!draftMarker) {
-            draftMarker = L.marker([rLat, rLng], { draggable: true }).addTo(memoryMap);
-            draftMarker.on('dragend', () => {
-              const p = draftMarker.getLatLng();
-              setDraftCoords(p.lat, p.lng, false);
-            });
-          } else {
-            draftMarker.setLatLng([rLat, rLng]);
-          }
-          if (pan) memoryMap.panTo([rLat, rLng]);
-        }
-      }
-
-      function initMemoryMap() {
-        if (memoryMap) return;
-        memoryMap = L.map('memoryMap').setView([52.895, 40.503], 13);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(memoryMap);
-
-        memoryMap.on('click', (e) => {
-          if (!pickMode) return;
-          setDraftCoords(e.latlng.lat, e.latlng.lng, false);
-          pickMode = false;
-          document.getElementById('pickOnMapBtn').textContent = 'Указать место на карте';
-          showToast('Точка указана на карте');
-        });
-      }
-
-      function renderMapMarkers(list) {
-        if (!memoryMap) return;
-        mapMarkers.forEach(m => memoryMap.removeLayer(m));
-        mapMarkers = [];
-        list.forEach(m => {
-          if (typeof m.lat !== 'number' || typeof m.lng !== 'number') return;
-          const icon = L.divIcon({
-            className: 'custom-pin',
-            html: `<div style="width:18px;height:18px;border-radius:50%;background:${eraColor(m.era)};border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.4);"></div>`,
-            iconSize: [18, 18],
-            iconAnchor: [9, 9]
-          });
-          const marker = L.marker([m.lat, m.lng], { icon, draggable: true }).addTo(memoryMap);
-          const popupImg = m.img ? `<img src="${m.img}" alt="${escapeHtml(m.title)}" style="width:100%;max-height:110px;object-fit:cover;border-radius:8px;margin-top:6px;" />` : '';
-          const popupBtns = `<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">`
-            + `<button type="button" class="btn btn-outline btn-sm" style="padding:4px 8px;font-size:11px;" onclick="window._editMemoryPhoto('${m.id}')">${m.img ? 'Изменить фото' : 'Добавить фото'}</button>`
-            + (m.img ? `<button type="button" class="btn btn-outline btn-sm" style="padding:4px 8px;font-size:11px;" onclick="window._removeMemoryPhoto('${m.id}')">Удалить фото</button>` : '')
-            + `</div>`;
-          marker.bindPopup(`<div style="min-width:190px;"><strong>${escapeHtml(m.title)}</strong><br><small>${ERA_LABELS[m.era] || ''} · ${escapeHtml(m.year)}</small>${popupImg}<p style="margin-top:6px;font-size:12px;">${escapeHtml(m.desc)}</p>${popupBtns}</div>`);
-          marker.on('dragend', () => {
-            const pos = marker.getLatLng();
-            m.lat = Number(pos.lat.toFixed(5));
-            m.lng = Number(pos.lng.toFixed(5));
-            saveState();
-            showToast(`Координаты «${m.title}» обновлены`);
-          });
-          mapMarkers.push(marker);
-        });
-      }
-
-      function renderMemories() {
-        const grid = document.getElementById('memoryGrid');
-        const list = activeEra === 'all' ? state.memories : state.memories.filter(m => m.era === activeEra);
-        renderMapMarkers(list);
-        grid.innerHTML = list.map(m => {
-          const tagCls = m.era === 'past' ? 'tag-burgundy' : 'tag-green';
-          const imgHtml = m.img ? `<img src="${m.img}" alt="${escapeHtml(m.title)}" style="width:100%;height:150px;object-fit:cover;border-radius:10px;margin-bottom:4px;" />` : '';
-          return `
-            <article class="card">
-              ${imgHtml}
-              <div class="tag-row"><span class="${tagCls}">${ERA_LABELS[m.era] || m.era}</span><span class="tag-muted">${escapeHtml(m.year)}</span></div>
-              <h3>${escapeHtml(m.title)}</h3>
-              <p>${escapeHtml(m.desc)}</p>
-              <div class="mem-card-actions" style="flex-wrap:wrap;gap:6px;">
-                <span>${escapeHtml(m.author || 'Житель города')}</span>
-                <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                  <button type="button" class="btn btn-outline btn-sm" data-edit-photo="${m.id}">${m.img ? 'Изменить фото' : 'Добавить фото'}</button>
-                  ${m.img ? `<button type="button" class="btn btn-outline btn-sm" data-remove-photo="${m.id}">Удалить фото</button>` : ''}
-                  <button type="button" class="btn btn-outline btn-sm" data-focus-id="${m.id}">На карте</button>
-                </div>
-              </div>
-            </article>
+          const bar = document.createElement('div');
+          bar.className = 'mobile-section-bar';
+          const initial = scales[tab] || 100;
+          bar.innerHTML = `
+            <label>
+              <span>Размер</span>
+              <input type="range" class="mobile-scale-slider" min="80" max="135" step="5" value="${initial}" aria-label="Размер раздела" />
+            </label>
+            <span class="mobile-scale-val">${initial}%</span>
           `;
-        }).join('');
-      }
+          section.prepend(bar);
 
-      function renderCrafts() {
-        const chips = document.getElementById('craftChips');
-        chips.innerHTML = CRAFT_CATS.map(c =>
-          `<button class="chip ${c === activeCraftCat ? 'active' : ''}" data-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>`
-        ).join('');
-        const catSelect = document.getElementById('craftCat');
-        if (catSelect && activeCraftCat !== 'Все') catSelect.value = activeCraftCat;
-        const grid = document.getElementById('craftsGrid');
-        const list = activeCraftCat === 'Все' ? state.crafts : state.crafts.filter(c => c.cat === activeCraftCat);
-        grid.innerHTML = list.map(c => {
-          const imgHtml = c.img ? `<img src="${c.img}" alt="${escapeHtml(c.title)}" style="width:100%;height:150px;object-fit:cover;border-radius:10px;margin-bottom:6px;" />` : '';
-          const metaParts = [c.author, c.period].filter(Boolean).map(escapeHtml).join(' · ');
-          const periodTag = c.period ? `<span class="tag-muted">${escapeHtml(c.period)}</span>` : '';
-          return `
-            <article class="card">
-              ${imgHtml}
-              <div class="tag-row"><span class="tag-green">${escapeHtml(c.cat)}</span>${periodTag}</div>
-              <h3>${escapeHtml(c.title)}</h3>
-              <p>${escapeHtml(c.desc)}</p>
-              <div class="mem-card-actions" style="margin-top:auto;">
-                <span>${metaParts || 'Городской каталог'}</span>
-                <button type="button" class="btn btn-outline btn-sm" data-delete-craft="${c.id}">Удалить</button>
-              </div>
-            </article>
-          `;
-        }).join('');
-      }
-
-      function renderDialogues() {
-        const grid = document.getElementById('dialogueGrid');
-        if (!grid) return;
-        const list = Array.isArray(state.dialogues) ? state.dialogues : [];
-        grid.innerHTML = list.map(d => {
-          const tagCls = d.tag === 'Наставничество' ? 'tag-burgundy' : 'tag-green';
-          const imgHtml = d.img ? `<img src="${d.img}" alt="${escapeHtml(d.title)}" style="width:100%;height:150px;object-fit:cover;border-radius:10px;margin-bottom:6px;" />` : '';
-          const groupTag = d.group ? `<span class="tag-muted">${escapeHtml(d.group)}</span>` : '';
-          return `
-            <article class="card">
-              ${imgHtml}
-              <div class="tag-row"><span class="${tagCls}">${escapeHtml(d.tag || 'Рукопись')}</span>${groupTag}</div>
-              <h3>${escapeHtml(d.title)}</h3>
-              <p>${escapeHtml(d.desc)}</p>
-              <div class="mem-card-actions" style="margin-top:auto;">
-                <span>${escapeHtml(d.author || 'Участник диалога')}</span>
-                <button type="button" class="btn btn-outline btn-sm" data-delete-dialogue="${d.id}">Удалить</button>
-              </div>
-            </article>
-          `;
-        }).join('');
-      }
-
-      function renderIdeas() {
-        const user = getCurrentUser();
-        const userVoteList = user ? (state.userVotes[normalizePhone(user.phone)] || []) : [];
-        const grid = document.getElementById('ideasGrid');
-        const sorted = [...state.ideas].sort((a, b) => b.votes - a.votes);
-        grid.innerHTML = sorted.map(i => {
-          const voted = user && userVoteList.includes(i.id);
-          return `
-            <article class="card">
-              <div class="tag-row"><span class="tag-burgundy">Проект 2035–2045</span><span class="tag-muted">${escapeHtml(i.place)}</span></div>
-              <h3>${escapeHtml(i.title)}</h3>
-              <div class="ba-box"><div class="ba-label ba-before">Было (2026)</div>${escapeHtml(i.before)}</div>
-              <div class="ba-box"><div class="ba-label ba-after">Станет (2035–2045)</div>${escapeHtml(i.after)}</div>
-              <div class="vote-row">
-                <span class="vote-count">Голосов: ${i.votes}</span>
-                <button class="btn ${voted ? 'btn-outline' : 'btn-primary'}" data-vote="${i.id}">${voted ? 'Голос учтён ✓' : 'Поддержать'}</button>
-              </div>
-            </article>
-          `;
-        }).join('');
-      }
-
-      function applyVote(ideaId) {
-        const user = getCurrentUser();
-        if (!user) {
-          pendingVoteIdeaId = ideaId;
-          openAuthModal('register');
-          showToast('Для голосования необходимо зарегистрироваться');
-          return;
-        }
-        const key = normalizePhone(user.phone);
-        if (!Array.isArray(state.userVotes[key])) state.userVotes[key] = [];
-        const idea = state.ideas.find(x => x.id === ideaId);
-        if (!idea) return;
-        const idx = state.userVotes[key].indexOf(ideaId);
-        if (idx >= 0) {
-          state.userVotes[key].splice(idx, 1);
-          idea.votes = Math.max(0, idea.votes - 1);
-          showToast('Голос снят');
-        } else {
-          state.userVotes[key].push(ideaId);
-          idea.votes += 1;
-          showToast('Голос учтён');
-        }
-        saveState();
-        renderIdeas();
-      }
-
-      function bindEvents() {
-        document.getElementById('brandHome').addEventListener('click', () => switchTab('overview'));
-        document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
-        document.querySelectorAll('[data-goto]').forEach(el => el.addEventListener('click', () => switchTab(el.dataset.goto)));
-
-        // Theme toggle
-        const themeBtn = document.getElementById('themeToggleBtn');
-        if (localStorage.getItem('kozlov_theme') === 'dark') document.body.classList.add('dark');
-        renderThemeIcon();
-        themeBtn.addEventListener('click', () => {
-          document.body.classList.toggle('dark');
-          localStorage.setItem('kozlov_theme', document.body.classList.contains('dark') ? 'dark' : 'light');
-          renderThemeIcon();
-        });
-
-        // Account menu
-        const menuBtn = document.getElementById('accountMenuBtn');
-        const menuEl = document.getElementById('accountMenu');
-        menuBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const open = menuEl.classList.toggle('open');
-          menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-        });
-        document.addEventListener('click', () => {
-          menuEl.classList.remove('open');
-          menuBtn.setAttribute('aria-expanded', 'false');
-        });
-
-        document.getElementById('menuRegisterBtn').addEventListener('click', () => openAuthModal('register'));
-        document.getElementById('menuLoginBtn').addEventListener('click', () => openAuthModal('login'));
-        document.getElementById('menuProfileBtn').addEventListener('click', () => openAuthModal('profile'));
-        document.getElementById('menuLogoutBtn').addEventListener('click', () => {
-          state.currentUserPhone = null;
-          saveState();
-          renderAccountUI();
-          renderIdeas();
-          showToast('Вы вышли из аккаунта');
-        });
-
-        document.getElementById('authCloseBtn').addEventListener('click', closeAuthModal);
-        document.getElementById('switchToLoginBtn').addEventListener('click', () => openAuthModal('login'));
-        document.getElementById('switchToRegisterBtn').addEventListener('click', () => openAuthModal('register'));
-        document.getElementById('profileLogoutBtn').addEventListener('click', () => {
-          state.currentUserPhone = null;
-          saveState();
-          renderAccountUI();
-          renderIdeas();
-          closeAuthModal();
-          showToast('Вы вышли из аккаунта');
-        });
-
-        let _pendingReg = null;
-        document.getElementById('registerForm').addEventListener('submit', async (e) => {
-          e.preventDefault();
-          const fio = document.getElementById('regFio').value.trim();
-          const email = document.getElementById('regEmail').value.trim().toLowerCase();
-          const phone = document.getElementById('regPhone').value.trim();
-          const birth = document.getElementById('regBirth').value;
-          const pass = document.getElementById('regPass').value;
-          const msg = document.getElementById('regMsg');
-          if (!fio || !email || !phone || !birth || pass.length < 6) return;
-
-          _pendingReg = { fio, email, phone, birth, passHash: await hashPass(pass), rawPass: pass };
-          msg.textContent = 'Отправляем код подтверждения на ' + email + '...';
-          try {
-            await sbSendEmailOtp(email);
-            document.getElementById('regCodeStep').classList.remove('hidden');
-            msg.textContent = 'Код отправлен! Проверьте почту (и папку «Спам»).';
-            showToast('Код отправлен на Email');
-          } catch (err) {
-            // Save local account with password if Supabase email template/limit isn't ready
-            msg.textContent = 'Не удалось отправить письмо (' + (err.message || '').slice(0, 80) + '). Аккаунт сохранён по паролю.';
-            const norm = normalizePhone(phone);
-            const idx = state.users.findIndex(u => normalizePhone(u.phone) === norm || (u.email && u.email.toLowerCase() === email));
-            const uObj = { fio, email, phone, birth, passHash: _pendingReg.passHash };
-            if (idx >= 0) state.users[idx] = Object.assign({}, state.users[idx], uObj);
-            else state.users.push(uObj);
-            state.currentUserPhone = phone;
-            saveState();
-            renderAccountUI();
-            renderIdeas();
-            showToast('Аккаунт создан (вход по паролю)');
-          }
-        });
-
-        document.getElementById('regVerifyOtpBtn').addEventListener('click', async () => {
-          if (!_pendingReg) return;
-          const code = document.getElementById('regOtpCode').value.trim();
-          const msg = document.getElementById('regMsg');
-          if (code.length < 4) { msg.textContent = 'Введите код из письма.'; return; }
-          try {
-            const authRes = await sbVerifyEmailOtp(_pendingReg.email, code);
-            if (authRes && authRes.access_token) {
-              localStorage.setItem('km_sb_access_token', authRes.access_token);
-              try { await sbUpdatePassword(authRes.access_token, _pendingReg.rawPass); } catch (e) {}
-            }
-            const norm = normalizePhone(_pendingReg.phone);
-            const idx = state.users.findIndex(u => normalizePhone(u.phone) === norm || (u.email && u.email.toLowerCase() === _pendingReg.email));
-            const uObj = { fio: _pendingReg.fio, email: _pendingReg.email, phone: _pendingReg.phone, birth: _pendingReg.birth, passHash: _pendingReg.passHash, verified: true };
-            if (idx >= 0) state.users[idx] = Object.assign({}, state.users[idx], uObj);
-            else state.users.push(uObj);
-            state.currentUserPhone = _pendingReg.phone;
-            saveState();
-            renderAccountUI();
-            renderIdeas();
-            openAuthModal('profile');
-            showToast('Email подтверждён, добро пожаловать!');
-          } catch (err) {
-            msg.textContent = 'Неверный или истёкший код.';
-          }
-        });
-
-        document.getElementById('sendLoginOtpBtn').addEventListener('click', async () => {
-          const email = document.getElementById('loginEmail').value.trim().toLowerCase();
-          const msg = document.getElementById('loginMsg');
-          if (!email || !email.includes('@')) { msg.textContent = 'Укажите ваш Email для отправки кода.'; return; }
-          try {
-            await sbSendEmailOtp(email);
-            document.getElementById('loginCodeStep').classList.remove('hidden');
-            msg.textContent = 'Одноразовый код отправлен на ' + email;
-            showToast('Код отправлен на Email');
-          } catch (err) {
-            msg.textContent = 'Ошибка отправки кода: ' + (err.message || '').slice(0, 90);
-          }
-        });
-
-        document.getElementById('loginVerifyOtpBtn').addEventListener('click', async () => {
-          const email = document.getElementById('loginEmail').value.trim().toLowerCase();
-          const code = document.getElementById('loginOtpCode').value.trim();
-          const msg = document.getElementById('loginMsg');
-          try {
-            const authRes = await sbVerifyEmailOtp(email, code);
-            if (authRes && authRes.access_token) localStorage.setItem('km_sb_access_token', authRes.access_token);
-            let found = state.users.find(u => u.email && u.email.toLowerCase() === email);
-            if (!found) {
-              found = { fio: email.split('@')[0], email, phone: email, birth: '', verified: true };
-              state.users.push(found);
-            }
-            state.currentUserPhone = found.phone;
-            saveState();
-            renderAccountUI();
-            renderIdeas();
-            openAuthModal('profile');
-            showToast('Вы вошли по коду');
-          } catch (err) {
-            msg.textContent = 'Неверный код из письма.';
-          }
-        });
-
-        document.getElementById('loginForm').addEventListener('submit', async (e) => {
-          e.preventDefault();
-          const loginId = document.getElementById('loginEmail').value.trim().toLowerCase();
-          const pass = document.getElementById('loginPass').value;
-          const msg = document.getElementById('loginMsg');
-          if (!loginId || !pass) { msg.textContent = 'Введите Email (или телефон) и пароль.'; return; }
-          const pHash = await hashPass(pass);
-          // 1. Try Supabase password login if email
-          if (loginId.includes('@')) {
-            try {
-              const authRes = await sbSignInPassword(loginId, pass);
-              if (authRes && authRes.access_token) localStorage.setItem('km_sb_access_token', authRes.access_token);
-              let found = state.users.find(u => u.email && u.email.toLowerCase() === loginId);
-              if (!found) {
-                found = { fio: loginId.split('@')[0], email: loginId, phone: loginId, birth: '', passHash: pHash };
-                state.users.push(found);
-              }
-              state.currentUserPhone = found.phone;
-              saveState();
-              renderAccountUI();
-              renderIdeas();
-              closeAuthModal();
-              showToast('С возвращением, ' + found.fio + '!');
-              return;
-            } catch (err) {}
-          }
-          // 2. Local fallback match
-          const norm = normalizePhone(loginId);
-          const found = state.users.find(u =>
-            ((u.email && u.email.toLowerCase() === loginId) || (norm && normalizePhone(u.phone) === norm)) &&
-            (!u.passHash || u.passHash === pHash)
-          );
-          if (!found) {
-            msg.textContent = 'Неверный логин или пароль. Можно войти по коду на Email.';
-            return;
-          }
-          if (!found.passHash) found.passHash = pHash;
-          state.currentUserPhone = found.phone;
-          saveState();
-          renderAccountUI();
-          renderIdeas();
-          closeAuthModal();
-          showToast('С возвращением, ' + found.fio + '!');
-        });
-
-        document.getElementById('profPassForm').addEventListener('submit', async (e) => {
-          e.preventDefault();
-          const user = getCurrentUser();
-          const newPass = document.getElementById('profNewPass').value;
-          if (!user || newPass.length < 6) return;
-          user.passHash = await hashPass(newPass);
-          const token = localStorage.getItem('km_sb_access_token');
-          if (token) {
-            try { await sbUpdatePassword(token, newPass); } catch (err) {}
-          }
-          saveState();
-          document.getElementById('profNewPass').value = '';
-          showToast('Пароль сохранён');
-        });
-
-        // Era switcher
-        document.querySelectorAll('.time-btn').forEach(b => {
-          b.addEventListener('click', () => {
-            activeEra = b.dataset.era;
-            document.querySelectorAll('.time-btn').forEach(x => x.classList.toggle('active', x === b));
-            renderMemories();
+          const slider = bar.querySelector('.mobile-scale-slider');
+          slider.addEventListener('input', () => {
+            const next = Number(slider.value);
+            const current = loadScales();
+            current[tab] = next;
+            localStorage.setItem(SCALE_KEY, JSON.stringify(current));
+            applySectionScale(tab, next);
           });
-        });
 
-        // Manual map picking
-        document.getElementById('pickOnMapBtn').addEventListener('click', () => {
-          pickMode = !pickMode;
-          document.getElementById('pickOnMapBtn').textContent = pickMode ? 'Нажмите на карту...' : 'Указать место на карте';
-          showToast(pickMode ? 'Кликните по карте, чтобы выбрать точку' : 'Выбор точки отменён');
-        });
-        document.getElementById('focusMichgauBtn').addEventListener('click', () => {
-          if (memoryMap) memoryMap.setView([52.8976, 40.4898], 16);
-        });
-
-        ['memLat', 'memLng'].forEach(id => {
-          document.getElementById(id).addEventListener('change', () => {
-            const lat = parseFloat(document.getElementById('memLat').value);
-            const lng = parseFloat(document.getElementById('memLng').value);
-            if (!Number.isNaN(lat) && !Number.isNaN(lng)) setDraftCoords(lat, lng, true);
-          });
-        });
-
-        window._editMemoryPhoto = (memId) => {
-          editingPhotoMemoryId = memId;
-          const input = document.getElementById('editMemPhotoInput');
-          input.value = '';
-          input.click();
-        };
-        window._removeMemoryPhoto = (memId) => {
-          const item = state.memories.find(m => m.id === memId);
-          if (!item) return;
-          item.img = '';
-          saveState();
-          renderMemories();
-          showToast('Фото удалено с карты');
-        };
-        document.getElementById('editMemPhotoInput').addEventListener('change', (e) => {
-          const file = e.target.files[0];
-          if (!file || !editingPhotoMemoryId) return;
-          const targetId = editingPhotoMemoryId;
-          const reader = new FileReader();
-          reader.onload = () => {
-            const item = state.memories.find(m => m.id === targetId);
-            if (item) {
-              item.img = reader.result;
-              saveState();
-              renderMemories();
-              showToast('Фото обновлено на карте');
-            }
-            editingPhotoMemoryId = null;
-          };
-          reader.readAsDataURL(file);
-        });
-
-        document.getElementById('memoryGrid').addEventListener('click', (e) => {
-          const editBtn = e.target.closest('[data-edit-photo]');
-          if (editBtn) {
-            window._editMemoryPhoto(editBtn.dataset.editPhoto);
-            return;
-          }
-          const remBtn = e.target.closest('[data-remove-photo]');
-          if (remBtn) {
-            window._removeMemoryPhoto(remBtn.dataset.removePhoto);
-            return;
-          }
-          const btn = e.target.closest('[data-focus-id]');
-          if (!btn) return;
-          const item = state.memories.find(m => m.id === btn.dataset.focusId);
-          if (item && memoryMap) {
-            memoryMap.setView([item.lat, item.lng], 16);
-            showToast(`Открыто: ${item.title}`);
-          }
-        });
-
-        // Memory form
-        document.getElementById('memoryForm').addEventListener('submit', (e) => {
-          e.preventDefault();
-          const title = document.getElementById('memTitle').value.trim();
-          const era = document.getElementById('memEra').value;
-          const year = document.getElementById('memYear').value.trim();
-          const author = document.getElementById('memAuthor').value.trim() || 'Житель города';
-          const desc = document.getElementById('memDesc').value.trim();
-          const file = document.getElementById('memImage').files[0];
-
-          const latInput = parseFloat(document.getElementById('memLat').value);
-          const lngInput = parseFloat(document.getElementById('memLng').value);
-          const center = memoryMap ? memoryMap.getCenter() : { lat: 52.895, lng: 40.503 };
-          const lat = !Number.isNaN(latInput) ? latInput : center.lat;
-          const lng = !Number.isNaN(lngInput) ? lngInput : center.lng;
-
-          const finish = (imgData) => {
-            state.memories.unshift({
-              id: 'm' + Date.now(),
-              title, era, year, author, desc,
-              lat: Number(lat.toFixed(5)),
-              lng: Number(lng.toFixed(5)),
-              img: imgData || ''
-            });
-            saveState();
-            renderMemories();
-            renderStats();
-            e.target.reset();
-            document.getElementById('pickedCoordsLabel').textContent = 'Координаты не выбраны';
-            if (draftMarker && memoryMap) { memoryMap.removeLayer(draftMarker); draftMarker = null; }
-            showToast('История добавлена на карту');
-          };
-
-          if (file) {
-            const reader = new FileReader();
-            reader.onload = () => finish(reader.result);
-            reader.readAsDataURL(file);
-          } else {
-            finish('');
-          }
-        });
-
-        // Craft chips
-        document.getElementById('craftChips').addEventListener('click', (e) => {
-          const btn = e.target.closest('.chip');
-          if (!btn) return;
-          activeCraftCat = btn.dataset.cat;
-          renderCrafts();
-        });
-
-        // Craft manuscript delete & add
-        document.getElementById('craftsGrid').addEventListener('click', (e) => {
-          const delBtn = e.target.closest('[data-delete-craft]');
-          if (!delBtn) return;
-          state.crafts = state.crafts.filter(c => c.id !== delBtn.dataset.deleteCraft);
-          saveState();
-          renderCrafts();
-          showToast('Рукопись удалена из раздела');
-        });
-
-        document.getElementById('craftForm').addEventListener('submit', (e) => {
-          e.preventDefault();
-          const cat = document.getElementById('craftCat').value;
-          const title = document.getElementById('craftTitle').value.trim();
-          const author = document.getElementById('craftAuthor').value.trim();
-          const period = document.getElementById('craftPeriod').value.trim();
-          const desc = document.getElementById('craftDesc').value.trim();
-          const file = document.getElementById('craftImage').files[0];
-
-          const finish = (imgData) => {
-            state.crafts.unshift({
-              id: 'c' + Date.now(),
-              cat, title, author, period, desc,
-              img: imgData || ''
-            });
-            saveState();
-            renderCrafts();
-            e.target.reset();
-            if (activeCraftCat !== 'Все') document.getElementById('craftCat').value = activeCraftCat;
-            showToast('Рукопись добавлена в «Ремёсла»');
-          };
-
-          if (file) {
-            const reader = new FileReader();
-            reader.onload = () => finish(reader.result);
-            reader.readAsDataURL(file);
-          } else {
-            finish('');
-          }
-        });
-
-        // Dialogue manuscript delete & add
-        document.getElementById('dialogueGrid').addEventListener('click', (e) => {
-          const delBtn = e.target.closest('[data-delete-dialogue]');
-          if (!delBtn) return;
-          state.dialogues = state.dialogues.filter(d => d.id !== delBtn.dataset.deleteDialogue);
-          saveState();
-          renderDialogues();
-          showToast('Рукопись удалена из «Диалога поколений»');
-        });
-
-        document.getElementById('dialogueForm').addEventListener('submit', (e) => {
-          e.preventDefault();
-          const tag = document.getElementById('dlgTag').value;
-          const group = document.getElementById('dlgGroup').value.trim();
-          const title = document.getElementById('dlgTitle').value.trim();
-          const author = document.getElementById('dlgAuthor').value.trim();
-          const desc = document.getElementById('dlgDesc').value.trim();
-          const file = document.getElementById('dlgImage').files[0];
-
-          const finish = (imgData) => {
-            if (!Array.isArray(state.dialogues)) state.dialogues = [];
-            state.dialogues.unshift({
-              id: 'd' + Date.now(),
-              tag, group, title, author, desc,
-              img: imgData || ''
-            });
-            saveState();
-            renderDialogues();
-            e.target.reset();
-            showToast('Рукопись добавлена в «Диалог поколений»');
-          };
-
-          if (file) {
-            const reader = new FileReader();
-            reader.onload = () => finish(reader.result);
-            reader.readAsDataURL(file);
-          } else {
-            finish('');
-          }
-        });
-
-        // Idea voting
-        document.getElementById('ideasGrid').addEventListener('click', (e) => {
-          const btn = e.target.closest('[data-vote]');
-          if (!btn) return;
-          applyVote(btn.dataset.vote);
-        });
-
-        // Idea form
-        document.getElementById('ideaForm').addEventListener('submit', (e) => {
-          e.preventDefault();
-          const _owner = getCurrentUser();
-          state.ideas.unshift({
-            id: 'i' + Date.now(),
-            createdBy: _owner ? getUserKey(_owner) : '',
-            title: document.getElementById('ideaTitle').value.trim(),
-            place: document.getElementById('ideaPlace').value.trim(),
-            before: document.getElementById('ideaBefore').value.trim(),
-            after: document.getElementById('ideaAfter').value.trim(),
-            votes: 1
-          });
-          saveState();
-          renderIdeas();
-          renderStats();
-          e.target.reset();
-          showToast('Проект опубликован');
-        });
-
-        // Backup
-        document.getElementById('exportBtn')?.addEventListener('click', () => {
-          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-          const a = document.createElement('a');
-          a.href = URL.createObjectURL(blob);
-          a.download = 'kozlov-michurinsk-2026-2045.json';
-          a.click();
-          URL.revokeObjectURL(a.href);
-        });
-
-        document.getElementById('importInput')?.addEventListener('change', (e) => {
-          const file = e.target.files[0];
-          if (!file) return;
-          const reader = new FileReader();
-          reader.onload = () => {
-            try {
-              const parsed = JSON.parse(reader.result);
-              if (parsed && Array.isArray(parsed.memories) && Array.isArray(parsed.ideas)) {
-                state = Object.assign({ users: [], currentUserPhone: null, userVotes: {}, crafts: JSON.parse(JSON.stringify(DEFAULT_DATA.crafts)), dialogues: JSON.parse(JSON.stringify(DEFAULT_DATA.dialogues)) }, parsed);
-                saveState();
-                renderAll();
-                showToast('Данные импортированы');
-              }
-            } catch (err) { showToast('Ошибка JSON'); }
-          };
-          reader.readAsText(file);
-        });
-
-        document.getElementById('resetDemoBtn')?.addEventListener('click', () => {
-          state = JSON.parse(JSON.stringify(DEFAULT_DATA));
-          saveState();
-          renderAll();
-          showToast('Данные сброшены к примеру');
-        });
-
-        window.addEventListener('resize', updateDroplet);
-      }
-
-      function applySiteContent() {
-        const sc = (state && state.siteContent) || null;
-        if (!sc || typeof sc !== 'object') return;
-        if (sc.pageTitle) document.title = sc.pageTitle;
-        document.querySelectorAll('[data-sc]').forEach(el => {
-          const k = el.getAttribute('data-sc');
-          if (typeof sc[k] === 'string' && sc[k].length) {
-            el.textContent = sc[k];
-          }
+          applySectionScale(tab, initial);
         });
       }
 
-      function renderAll() {
-        applySiteContent();
-        renderAccountUI();
-        renderStats();
-        renderMemories();
-        renderCrafts();
-        renderDialogues();
-        renderIdeas();
-        requestAnimationFrame(updateDroplet);
-      }
-
-      state = loadState();
-      bindEvents();
-      renderAll();
-      loadStateFromCloud();
-    })();
-  </script>
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      document.querySelectorAll('.nav-btn, .mobile-nav-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
-    }
+
+      initMobileSectionSliders();
+    })();
   </script>
 </body>
 </html>
