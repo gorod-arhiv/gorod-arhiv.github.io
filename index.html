@@ -118,8 +118,8 @@
       background: rgba(20, 26, 22, 0.72);
       color: var(--ink);
     }
-    body.dark .leaflet-popup-content-wrapper,
-    body.dark .leaflet-popup-tip {
+    body.dark .maplibregl-popup-content,
+    body.dark .maplibregl-popup-tip {
       background: #1c241f;
       color: #eef2ee;
     }
@@ -974,10 +974,112 @@
     }
     #memoryMap {
       width: 100%;
-      height: 430px;
+      height: 490px;
       z-index: 1;
+      position: relative;
+      border-radius: 0;
     }
-    .leaflet-control-attribution { display: none !important; }
+    @media (max-width: 680px) {
+      #memoryMap { height: 390px; }
+    }
+    #memoryMap.pick-mode,
+    #memoryMap.pick-mode .maplibregl-canvas-container,
+    #memoryMap.pick-mode .maplibregl-canvas {
+      cursor: crosshair !important;
+    }
+    .maplibregl-ctrl-attrib { font-size: 10px !important; opacity: 0.65; }
+    .maplibregl-popup { z-index: 10; }
+    .maplibregl-popup-content {
+      border-radius: 14px !important;
+      padding: 12px 14px !important;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.28) !important;
+      font-family: var(--font-sans) !important;
+      max-width: 260px;
+    }
+    .maplibregl-popup-close-button {
+      font-size: 18px !important;
+      padding: 2px 7px !important;
+      color: var(--ink-muted) !important;
+    }
+    body.dark .maplibregl-popup-content {
+      background: #1a241d !important;
+      color: #eef4ef !important;
+      border: 1px solid rgba(255,255,255,0.14);
+    }
+    body.dark .maplibregl-popup-anchor-bottom .maplibregl-popup-tip { border-top-color: #1a241d !important; }
+    body.dark .maplibregl-popup-anchor-top .maplibregl-popup-tip { border-bottom-color: #1a241d !important; }
+    body.dark .maplibregl-popup-anchor-left .maplibregl-popup-tip { border-right-color: #1a241d !important; }
+    body.dark .maplibregl-popup-anchor-right .maplibregl-popup-tip { border-left-color: #1a241d !important; }
+    .pin-3d {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.18s ease;
+      filter: drop-shadow(0 6px 8px rgba(0,0,0,0.38));
+    }
+    .pin-3d:hover { transform: scale(1.16) translateY(-2px); }
+    .pin-3d-head {
+      width: 24px;
+      height: 24px;
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(-45deg);
+      border: 2.5px solid #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pin-3d-head::after {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #fff;
+      transform: rotate(45deg);
+    }
+    .pin-3d-shadow {
+      width: 12px;
+      height: 5px;
+      margin-top: 2px;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.35);
+    }
+    .pin-draft {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #2563eb;
+      border: 3px solid #fff;
+      box-shadow: 0 0 0 6px rgba(37,99,235,0.28), 0 4px 12px rgba(0,0,0,0.4);
+      animation: pinPulse 1.4s ease-out infinite;
+    }
+    @keyframes pinPulse {
+      0% { box-shadow: 0 0 0 2px rgba(37,99,235,0.55), 0 4px 12px rgba(0,0,0,0.4); }
+      100% { box-shadow: 0 0 0 14px rgba(37,99,235,0), 0 4px 12px rgba(0,0,0,0.4); }
+    }
+    .map-btn-active {
+      background: var(--green) !important;
+      color: #fff !important;
+      border-color: var(--green) !important;
+    }
+    .map-toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .map-3d-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(44,94,59,0.12);
+      color: var(--green);
+      letter-spacing: 0.03em;
+    }
 
     .mem-card-actions {
       display: flex;
@@ -1309,8 +1411,8 @@
     }
     #commentsModal { z-index: 2550 !important; }
   </style>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 </head>
 <body data-tab="overview">
 
@@ -1474,19 +1576,27 @@
       </div>
 
       <div class="map-wrapper">
-        <div class="map-toolbar">
-          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <div class="map-toolbar" style="gap:8px; flex-wrap:wrap;">
+          <div class="map-toolbar-group">
+            <span class="map-3d-badge" id="mapModeBadge">3D</span>
             <button type="button" class="btn btn-outline btn-sm" id="pickOnMapBtn">Указать место на карте</button>
-            <span id="pickedCoordsLabel" style="color:var(--ink-muted);">Координаты не выбраны</span>
+            <button type="button" class="btn btn-outline btn-sm" id="toggleDragMarkersBtn" title="Включить перетаскивание меток">Двигать метки</button>
+            <span id="pickedCoordsLabel" style="color:var(--ink-muted); font-size:0.8rem;">Координаты не выбраны</span>
           </div>
-          <button type="button" class="btn btn-outline btn-sm" id="focusMichgauBtn">Центрировать на МичГАУ</button>
+          <div class="map-toolbar-group">
+            <button type="button" class="btn btn-outline btn-sm" id="toggle3DBtn">Вид: 3D</button>
+            <button type="button" class="btn btn-outline btn-sm" id="rotateLeftBtn" title="Повернуть влево">⟲</button>
+            <button type="button" class="btn btn-outline btn-sm" id="rotateRightBtn" title="Повернуть вправо">⟳</button>
+            <button type="button" class="btn btn-outline btn-sm" id="focusMichgauBtn">МичГАУ</button>
+            <button type="button" class="btn btn-outline btn-sm" id="resetMapViewBtn">Весь город</button>
+          </div>
         </div>
-        <div id="memoryMap" aria-label="Интерактивная карта Козлова и Мичуринска"></div>
+        <div id="memoryMap" aria-label="Интерактивная 3D-карта Козлова и Мичуринска"></div>
         <div class="map-legend">
           <span><i class="legend-dot" style="background:#7a2e2b;"></i>Козлов (Прошлое)</span>
           <span><i class="legend-dot" style="background:#2c5e3b;"></i>Мичуринск (2026)</span>
           <span><i class="legend-dot" style="background:#b08030;"></i>Видение (2035–2045)</span>
-          <span style="margin-left:auto;">Метки можно перетаскивать для уточнения места</span>
+          <span style="margin-left:auto;">Зажмите правую кнопку (или Ctrl + мышь) для вращения 3D-камеры</span>
         </div>
       </div>
 
@@ -2273,7 +2383,9 @@
         if (tab === 'memory') {
           setTimeout(() => {
             initMemoryMap();
-            memoryMap.invalidateSize();
+            if (memoryMap && typeof memoryMap.resize === 'function') {
+              memoryMap.resize();
+            }
             renderMemories();
           }, 60);
         }
@@ -2672,7 +2784,41 @@
       /* Map */
       let memoryMap = null;
       let mapMarkers = [];
+      let mapMarkersById = {};
       let draftMarker = null;
+      let dragMarkersMode = false;
+      let is3DMode = true;
+
+
+      const DEFAULT_CITY_CENTER = [40.503, 52.895]; // [lng, lat]
+      const MICHGAU_CENTER = [40.4898, 52.8976];    // [lng, lat]
+      const OSM_FALLBACK_STYLE = {
+        version: 8,
+        sources: {
+          osm: {
+            type: 'raster',
+            tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+            tileSize: 256,
+            attribution: '© OpenStreetMap'
+          }
+        },
+        layers: [{ id: 'osm-tiles', type: 'raster', source: 'osm' }]
+      };
+
+      function parseCoord(val) {
+        if (val === null || val === undefined || val === '') return NaN;
+        const n = parseFloat(String(val).trim().replace(',', '.'));
+        return Number.isFinite(n) ? n : NaN;
+      }
+
+      function toValidLatLng(m) {
+        if (!m) return null;
+        const lat = parseCoord(m.lat);
+        const lng = parseCoord(m.lng);
+        if (Number.isNaN(lat) || Number.isNaN(lng)) return null;
+        if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return null;
+        return { lat, lng };
+      }
 
       function eraColor(era) {
         if (era === 'past') return '#7a2e2b';
@@ -2680,67 +2826,124 @@
         return '#2c5e3b';
       }
 
-      function setDraftCoords(lat, lng, pan) {
-        const rLat = Number(lat.toFixed(5));
-        const rLng = Number(lng.toFixed(5));
+      function setDraftCoords(lat, lng, fly) {
+        const rLat = Number(parseCoord(lat).toFixed(5));
+        const rLng = Number(parseCoord(lng).toFixed(5));
+        if (Number.isNaN(rLat) || Number.isNaN(rLng)) return;
         document.getElementById('memLat').value = rLat;
         document.getElementById('memLng').value = rLng;
         document.getElementById('pickedCoordsLabel').textContent = `Выбрано: ${rLat}, ${rLng}`;
         if (memoryMap) {
           if (!draftMarker) {
-            draftMarker = L.marker([rLat, rLng], { draggable: true }).addTo(memoryMap);
+            const el = document.createElement('div');
+            el.className = 'pin-draft';
+            el.title = 'Перетащите для точного выбора места';
+            draftMarker = new maplibregl.Marker({ element: el, draggable: true, anchor: 'center' })
+              .setLngLat([rLng, rLat])
+              .addTo(memoryMap);
             draftMarker.on('dragend', () => {
-              const p = draftMarker.getLatLng();
+              const p = draftMarker.getLngLat();
               setDraftCoords(p.lat, p.lng, false);
             });
           } else {
-            draftMarker.setLatLng([rLat, rLng]);
+            draftMarker.setLngLat([rLng, rLat]);
           }
-          if (pan) memoryMap.panTo([rLat, rLng]);
+          if (fly) {
+            memoryMap.flyTo({ center: [rLng, rLat], zoom: Math.max(memoryMap.getZoom(), 16), pitch: is3DMode ? 55 : 0, speed: 1.2 });
+          }
         }
       }
 
       function initMemoryMap() {
         if (memoryMap) return;
-        memoryMap = L.map('memoryMap').setView([52.895, 40.503], 13);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(memoryMap);
+        if (typeof maplibregl === 'undefined') {
+          const el = document.getElementById('memoryMap');
+          if (el) el.innerHTML = '<div style="padding:30px;text-align:center;color:var(--ink-muted);">Не удалось загрузить библиотеку 3D-карты. Проверьте интернет-соединение.</div>';
+          return;
+        }
+        memoryMap = new maplibregl.Map({
+          container: 'memoryMap',
+          style: 'https://tiles.openfreemap.org/styles/liberty',
+          center: DEFAULT_CITY_CENTER,
+          zoom: 14.3,
+          pitch: 55,
+          bearing: -18,
+          antialias: true
+        });
+        memoryMap.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
+
+        let fallbackUsed = false;
+        memoryMap.on('error', (ev) => {
+          if (fallbackUsed) return;
+          const msg = (ev && ev.error && ev.error.message) ? String(ev.error.message) : '';
+          if (msg.includes('openfreemap') || msg.includes('Failed to fetch') || msg.includes('style')) {
+            fallbackUsed = true;
+            try { memoryMap.setStyle(OSM_FALLBACK_STYLE); } catch (_) {}
+          }
+        });
+
+        memoryMap.on('load', () => {
+          renderMapMarkers(getFilteredMemories());
+        });
 
         memoryMap.on('click', (e) => {
           if (!pickMode) return;
-          setDraftCoords(e.latlng.lat, e.latlng.lng, false);
+          setDraftCoords(e.lngLat.lat, e.lngLat.lng, false);
           pickMode = false;
-          document.getElementById('pickOnMapBtn').textContent = 'Указать место на карте';
-          showToast('Точка указана на карте');
+          const btn = document.getElementById('pickOnMapBtn');
+          if (btn) {
+            btn.textContent = 'Указать место на карте';
+            btn.classList.remove('map-btn-active');
+          }
+          document.getElementById('memoryMap')?.classList.remove('pick-mode');
+          showToast('Точка указана на 3D-карте');
+        });
+      }
+
+      function getFilteredMemories() {
+        const qMem = (memorySearchQuery || '').trim().toLowerCase();
+        return (state.memories || []).filter(m => {
+          if (!isVisibleItem(m)) return false;
+          if (activeEra !== 'all' && m.era !== activeEra) return false;
+          if (qMem && !`${m.title || ''} ${m.desc || ''} ${m.author || ''} ${m.year || ''}`.toLowerCase().includes(qMem)) return false;
+          return true;
         });
       }
 
       function renderMapMarkers(list) {
         if (!memoryMap) return;
-        mapMarkers.forEach(m => memoryMap.removeLayer(m));
+        mapMarkers.forEach(mk => mk.remove());
         mapMarkers = [];
+        mapMarkersById = {};
         list.forEach(m => {
-          if (typeof m.lat !== 'number' || typeof m.lng !== 'number') return;
-          const icon = L.divIcon({
-            className: 'custom-pin',
-            html: `<div style="width:18px;height:18px;border-radius:50%;background:${eraColor(m.era)};border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.4);"></div>`,
-            iconSize: [18, 18],
-            iconAnchor: [9, 9]
-          });
-          const marker = L.marker([m.lat, m.lng], { icon, draggable: true }).addTo(memoryMap);
+          const coords = toValidLatLng(m);
+          if (!coords) return;
+          const el = document.createElement('div');
+          el.className = 'pin-3d';
+          el.innerHTML = `<div class="pin-3d-head" style="background:${eraColor(m.era)};"></div><div class="pin-3d-shadow"></div>`;
           const popupImg = m.img ? `<img src="${m.img}" alt="${escapeHtml(m.title)}" style="width:100%;max-height:110px;object-fit:cover;border-radius:8px;margin-top:6px;" />` : '';
           const popupBtns = `<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">`
             + `<button type="button" class="btn btn-outline btn-sm" style="padding:4px 8px;font-size:11px;" onclick="window._editMemoryPhoto('${m.id}')">${m.img ? 'Изменить фото' : 'Добавить фото'}</button>`
             + (m.img ? `<button type="button" class="btn btn-outline btn-sm" style="padding:4px 8px;font-size:11px;" onclick="window._removeMemoryPhoto('${m.id}')">Удалить фото</button>` : '')
             + `</div>`;
-          marker.bindPopup(`<div style="min-width:190px;"><strong>${escapeHtml(m.title)}</strong><br><small>${ERA_LABELS[m.era] || ''} · ${escapeHtml(m.year)}</small>${popupImg}<p style="margin-top:6px;font-size:12px;">${escapeHtml(m.desc)}</p>${popupBtns}</div>`);
+          const popup = new maplibregl.Popup({ offset: 30, maxWidth: '260px' }).setHTML(
+            `<div style="min-width:190px;"><strong>${escapeHtml(m.title)}</strong><br><small style="opacity:0.78;">${ERA_LABELS[m.era] || ''} · ${escapeHtml(m.year || '')}</small><br><small style="opacity:0.65;">${coords.lat.toFixed(5)}, ${coords.lng.toFixed(5)}</small>${popupImg}<p style="margin-top:6px;font-size:12px;line-height:1.45;">${escapeHtml(m.desc || '')}</p>${popupBtns}</div>`
+          );
+          const marker = new maplibregl.Marker({ element: el, draggable: dragMarkersMode, anchor: 'bottom' })
+            .setLngLat([coords.lng, coords.lat])
+            .setPopup(popup)
+            .addTo(memoryMap);
+
           marker.on('dragend', () => {
-            const pos = marker.getLatLng();
+            const pos = marker.getLngLat();
             m.lat = Number(pos.lat.toFixed(5));
             m.lng = Number(pos.lng.toFixed(5));
-            saveState();
-            showToast(`Координаты «${m.title}» обновлены`);
+            saveState(true);
+            pushStateToCloud();
+            showToast(`Координаты «${m.title}» сохранены`);
           });
           mapMarkers.push(marker);
+          mapMarkersById[m.id] = marker;
         });
       }
 
@@ -3344,17 +3547,51 @@
         // Manual map picking
         document.getElementById('pickOnMapBtn').addEventListener('click', () => {
           pickMode = !pickMode;
-          document.getElementById('pickOnMapBtn').textContent = pickMode ? 'Нажмите на карту...' : 'Указать место на карте';
-          showToast(pickMode ? 'Кликните по карте, чтобы выбрать точку' : 'Выбор точки отменён');
+          const btn = document.getElementById('pickOnMapBtn');
+          btn.textContent = pickMode ? 'Нажмите на 3D-карту...' : 'Указать место на карте';
+          btn.classList.toggle('map-btn-active', pickMode);
+          document.getElementById('memoryMap')?.classList.toggle('pick-mode', pickMode);
+          if (pickMode) showToast('Кликните в нужное место на 3D-карте');
         });
+
+        document.getElementById('toggleDragMarkersBtn')?.addEventListener('click', () => {
+          dragMarkersMode = !dragMarkersMode;
+          const btn = document.getElementById('toggleDragMarkersBtn');
+          btn.classList.toggle('map-btn-active', dragMarkersMode);
+          btn.textContent = dragMarkersMode ? 'Перетаскивание: ВКЛ' : 'Двигать метки';
+          renderMapMarkers(getFilteredMemories());
+          showToast(dragMarkersMode ? 'Перетаскивайте метки прямо по карте — координаты сохранятся в облако' : 'Перетаскивание меток выключено');
+        });
+
+        document.getElementById('toggle3DBtn')?.addEventListener('click', () => {
+          if (!memoryMap) return;
+          is3DMode = !is3DMode;
+          document.getElementById('toggle3DBtn').textContent = is3DMode ? 'Вид: 3D' : 'Вид: 2D';
+          const badge = document.getElementById('mapModeBadge');
+          if (badge) badge.textContent = is3DMode ? '3D' : '2D';
+          memoryMap.easeTo({ pitch: is3DMode ? 55 : 0, bearing: is3DMode ? -18 : 0, duration: 700 });
+        });
+
+        document.getElementById('rotateLeftBtn')?.addEventListener('click', () => {
+          if (memoryMap) memoryMap.easeTo({ bearing: memoryMap.getBearing() - 35, duration: 450 });
+        });
+
+        document.getElementById('rotateRightBtn')?.addEventListener('click', () => {
+          if (memoryMap) memoryMap.easeTo({ bearing: memoryMap.getBearing() + 35, duration: 450 });
+        });
+
         document.getElementById('focusMichgauBtn').addEventListener('click', () => {
-          if (memoryMap) memoryMap.setView([52.8976, 40.4898], 16);
+          if (memoryMap) memoryMap.flyTo({ center: MICHGAU_CENTER, zoom: 16.5, pitch: is3DMode ? 60 : 0, bearing: -20, speed: 1.2 });
+        });
+
+        document.getElementById('resetMapViewBtn')?.addEventListener('click', () => {
+          if (memoryMap) memoryMap.flyTo({ center: DEFAULT_CITY_CENTER, zoom: 14.3, pitch: is3DMode ? 55 : 0, bearing: -18, speed: 1.2 });
         });
 
         ['memLat', 'memLng'].forEach(id => {
-          document.getElementById(id).addEventListener('change', () => {
-            const lat = parseFloat(document.getElementById('memLat').value);
-            const lng = parseFloat(document.getElementById('memLng').value);
+          document.getElementById(id).addEventListener('input', () => {
+            const lat = parseCoord(document.getElementById('memLat').value);
+            const lng = parseCoord(document.getElementById('memLng').value);
             if (!Number.isNaN(lat) && !Number.isNaN(lng)) setDraftCoords(lat, lng, true);
           });
         });
@@ -3405,8 +3642,12 @@
           const btn = e.target.closest('[data-focus-id]');
           if (!btn) return;
           const item = state.memories.find(m => m.id === btn.dataset.focusId);
-          if (item && memoryMap) {
-            memoryMap.setView([item.lat, item.lng], 16);
+          const coords = toValidLatLng(item);
+          if (item && coords && memoryMap) {
+            document.getElementById('memoryMap')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            memoryMap.flyTo({ center: [coords.lng, coords.lat], zoom: 16.8, pitch: is3DMode ? 60 : 0, speed: 1.2 });
+            const mk = mapMarkersById[item.id];
+            if (mk && mk.getPopup() && !mk.getPopup().isOpen()) mk.togglePopup();
             showToast(`Открыто: ${item.title}`);
           }
         });
@@ -3526,31 +3767,13 @@
           }
           const file = document.getElementById('memImage').files[0];
 
-          const latInput = parseFloat(document.getElementById('memLat').value);
-          const lngInput = parseFloat(document.getElementById('memLng').value);
-          const center = memoryMap ? memoryMap.getCenter() : { lat: 52.895, lng: 40.503 };
-          const lat = !Number.isNaN(latInput) ? latInput : center.lat;
-          const lng = !Number.isNaN(lngInput) ? lngInput : center.lng;
-
-          const finish = (imgData) => {
-            const _memOwner = getCurrentUser();
-            state.memories.unshift({
-              id: 'm' + Date.now(),
-              createdBy: _memOwner ? getUserKey(_memOwner) : '',
-              modStatus: getNewItemModStatus(),
-              title, era, year, author, desc,
-              lat: Number(lat.toFixed(5)),
-              lng: Number(lng.toFixed(5)),
-              img: imgData || ''
-            });
-            saveState();
-            renderMemories();
-            renderStats();
-            e.target.reset();
-            document.getElementById('pickedCoordsLabel').textContent = 'Координаты не выбраны';
-            if (draftMarker && memoryMap) { memoryMap.removeLayer(draftMarker); draftMarker = null; }
-            showToast(getNewItemModStatus() === 'pending' ? 'История отправлена на проверку модератору' : 'История добавлена на карту');
-          };
+          const latInput = parseCoord(document.getElementById('memLat').value);
+          const lngInput = parseCoord(document.getElementById('memLng').value);
+          const center = memoryMap ? memoryMap.getCenter() : { lat: DEFAULT_CITY_CENTER[1], lng: DEFAULT_CITY_CENTER[0] };
+          const hasValidLat = !Number.isNaN(latInput) && latInput >= -90 && latInput <= 90;
+          const hasValidLng = !Number.isNaN(lngInput) && lngInput >= -180 && lngInput <= 180;
+          const lat = hasValidLat ? latInput : center.lat;
+          const lng = hasValidLng ? lngInput : center.lng;
 
           const audioFile = document.getElementById('memAudio')?.files[0] || null;
           Promise.all([
@@ -3558,13 +3781,16 @@
             audioFile ? readAudioFile(audioFile) : Promise.resolve('')
           ]).then(([imgData, audioData]) => {
             const _memOwner = getCurrentUser();
+            const newId = 'm' + Date.now();
+            const rLat = Number(lat.toFixed(5));
+            const rLng = Number(lng.toFixed(5));
             state.memories.unshift({
-              id: 'm' + Date.now(),
+              id: newId,
               createdBy: _memOwner ? getUserKey(_memOwner) : '',
               modStatus: getNewItemModStatus(),
               title, era, year, author, desc,
-              lat: Number(lat.toFixed(5)),
-              lng: Number(lng.toFixed(5)),
+              lat: rLat,
+              lng: rLng,
               img: imgData || '',
               audio: audioData || ''
             });
@@ -3576,8 +3802,16 @@
             renderLeaderboard();
             e.target.reset();
             document.getElementById('pickedCoordsLabel').textContent = 'Координаты не выбраны';
-            if (draftMarker && memoryMap) { memoryMap.removeLayer(draftMarker); draftMarker = null; }
-            showToast(getNewItemModStatus() === 'pending' ? 'История отправлена на проверку модератору' : 'История добавлена на карту');
+            if (draftMarker) { draftMarker.remove(); draftMarker = null; }
+            if (memoryMap && isVisibleItem(state.memories[0])) {
+              document.getElementById('memoryMap')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              memoryMap.flyTo({ center: [rLng, rLat], zoom: 16.5, pitch: is3DMode ? 60 : 0, speed: 1.2 });
+              setTimeout(() => {
+                const mk = mapMarkersById[newId];
+                if (mk && mk.getPopup() && !mk.getPopup().isOpen()) mk.togglePopup();
+              }, 600);
+            }
+            showToast(getNewItemModStatus() === 'pending' ? 'История отправлена на проверку модератору' : 'История добавлена на 3D-карту');
           }).catch(err => showToast(err.message || 'Ошибка загрузки файла'));
         });
 
