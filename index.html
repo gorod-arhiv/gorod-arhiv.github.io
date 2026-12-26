@@ -2382,6 +2382,7 @@
         } catch (e) {}
       }
 
+      window.showToast = showToast;
       function showToast(msg) {
         const el = document.getElementById('toast');
         el.textContent = msg;
@@ -2905,10 +2906,17 @@
               try {
                 map.setLayoutProperty(l.id, 'visibility', 'visible');
                 if (l.type === 'fill') {
-                  map.setPaintProperty(l.id, 'fill-color', '#e4ddd2');
-                  map.setPaintProperty(l.id, 'fill-outline-color', '#c9bfb0');
-                  map.setPaintProperty(l.id, 'fill-opacity', 0.92);
+                  map.setPaintProperty(l.id, 'fill-color', '#e8e2d8');
+                  map.setPaintProperty(l.id, 'fill-outline-color', '#cfc5b6');
+                  map.setPaintProperty(l.id, 'fill-opacity', 0.95);
                 }
+              } catch (_) {}
+            } else if (l.type === 'symbol' && (l.id.includes('housenumber') || l.id.includes('house_number') || l.id.includes('address'))) {
+              try {
+                map.setLayoutProperty(l.id, 'visibility', 'visible');
+                map.setPaintProperty(l.id, 'text-color', '#5b5146');
+                map.setPaintProperty(l.id, 'text-halo-color', '#ffffff');
+                map.setPaintProperty(l.id, 'text-halo-width', 1.4);
               } catch (_) {}
             }
           });
@@ -3010,17 +3018,80 @@
           renderMapMarkers(getFilteredMemories());
         });
 
-        memoryMap.on('click', (e) => {
-          if (!pickMode) return;
-          setDraftCoords(e.lngLat.lat, e.lngLat.lng, false);
-          pickMode = false;
-          const btn = document.getElementById('pickOnMapBtn');
-          if (btn) {
-            btn.textContent = 'Указать место на карте';
-            btn.classList.remove('map-btn-active');
+        let _placePopup = null;
+        window._usePlaceForMemory = (lat, lng, label) => {
+          setDraftCoords(lat, lng, true);
+          if (_placePopup) { _placePopup.remove(); _placePopup = null; }
+          const formEl = document.getElementById('memoryForm');
+          if (formEl) {
+            const titleInput = document.getElementById('memTitle');
+            if (titleInput && !titleInput.value.trim() && label) titleInput.value = label;
+            formEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
           }
-          document.getElementById('memoryMap')?.classList.remove('pick-mode');
-          showToast('Точка указана на 3D-карте');
+          showToast('Координаты подставлены в форму');
+        };
+
+        memoryMap.on('click', async (e) => {
+          const lat = Number(e.lngLat.lat.toFixed(6));
+          const lng = Number(e.lngLat.lng.toFixed(6));
+
+          if (pickMode) {
+            setDraftCoords(lat, lng, false);
+            pickMode = false;
+            const btn = document.getElementById('pickOnMapBtn');
+            if (btn) {
+              btn.textContent = 'Указать место на карте';
+              btn.classList.remove('map-btn-active');
+            }
+            document.getElementById('memoryMap')?.classList.remove('pick-mode');
+            showToast('Точка указана на карте');
+            return;
+          }
+
+          // Не перехватываем клик по существующему кружку-метке
+          if (e.originalEvent && e.originalEvent.target && e.originalEvent.target.closest('.pin-circle-wrap, .pin-draft, .maplibregl-popup')) {
+            return;
+          }
+
+          if (_placePopup) { _placePopup.remove(); _placePopup = null; }
+          const routeUrl = `https://yandex.ru/maps/?rtext=~${lat},${lng}`;
+          const buildCard = (title, sub, safeTitle) => `
+            <div style="min-width:215px; font-family:var(--font-sans);">
+              <div style="font-weight:700; font-size:0.95rem; line-height:1.28; margin-bottom:2px;">${escapeHtml(title)}</div>
+              <div style="font-size:0.78rem; opacity:0.72; margin-bottom:8px;">${escapeHtml(sub)}</div>
+              <button type="button" class="btn btn-primary btn-sm" style="width:100%; margin-bottom:8px;" onclick="window._usePlaceForMemory(${lat}, ${lng}, '${safeTitle}')">Добавить историю сюда</button>
+              <div style="display:flex; gap:10px; justify-content:space-between; border-top:1px solid rgba(120,120,120,0.22); padding-top:7px; font-size:0.78rem;">
+                <a href="${routeUrl}" target="_blank" rel="noopener" style="color:var(--green, #2c5e3b); font-weight:600; text-decoration:none;">Маршрут</a>
+                <button type="button" style="background:none; border:none; padding:0; color:var(--ink-muted); cursor:pointer; font-size:0.78rem;" onclick="navigator.clipboard?.writeText('${lat}, ${lng}'); showToast('Координаты скопированы');">Копировать ${lat.toFixed(4)}, ${lng.toFixed(4)}</button>
+              </div>
+            </div>`;
+
+          _placePopup = new maplibregl.Popup({ offset: 6, maxWidth: '280px' })
+            .setLngLat([lng, lat])
+            .setHTML(buildCard('Определяем адрес...', `${lat.toFixed(5)}, ${lng.toFixed(5)}`, ''))
+            .addTo(memoryMap);
+
+          try {
+            const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1&accept-language=ru`);
+            if (!res.ok) throw new Error('geo fail');
+            const data = await res.json();
+            const a = data.address || {};
+            const mainParts = [
+              a.road || a.pedestrian || a.neighbourhood || a.suburb || data.name || 'Точка на карте',
+              a.house_number || ''
+            ].filter(Boolean);
+            const title = mainParts.join(', ');
+            const subParts = [a.city || a.town || a.village || 'Мичуринск', a.state || 'Тамбовская область'].filter(Boolean);
+            const sub = subParts.join(', ');
+            const safeTitle = escapeHtml(title).replace(/'/g, '&#39;');
+            if (_placePopup && _placePopup.isOpen()) {
+              _placePopup.setHTML(buildCard(title, sub, safeTitle));
+            }
+          } catch (_) {
+            if (_placePopup && _placePopup.isOpen()) {
+              _placePopup.setHTML(buildCard('Точка на карте', `${lat.toFixed(5)}, ${lng.toFixed(5)}`, ''));
+            }
+          }
         });
       }
 
