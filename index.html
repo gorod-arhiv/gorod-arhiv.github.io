@@ -304,6 +304,7 @@
       background: rgba(255, 255, 255, 0.26);
       border: 1px solid var(--rim-color);
       box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
       transition: border-color 0.4s ease;
     }
 
@@ -325,14 +326,16 @@
         rgba(255, 255, 255, 0.94) 0%,
         rgba(255, 255, 255, 0.66) 100%
       );
+      box-sizing: border-box;
       border: 1.5px solid var(--rim-color);
       box-shadow:
-        0 6px 16px rgba(18, 26, 20, 0.14),
-        0 0 14px -2px var(--rim-glow),
+        0 4px 12px rgba(18, 26, 20, 0.12),
+        0 0 10px -2px var(--rim-glow),
         inset 0 1.5px 1px rgba(255, 255, 255, 1);
       transition:
-        transform 0.48s cubic-bezier(0.34, 1.48, 0.64, 1),
-        width 0.42s cubic-bezier(0.34, 1.38, 0.64, 1),
+        transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+        width 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+        height 0.28s cubic-bezier(0.22, 1, 0.36, 1),
         border-color 0.4s ease,
         box-shadow 0.4s ease;
     }
@@ -346,7 +349,7 @@
     }
 
     .nav-droplet.squish {
-      transform: var(--droplet-tx, translateX(0)) scaleX(1.12) scaleY(0.90);
+      transform: var(--droplet-tx, translateX(0)) scaleX(1.03) scaleY(0.96);
     }
 
     .nav-btn {
@@ -2102,10 +2105,17 @@
         const activeBtn = nav.querySelector('.nav-btn.active');
         const droplet = document.getElementById('navDroplet');
         if (!activeBtn || !droplet) return;
-        const left = activeBtn.offsetLeft;
-        const top = activeBtn.offsetTop;
-        const width = activeBtn.offsetWidth;
-        const height = activeBtn.offsetHeight;
+        const pad = 4;
+        const rawLeft = activeBtn.offsetLeft;
+        const rawTop = activeBtn.offsetTop;
+        const rawWidth = activeBtn.offsetWidth;
+        const rawHeight = activeBtn.offsetHeight;
+        const left = Math.max(pad, rawLeft + 1);
+        const top = Math.max(pad, rawTop + 1);
+        const maxW = Math.max(20, nav.scrollWidth - left - pad);
+        const maxH = Math.max(20, nav.clientHeight - top - pad);
+        const width = Math.min(rawWidth - 2, maxW);
+        const height = Math.min(rawHeight - 2, maxH);
         droplet.style.width = width + 'px';
         droplet.style.height = height + 'px';
         droplet.style.top = '0px';
