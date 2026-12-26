@@ -1135,8 +1135,23 @@
         </div>
 
         <div class="card">
+          <h3>Резервные копии (авто-снимки базы)</h3>
+          <p class="muted">Хранит до 8 последних снимков базы в браузере. Можно в любой момент откатиться, если что-то удалили случайно.</p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+            <button type="button" class="btn btn-primary btn-sm" id="createSnapshotBtn">Создать снимок сейчас</button>
+          </div>
+          <div id="snapshotsListWrap" style="display:flex; flex-direction:column; gap:6px; font-size:0.84rem;"></div>
+        </div>
+
+        <div class="card">
+          <h3>Журнал действий администратора</h3>
+          <p class="muted">Последние 25 сохранений и изменений.</p>
+          <div id="auditLogWrap" style="display:flex; flex-direction:column; gap:5px; font-size:0.82rem; max-height:240px; overflow-y:auto;"></div>
+        </div>
+
+        <div class="card">
           <h3>Ссылка для телефона и ПК</h3>
-          <div class="code-box" style="margin-bottom:0;">https://suharev0501-spec.github.io/kozlov-michurinsk/admin.html</div>
+          <div class="code-box" style="margin-bottom:0;">https://gorod-arhiv.github.io/admin.html</div>
         </div>
       </section>
     </main>
@@ -1319,12 +1334,89 @@
           showToast('Недостаточно места в localStorage');
           logSync('Ошибка localStorage: ' + e.message);
         }
+        try { pushAuditEntry('Сохранение данных'); } catch (_) {}
         updateStorageInfo();
         renderAll();
         if (!skipAutoSync && cloudCfg.autoSync && isCloudConfigured()) {
           pushToCloud(true);
         }
       }
+
+      const SNAPSHOTS_KEY = 'km_admin_snapshots_v1';
+
+      function loadSnapshots() {
+        try {
+          const arr = JSON.parse(localStorage.getItem(SNAPSHOTS_KEY) || '[]');
+          return Array.isArray(arr) ? arr : [];
+        } catch (_) { return []; }
+      }
+
+      function createSnapshot(label) {
+        try {
+          const snaps = loadSnapshots();
+          snaps.unshift({
+            id: 'sn' + Date.now(),
+            at: new Date().toISOString(),
+            label: label || 'Ручной снимок',
+            mems: (state.memories || []).length,
+            ideas: (state.ideas || []).length,
+            users: (state.users || []).length,
+            data: JSON.parse(JSON.stringify(state))
+          });
+          localStorage.setItem(SNAPSHOTS_KEY, JSON.stringify(snaps.slice(0, 8)));
+          renderSnapshotsAndAudit();
+        } catch (e) {
+          showToast('Не удалось сохранить снимок (недостаточно памяти браузера)');
+        }
+      }
+
+      function pushAuditEntry(text) {
+        if (!Array.isArray(state.auditLog)) state.auditLog = [];
+        state.auditLog.unshift({ at: new Date().toISOString(), text });
+        state.auditLog = state.auditLog.slice(0, 25);
+      }
+
+      function renderSnapshotsAndAudit() {
+        const sw = document.getElementById('snapshotsListWrap');
+        if (sw) {
+          const snaps = loadSnapshots();
+          if (!snaps.length) {
+            sw.innerHTML = '<div style="color:var(--ink-muted);">Снимков пока нет. Нажмите «Создать снимок сейчас».</div>';
+          } else {
+            sw.innerHTML = snaps.map(s => `
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; padding:8px 10px; border:1px solid var(--border); border-radius:10px;">
+                <div><strong>${escapeHtml(s.label)}</strong> · <span style="color:var(--ink-muted);">${new Date(s.at).toLocaleString('ru-RU')}</span><br><span style="font-size:0.76rem; color:var(--ink-muted);">Меток: ${s.mems} · Идей: ${s.ideas} · Людей: ${s.users}</span></div>
+                <button type="button" class="btn btn-outline btn-sm" data-restore-snap="${escapeHtml(s.id)}">Восстановить</button>
+              </div>
+            `).join('');
+          }
+        }
+        const aw = document.getElementById('auditLogWrap');
+        if (aw) {
+          const logs = Array.isArray(state.auditLog) ? state.auditLog : [];
+          if (!logs.length) {
+            aw.innerHTML = '<div style="color:var(--ink-muted);">Пока нет записей.</div>';
+          } else {
+            aw.innerHTML = logs.map(l => `<div style="padding:4px 0; border-bottom:1px solid var(--border);"><span style="color:var(--ink-muted); font-size:0.76rem;">${new Date(l.at).toLocaleString('ru-RU')}</span> — ${escapeHtml(l.text)}</div>`).join('');
+          }
+        }
+      }
+
+      document.getElementById('createSnapshotBtn')?.addEventListener('click', () => {
+        createSnapshot('Ручной снимок');
+        showToast('Снимок базы сохранён');
+      });
+      document.addEventListener('click', (e) => {
+        const rb = e.target.closest('[data-restore-snap]');
+        if (!rb) return;
+        const sid = rb.getAttribute('data-restore-snap');
+        const sn = loadSnapshots().find(x => x.id === sid);
+        if (!sn || !sn.data) return;
+        if (!confirm('Восстановить базу из этого снимка? Текущие данные будут заменены.')) return;
+        state = Object.assign({}, state, sn.data);
+        saveState();
+        showToast('База восстановлена из снимка');
+      });
 
       function loadCloudCfg() {
         try {
@@ -1523,6 +1615,7 @@
         document.querySelectorAll('main > section').forEach(s => s.classList.toggle('hidden', s.id !== 'sec-' + name));
         document.getElementById('pageTitle').textContent = TITLES[name] || 'Панель управления';
         if (name === 'content') fillSiteContentForm();
+        if (name === 'settings') renderSnapshotsAndAudit();
         if (name === 'memories') {
           setTimeout(() => {
             initAdminMemoryMap();
