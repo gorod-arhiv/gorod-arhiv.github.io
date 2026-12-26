@@ -1692,7 +1692,7 @@
       let adminPickerMarker = null;
 
       const ADMIN_DEFAULT_CENTER = [40.503, 52.895];
-      const ADMIN_MICHGAU_CENTER = [40.4898, 52.8976];
+      const ADMIN_MICHGAU_CENTER = [40.515283, 52.885536];
       const ADMIN_OSM_FALLBACK = {
         version: 8,
         sources: {
@@ -1852,8 +1852,8 @@
         if (typeof maplibregl === 'undefined') return;
         const container = document.getElementById('adminPickerMap');
         if (!container) return;
-        const lat = Number.isFinite(initLat) ? initLat : 52.8976;
-        const lng = Number.isFinite(initLng) ? initLng : 40.4898;
+        const lat = Number.isFinite(initLat) ? initLat : 52.885536;
+        const lng = Number.isFinite(initLng) ? initLng : 40.515283;
         adminPickerMap = new maplibregl.Map({
           container: 'adminPickerMap',
           style: 'https://tiles.openfreemap.org/styles/liberty',
@@ -1918,8 +1918,8 @@
           adminPickerMap?.flyTo({ center: [40.503, 52.895], zoom: 14.5 });
         });
         document.getElementById('pickerMichgauBtn')?.addEventListener('click', () => {
-          syncInputs(52.8976, 40.4898);
-          adminPickerMap?.flyTo({ center: [40.4898, 52.8976], zoom: 16.2 });
+          syncInputs(52.885536, 40.515283);
+          adminPickerMap?.flyTo({ center: [40.515283, 52.885536], zoom: 16.2 });
         });
       }
 
@@ -2259,8 +2259,8 @@
                 </select>
               </div>
               <div class="form-group"><label>Год / период</label><input type="text" name="year" value="${escapeHtml(existing?.year || '2026 г.')}" /></div>
-              <div class="form-group"><label>Широта (lat)</label><input type="number" step="any" name="lat" required value="${escapeHtml(existing?.lat ?? 52.8976)}" /></div>
-              <div class="form-group"><label>Долгота (lng)</label><input type="number" step="any" name="lng" required value="${escapeHtml(existing?.lng ?? 40.4898)}" /></div>
+              <div class="form-group"><label>Широта (lat)</label><input type="number" step="any" name="lat" required value="${escapeHtml(existing?.lat ?? 52.885536)}" /></div>
+              <div class="form-group"><label>Долгота (lng)</label><input type="number" step="any" name="lng" required value="${escapeHtml(existing?.lng ?? 40.515283)}" /></div>
               <div class="form-group full">
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
                   <label style="margin:0;">Укажите точку на карте (клик или перетаскивание)</label>
@@ -2332,7 +2332,7 @@
         if (type === 'memories') {
           const iLat = parseAdminCoord(existing?.lat);
           const iLng = parseAdminCoord(existing?.lng);
-          setTimeout(() => initAdminPickerMap(Number.isNaN(iLat) ? 52.8976 : iLat, Number.isNaN(iLng) ? 40.4898 : iLng), 90);
+          setTimeout(() => initAdminPickerMap(Number.isNaN(iLat) ? 52.885536 : iLat, Number.isNaN(iLng) ? 40.515283 : iLng), 90);
         }
       }
 
@@ -2505,8 +2505,8 @@
         if (editingCtx.type === 'memories') {
           const pLat = parseAdminCoord(obj.lat);
           const pLng = parseAdminCoord(obj.lng);
-          obj.lat = (!Number.isNaN(pLat) && pLat >= -90 && pLat <= 90) ? Number(pLat.toFixed(5)) : 52.8976;
-          obj.lng = (!Number.isNaN(pLng) && pLng >= -180 && pLng <= 180) ? Number(pLng.toFixed(5)) : 40.4898;
+          obj.lat = (!Number.isNaN(pLat) && pLat >= -90 && pLat <= 90) ? Number(pLat.toFixed(5)) : 52.885536;
+          obj.lng = (!Number.isNaN(pLng) && pLng >= -180 && pLng <= 180) ? Number(pLng.toFixed(5)) : 40.515283;
         }
         if (editingCtx.type === 'ideas') {
           obj.votes = Math.max(0, parseInt(obj.votes, 10) || 0);
