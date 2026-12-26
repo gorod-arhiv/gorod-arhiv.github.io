@@ -1,5 +1,15 @@
-const CACHE_NAME = 'kozlov-michurinsk-v2';
-const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+const CACHE_NAME = 'kozlov-michurinsk-v3';
+const ASSETS = [
+  './',
+  './index.html',
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png',
+  './m1.jpg',
+  './m2.jpg',
+  './m3.jpg',
+  './m4.jpg'
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
