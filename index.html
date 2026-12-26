@@ -1131,6 +1131,7 @@
       background: rgba(220, 38, 38, 0.14);
       border-color: rgba(220, 38, 38, 0.45);
     }
+    #legalModal { z-index: 2500 !important; }
     .legal-text-body {
       white-space: pre-wrap;
       font-size: 0.9rem;
@@ -1509,16 +1510,6 @@
     </div>
   </footer>
 
-  <!-- Legal / Rules Modal -->
-  <div class="modal-backdrop hidden" id="legalModal" role="dialog" aria-modal="true" aria-labelledby="legalModalTitle">
-    <div class="modal-card" style="max-width:620px; max-height:88vh; overflow-y:auto;">
-      <button class="modal-close" id="legalCloseBtn" type="button" aria-label="Закрыть">×</button>
-      <h3 id="legalModalTitle" style="font-family:var(--font-serif); font-size:1.28rem; margin-bottom:12px;">Правила сообщества</h3>
-      <div id="legalModalBody" class="legal-text-body"></div>
-      <div style="margin-top:16px; display:flex; justify-content:flex-end;">
-        <button type="button" class="btn btn-primary" id="legalOkBtn">Понятно</button>
-      </div>
-    </div>
   </div>
 
   <!-- Auth / Profile Modal -->
@@ -3060,5 +3051,16 @@
       }, { passive: true });
     })();
   </script>
+
+  <!-- Legal / Rules Modal -->
+  <div class="modal-backdrop hidden" id="legalModal" role="dialog" aria-modal="true" aria-labelledby="legalModalTitle">
+    <div class="modal-card" style="max-width:620px; max-height:88vh; overflow-y:auto;">
+      <button class="modal-close" id="legalCloseBtn" type="button" aria-label="Закрыть">×</button>
+      <h3 id="legalModalTitle" style="font-family:var(--font-serif); font-size:1.28rem; margin-bottom:12px;">Правила сообщества</h3>
+      <div id="legalModalBody" class="legal-text-body"></div>
+      <div style="margin-top:16px; display:flex; justify-content:flex-end;">
+        <button type="button" class="btn btn-primary" id="legalOkBtn">Понятно</button>
+      </div>
+    </div>
 </body>
 </html>
