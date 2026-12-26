@@ -2897,16 +2897,19 @@
         try {
           const style = map.getStyle();
           const layers = (style && style.layers) ? style.layers : [];
-          // Полностью убираем выделения/коробки построек на карте
+          // Показываем аккуратные плоские контуры зданий на схеме, без громоздких 3D-коробок
           layers.forEach(l => {
             if (l.type === 'fill-extrusion') {
               try { map.setLayoutProperty(l.id, 'visibility', 'none'); } catch (_) {}
-            }
-            if (!satelliteOn && (l.id === 'building' || l.id.startsWith('building-'))) {
-              try { map.setLayoutProperty(l.id, 'visibility', 'none'); } catch (_) {}
-            }
-            if (satelliteOn && l.type === 'fill' && (l.id === 'building' || l.id.startsWith('building-'))) {
-              try { map.setLayoutProperty(l.id, 'visibility', 'none'); } catch (_) {}
+            } else if (l.id === 'building' || l.id.startsWith('building-')) {
+              try {
+                map.setLayoutProperty(l.id, 'visibility', 'visible');
+                if (l.type === 'fill') {
+                  map.setPaintProperty(l.id, 'fill-color', '#e4ddd2');
+                  map.setPaintProperty(l.id, 'fill-outline-color', '#c9bfb0');
+                  map.setPaintProperty(l.id, 'fill-opacity', 0.92);
+                }
+              } catch (_) {}
             }
           });
 
