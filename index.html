@@ -1336,6 +1336,140 @@
     }
     #qrModal { z-index: 2600 !important; }
     #donateModal { z-index: 2650 !important; }
+    #quizModal { z-index: 2620 !important; }
+    .map-search-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      background: var(--surface, #fff);
+      border-bottom: 1px solid rgba(120,120,120,0.18);
+      align-items: center;
+    }
+    body.dark .map-search-bar { background: #18211b; }
+    .map-search-bar input {
+      flex: 1;
+      min-width: 190px;
+      padding: 7px 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(120,120,120,0.28);
+      background: transparent;
+      color: inherit;
+      font-size: 0.88rem;
+    }
+    .timeline-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      background: rgba(44,94,59,0.06);
+      border-bottom: 1px solid rgba(120,120,120,0.18);
+      font-size: 0.84rem;
+    }
+    .timeline-bar input[type="range"] {
+      flex: 1;
+      min-width: 160px;
+      accent-color: var(--green, #2c5e3b);
+    }
+    .timeline-year-badge {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--green, #2c5e3b);
+      min-width: 96px;
+      text-align: center;
+    }
+    .routes-bar {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      padding: 9px 14px;
+      border-bottom: 1px solid rgba(120,120,120,0.18);
+      background: rgba(176,128,48,0.07);
+      font-size: 0.82rem;
+    }
+    .route-chip {
+      border: 1px solid rgba(176,128,48,0.45);
+      background: rgba(255,255,255,0.85);
+      color: #5d4112;
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    body.dark .route-chip { background: #262219; color: #f4d898; }
+    .route-chip.active { background: #b08030; color: #fff; border-color: #b08030; }
+    .route-nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 9px 14px;
+      background: #2c5e3b;
+      color: #fff;
+      font-size: 0.84rem;
+    }
+    .route-nav-bar .btn {
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      border-color: rgba(255,255,255,0.35);
+    }
+    .gps-user-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #2563eb;
+      border: 3px solid #fff;
+      box-shadow: 0 0 0 6px rgba(37,99,235,0.32), 0 2px 8px rgba(0,0,0,0.35);
+    }
+    .fav-btn {
+      background: none;
+      border: none;
+      padding: 2px 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+      border-radius: 6px;
+    }
+    .fav-btn.active { color: #d97706; font-weight: 700; }
+    .fav-list-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+    .fav-item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 9px;
+      border-radius: 8px;
+      background: var(--accent-soft, rgba(44,94,59,0.08));
+      font-size: 0.8rem;
+    }
+    .quiz-option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 10px 13px;
+      border-radius: 10px;
+      border: 1px solid rgba(120,120,120,0.3);
+      background: transparent;
+      color: inherit;
+      font-size: 0.9rem;
+      cursor: pointer;
+      margin-bottom: 8px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .quiz-option-btn:hover { background: rgba(44,94,59,0.08); }
+    .quiz-option-btn.correct { background: rgba(22,163,74,0.16); border-color: #16a34a; font-weight: 600; }
+    .quiz-option-btn.wrong { background: rgba(220,38,38,0.14); border-color: #dc2626; }
     .footer-donate-btn {
       background: linear-gradient(135deg, #2c5e3b, #3d7d4f) !important;
       color: #fff !important;
@@ -1606,6 +1740,15 @@
         <p style="font-size:0.88rem; color:var(--ink-muted); margin-bottom:4px;">Участники, которые делятся историями, предлагают идеи и голосуют за будущее города.</p>
         <div id="leaderboardGrid" class="leader-grid"></div>
       </div>
+
+      <div class="card" style="margin-top:18px; display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;">
+        <div>
+          <div class="tag-row"><span class="tag-burgundy">Интерактив</span><span class="tag-muted">5–6 вопросов · значок «Знаток истории»</span></div>
+          <h3 style="margin-bottom:4px;">Викторина: Знаешь ли ты Козлов — Мичуринск?</h3>
+          <p style="font-size:0.88rem; color:var(--ink-muted); margin:0;">Проверь знания об истории города, наукограде и МичГАУ и получи памятный значок в профиль.</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="openQuizBtn" onclick="window._openQuizModal && window._openQuizModal()">Пройти викторину</button>
+      </div>
     </section>
 
     <!-- TAB 2: MEMORY MAP & TIME LAYERS -->
@@ -1624,6 +1767,26 @@
       </div>
 
       <div class="map-wrapper">
+        <div class="map-search-bar">
+          <input type="search" id="mapAddrSearchInput" placeholder="Найти улицу, дом или место (например: Советская, МичГАУ)..." />
+          <button type="button" class="btn btn-primary btn-sm" id="mapAddrSearchBtn">Найти</button>
+          <button type="button" class="btn btn-outline btn-sm" id="locateMeBtn" title="Показать моё местоположение">Где я (GPS)</button>
+        </div>
+        <div class="timeline-bar">
+          <strong style="font-size:0.8rem;">Лента времени:</strong>
+          <input type="range" id="timelineSlider" min="1635" max="2045" step="1" value="2045" />
+          <span class="timeline-year-badge" id="timelineYearLabel">Все годы</span>
+          <button type="button" class="btn btn-outline btn-sm" id="timelineAllBtn">Все годы</button>
+        </div>
+        <div class="routes-bar" id="routesBar"></div>
+        <div class="route-nav-bar hidden" id="routeNavBar">
+          <span id="routeNavTitle" style="font-weight:600;">Маршрут</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+            <button type="button" class="btn btn-outline btn-sm" id="routePrevBtn">◀ Назад</button>
+            <button type="button" class="btn btn-outline btn-sm" id="routeNextBtn">Далее ▶</button>
+            <button type="button" class="btn btn-outline btn-sm" id="routeCloseBtn">Закрыть</button>
+          </div>
+        </div>
         <div class="map-toolbar" style="gap:8px; flex-wrap:wrap;">
           <div class="map-toolbar-group">
             <span class="map-3d-badge" id="mapModeBadge">3D</span>
@@ -2024,6 +2187,10 @@
         </div>
 
         <div id="profMyItems" style="margin-bottom:14px; font-size:0.84rem;"></div>
+        <div id="profFavoritesWrap" style="margin-bottom:14px; padding:12px; border-radius:12px; border:1px solid var(--border); font-size:0.84rem;">
+          <div style="font-weight:700; margin-bottom:4px;">★ Избранное</div>
+          <div id="profFavoritesList" class="fav-list-box"><div style="color:var(--ink-muted);">Пока пусто — нажмите «☆ В избранное» на любой карточке.</div></div>
+        </div>
 
         <form id="profPassForm" style="margin-bottom:14px; padding:12px; border-radius:12px; border:1px solid var(--border);">
           <div style="font-weight:600; font-size:0.9rem; margin-bottom:8px;">Установить / сменить пароль</div>
@@ -2076,6 +2243,16 @@
       <p id="donateModalText" class="auth-hint" style="margin-bottom:14px;">Если проект «Города-архивы» вам нравится, вы можете поддержать его развитие любой удобной суммой.</p>
       <div id="donateModalBody"></div>
       <button type="button" class="btn btn-outline" style="width:100%; margin-top:14px;" onclick="document.getElementById('donateModal').classList.add('hidden')">Закрыть</button>
+    </div>
+  </div>
+
+  <!-- Quiz Modal -->
+  <div class="modal-backdrop hidden" id="quizModal" role="dialog" aria-modal="true" aria-labelledby="quizModalTitle" style="z-index: 2620;" onclick="if(event.target===this)this.classList.add('hidden')">
+    <div class="modal-card" style="max-width:520px; max-height:90vh; overflow-y:auto;">
+      <button class="modal-close" type="button" aria-label="Закрыть" onclick="document.getElementById('quizModal').classList.add('hidden')">×</button>
+      <div class="tag-row" style="margin-bottom:6px;"><span class="tag-green" id="quizProgressTag">Вопрос 1</span></div>
+      <h3 id="quizModalTitle" style="font-family:var(--font-serif); font-size:1.25rem; margin-bottom:10px;">Знаешь ли ты Козлов — Мичуринск?</h3>
+      <div id="quizBody"></div>
     </div>
   </div>
 
@@ -2545,6 +2722,7 @@
       }
 
       function renderProfileStats(user) {
+        try { renderFavoritesInProfile(); } catch (_) {}
         const key = getUserKey(user);
         const voteList = (state.userVotes && state.userVotes[normalizePhone(user.phone)]) || [];
         const myIdeas = (state.ideas || []).filter(i => i.createdBy && i.createdBy === key);
@@ -2614,7 +2792,7 @@
         return sc.requireModeration === true || sc.requireModeration === '1' ? 'pending' : 'approved';
       }
 
-      const DEFAULT_BADGES = [{"id": "keeper", "name": "Хранитель памяти", "metric": "mems", "threshold": 3, "icon": "🏛"}, {"id": "archivist", "name": "Летописец Козлова", "metric": "mems", "threshold": 5, "icon": "📜"}, {"id": "innovator", "name": "Новатор", "metric": "ideas", "threshold": 1, "icon": "💡"}, {"id": "visionary", "name": "Архитектор 2045", "metric": "ideas", "threshold": 3, "icon": "🚀"}, {"id": "master", "name": "Мастер традиций", "metric": "craftsDlgs", "threshold": 1, "icon": "🎨"}, {"id": "voice", "name": "Голос города", "metric": "votes", "threshold": 5, "icon": "🗳"}, {"id": "elector", "name": "Эксперт голосования", "metric": "votes", "threshold": 10, "icon": "⭐"}, {"id": "speaker", "name": "Собеседник", "metric": "comments", "threshold": 3, "icon": "💬"}, {"id": "activist", "name": "Активист", "metric": "posts", "threshold": 3, "icon": "🌿"}, {"id": "ambassador", "name": "Амбассадор проекта", "metric": "manual", "threshold": 0, "icon": "🏆"}];
+      const DEFAULT_BADGES = [{"id": "keeper", "name": "Хранитель памяти", "metric": "mems", "threshold": 3, "icon": "🏛"}, {"id": "archivist", "name": "Летописец Козлова", "metric": "mems", "threshold": 5, "icon": "📜"}, {"id": "innovator", "name": "Новатор", "metric": "ideas", "threshold": 1, "icon": "💡"}, {"id": "visionary", "name": "Архитектор 2045", "metric": "ideas", "threshold": 3, "icon": "🚀"}, {"id": "master", "name": "Мастер традиций", "metric": "craftsDlgs", "threshold": 1, "icon": "🎨"}, {"id": "voice", "name": "Голос города", "metric": "votes", "threshold": 5, "icon": "🗳"}, {"id": "elector", "name": "Эксперт голосования", "metric": "votes", "threshold": 10, "icon": "⭐"}, {"id": "speaker", "name": "Собеседник", "metric": "comments", "threshold": 3, "icon": "💬"}, {"id": "activist", "name": "Активист", "metric": "posts", "threshold": 3, "icon": "🌿"}, {"id": "ambassador", "name": "Амбассадор проекта", "metric": "manual", "threshold": 0, "icon": "🏆"}, {"id": "quiz_master", "name": "Знаток истории", "metric": "manual", "threshold": 0, "icon": "🎓"}];
 
       function getBadgeConfig() {
         const sc = (state && state.siteContent) || {};
@@ -3100,6 +3278,10 @@
         return (state.memories || []).filter(m => {
           if (!isVisibleItem(m)) return false;
           if (activeEra !== 'all' && m.era !== activeEra) return false;
+          if (typeof timelineYearMax === 'number' && timelineYearMax < 2045) {
+            const my = parseMemoryStartYear(m);
+            if (my > timelineYearMax) return false;
+          }
           if (qMem && !`${m.title || ''} ${m.desc || ''} ${m.author || ''} ${m.year || ''}`.toLowerCase().includes(qMem)) return false;
           return true;
         });
@@ -3155,6 +3337,7 @@
           return true;
         });
         renderMapMarkers(list);
+        if (typeof renderRoutesBar === 'function') renderRoutesBar();
         grid.innerHTML = list.map(m => {
           const tagCls = m.era === 'past' ? 'tag-burgundy' : 'tag-green';
           const imgHtml = m.img ? `<img src="${m.img}" alt="${escapeHtml(m.title)}" style="width:100%;height:150px;object-fit:cover;border-radius:10px;margin-bottom:4px;" />` : '';
@@ -3174,6 +3357,7 @@
               </div>
               <div class="card-mini-actions">
                 <button type="button" class="mini-link-btn" data-comments-type="memories" data-comments-id="${escapeHtml(m.id)}" data-comments-title="${escapeHtml(m.title)}">Обсудить (${getCommentsCount('memories', m.id)})</button>
+                <button type="button" class="fav-btn" data-fav-type="memories" data-fav-id="${escapeHtml(m.id)}">${isFav('memories', m.id) ? '★' : '☆'} В избранное</button>
                 <button type="button" class="mini-link-btn" data-share-tab="memory" data-share-id="${escapeHtml(m.id)}" data-share-title="${escapeHtml(m.title)}" data-share-type="Карта памяти">Поделиться</button>
                 <button type="button" class="mini-link-btn report" data-report-type="memories" data-report-id="${m.id}" data-report-title="${escapeHtml(m.title)}">Пожаловаться</button>
               </div>
@@ -4400,6 +4584,355 @@
         }
       }
       window._copyDonateText = copyDonateText;
+
+      // ===== TIMELINE SLIDER (1635-2045) =====
+      let timelineYearMax = 2045;
+      function parseMemoryStartYear(m) {
+        const s = String((m && m.year) || '');
+        const match = s.match(/(1[6-9]\d{2}|20\d{2})/);
+        if (match) return parseInt(match[1], 10);
+        if (/XVII/i.test(s)) return 1635;
+        if (/XVIII/i.test(s)) return 1700;
+        if (/XIX/i.test(s)) return 1800;
+        if (/XX/i.test(s)) return 1900;
+        if (m && m.era === 'past') return 1850;
+        if (m && m.era === 'future') return 2035;
+        return 2026;
+      }
+
+      // ===== PEDESTRIAN ROUTES (AUDIO GUIDE) =====
+      const DEFAULT_ROUTES = [
+        { id: 'r1', name: 'Маршрут через эпохи', pointIds: ['m1', 'm2', 'm3', 'm4'] },
+        { id: 'r2', name: 'Старый Козлов', pointIds: ['m1', 'm2'] },
+        { id: 'r3', name: 'МичГАУ и будущее 2045', pointIds: ['m3', 'm4'] }
+      ];
+      let activeRoute = null;
+      let activeRouteStep = 0;
+      let addrSearchMarker = null;
+      let gpsMarker = null;
+
+      function getRoutesList() {
+        if (Array.isArray(state.routes) && state.routes.length) return state.routes;
+        return DEFAULT_ROUTES;
+      }
+
+      function renderRoutesBar() {
+        const bar = document.getElementById('routesBar');
+        if (!bar) return;
+        const routes = getRoutesList();
+        bar.innerHTML = `<strong style="font-size:0.8rem;">Маршруты:</strong>` + routes.map(r =>
+          `<button type="button" class="route-chip ${activeRoute && activeRoute.id === r.id ? 'active' : ''}" data-route-id="${escapeHtml(r.id)}">${escapeHtml(r.name)} (${(r.pointIds || []).length})</button>`
+        ).join('');
+      }
+
+      function drawRouteLineOnMap(points) {
+        if (!memoryMap || !memoryMap.isStyleLoaded()) return;
+        const coords = points.map(p => {
+          const c = toValidLatLng(p);
+          return c ? [c.lng, c.lat] : null;
+        }).filter(Boolean);
+        const geo = {
+          type: 'Feature',
+          geometry: { type: 'LineString', coordinates: coords }
+        };
+        if (memoryMap.getSource('active-route-line')) {
+          memoryMap.getSource('active-route-line').setData(geo);
+        } else {
+          memoryMap.addSource('active-route-line', { type: 'geojson', data: geo });
+          memoryMap.addLayer({
+            id: 'active-route-line-layer',
+            type: 'line',
+            source: 'active-route-line',
+            layout: { 'line-join': 'round', 'line-cap': 'round' },
+            paint: { 'line-color': '#d97706', 'line-width': 4.5, 'line-dasharray': [2, 1.4] }
+          });
+        }
+      }
+
+      function clearRouteLineOnMap() {
+        if (!memoryMap) return;
+        try {
+          if (memoryMap.getSource('active-route-line')) {
+            memoryMap.getSource('active-route-line').setData({ type: 'Feature', geometry: { type: 'LineString', coordinates: [] } });
+          }
+        } catch (_) {}
+      }
+
+      function goToRouteStep(stepIdx) {
+        if (!activeRoute) return;
+        const pts = (activeRoute.pointIds || []).map(id => (state.memories || []).find(m => m.id === id)).filter(Boolean);
+        if (!pts.length) { showToast('В этом маршруте пока нет доступных точек'); return; }
+        activeRouteStep = (stepIdx + pts.length) % pts.length;
+        const p = pts[activeRouteStep];
+        const coords = toValidLatLng(p);
+        document.getElementById('routeNavBar')?.classList.remove('hidden');
+        document.getElementById('routeNavTitle').textContent = `${activeRoute.name} · Шаг ${activeRouteStep + 1}/${pts.length}: ${p.title}`;
+        drawRouteLineOnMap(pts);
+        if (coords && memoryMap) {
+          memoryMap.flyTo({ center: [coords.lng, coords.lat], zoom: 16.4, speed: 1.2 });
+          setTimeout(() => {
+            const mk = mapMarkersById[p.id];
+            if (mk && mk.getPopup() && !mk.getPopup().isOpen()) mk.togglePopup();
+          }, 550);
+        }
+      }
+
+      // ===== FAVORITES / BOOKMARKS =====
+      function getFavKey() {
+        const u = getCurrentUser();
+        return u ? getUserKey(u) : '__guest__';
+      }
+      function getFavList() {
+        if (!state.favorites || typeof state.favorites !== 'object') state.favorites = {};
+        const k = getFavKey();
+        if (!Array.isArray(state.favorites[k])) state.favorites[k] = [];
+        return state.favorites[k];
+      }
+      function isFav(type, id) {
+        return getFavList().some(x => x.type === type && x.id === id);
+      }
+      function toggleFav(type, id) {
+        if (!state.favorites || typeof state.favorites !== 'object') state.favorites = {};
+        const k = getFavKey();
+        const arr = Array.isArray(state.favorites[k]) ? state.favorites[k] : [];
+        const idx = arr.findIndex(x => x.type === type && x.id === id);
+        if (idx >= 0) {
+          arr.splice(idx, 1);
+          showToast('Убрано из избранного');
+        } else {
+          arr.unshift({ type, id });
+          showToast('Добавлено в избранное');
+        }
+        state.favorites[k] = arr;
+        saveState(true);
+        pushStateToCloud();
+        renderAll();
+        renderFavoritesInProfile();
+      }
+      function renderFavoritesInProfile() {
+        const wrap = document.getElementById('profFavoritesList');
+        if (!wrap) return;
+        const favs = getFavList();
+        if (!favs.length) {
+          wrap.innerHTML = '<div style="color:var(--ink-muted);">Пока пусто — нажмите «☆ В избранное» на любой карточке.</div>';
+          return;
+        }
+        wrap.innerHTML = favs.map(f => {
+          const item = (state[f.type] || []).find(x => x.id === f.id);
+          const title = item ? (item.title || 'Запись') : 'Удалённая запись';
+          const tab = f.type === 'memories' ? 'memory' : (f.type === 'ideas' ? 'ideas' : 'crafts');
+          return `<div class="fav-item-row">
+            <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">★ ${escapeHtml(title)}</span>
+            <div style="display:flex; gap:6px; flex-shrink:0;">
+              <button type="button" class="mini-link-btn" onclick="document.getElementById('authModal').classList.add('hidden'); switchTab('${tab}');">Открыть</button>
+              <button type="button" class="mini-link-btn report" data-fav-type="${escapeHtml(f.type)}" data-fav-id="${escapeHtml(f.id)}">✕</button>
+            </div>
+          </div>`;
+        }).join('');
+      }
+
+      // ===== INTERACTIVE QUIZ =====
+      const DEFAULT_QUIZ = [
+        { q: 'Как назывался Мичуринск до переименования в 1932 году?', options: ['Козлов', 'Тамбов', 'Моршанск', 'Кирсанов'], correct: 0, note: 'Город Козлов был основан в 1635 году, а в 1932-м получил имя И. В. Мичурина.' },
+        { q: 'В каком году город получил имя учёного-селекционера И. В. Мичурина?', options: ['1917', '1932', '1945', '1956'], correct: 1, note: 'Переименование произошло в 1932 году.' },
+        { q: 'Какое главное направление прославило Мичуринск как наукоград?', options: ['Судостроение', 'Садоводство и селекция', 'Добыча угля', 'Авиастроение'], correct: 1, note: 'Мичуринск — единственный в России наукоград в сфере АПК и селекции.' },
+        { q: 'Как называется крупнейший аграрный университет города?', options: ['МГУ', 'МичГАУ', 'МГТУ', 'ВГУ'], correct: 1, note: 'Мичуринский государственный аграрный университет (МичГАУ).' },
+        { q: 'В каком веке был основан город Козлов как крепость на Белгородской черте?', options: ['XVI век', 'XVII век', 'XVIII век', 'XIX век'], correct: 1, note: 'Козлов основан в 1635 году — в XVII веке.' },
+        { q: 'Какое пространство объединяет прошлое, настоящее и будущее на карте проекта «Города-архивы»?', options: ['Три слоя времени', 'Только старинные фото', 'Только список улиц', 'Только новости'], correct: 0, note: 'На одной карте сменяются Козлов (прошлое), Мичуринск (2026) и Видение (2035–2045).' }
+      ];
+      let _quizIdx = 0;
+      let _quizScore = 0;
+      let _quizLocked = false;
+
+      function getQuizList() {
+        return (Array.isArray(state.quizQuestions) && state.quizQuestions.length) ? state.quizQuestions : DEFAULT_QUIZ;
+      }
+
+      window._openQuizModal = function() {
+        _quizIdx = 0;
+        _quizScore = 0;
+        _quizLocked = false;
+        renderQuizStep();
+        document.getElementById('quizModal')?.classList.remove('hidden');
+      };
+
+      function renderQuizStep() {
+        const list = getQuizList();
+        const body = document.getElementById('quizBody');
+        const tag = document.getElementById('quizProgressTag');
+        if (!body || !tag) return;
+
+        if (_quizIdx >= list.length) {
+          tag.textContent = 'Результат';
+          const pct = Math.round((_quizScore / list.length) * 100);
+          let badgeMsg = '';
+          if (_quizScore >= Math.max(1, list.length - 1)) {
+            const u = getCurrentUser();
+            if (u) {
+              if (!Array.isArray(u.manualBadges)) u.manualBadges = [];
+              if (!u.manualBadges.includes('quiz_master')) {
+                u.manualBadges.push('quiz_master');
+                saveState(true);
+                pushStateToCloud();
+                renderLeaderboard();
+                renderProfileStats(u);
+              }
+              badgeMsg = '<div style="margin-top:10px; padding:10px; border-radius:10px; background:rgba(22,163,74,0.14); font-weight:600;">🎓 Вам выдан значок «Знаток истории» в профиль!</div>';
+            } else {
+              badgeMsg = '<div style="margin-top:10px; font-size:0.84rem; color:var(--ink-muted);">Войдите в аккаунт, чтобы сохранить значок «Знаток истории» в профиль.</div>';
+            }
+          }
+          body.innerHTML = `<div style="text-align:center; padding:8px 0;">
+            <div style="font-family:var(--font-serif); font-size:2rem; font-weight:700; color:var(--green, #2c5e3b);">${_quizScore} из ${list.length} (${pct}%)</div>
+            <p style="margin-top:8px; color:var(--ink-muted);">${pct >= 80 ? 'Отличное знание истории Козлова — Мичуринска!' : 'Хорошая попытка! Загляните в «Карту памяти» и попробуйте ещё раз.'}</p>
+            ${badgeMsg}
+            <div style="display:flex; gap:8px; justify-content:center; margin-top:14px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" onclick="window._openQuizModal()">Пройти снова</button>
+              <button type="button" class="btn btn-outline" onclick="document.getElementById('quizModal').classList.add('hidden')">Закрыть</button>
+            </div>
+          </div>`;
+          return;
+        }
+
+        const item = list[_quizIdx];
+        tag.textContent = `Вопрос ${_quizIdx + 1} из ${list.length}`;
+        body.innerHTML = `
+          <div style="font-size:1rem; font-weight:600; margin-bottom:12px;">${escapeHtml(item.q)}</div>
+          <div id="quizOptionsWrap">${(item.options || []).map((opt, i) =>
+            `<button type="button" class="quiz-option-btn" data-qopt="${i}">${escapeHtml(opt)}</button>`
+          ).join('')}</div>
+          <div id="quizExplain" style="font-size:0.85rem; color:var(--ink-muted); margin-top:6px;"></div>
+          <button type="button" class="btn btn-primary hidden" id="quizNextBtn" style="width:100%; margin-top:10px;">Следующий вопрос</button>`;
+
+        body.querySelectorAll('[data-qopt]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (_quizLocked) return;
+            _quizLocked = true;
+            const chosen = Number(btn.getAttribute('data-qopt'));
+            const correctIdx = Number(item.correct);
+            if (chosen === correctIdx) {
+              _quizScore++;
+              btn.classList.add('correct');
+            } else {
+              btn.classList.add('wrong');
+              const rightBtn = body.querySelector(`[data-qopt="${correctIdx}"]`);
+              if (rightBtn) rightBtn.classList.add('correct');
+            }
+            const exp = document.getElementById('quizExplain');
+            if (exp) exp.textContent = item.note || '';
+            const nxt = document.getElementById('quizNextBtn');
+            if (nxt) {
+              nxt.classList.remove('hidden');
+              nxt.addEventListener('click', () => {
+                _quizIdx++;
+                _quizLocked = false;
+                renderQuizStep();
+              }, { once: true });
+            }
+          });
+        });
+      }
+
+      // Wire up interactive listeners once DOM is ready
+      document.addEventListener('click', (e) => {
+        const fb = e.target.closest('[data-fav-id]');
+        if (fb) {
+          toggleFav(fb.getAttribute('data-fav-type'), fb.getAttribute('data-fav-id'));
+          return;
+        }
+        const rc = e.target.closest('[data-route-id]');
+        if (rc) {
+          const rid = rc.getAttribute('data-route-id');
+          activeRoute = getRoutesList().find(r => r.id === rid) || null;
+          renderRoutesBar();
+          if (activeRoute) goToRouteStep(0);
+        }
+      });
+
+      document.getElementById('routePrevBtn')?.addEventListener('click', () => goToRouteStep(activeRouteStep - 1));
+      document.getElementById('routeNextBtn')?.addEventListener('click', () => goToRouteStep(activeRouteStep + 1));
+      document.getElementById('routeCloseBtn')?.addEventListener('click', () => {
+        activeRoute = null;
+        clearRouteLineOnMap();
+        document.getElementById('routeNavBar')?.classList.add('hidden');
+        renderRoutesBar();
+      });
+
+      document.getElementById('timelineSlider')?.addEventListener('input', (e) => {
+        timelineYearMax = Number(e.target.value);
+        const lbl = document.getElementById('timelineYearLabel');
+        if (lbl) lbl.textContent = timelineYearMax >= 2045 ? 'Все годы' : `До ${timelineYearMax} г.`;
+        renderMemories();
+      });
+      document.getElementById('timelineAllBtn')?.addEventListener('click', () => {
+        timelineYearMax = 2045;
+        const sl = document.getElementById('timelineSlider');
+        if (sl) sl.value = 2045;
+        const lbl = document.getElementById('timelineYearLabel');
+        if (lbl) lbl.textContent = 'Все годы';
+        renderMemories();
+      });
+
+      async function runMapAddrSearch() {
+        const inp = document.getElementById('mapAddrSearchInput');
+        const q = (inp?.value || '').trim();
+        if (!q || !memoryMap) { showToast('Введите улицу или место для поиска'); return; }
+        showToast('Ищем на карте...');
+        try {
+          const query = /мичуринск|козлов/i.test(q) ? q : `${q}, Мичуринск`;
+          const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=ru&q=${encodeURIComponent(query)}`);
+          const arr = await res.json();
+          if (!Array.isArray(arr) || !arr.length) {
+            showToast('Адрес не найден. Попробуйте уточнить название улицы.');
+            return;
+          }
+          const hit = arr[0];
+          const lat = parseFloat(hit.lat);
+          const lng = parseFloat(hit.lon);
+          if (addrSearchMarker) addrSearchMarker.remove();
+          const el = document.createElement('div');
+          el.className = 'pin-draft';
+          addrSearchMarker = new maplibregl.Marker({ element: el, anchor: 'center' })
+            .setLngLat([lng, lat])
+            .setPopup(new maplibregl.Popup({ offset: 14 }).setHTML(`<div style="font-size:0.84rem;"><strong>${escapeHtml(hit.display_name || q)}</strong><br><button type="button" class="btn btn-primary btn-sm" style="margin-top:6px;width:100%;" onclick="window._usePlaceForMemory(${lat}, ${lng}, '')">Добавить историю сюда</button></div>`))
+            .addTo(memoryMap);
+          memoryMap.flyTo({ center: [lng, lat], zoom: 16.5, speed: 1.2 });
+          addrSearchMarker.togglePopup();
+        } catch (_) {
+          showToast('Не удалось выполнить поиск адреса.');
+        }
+      }
+      document.getElementById('mapAddrSearchBtn')?.addEventListener('click', runMapAddrSearch);
+      document.getElementById('mapAddrSearchInput')?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); runMapAddrSearch(); }
+      });
+
+      document.getElementById('locateMeBtn')?.addEventListener('click', () => {
+        if (!navigator.geolocation) {
+          showToast('Геолокация не поддерживается вашим браузером');
+          return;
+        }
+        showToast('Определяем ваше местоположение...');
+        navigator.geolocation.getCurrentPosition((pos) => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          if (!memoryMap) return;
+          if (gpsMarker) gpsMarker.remove();
+          const el = document.createElement('div');
+          el.className = 'gps-user-dot';
+          el.title = 'Вы здесь';
+          gpsMarker = new maplibregl.Marker({ element: el, anchor: 'center' })
+            .setLngLat([lng, lat])
+            .setPopup(new maplibregl.Popup({ offset: 12 }).setHTML('<strong>Вы здесь</strong>'))
+            .addTo(memoryMap);
+          memoryMap.flyTo({ center: [lng, lat], zoom: 16.2, speed: 1.2 });
+          showToast('Местоположение найдено');
+        }, () => {
+          showToast('Не удалось получить GPS. Разрешите доступ к геолокации.');
+        }, { enableHighAccuracy: true, timeout: 9000 });
+      });
+
+      setTimeout(() => { renderRoutesBar(); renderFavoritesInProfile(); }, 350);
 
       window._openDonateModal = function() {
         const sc = (state && state.siteContent) ? state.siteContent : {};
