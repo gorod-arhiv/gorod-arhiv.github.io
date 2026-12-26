@@ -1205,6 +1205,11 @@
     .leader-rank { font-size: 0.75rem; font-weight: 700; color: var(--accent); }
     .leader-name { font-weight: 700; font-size: 0.94rem; color: var(--ink); }
     .leader-score { font-size: 0.78rem; color: var(--ink-muted); }
+        .card-highlight {
+      outline: 3px solid var(--accent) !important;
+      box-shadow: 0 0 0 6px rgba(44, 94, 59, 0.22), 0 12px 28px rgba(44, 94, 59, 0.2) !important;
+      transition: box-shadow 0.4s ease, outline-color 0.4s ease;
+    }
     #qrModal { z-index: 2600 !important; }
   </style>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -2342,8 +2347,11 @@
         `).join('');
       }
 
-      function shareItem(title, typeLabel) {
-        const url = 'https://gorod-arhiv.github.io/';
+      function shareItem(title, typeLabel, tab, postId) {
+        const base = 'https://gorod-arhiv.github.io/';
+        const url = (tab && postId)
+          ? `${base}?tab=${encodeURIComponent(tab)}&post=${encodeURIComponent(postId)}`
+          : base;
         const text = `«${title}» (${typeLabel}) на платформе «Города-архивы: Козлов — Мичуринск»`;
         if (navigator.share) {
           navigator.share({ title, text, url }).catch(() => {});
@@ -2351,9 +2359,40 @@
         }
         const full = `${text} — ${url}`;
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(full).then(() => showToast('Ссылка скопирована — можно переслать друзьям!')).catch(() => showToast(full));
+          navigator.clipboard.writeText(full).then(() => showToast('Прямая ссылка на запись скопирована!')).catch(() => showToast(full));
         } else {
-          prompt('Скопируйте ссылку:', full);
+          prompt('Скопируйте прямую ссылку:', full);
+        }
+      }
+
+      let _deepLinkDone = false;
+      function handleDeepLink() {
+        if (_deepLinkDone) return;
+        let params;
+        try { params = new URLSearchParams(window.location.search); } catch (e) { return; }
+        const tab = params.get('tab');
+        const postId = params.get('post');
+        if (!tab && !postId) { _deepLinkDone = true; return; }
+        if (tab && ['overview', 'memory', 'crafts', 'future', 'dialogue'].includes(tab)) {
+          switchTab(tab);
+        }
+        if (postId) {
+          // Ensure search filters don't hide the target post
+          if (tab === 'memory') { activeEra = 'all'; memorySearchQuery = ''; renderMemories(); }
+          if (tab === 'crafts') { activeCraftCat = 'Все'; renderCrafts(); }
+          if (tab === 'future') { ideaSearchQuery = ''; renderIdeas(); }
+          setTimeout(() => {
+            const safeId = (window.CSS && CSS.escape) ? CSS.escape(postId) : postId.replace(/"/g, '');
+            const el = document.querySelector(`[data-post-id="${safeId}"]`);
+            if (el) {
+              _deepLinkDone = true;
+              el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              el.classList.add('card-highlight');
+              setTimeout(() => el.classList.remove('card-highlight'), 4500);
+            }
+          }, 180);
+        } else {
+          _deepLinkDone = true;
         }
       }
 
@@ -2471,7 +2510,7 @@
           const tagCls = m.era === 'past' ? 'tag-burgundy' : 'tag-green';
           const imgHtml = m.img ? `<img src="${m.img}" alt="${escapeHtml(m.title)}" style="width:100%;height:150px;object-fit:cover;border-radius:10px;margin-bottom:4px;" />` : '';
           return `
-            <article class="card">
+            <article class="card" data-post-id="${escapeHtml(m.id)}">
               ${imgHtml}
               <div class="tag-row"><span class="${tagCls}">${ERA_LABELS[m.era] || m.era}</span><span class="tag-muted">${escapeHtml(m.year)}</span></div>
               <h3>${escapeHtml(m.title)}</h3>
@@ -2485,7 +2524,7 @@
                 </div>
               </div>
               <div class="card-mini-actions">
-                <button type="button" class="mini-link-btn" data-share-title="${escapeHtml(m.title)}" data-share-type="Карта памяти">Поделиться</button>
+                <button type="button" class="mini-link-btn" data-share-tab="memory" data-share-id="${escapeHtml(m.id)}" data-share-title="${escapeHtml(m.title)}" data-share-type="Карта памяти">Поделиться</button>
                 <button type="button" class="mini-link-btn report" data-report-type="memories" data-report-id="${m.id}" data-report-title="${escapeHtml(m.title)}">Пожаловаться</button>
               </div>
             </article>
@@ -2507,7 +2546,7 @@
           const metaParts = [c.author, c.period].filter(Boolean).map(escapeHtml).join(' · ');
           const periodTag = c.period ? `<span class="tag-muted">${escapeHtml(c.period)}</span>` : '';
           return `
-            <article class="card">
+            <article class="card" data-post-id="${escapeHtml(c.id)}">
               ${imgHtml}
               <div class="tag-row"><span class="tag-green">${escapeHtml(c.cat)}</span>${periodTag}</div>
               <h3>${escapeHtml(c.title)}</h3>
@@ -2517,7 +2556,7 @@
                 <button type="button" class="btn btn-outline btn-sm" data-delete-craft="${c.id}">Удалить</button>
               </div>
               <div class="card-mini-actions">
-                <button type="button" class="mini-link-btn" data-share-title="${escapeHtml(c.title)}" data-share-type="Ремёсла и смыслы">Поделиться</button>
+                <button type="button" class="mini-link-btn" data-share-tab="crafts" data-share-id="${escapeHtml(c.id)}" data-share-title="${escapeHtml(c.title)}" data-share-type="Ремёсла и смыслы">Поделиться</button>
                 <button type="button" class="mini-link-btn report" data-report-type="crafts" data-report-id="${c.id}" data-report-title="${escapeHtml(c.title)}">Пожаловаться</button>
               </div>
             </article>
@@ -2534,7 +2573,7 @@
           const imgHtml = d.img ? `<img src="${d.img}" alt="${escapeHtml(d.title)}" style="width:100%;height:150px;object-fit:cover;border-radius:10px;margin-bottom:6px;" />` : '';
           const groupTag = d.group ? `<span class="tag-muted">${escapeHtml(d.group)}</span>` : '';
           return `
-            <article class="card">
+            <article class="card" data-post-id="${escapeHtml(d.id)}">
               ${imgHtml}
               <div class="tag-row"><span class="${tagCls}">${escapeHtml(d.tag || 'Рукопись')}</span>${groupTag}</div>
               <h3>${escapeHtml(d.title)}</h3>
@@ -2544,7 +2583,7 @@
                 <button type="button" class="btn btn-outline btn-sm" data-delete-dialogue="${d.id}">Удалить</button>
               </div>
               <div class="card-mini-actions">
-                <button type="button" class="mini-link-btn" data-share-title="${escapeHtml(d.title)}" data-share-type="Диалог поколений">Поделиться</button>
+                <button type="button" class="mini-link-btn" data-share-tab="dialogue" data-share-id="${escapeHtml(d.id)}" data-share-title="${escapeHtml(d.title)}" data-share-type="Диалог поколений">Поделиться</button>
                 <button type="button" class="mini-link-btn report" data-report-type="dialogues" data-report-id="${d.id}" data-report-title="${escapeHtml(d.title)}">Пожаловаться</button>
               </div>
             </article>
@@ -2568,7 +2607,7 @@
         grid.innerHTML = sorted.map(i => {
           const voted = user && userVoteList.includes(i.id);
           return `
-            <article class="card">
+            <article class="card" data-post-id="${escapeHtml(i.id)}">
               <div class="tag-row"><span class="tag-burgundy">Проект 2035–2045</span><span class="tag-muted">${escapeHtml(i.place)}</span></div>
               <h3>${escapeHtml(i.title)}</h3>
               <div class="ba-box"><div class="ba-label ba-before">Было (2026)</div>${escapeHtml(i.before)}</div>
@@ -2578,7 +2617,7 @@
                 <button class="btn ${voted ? 'btn-outline' : 'btn-primary'}" data-vote="${i.id}">${voted ? 'Голос учтён ✓' : 'Поддержать'}</button>
               </div>
               <div class="card-mini-actions">
-                <button type="button" class="mini-link-btn" data-share-title="${escapeHtml(i.title)}" data-share-type="Конструктор будущего">Поделиться</button>
+                <button type="button" class="mini-link-btn" data-share-tab="future" data-share-id="${escapeHtml(i.id)}" data-share-title="${escapeHtml(i.title)}" data-share-type="Конструктор будущего">Поделиться</button>
                 <button type="button" class="mini-link-btn report" data-report-type="ideas" data-report-id="${i.id}" data-report-title="${escapeHtml(i.title)}">Пожаловаться</button>
               </div>
             </article>
@@ -3143,7 +3182,7 @@
         document.addEventListener('click', (e) => {
           const sh = e.target.closest('[data-share-title]');
           if (sh) {
-            shareItem(sh.getAttribute('data-share-title'), sh.getAttribute('data-share-type') || 'Запись');
+            shareItem(sh.getAttribute('data-share-title'), sh.getAttribute('data-share-type') || 'Запись', sh.getAttribute('data-share-tab'), sh.getAttribute('data-share-id'));
             return;
           }
           const rp = e.target.closest('[data-report-id]');
@@ -3548,7 +3587,8 @@
       state = loadState();
       bindEvents();
       renderAll();
-      loadStateFromCloud();
+      handleDeepLink();
+      loadStateFromCloud().then(() => handleDeepLink());
       setInterval(loadStateFromCloud, 15000);
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden) loadStateFromCloud();
