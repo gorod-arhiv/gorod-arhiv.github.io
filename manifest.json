@@ -1,0 +1,26 @@
+{
+  "name": "Города-архивы: Козлов — Мичуринск",
+  "short_name": "Козлов-Мичуринск",
+  "description": "Цифровая и живая память малого города: карта памяти, ремёсла, идеи 2035–2045 и диалог поколений.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f5f2eb",
+  "theme_color": "#2c5e3b",
+  "lang": "ru",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
