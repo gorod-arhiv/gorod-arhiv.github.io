@@ -1696,6 +1696,7 @@
               <input class="input" id="loginTgCode" type="text" inputmode="numeric" maxlength="6" placeholder="123456" style="flex:1; min-width:120px;" />
               <button type="button" class="btn btn-primary" id="loginTgVerifyBtn" style="background:#229ED9; border-color:#229ED9; color:#fff;">Войти</button>
             </div>
+            <div id="loginTgMsg" class="auth-hint" style="margin-top:8px; font-weight:600;"></div>
           </div>
           <button type="button" class="btn btn-outline" id="sendLoginOtpBtn" style="width:100%;">Отправить одноразовый код на Email</button>
           <div id="loginMsg" class="auth-hint" style="margin-top:8px;"></div>
@@ -1936,6 +1937,14 @@
 
       function normalizePhone(p) {
         return String(p || '').replace(/[^\d+]/g, '');
+      }
+      function phonesMatch(a, b) {
+        const da = String(a || '').replace(/\D+/g, '');
+        const db = String(b || '').replace(/\D+/g, '');
+        if (!da || !db) return false;
+        if (da === db) return true;
+        if (da.length >= 10 && db.length >= 10 && da.slice(-10) === db.slice(-10)) return true;
+        return false;
       }
 
       function loadState() {
@@ -2798,7 +2807,7 @@
           try {
             const data = await verifyTgCode(_tgRegSession, code);
             const norm = normalizePhone(_pendingReg.phone);
-            const idx = state.users.findIndex(u => normalizePhone(u.phone) === norm || (data.tg_user_id && u.tgUserId === data.tg_user_id));
+            const idx = state.users.findIndex(u => phonesMatch(u.phone, _pendingReg.phone) || (data.tg_user_id && u.tgUserId && String(u.tgUserId) === String(data.tg_user_id)));
             const uObj = {
               fio: _pendingReg.fio,
               email: _pendingReg.email || '',
@@ -2826,26 +2835,48 @@
 
         document.getElementById('loginTgBtn')?.addEventListener('click', () => {
           const msg = document.getElementById('loginMsg');
+          const tgMsg = document.getElementById('loginTgMsg');
           _tgLoginSession = makeTgSessionKey();
+          try { localStorage.setItem('km_tg_login_session', _tgLoginSession); } catch (e) {}
           const url = `https://t.me/${TG_BOT_USERNAME}?start=${encodeURIComponent(_tgLoginSession)}`;
           document.getElementById('loginTgStep').classList.remove('hidden');
-          msg.textContent = 'Откройте бота в Telegram, нажмите «Запустить» и введите код.';
+          const txt = 'Откройте бота в Telegram, нажмите «Запустить» и введите код.';
+          if (msg) msg.textContent = txt;
+          if (tgMsg) { tgMsg.style.color = ''; tgMsg.textContent = ''; }
           window.open(url, '_blank', 'noopener');
         });
 
-        document.getElementById('loginTgVerifyBtn')?.addEventListener('click', async () => {
-          const code = document.getElementById('loginTgCode').value.trim();
+        async function handleTgLoginSubmit() {
+          const code = (document.getElementById('loginTgCode').value || '').trim();
           const msg = document.getElementById('loginMsg');
-          if (!_tgLoginSession) { msg.textContent = 'Сначала нажмите «Войти через Telegram».'; return; }
-          if (code.length < 4) { msg.textContent = 'Введите 6-значный код из Telegram.'; return; }
-          msg.textContent = 'Проверяем код...';
+          const tgMsg = document.getElementById('loginTgMsg');
+          const setStatus = (text, color) => {
+            if (msg) { msg.style.color = color || ''; msg.textContent = text; }
+            if (tgMsg) { tgMsg.style.color = color || ''; tgMsg.textContent = text; }
+          };
+          if (!_tgLoginSession) {
+            try { _tgLoginSession = localStorage.getItem('km_tg_login_session') || ''; } catch (e) {}
+          }
+          if (!_tgLoginSession) {
+            setStatus('Сначала нажмите «Войти через Telegram».', '#b91c1c');
+            showToast('Сначала нажмите «Войти через Telegram»');
+            return;
+          }
+          if (code.length < 4) {
+            setStatus('Введите 6-значный код из Telegram.', '#b91c1c');
+            showToast('Введите 6-значный код');
+            return;
+          }
+          setStatus('Проверяем код...', '#229ED9');
           try {
             const data = await verifyTgCode(_tgLoginSession, code);
-            let found = state.users.find(u => data.tg_user_id && u.tgUserId === data.tg_user_id);
+            let found = state.users.find(u => data.tg_user_id && u.tgUserId && String(u.tgUserId) === String(data.tg_user_id));
             if (!found) {
               const typed = (document.getElementById('loginEmail').value || '').trim().toLowerCase();
-              const norm = normalizePhone(typed);
-              found = state.users.find(u => (typed && u.email && u.email.toLowerCase() === typed) || (norm && normalizePhone(u.phone) === norm));
+              found = state.users.find(u =>
+                (typed && u.email && u.email.toLowerCase() === typed) ||
+                (typed && phonesMatch(u.phone, typed))
+              );
               if (found && data.tg_user_id) {
                 found.tgUserId = data.tg_user_id;
                 found.tgUsername = data.tg_username || found.tgUsername || '';
@@ -2853,15 +2884,18 @@
               }
             }
             if (!found) {
-              msg.textContent = 'Аккаунт с этим Telegram не найден. Сначала зарегистрируйтесь.';
+              setStatus('Аккаунт с этим Telegram или номером не найден. Сначала зарегистрируйтесь.', '#b91c1c');
+              showToast('Аккаунт не найден — зарегистрируйтесь');
               return;
             }
             const _modTg = getUserModStatus(found);
             if (_modTg.type === 'banned') {
-              msg.textContent = 'Аккаунт заблокирован за нарушение правил. Причина: ' + _modTg.reason;
+              setStatus('Аккаунт заблокирован: ' + _modTg.reason, '#b91c1c');
               showToast('Аккаунт заблокирован');
               return;
             }
+            try { localStorage.removeItem('km_tg_login_session'); } catch (e) {}
+            _tgLoginSession = '';
             state.currentUserPhone = found.phone;
             saveState();
             renderAccountUI();
@@ -2870,8 +2904,14 @@
             closeAuthModal();
             showToast('Вы вошли через Telegram!');
           } catch (err) {
-            msg.textContent = err.message || 'Неверный или истёкший код.';
+            setStatus(err.message || 'Неверный или истёкший код.', '#b91c1c');
+            showToast(err.message || 'Неверный или истёкший код');
           }
+        }
+
+        document.getElementById('loginTgVerifyBtn')?.addEventListener('click', handleTgLoginSubmit);
+        document.getElementById('loginTgCode')?.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') { e.preventDefault(); handleTgLoginSubmit(); }
         });
 
         document.getElementById('sendLoginOtpBtn').addEventListener('click', async () => {
@@ -2954,7 +2994,7 @@
           // 2. Local fallback match
           const norm = normalizePhone(loginId);
           const found = state.users.find(u =>
-            ((u.email && u.email.toLowerCase() === loginId) || (norm && normalizePhone(u.phone) === norm)) &&
+            ((u.email && u.email.toLowerCase() === loginId) || phonesMatch(u.phone, loginId)) &&
             (!u.passHash || u.passHash === pHash)
           );
           if (!found) {
