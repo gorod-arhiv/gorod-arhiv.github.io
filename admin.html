@@ -1779,9 +1779,15 @@
           layers.forEach(l => {
             if (l.type === 'fill-extrusion') {
               try { map.setLayoutProperty(l.id, 'visibility', 'none'); } catch (_) {}
-            }
-            if (l.id === 'building' || l.id.startsWith('building-')) {
-              try { map.setLayoutProperty(l.id, 'visibility', 'none'); } catch (_) {}
+            } else if (l.id === 'building' || l.id.startsWith('building-')) {
+              try {
+                map.setLayoutProperty(l.id, 'visibility', 'visible');
+                if (l.type === 'fill') {
+                  map.setPaintProperty(l.id, 'fill-color', '#e4ddd2');
+                  map.setPaintProperty(l.id, 'fill-outline-color', '#c9bfb0');
+                  map.setPaintProperty(l.id, 'fill-opacity', 0.92);
+                }
+              } catch (_) {}
             }
           });
           if (!map.getSource('hq-satellite')) {
