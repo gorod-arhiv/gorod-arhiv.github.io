@@ -1603,7 +1603,7 @@
             <span id="pickedCoordsLabel" style="color:var(--ink-muted); font-size:0.8rem;">Координаты не выбраны</span>
           </div>
           <div class="map-toolbar-group">
-            <button type="button" class="btn btn-outline btn-sm" id="toggleSatBtn" title="Реальный спутниковый снимок в цвете">Спутник</button>
+            <button type="button" class="btn btn-outline btn-sm" id="toggleSatBtn" title="Чёткий спутниковый снимок с названиями улиц">Спутник</button>
             <button type="button" class="btn btn-outline btn-sm" id="toggle3DBtn">Вид: 3D</button>
             <button type="button" class="btn btn-outline btn-sm" id="rotateLeftBtn" title="Повернуть влево">⟲</button>
             <button type="button" class="btn btn-outline btn-sm" id="rotateRightBtn" title="Повернуть вправо">⟳</button>
@@ -2854,63 +2854,46 @@
       function enhance3DMapColors(map, satelliteOn) {
         if (!map || !map.getStyle) return;
         try {
-          map.setLight({
-            anchor: 'viewport',
-            color: '#fff4df',
-            intensity: 0.45,
-            position: [1.3, 210, 40]
-          });
-        } catch (_) {}
-
-        try {
           const style = map.getStyle();
           const layers = (style && style.layers) ? style.layers : [];
-          // Realistic warm brick / terracotta / sandstone / plaster colors for 3D buildings
-          const colorExpr = [
-            'coalesce',
-            ['get', 'colour'],
-            [
-              'interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 6],
-              0, '#eadfce',
-              6, '#dfc9b2',
-              12, '#d1b096',
-              20, '#c48d72',
-              32, '#9faebc',
-              50, '#8598a8'
-            ]
-          ];
+          // Полностью убираем выделения/коробки построек на карте
           layers.forEach(l => {
             if (l.type === 'fill-extrusion') {
-              try {
-                map.setPaintProperty(l.id, 'fill-extrusion-color', colorExpr);
-                map.setPaintProperty(l.id, 'fill-extrusion-opacity', satelliteOn ? 0.62 : 0.9);
-                map.setPaintProperty(l.id, 'fill-extrusion-vertical-gradient', true);
-              } catch (_) {}
+              try { map.setLayoutProperty(l.id, 'visibility', 'none'); } catch (_) {}
+            }
+            if (!satelliteOn && (l.id === 'building' || l.id.startsWith('building-'))) {
+              try { map.setLayoutProperty(l.id, 'visibility', 'none'); } catch (_) {}
+            }
+            if (satelliteOn && l.type === 'fill' && (l.id === 'building' || l.id.startsWith('building-'))) {
+              try { map.setLayoutProperty(l.id, 'visibility', 'none'); } catch (_) {}
             }
           });
-          // Add Esri real-color satellite raster layer right below labels/3D buildings
-          if (!map.getSource('esri-satellite')) {
-            map.addSource('esri-satellite', {
+
+          // Чёткий спутник с русскими названиями улиц (точное совпадение координат, без сдвига)
+          if (!map.getSource('hq-satellite')) {
+            map.addSource('hq-satellite', {
               type: 'raster',
-              tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
+              tiles: [
+                'https://mt0.google.com/vt/lyrs=y&x={x}&y={y}&z={z}&hl=ru',
+                'https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}&hl=ru',
+                'https://mt2.google.com/vt/lyrs=y&x={x}&y={y}&z={z}&hl=ru',
+                'https://mt3.google.com/vt/lyrs=y&x={x}&y={y}&z={z}&hl=ru'
+              ],
               tileSize: 256,
-              maxzoom: 19
+              maxzoom: 20
             });
           }
-          if (!map.getLayer('esri-satellite-layer')) {
-            const first3d = layers.find(l => l.type === 'fill-extrusion' || l.type === 'symbol');
-            map.addLayer(
-              {
-                id: 'esri-satellite-layer',
-                type: 'raster',
-                source: 'esri-satellite',
-                paint: { 'raster-opacity': 1 },
-                layout: { visibility: satelliteOn ? 'visible' : 'none' }
-              },
-              first3d ? first3d.id : undefined
-            );
+          if (!map.getLayer('hq-satellite-layer')) {
+            // Кладём спутник поверх подложки схемы (сразу со всеми русскими подписями на самом снимке)
+            map.addLayer({
+              id: 'hq-satellite-layer',
+              type: 'raster',
+              source: 'hq-satellite',
+              paint: { 'raster-opacity': 1 },
+              layout: { visibility: satelliteOn ? 'visible' : 'none' }
+            });
           } else {
-            map.setLayoutProperty('esri-satellite-layer', 'visibility', satelliteOn ? 'visible' : 'none');
+            map.setLayoutProperty('hq-satellite-layer', 'visibility', satelliteOn ? 'visible' : 'none');
           }
         } catch (_) {}
       }
@@ -3700,7 +3683,8 @@
             btn.textContent = isSatelliteMode ? 'Спутник: ВКЛ' : 'Спутник';
           }
           enhance3DMapColors(memoryMap, isSatelliteMode);
-          showToast(isSatelliteMode ? 'Включён реальный цветной спутник' : 'Включена цветная 3D-схема');
+          if (isSatelliteMode) { memoryMap.easeTo({ pitch: 0, bearing: 0, duration: 550 }); is3DMode = false; const t3 = document.getElementById('toggle3DBtn'); if (t3) t3.textContent = 'Вид: 2D'; const bm = document.getElementById('mapModeBadge'); if (bm) bm.textContent = 'Спутник'; } else { const bm = document.getElementById('mapModeBadge'); if (bm) bm.textContent = is3DMode ? '3D' : '2D'; }
+          showToast(isSatelliteMode ? 'Включён чёткий спутник с улицами' : 'Включена чистая схема без выделения построек');
         });
 
         document.getElementById('toggle3DBtn')?.addEventListener('click', () => {
