@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.gorod_arhiv.twa",
+        "sha256_cert_fingerprints": ["4B:D6:55:49:CB:BB:56:EB:E5:56:55:65:44:D9:41:25:E4:93:39:43:8A:61:CB:49:A4:63:9F:71:D5:17:A7:80"]
+      }
+    }]
