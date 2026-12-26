@@ -1730,38 +1730,38 @@
       function adminEnhance3DColors(map, satOn) {
         if (!map || !map.getStyle) return;
         try {
-          map.setLight({ anchor: 'viewport', color: '#fff4df', intensity: 0.45, position: [1.3, 210, 40] });
-        } catch (_) {}
-        try {
           const layers = (map.getStyle().layers) || [];
-          const colorExpr = [
-            'coalesce',
-            ['get', 'colour'],
-            ['interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 6],
-              0, '#eadfce', 6, '#dfc9b2', 12, '#d1b096', 20, '#c48d72', 32, '#9faebc', 50, '#8598a8']
-          ];
           layers.forEach(l => {
             if (l.type === 'fill-extrusion') {
-              try {
-                map.setPaintProperty(l.id, 'fill-extrusion-color', colorExpr);
-                map.setPaintProperty(l.id, 'fill-extrusion-opacity', satOn ? 0.62 : 0.9);
-                map.setPaintProperty(l.id, 'fill-extrusion-vertical-gradient', true);
-              } catch (_) {}
+              try { map.setLayoutProperty(l.id, 'visibility', 'none'); } catch (_) {}
+            }
+            if (l.id === 'building' || l.id.startsWith('building-')) {
+              try { map.setLayoutProperty(l.id, 'visibility', 'none'); } catch (_) {}
             }
           });
-          if (!map.getSource('esri-satellite')) {
-            map.addSource('esri-satellite', {
+          if (!map.getSource('hq-satellite')) {
+            map.addSource('hq-satellite', {
               type: 'raster',
-              tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
+              tiles: [
+                'https://mt0.google.com/vt/lyrs=y&x={x}&y={y}&z={z}&hl=ru',
+                'https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}&hl=ru',
+                'https://mt2.google.com/vt/lyrs=y&x={x}&y={y}&z={z}&hl=ru',
+                'https://mt3.google.com/vt/lyrs=y&x={x}&y={y}&z={z}&hl=ru'
+              ],
               tileSize: 256,
-              maxzoom: 19
+              maxzoom: 20
             });
           }
-          if (!map.getLayer('esri-satellite-layer')) {
-            const first3d = layers.find(l => l.type === 'fill-extrusion' || l.type === 'symbol');
-            map.addLayer({ id: 'esri-satellite-layer', type: 'raster', source: 'esri-satellite', paint: { 'raster-opacity': 1 }, layout: { visibility: satOn ? 'visible' : 'none' } }, first3d ? first3d.id : undefined);
+          if (!map.getLayer('hq-satellite-layer')) {
+            map.addLayer({
+              id: 'hq-satellite-layer',
+              type: 'raster',
+              source: 'hq-satellite',
+              paint: { 'raster-opacity': 1 },
+              layout: { visibility: satOn ? 'visible' : 'none' }
+            });
           } else {
-            map.setLayoutProperty('esri-satellite-layer', 'visibility', satOn ? 'visible' : 'none');
+            map.setLayoutProperty('hq-satellite-layer', 'visibility', satOn ? 'visible' : 'none');
           }
         } catch (_) {}
       }
@@ -1796,13 +1796,15 @@
             try { adminMemoryMap.setStyle(ADMIN_OSM_FALLBACK); } catch (_) {}
           }
         });
-        adminMemoryMap.on('load', () => { adminEnhance3DColors(adminMemoryMap, adminSatelliteOn); renderAdminMapMarkers(); });
+        adminMemoryMap.on('load', () => { adminEnhance3DColors(adminMemoryMap, adminSatelliteOn);
+          if (adminSatelliteOn && adminMemoryMap) { adminMemoryMap.easeTo({ pitch: 0, bearing: 0, duration: 500 }); adminMapIs3D = false; const ab = document.getElementById('adminToggle3DBtn'); if (ab) ab.textContent = 'Вид: 2D'; } renderAdminMapMarkers(); });
 
         document.getElementById('adminToggleSatBtn')?.addEventListener('click', () => {
           adminSatelliteOn = !adminSatelliteOn;
           const b = document.getElementById('adminToggleSatBtn');
           if (b) b.textContent = adminSatelliteOn ? 'Спутник: ВКЛ' : 'Спутник';
           adminEnhance3DColors(adminMemoryMap, adminSatelliteOn);
+          if (adminSatelliteOn && adminMemoryMap) { adminMemoryMap.easeTo({ pitch: 0, bearing: 0, duration: 500 }); adminMapIs3D = false; const ab = document.getElementById('adminToggle3DBtn'); if (ab) ab.textContent = 'Вид: 2D'; }
         });
         document.getElementById('adminToggle3DBtn')?.addEventListener('click', () => {
           adminMapIs3D = !adminMapIs3D;
