@@ -2884,6 +2884,23 @@
           <div id="gaProfBadgesGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(120px, 1fr)); gap:7px;"></div>
         </div>
 
+        <!-- GA_SHOP_SYNC_V1: Магазин значков и рамок -->
+        <div id="gaShopWrap" style="margin-bottom:14px; padding:12px; border-radius:12px; border:1px solid #d4af37; background:rgba(255,252,240,0.65); font-size:0.83rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+            <div style="font-weight:800;">🛒 Магазин значков и рамок</div>
+            <div style="font-size:0.78rem; color:#1f5e3b; font-weight:700;">Баланс: <span id="gaShopBalance">0</span> б.</div>
+          </div>
+          <details>
+            <summary style="cursor:pointer; font-weight:700; color:#1f5e3b; padding:2px 0;">Открыть каталог для покупки за баллы</summary>
+            <div style="margin-top:8px;">
+              <div style="font-weight:700; font-size:0.78rem; margin-bottom:5px;">🖼️ Рамки аватара</div>
+              <div id="gaShopFramesGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(125px, 1fr)); gap:8px; margin-bottom:10px;"></div>
+              <div style="font-weight:700; font-size:0.78rem; margin-bottom:5px;">🏅 Значки</div>
+              <div id="gaShopBadgesGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(125px, 1fr)); gap:8px;"></div>
+            </div>
+          </details>
+        </div>
+
         <!-- GA_PROFILE_SOCIAL_V1: Поиск другого пользователя -->
         <div style="margin-bottom:14px; padding:10px 12px; border-radius:12px; border:1px solid var(--border); display:flex; gap:8px; flex-wrap:wrap; align-items:center; font-size:0.82rem;">
           <input class="input" id="gaFindUserByIdInput" placeholder="Открыть профиль по ID (напр. GA-10001) или ФИО" style="flex:1; min-width:170px; padding:6px 10px;" />
@@ -2924,9 +2941,13 @@
                 <span>Рамка аватара:</span>
                 <select class="input" id="gaSetAvatarFrame" style="width:auto; padding:3px 8px; font-size:0.8rem;">
                   <option value="none">Обычная (0 б.)</option>
-                  <option value="emerald">Изумрудная (от 50 б.)</option>
-                  <option value="silver">Серебряная (от 120 б.)</option>
-                  <option value="gold">Золотая (от 250 б.)</option>
+                  <option value="bronze">Купеческая бронза</option>
+                  <option value="emerald">Изумрудная</option>
+                  <option value="silver">Серебряная</option>
+                  <option value="ruby">Рубиновая</option>
+                  <option value="sapphire">Сапфировая</option>
+                  <option value="gold">Золотая</option>
+                  <option value="michurin">Сады Мичурина</option>
                 </select>
               </label>
             </div>
@@ -8943,6 +8964,244 @@ END:VCALENDAR`;
           setTimeout(renderMyProfileEnhancements, 120);
         }
       });
+    })();
+  </script>
+
+
+  <!-- GA_SHOP_SYNC_V1_SCRIPT -->
+  <script>
+    (function () {
+      const DEFAULT_FRAMES = [
+        { id: 'bronze', name: 'Купеческая бронза', price: 90, autoPts: 0, css: 'box-shadow:0 0 0 3px #b45309, 0 0 10px rgba(180,83,9,0.45);', enabled: true },
+        { id: 'emerald', name: 'Изумрудная', price: 50, autoPts: 50, css: 'box-shadow:0 0 0 3px #1f5e3b, 0 0 10px rgba(31,94,59,0.45);', enabled: true },
+        { id: 'silver', name: 'Серебряная', price: 120, autoPts: 120, css: 'box-shadow:0 0 0 3px #94a3b8, 0 0 10px rgba(148,163,184,0.55);', enabled: true },
+        { id: 'ruby', name: 'Рубиновая', price: 160, autoPts: 0, css: 'box-shadow:0 0 0 3px #be123c, 0 0 12px rgba(190,18,60,0.5);', enabled: true },
+        { id: 'sapphire', name: 'Сапфировая', price: 180, autoPts: 0, css: 'box-shadow:0 0 0 3px #1d4ed8, 0 0 12px rgba(29,78,216,0.5);', enabled: true },
+        { id: 'gold', name: 'Золотая', price: 250, autoPts: 250, css: 'box-shadow:0 0 0 3px #d4af37, 0 0 12px rgba(212,175,55,0.6);', enabled: true },
+        { id: 'michurin', name: 'Сады Мичурина', price: 320, autoPts: 0, css: 'box-shadow:0 0 0 3px #15803d, 0 0 0 6px #d4af37, 0 0 14px rgba(21,128,61,0.55);', enabled: true }
+      ];
+
+      const DEFAULT_BADGES = [
+        { id: 'mem1', ico: '🏛', name: 'Хранитель памяти', price: 30, enabled: true },
+        { id: 'mem3', ico: '📜', name: 'Летописец Козлова', price: 80, enabled: true },
+        { id: 'idea1', ico: '💡', name: 'Новатор города', price: 30, enabled: true },
+        { id: 'idea3', ico: '🚀', name: 'Архитектор 2045', price: 85, enabled: true },
+        { id: 'quiz1', ico: '🎓', name: 'Первый тест', price: 35, enabled: true },
+        { id: 'win1', ico: '🥇', name: 'Знаток истории', price: 90, enabled: true },
+        { id: 'quiz3', ico: '🏆', name: 'Мастер викторин', price: 110, enabled: true },
+        { id: 'cert1', ico: '📄', name: 'Дипломированный', price: 75, enabled: true },
+        { id: 'gps1', ico: '📍', name: 'Краевед-следопыт', price: 45, enabled: true },
+        { id: 'guess15', ico: '📸', name: 'Острый глаз', price: 40, enabled: true },
+        { id: 'fam1', ico: '👨‍👩‍👧', name: 'Родословная', price: 50, enabled: true },
+        { id: 'legend', ico: '⭐', name: 'Легенда архива', price: 250, enabled: true }
+      ];
+
+      function getCatalog(st) {
+        const sc = (st && st.shopCatalog) ? st.shopCatalog : {};
+        const frames = DEFAULT_FRAMES.map(d => {
+          const ov = Array.isArray(sc.frames) ? sc.frames.find(x => x && x.id === d.id) : null;
+          return ov ? Object.assign({}, d, ov) : d;
+        });
+        const badges = DEFAULT_BADGES.map(d => {
+          const ov = Array.isArray(sc.badges) ? sc.badges.find(x => x && x.id === d.id) : null;
+          return ov ? Object.assign({}, d, ov) : d;
+        });
+        return { frames, badges };
+      }
+
+      function calcEarnedPts(u, st) {
+        const fioLow = String(u.fio || '').trim().toLowerCase();
+        const uid = u.userId || '';
+        const mems = (st.memories || []).filter(x => (uid && x.userId === uid) || (fioLow && String(x.author || '').toLowerCase() === fioLow)).length;
+        const ideas = (st.ideas || []).filter(x => (uid && x.userId === uid) || (fioLow && String(x.author || '').toLowerCase() === fioLow)).length;
+        const fam = (st.familyArchive || []).filter(x => (uid && x.userId === uid) || (fioLow && String(x.author || '').toLowerCase() === fioLow)).length;
+        const qRes = Array.isArray(u.quizResults) ? u.quizResults : [];
+        const quizzes = qRes.length;
+        const wins = qRes.filter(r => (r.pct || 0) >= 83).length;
+        const gps = Array.isArray(u.gpsVisited) ? u.gpsVisited.length : 0;
+        const guessPts = Number(u.guessPoints || 0);
+        const bonusPts = Number(u.bonusPoints || 0);
+        return mems * 15 + ideas * 12 + fam * 20 + quizzes * 25 + wins * 30 + gps * 10 + guessPts + bonusPts;
+      }
+
+      function hasFrame(u, earnedPts, frameObj) {
+        if (!frameObj || frameObj.id === 'none') return true;
+        if (frameObj.autoPts && earnedPts >= frameObj.autoPts) return true;
+        const owned = Array.isArray(u.ownedFrames) ? u.ownedFrames : [];
+        const granted = Array.isArray(u.grantedFrames) ? u.grantedFrames : [];
+        return owned.includes(frameObj.id) || granted.includes(frameObj.id);
+      }
+
+      function hasBadge(u, badgeId) {
+        const owned = Array.isArray(u.ownedBadges) ? u.ownedBadges : [];
+        const granted = Array.isArray(u.grantedBadges) ? u.grantedBadges : [];
+        return owned.includes(badgeId) || granted.includes(badgeId);
+      }
+
+      function applyExtendedFrame(u, st) {
+        const frameId = (u.extSettings && u.extSettings.avatarFrame) || 'none';
+        const cat = getCatalog(st);
+        const earned = calcEarnedPts(u, st);
+        const fObj = cat.frames.find(x => x.id === frameId);
+        const avWrap = document.getElementById('profAvatarWrap');
+        if (!avWrap) return;
+        const avEl = avWrap.querySelector('img, .prof-avatar');
+        if (!avEl) return;
+        if (fObj && hasFrame(u, earned, fObj)) {
+          avEl.style.cssText += ';' + fObj.css;
+        }
+      }
+
+      function renderShop() {
+        const st = typeof window._getArchiveState === 'function' ? window._getArchiveState() : null;
+        const u = typeof window._getCurrentUser === 'function' ? window._getCurrentUser() : null;
+        if (!st || !u) return;
+
+        const cat = getCatalog(st);
+        const earned = calcEarnedPts(u, st);
+        const spent = Number(u.spentPoints || 0);
+        const balance = Math.max(0, earned - spent);
+
+        const balEl = document.getElementById('gaShopBalance');
+        if (balEl) balEl.textContent = balance;
+
+        applyExtendedFrame(u, st);
+
+        const fGrid = document.getElementById('gaShopFramesGrid');
+        if (fGrid) {
+          fGrid.innerHTML = cat.frames.map(f => {
+            const owned = hasFrame(u, earned, f);
+            const active = (u.extSettings && u.extSettings.avatarFrame === f.id);
+            const canBuy = !owned && f.enabled !== false && balance >= Number(f.price || 0);
+            const btnHtml = owned
+              ? `<button type="button" class="btn btn-secondary" style="width:100%; margin-top:5px; padding:4px 6px; font-size:0.72rem;" onclick="window._equipAvatarFrame('${f.id}')">${active ? 'Надета ✓' : 'Выбрать'}</button>`
+              : (f.enabled === false
+                ? `<div style="margin-top:5px; font-size:0.68rem; color:var(--ink-muted);">Выдаёт автор</div>`
+                : `<button type="button" class="btn btn-primary" style="width:100%; margin-top:5px; padding:4px 6px; font-size:0.72rem;" ${canBuy ? '' : 'disabled'} onclick="window._buyShopItem('frame','${f.id}')">Купить (${f.price} б.)</button>`);
+            return `<div style="padding:8px; border-radius:10px; border:1px solid ${owned ? '#1f5e3b' : 'var(--border,#d7d1c3)'}; background:${owned ? 'rgba(31,94,59,0.08)' : '#fff'}; text-align:center;">
+              <div style="width:28px; height:28px; border-radius:50%; margin:0 auto 5px; background:#f1f5f9; ${f.css}"></div>
+              <div style="font-size:0.73rem; font-weight:700; line-height:1.2;">${f.name}</div>
+              ${btnHtml}
+            </div>`;
+          }).join('');
+        }
+
+        const bGrid = document.getElementById('gaShopBadgesGrid');
+        if (bGrid) {
+          bGrid.innerHTML = cat.badges.map(b => {
+            const owned = hasBadge(u, b.id);
+            const canBuy = !owned && b.enabled !== false && balance >= Number(b.price || 0);
+            const btnHtml = owned
+              ? `<div style="margin-top:5px; font-size:0.7rem; font-weight:700; color:#1f5e3b;">В коллекции ✓</div>`
+              : (b.enabled === false
+                ? `<div style="margin-top:5px; font-size:0.68rem; color:var(--ink-muted);">Выдаёт автор</div>`
+                : `<button type="button" class="btn btn-primary" style="width:100%; margin-top:5px; padding:4px 6px; font-size:0.72rem;" ${canBuy ? '' : 'disabled'} onclick="window._buyShopItem('badge','${b.id}')">Купить (${b.price} б.)</button>`);
+            return `<div style="padding:8px; border-radius:10px; border:1px solid ${owned ? '#1f5e3b' : 'var(--border,#d7d1c3)'}; background:${owned ? 'rgba(31,94,59,0.08)' : '#fff'}; text-align:center;">
+              <div style="font-size:1.3rem; line-height:1.1;">${b.ico}</div>
+              <div style="font-size:0.72rem; font-weight:700; margin-top:3px; line-height:1.2;">${b.name}</div>
+              ${btnHtml}
+            </div>`;
+          }).join('');
+        }
+
+        // Also highlight granted/bought badges inside #gaProfBadgesGrid
+        const bg = document.getElementById('gaProfBadgesGrid');
+        if (bg) {
+          const cards = bg.querySelectorAll(':scope > div');
+          cat.badges.forEach((b, idx) => {
+            if (hasBadge(u, b.id) && cards[idx]) {
+              cards[idx].style.opacity = '1';
+              cards[idx].style.borderColor = '#1f5e3b';
+              cards[idx].style.background = 'rgba(31,94,59,0.10)';
+              const statusEl = cards[idx].lastElementChild;
+              if (statusEl && !statusEl.textContent.includes('✓')) {
+                statusEl.textContent = (Array.isArray(u.grantedBadges) && u.grantedBadges.includes(b.id)) ? 'Выдан ✓' : 'Куплен ✓';
+              }
+            }
+          });
+        }
+      }
+
+      window._buyShopItem = function (type, id) {
+        const st = typeof window._getArchiveState === 'function' ? window._getArchiveState() : null;
+        const u = typeof window._getCurrentUser === 'function' ? window._getCurrentUser() : null;
+        if (!st || !u) return;
+        const cat = getCatalog(st);
+        const item = type === 'frame' ? cat.frames.find(x => x.id === id) : cat.badges.find(x => x.id === id);
+        if (!item || item.enabled === false) return;
+        const earned = calcEarnedPts(u, st);
+        const spent = Number(u.spentPoints || 0);
+        const balance = Math.max(0, earned - spent);
+        const price = Number(item.price || 0);
+        if (type === 'frame' && hasFrame(u, earned, item)) return;
+        if (type === 'badge' && hasBadge(u, item.id)) return;
+        if (balance < price) {
+          if (window.showToast) window.showToast('Недостаточно баллов (нужно ' + price + ' б.)');
+          return;
+        }
+        u.spentPoints = spent + price;
+        if (type === 'frame') {
+          if (!Array.isArray(u.ownedFrames)) u.ownedFrames = [];
+          u.ownedFrames.push(item.id);
+          if (!u.extSettings) u.extSettings = {};
+          u.extSettings.avatarFrame = item.id;
+        } else {
+          if (!Array.isArray(u.ownedBadges)) u.ownedBadges = [];
+          u.ownedBadges.push(item.id);
+        }
+        if (typeof window._forcePushCloud === 'function') window._forcePushCloud(st);
+        renderShop();
+        if (window.showToast) window.showToast('Куплено: ' + item.name + ' (−' + price + ' б.)');
+      };
+
+      window._equipAvatarFrame = function (frameId) {
+        const st = typeof window._getArchiveState === 'function' ? window._getArchiveState() : null;
+        const u = typeof window._getCurrentUser === 'function' ? window._getCurrentUser() : null;
+        if (!st || !u) return;
+        const cat = getCatalog(st);
+        const earned = calcEarnedPts(u, st);
+        const fObj = cat.frames.find(x => x.id === frameId);
+        if (frameId !== 'none' && (!fObj || !hasFrame(u, earned, fObj))) {
+          if (window.showToast) window.showToast('Эта рамка пока не открыта');
+          return;
+        }
+        if (!u.extSettings) u.extSettings = {};
+        u.extSettings.avatarFrame = frameId;
+        const sel = document.getElementById('gaSetAvatarFrame');
+        if (sel) sel.value = frameId;
+        if (typeof window._forcePushCloud === 'function') window._forcePushCloud(st);
+        renderShop();
+        if (window.showToast) window.showToast('Рамка аватара обновлена!');
+      };
+
+      // Override _saveExtendedSettings so newly bought/granted frames are preserved
+      const origSaveExt = window._saveExtendedSettings;
+      if (typeof origSaveExt === 'function') {
+        window._saveExtendedSettings = function () {
+          const st = typeof window._getArchiveState === 'function' ? window._getArchiveState() : null;
+          const u = typeof window._getCurrentUser === 'function' ? window._getCurrentUser() : null;
+          const sel = document.getElementById('gaSetAvatarFrame');
+          const reqFrame = sel ? sel.value : 'none';
+          origSaveExt();
+          if (st && u && reqFrame !== 'none') {
+            const cat = getCatalog(st);
+            const fObj = cat.frames.find(x => x.id === reqFrame);
+            if (fObj && hasFrame(u, calcEarnedPts(u, st), fObj)) {
+              u.extSettings.avatarFrame = reqFrame;
+              if (sel) sel.value = reqFrame;
+              if (typeof window._forcePushCloud === 'function') window._forcePushCloud(st);
+              renderShop();
+            }
+          }
+        };
+      }
+
+      document.addEventListener('DOMContentLoaded', () => setTimeout(renderShop, 600));
+      setInterval(() => {
+        const view = document.getElementById('authProfileView');
+        if (view && !view.classList.contains('hidden')) renderShop();
+      }, 3000);
+      window._renderGaShop = renderShop;
     })();
   </script>
 
