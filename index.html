@@ -2008,7 +2008,7 @@
         <button class="nav-btn" data-tab="crafts">Ремёсла и смыслы</button>
         <button class="nav-btn" data-tab="future">Конструктор будущего</button>
         <button class="nav-btn" data-tab="dialogue">Диалог поколений</button>
-        <button class="nav-btn" type="button" id="navMessengerBtn" onclick="if(window._openMessengerModal)window._openMessengerModal();">💬 Чат</button>
+        <button class="nav-btn" data-tab="messenger" id="navMessengerBtn">💬 Чат</button>
       </nav>
 
       <div class="header-controls">
@@ -2539,7 +2539,46 @@
         </form>
       </div>
     </section>
-  </main>
+      <!-- TAB: MESSENGER (native inline view, no popup!) -->
+    <section id="view-messenger" class="hidden">
+      <div class="card" style="padding:16px; display:flex; flex-direction:column; min-height:76vh;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+          <h2 style="font-family:var(--font-serif); margin:0; font-size:1.35rem;">💬 Мессенджер «Города-Архивы»</h2>
+          <span id="msgMyIdTag" style="font-size:0.82rem; color:var(--accent); font-weight:700;"></span>
+        </div>
+        <div id="msgGuestNotice" class="hidden" style="padding:28px; text-align:center; border:1px solid var(--border); border-radius:12px;">
+          Войдите в личный кабинет, чтобы получить свой уникальный ID и общаться с участниками проекта.
+          <div style="margin-top:12px;"><button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('authOpenBtn')?.click();">Войти в профиль</button></div>
+        </div>
+        <div class="msg-shell" id="msgShell" style="flex:1; height:calc(76vh - 40px); min-height:480px; max-height:none;">
+          <div class="msg-sidebar">
+            <div style="padding:8px; border-bottom:1px solid var(--border);">
+              <input class="input" id="msgSearchInput" type="search" placeholder="Поиск по ID, ФИО, Email..." style="padding:7px 10px; font-size:0.83rem;" />
+            </div>
+            <div class="msg-list" id="msgContactsList"></div>
+          </div>
+          <div class="msg-main">
+            <div class="msg-header" id="msgChatHeader">
+              <span style="color:var(--ink-muted); font-weight:400;">Выберите пользователя слева или найдите по ID</span>
+            </div>
+            <div class="msg-feed" id="msgFeed">
+              <div style="margin:auto; text-align:center; color:var(--ink-muted); font-size:0.88rem;">Здесь появится ваша переписка.</div>
+            </div>
+            <div id="msgAttachPreview" class="hidden" style="padding:6px 12px; border-top:1px solid var(--border); font-size:0.78rem; display:flex; align-items:center; gap:8px; background:rgba(44,94,59,0.06);"></div>
+            <form class="msg-input-bar" id="msgSendForm">
+              <label class="btn btn-outline btn-sm" id="msgAttachLabel" title="Прикрепить фото, аудио или файл" style="cursor:pointer; margin:0; padding:7px 10px; flex-shrink:0;">
+                📎
+                <input type="file" id="msgFileInput" accept="image/*,audio/*,.pdf,.doc,.docx,.txt,.zip,.xlsx,.pptx" style="display:none;" disabled />
+              </label>
+              <input class="input" id="msgTextInput" type="text" placeholder="Написать сообщение..." disabled style="flex:1; padding:8px 11px;" />
+              <button type="submit" class="btn btn-primary btn-sm" id="msgSendBtn" disabled>Отправить</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+</main>
 
   <footer class="footer">
     <div data-sc="footerText">Проект «Города-архивы» · г. Козлов (нынешний Мичуринск) · Автор концепции: Сухарев В. М., МичГАУ · 2026–2045</div>
@@ -2893,46 +2932,6 @@
     </div>
   </div>
 
-
-  <!-- MAX-style Built-in Messenger Modal -->
-  <div class="modal-backdrop hidden" id="messengerModal" role="dialog" aria-modal="true" style="z-index:2740;" onclick="if(event.target===this)this.classList.add('hidden')">
-    <div class="modal-card" style="max-width:1280px; width:98vw; height:94vh; max-height:94vh; padding:18px; display:flex; flex-direction:column; border-radius:16px;">
-      <button class="modal-close" type="button" onclick="document.getElementById('messengerModal').classList.add('hidden')">×</button>
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; padding-right:28px;">
-        <h3 style="font-family:var(--font-serif); margin:0; font-size:1.2rem;">💬 Мессенджер «Города-Архивы»</h3>
-        <span id="msgMyIdTag" style="font-size:0.78rem; color:var(--accent); font-weight:700;"></span>
-      </div>
-      <div id="msgGuestNotice" class="hidden" style="padding:18px; text-align:center; border:1px solid var(--border); border-radius:12px;">
-        Войдите в личный кабинет, чтобы получить свой уникальный ID и общаться с участниками проекта.
-        <div style="margin-top:10px;"><button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('messengerModal').classList.add('hidden'); document.getElementById('authOpenBtn')?.click();">Войти в профиль</button></div>
-      </div>
-      <div class="msg-shell" id="msgShell">
-        <div class="msg-sidebar">
-          <div style="padding:8px; border-bottom:1px solid var(--border);">
-            <input class="input" id="msgSearchInput" type="search" placeholder="Поиск по ID, ФИО, Email..." style="padding:6px 10px; font-size:0.82rem;" />
-          </div>
-          <div class="msg-list" id="msgContactsList"></div>
-        </div>
-        <div class="msg-main">
-          <div class="msg-header" id="msgChatHeader">
-            <span style="color:var(--ink-muted); font-weight:400;">Выберите пользователя слева или найдите по ID</span>
-          </div>
-          <div class="msg-feed" id="msgFeed">
-            <div style="margin:auto; text-align:center; color:var(--ink-muted); font-size:0.85rem;">Здесь появится ваша переписка.</div>
-          </div>
-          <div id="msgAttachPreview" class="hidden" style="padding:6px 12px; border-top:1px solid var(--border); font-size:0.78rem; display:flex; align-items:center; gap:8px; background:rgba(44,94,59,0.06);"></div>
-          <form class="msg-input-bar" id="msgSendForm">
-            <label class="btn btn-outline btn-sm" id="msgAttachLabel" title="Прикрепить фото, аудио или файл" style="cursor:pointer; margin:0; padding:7px 10px; flex-shrink:0;">
-              📎
-              <input type="file" id="msgFileInput" accept="image/*,audio/*,.pdf,.doc,.docx,.txt,.zip,.xlsx,.pptx" style="display:none;" disabled />
-            </label>
-            <input class="input" id="msgTextInput" type="text" placeholder="Написать сообщение..." disabled style="flex:1; padding:8px 11px;" />
-            <button type="submit" class="btn btn-primary btn-sm" id="msgSendBtn" disabled>Отправить</button>
-          </form>
-        </div>
-      </div>
-    </div>
-  </div>
 
   <!-- GPS Quest Modal -->
   <div class="modal-backdrop hidden" id="gpsQuestModal" role="dialog" aria-modal="true" style="z-index:2700;" onclick="if(event.target===this)this.classList.add('hidden')">
@@ -3706,7 +3705,7 @@
             <div class="comment-item">
               <div class="comment-meta">
                 <strong>${window._getUserAvatarByName(c.author || 'Житель')}${escapeHtml(c.author || 'Житель')}</strong>
-                <span>${dt}${canDel ? ` · <button type="button" class="inline-link-btn" data-del-comment="${escapeHtml(c.id)}">Удалить</button>` : ''}</span>
+                <span>${dt} · <button type="button" class="comment-reply-btn" onclick="window._replyToComment('${escapeHtml(c.author || 'Участник').replace(/'/g, '')}')">↩ Ответить</button>${canDel ? ` · <button type="button" class="inline-link-btn" data-del-comment="${escapeHtml(c.id)}">Удалить</button>` : ''}</span>
               </div>
               <div>${escapeHtml(c.text)}</div>
             </div>
@@ -7242,7 +7241,8 @@ END:VCALENDAR`;
         if (!lw || !me) return;
         const msgs = Array.isArray(st.messages) ? st.messages : [];
         const rawPeers = (st.users || []).filter(u => u.userId !== me.userId && (u.searchable !== false || q));
-        const adminContact = { userId: 'GA-ADMIN', fio: 'В. М. Сухарев (Автор проекта)', email: '', city: 'Мичуринск', bio: 'Поддержка и вопросы по проекту', searchable: true };
+        const sukharevUser = (st.users || []).find(u => String(u.fio || '').toLowerCase().includes('сухарев') && u.avatar);
+        const adminContact = { userId: 'GA-ADMIN', fio: 'В. М. Сухарев (Автор проекта)', email: '', city: 'Мичуринск', bio: 'Поддержка и вопросы по проекту', avatar: (sukharevUser && sukharevUser.avatar) || '', searchable: true };
         const peers = rawPeers.some(u => u.userId === 'GA-ADMIN') ? rawPeers : [adminContact, ...rawPeers];
         const filtered = q ? peers.filter(u => `${u.userId} ${u.fio} ${u.email} ${u.city}`.toLowerCase().includes(q)) : peers;
         if (!filtered.length) {
@@ -7275,7 +7275,7 @@ END:VCALENDAR`;
         const btn = document.getElementById('msgSendBtn');
         if (!me || !activePeerId) return;
         const peer = activePeerId === 'GA-ADMIN'
-          ? { userId: 'GA-ADMIN', fio: 'В. М. Сухарев (Автор проекта)', email: '', city: 'Мичуринск' }
+          ? { userId: 'GA-ADMIN', fio: 'В. М. Сухарев (Автор проекта)', email: '', city: 'Мичуринск', avatar: (((st.users || []).find(u => String(u.fio || '').toLowerCase().includes('сухарев') && u.avatar)) || {}).avatar || '' }
           : (st.users || []).find(u => u.userId === activePeerId);
         if (!peer) return;
         inp.disabled = false; btn.disabled = false; const fi = document.getElementById('msgFileInput'); if (fi) fi.disabled = false;
@@ -7315,7 +7315,7 @@ END:VCALENDAR`;
           renderMsgContacts();
           if (activePeerId) renderMsgChat();
         }
-        document.getElementById('messengerModal')?.classList.remove('hidden');
+        document.querySelectorAll('main > section').forEach(s => s.classList.toggle('hidden', s.id !== 'view-messenger'));
       };
       document.getElementById('msgSearchInput')?.addEventListener('input', renderMsgContacts);
       let pendingMsgAtt = null;
@@ -7448,6 +7448,18 @@ END:VCALENDAR`;
           location.reload();
         } catch (_) { location.reload(); }
       });
+    })();
+  </script>
+
+
+  <script>
+    (function () {
+      const btn = document.getElementById('navMessengerBtn');
+      if (btn) {
+        btn.addEventListener('click', () => {
+          setTimeout(() => { if (window._openMessengerModal) window._openMessengerModal(); }, 20);
+        });
+      }
     })();
   </script>
 
