@@ -10861,5 +10861,191 @@ END:VCALENDAR`;
     })();
   </script>
 
+
+  <!-- GA_LIVE_PHOTO_VERIFY_V6: Mandatory Live-Camera Photo Verification for Regular Users -->
+  <script>
+    (function () {
+      const getSt = () => (typeof window._getArchiveState === 'function' ? window._getArchiveState() : null);
+      const getMe = () => (typeof window._getCurrentUser === 'function' ? window._getCurrentUser() : null);
+      const saveAll = (st) => { if (st && typeof window._forcePushCloud === 'function') window._forcePushCloud(st); };
+
+      let _camStream = null;
+      let _capturedPhoto = '';
+      let _capturedCamName = '';
+
+      function stopCam() {
+        if (_camStream) {
+          _camStream.getTracks().forEach(t => t.stop());
+          _camStream = null;
+        }
+      }
+
+      // Inject live-camera block right inside #gaRoleRequestModal (no file input allowed!)
+      function ensureCamBlock() {
+        const modal = document.getElementById('gaRoleRequestModal');
+        const sel = document.getElementById('gaRoleReqType');
+        if (!modal || !sel || document.getElementById('gaRoleCamWrap')) return;
+
+        const wrap = document.createElement('div');
+        wrap.id = 'gaRoleCamWrap';
+        wrap.className = 'hidden';
+        wrap.style.cssText = 'margin:8px 0 10px; padding:10px; border-radius:10px; border:1px dashed #6b7280; background:rgba(0,0,0,0.03); text-align:center;';
+        wrap.innerHTML = `
+          <div style="font-size:0.8rem; font-weight:700; margin-bottom:6px;">📸 Живое фото с камеры (обязательно для подтверждения)</div>
+          <div style="font-size:0.74rem; color:var(--ink-muted); margin-bottom:8px;">Загружать готовый файл из галереи нельзя — снимок делается прямо с камеры.</div>
+          <video id="gaRoleCamVideo" autoplay playsinline muted class="hidden" style="width:100%; max-height:220px; border-radius:8px; background:#000; object-fit:cover; margin-bottom:6px;"></video>
+          <img id="gaRoleCamPreview" alt="Снимок" class="hidden" style="width:100%; max-height:220px; border-radius:8px; object-fit:cover; border:2px solid #16a34a; margin-bottom:6px;" />
+          <div id="gaRoleCamLabel" style="font-size:0.72rem; color:var(--ink-muted); margin-bottom:6px;"></div>
+          <div style="display:flex; gap:6px; justify-content:center; flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" id="gaRoleStartCamBtn" onclick="window._gaStartRoleCamera()">📷 Включить камеру</button>
+            <button type="button" class="btn btn-primary btn-sm hidden" id="gaRoleSnapBtn" onclick="window._gaSnapRolePhoto()">📸 Сделать фото</button>
+            <button type="button" class="btn btn-outline btn-sm hidden" id="gaRoleRetakeBtn" onclick="window._gaRetakeRolePhoto()">🔄 Переснять</button>
+          </div>
+          <div id="gaRoleCamErr" style="font-size:0.76rem; color:#dc2626; margin-top:6px;"></div>
+        `;
+        sel.parentNode.insertBefore(wrap, sel.nextSibling);
+
+        sel.addEventListener('change', () => {
+          const isUser = sel.value === 'user';
+          wrap.classList.toggle('hidden', !isUser);
+          if (!isUser) stopCam();
+        });
+      }
+
+      window._gaStartRoleCamera = async function () {
+        const vid = document.getElementById('gaRoleCamVideo');
+        const prev = document.getElementById('gaRoleCamPreview');
+        const snapBtn = document.getElementById('gaRoleSnapBtn');
+        const retakeBtn = document.getElementById('gaRoleRetakeBtn');
+        const startBtn = document.getElementById('gaRoleStartCamBtn');
+        const lbl = document.getElementById('gaRoleCamLabel');
+        const err = document.getElementById('gaRoleCamErr');
+        if (err) err.textContent = '';
+        _capturedPhoto = '';
+        try {
+          stopCam();
+          _camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+          if (vid) { vid.srcObject = _camStream; vid.classList.remove('hidden'); }
+          if (prev) prev.classList.add('hidden');
+          const track = _camStream.getVideoTracks()[0];
+          _capturedCamName = track ? track.label : 'Камера устройства';
+          if (lbl) lbl.textContent = 'Камера: ' + _capturedCamName;
+          startBtn?.classList.add('hidden');
+          retakeBtn?.classList.add('hidden');
+          snapBtn?.classList.remove('hidden');
+        } catch (e) {
+          if (err) err.textContent = 'Не удалось получить доступ к камере: ' + (e.message || e);
+        }
+      };
+
+      window._gaSnapRolePhoto = function () {
+        const vid = document.getElementById('gaRoleCamVideo');
+        const prev = document.getElementById('gaRoleCamPreview');
+        const snapBtn = document.getElementById('gaRoleSnapBtn');
+        const retakeBtn = document.getElementById('gaRoleRetakeBtn');
+        if (!vid || !vid.videoWidth) return;
+        const maxW = 480;
+        const scale = Math.min(1, maxW / vid.videoWidth);
+        const cv = document.createElement('canvas');
+        cv.width = Math.round(vid.videoWidth * scale);
+        cv.height = Math.round(vid.videoHeight * scale);
+        cv.getContext('2d').drawImage(vid, 0, 0, cv.width, cv.height);
+        _capturedPhoto = cv.toDataURL('image/jpeg', 0.72);
+        stopCam();
+        vid.classList.add('hidden');
+        if (prev) { prev.src = _capturedPhoto; prev.classList.remove('hidden'); }
+        snapBtn?.classList.add('hidden');
+        retakeBtn?.classList.remove('hidden');
+      };
+
+      window._gaRetakeRolePhoto = function () {
+        _capturedPhoto = '';
+        window._gaStartRoleCamera();
+      };
+
+      // Update _openRoleRequestModal to ensure camera UI is injected & shown when 'user' selected
+      const origOpen = window._openRoleRequestModal;
+      window._openRoleRequestModal = function () {
+        ensureCamBlock();
+        if (typeof origOpen === 'function') origOpen();
+        const sel = document.getElementById('gaRoleReqType');
+        const wrap = document.getElementById('gaRoleCamWrap');
+        if (sel && wrap) wrap.classList.toggle('hidden', sel.value !== 'user');
+      };
+
+      // Require live photo when submitting regular user verification request
+      const origSubmit = window._submitRoleVerifyRequest;
+      window._submitRoleVerifyRequest = function () {
+        const st = getSt(); const me = getMe();
+        if (!me) {
+          if (window.showToast) window.showToast('Сначала войдите или зарегистрируйтесь на сайте');
+          document.getElementById('authOpenBtn')?.click();
+          return;
+        }
+        const reqRole = document.getElementById('gaRoleReqType')?.value || 'teacher';
+        if (reqRole === 'user') {
+          if (!_capturedPhoto) {
+            const err = document.getElementById('gaRoleCamErr');
+            if (err) err.textContent = 'Сначала включите камеру и сделайте живое фото — без него подтверждение невозможно.';
+            if (window.showToast) window.showToast('Сделайте живое фото с камеры для подтверждения!');
+            return;
+          }
+          if (!st) return;
+          const org = (document.getElementById('gaRoleReqOrg')?.value || '').trim();
+          const note = (document.getElementById('gaRoleReqNote')?.value || '').trim();
+          const suspicious = /obs|virtual|manycam|snap camera|droidcam|iriun/i.test(_capturedCamName);
+          if (!Array.isArray(st.verificationRequests)) st.verificationRequests = [];
+          st.verificationRequests.unshift({
+            id: 'ver-u-' + Date.now(),
+            kind: 'user',
+            userId: me.userId || me.seqId || '',
+            seqId: me.seqId || me.userId || '',
+            fio: me.fio || me.email || 'Пользователь',
+            email: me.email || '',
+            org,
+            note,
+            photo: _capturedPhoto,
+            cameraName: _capturedCamName || 'Неизвестная камера',
+            suspicious,
+            status: 'pending',
+            at: new Date().toISOString()
+          });
+          saveAll(st);
+          _capturedPhoto = '';
+          stopCam();
+          const m = document.getElementById('gaRoleRequestModal');
+          if (m) { m.classList.add('hidden'); m.style.display = ''; }
+          if (window.showToast) window.showToast(suspicious ? 'Фото отправлено (обнаружена виртуальная камера — помечено для проверки)' : 'Живое фото отправлено в панель управления на проверку!');
+          return;
+        }
+        stopCam();
+        if (typeof origSubmit === 'function') return origSubmit();
+      };
+
+      // Stop camera when modal closes
+      document.addEventListener('click', (e) => {
+        if (e.target.id === 'gaRoleRequestModal' || e.target.closest('#gaRoleRequestModal button[onclick*="hidden"]')) {
+          stopCam();
+        }
+      });
+
+      // Only show gray verified checkmark for regular users once admin approves (verifiedUser === true)
+      const origSvg = window._gaVerifyBadgeSvg;
+      window._gaVerifyBadgeSvg = function (u, size) {
+        const sz = size || 15;
+        const r = typeof window._gaGetUserRole === 'function' ? window._gaGetUserRole(u) : 'user';
+        if (r === 'user' && !(u && u.verifiedUser === true)) {
+          return `<span class="ga-role-badge-tip" data-role-tip="Не подтверждён" title="Не подтверждён" style="display:inline-flex;align-items:center;vertical-align:middle;margin-left:3px;flex-shrink:0;"><svg width="${sz}" height="${sz}" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="#9ca3af" stroke-width="2" stroke-dasharray="4 3"/><text x="12" y="16" text-anchor="middle" font-size="13" font-weight="800" fill="#9ca3af">?</text></svg></span>`;
+        }
+        if (r === 'user' && u && u.verifiedUser === true) {
+          return `<span class="ga-role-badge-tip" data-role-tip="Подтверждённый пользователь" title="Подтверждённый пользователь" style="display:inline-flex;align-items:center;vertical-align:middle;margin-left:3px;flex-shrink:0;"><svg width="${sz}" height="${sz}" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#6b7280"/><path fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M7.8 12.4l2.7 2.7 5.7-5.9"/></svg></span>`;
+        }
+        return origSvg ? origSvg(u, sz) : '';
+      };
+
+      document.addEventListener('DOMContentLoaded', () => setTimeout(ensureCamBlock, 400));
+    })();
+  </script>
+
 </body>
 </html>
