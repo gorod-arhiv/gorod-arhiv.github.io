@@ -1442,6 +1442,41 @@
           </div>
         </div>
 
+        <!-- Permanent Chat Archive with Sorting -->
+        <div class="card" id="admChatArchiveCard" style="margin-bottom:16px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+            <div>
+              <h3 style="margin:0;">🗄️ Архив всех переписок (сортировка)</h3>
+              <p class="muted" style="margin:3px 0 0; font-size:0.82rem;">Постоянный архив сообщений всех пользователей со временем по МСК и статусом прочтения (✓✓).</p>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="window._admExportArchiveCsv()">⬇ Экспорт архива в Excel</button>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+            <input type="search" id="admArchSearch" class="input" placeholder="Поиск по тексту или ID..." style="min-width:190px; padding:6px 10px; font-size:0.82rem;" oninput="window._admRenderChatArchive()" />
+            <select id="admArchSort" class="input" style="width:auto; padding:6px 8px; font-size:0.82rem;" onchange="window._admRenderChatArchive()">
+              <option value="newest">Сначала новые</option>
+              <option value="oldest">Сначала старые</option>
+              <option value="from">По отправителю (А–Я)</option>
+              <option value="to">По получателю (А–Я)</option>
+            </select>
+            <button type="button" class="btn btn-secondary" onclick="window._admRenderChatArchive()">Обновить архив</button>
+          </div>
+          <div style="overflow-x:auto; max-height:360px; overflow-y:auto;">
+            <table style="width:100%; border-collapse:collapse; font-size:0.82rem;">
+              <thead>
+                <tr>
+                  <th style="text-align:left; padding:6px; border-bottom:1px solid rgba(255,255,255,0.12);">Время (МСК)</th>
+                  <th style="text-align:left; padding:6px; border-bottom:1px solid rgba(255,255,255,0.12);">От кого</th>
+                  <th style="text-align:left; padding:6px; border-bottom:1px solid rgba(255,255,255,0.12);">Кому</th>
+                  <th style="text-align:left; padding:6px; border-bottom:1px solid rgba(255,255,255,0.12);">Сообщение</th>
+                  <th style="text-align:center; padding:6px; border-bottom:1px solid rgba(255,255,255,0.12);">Статус</th>
+                </tr>
+              </thead>
+              <tbody id="admChatArchiveBody"></tbody>
+            </table>
+          </div>
+        </div>
+
         <!-- #30: Export all users' awards archive -->
         <div class="card" style="margin-bottom:16px;">
           <h3>🗂️ Выгрузка реестра наград всех пользователей</h3>
@@ -4331,7 +4366,7 @@
           const reps = Array.isArray(st.reports) ? st.reports : [];
           rBody.innerHTML = reps.length ? reps.map((r, i) => `
             <div style="padding:10px; border:1px solid rgba(255,255,255,0.12); border-radius:8px;">
-              <div><strong>${r.type === 'support' ? '🆘 Поддержка' : '🚩 Жалоба'}</strong> · Причина: ${esc(r.reason || '—')}</div>
+              <div><strong>${r.type === 'support' ? 'Поддержка' : '🚩 Жалоба'}</strong> · Причина: ${esc(r.reason || '—')}</div>
               <div style="margin:4px 0;">${esc(r.text || '')}</div>
               <div class="muted" style="font-size:0.74rem;">От: ${esc(r.fromName || r.fromId || '—')}${r.targetId ? ' → Цель: ' + esc(r.targetId) : ''}</div>
               ${r.targetId ? `<div style="display:flex; gap:6px; margin-top:6px; flex-wrap:wrap;">
@@ -4727,6 +4762,81 @@
             </div>`;
           }).join('');
         }
+      };
+    })();
+  </script>
+
+
+  <!-- GA_ADMIN_ARCHIVE_V8 -->
+  <script>
+    (function () {
+      const getSt = () => (typeof window._admGetState === 'function' ? window._admGetState() : null);
+      const esc = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+      function fmtMsk(tsOrIso) {
+        const ts = typeof tsOrIso === 'number' ? tsOrIso : Date.parse(tsOrIso || '');
+        if (!ts || isNaN(ts)) return '—';
+        try {
+          const d = new Date(ts);
+          return d.toLocaleDateString('ru-RU', { timeZone: 'Europe/Moscow' }) + ' ' + d.toLocaleTimeString('ru-RU', { timeZone: 'Europe/Moscow', hour: '2-digit', minute: '2-digit' }) + ' МСК';
+        } catch (_) { return new Date(ts).toLocaleString('ru-RU'); }
+      }
+
+      function getAllArchiveMsgs(st) {
+        const map = new Map();
+        (Array.isArray(st.chatArchive) ? st.chatArchive : []).forEach(m => { if (m && m.id) map.set(m.id, m); });
+        (Array.isArray(st.messages) ? st.messages : []).forEach(m => { if (m && m.id && !map.has(m.id)) map.set(m.id, m); });
+        return Array.from(map.values());
+      }
+
+      window._admRenderChatArchive = function () {
+        const st = getSt(); const tbody = document.getElementById('admChatArchiveBody');
+        if (!st || !tbody) return;
+        const q = (document.getElementById('admArchSearch')?.value || '').trim().toLowerCase();
+        const sort = document.getElementById('admArchSort')?.value || 'newest';
+        let list = getAllArchiveMsgs(st);
+        if (q) list = list.filter(m => `${m.fromId || ''} ${m.toId || ''} ${m.text || ''} ${m.forwardedFrom || ''}`.toLowerCase().includes(q));
+        list.sort((a, b) => {
+          const ta = typeof a.ts === 'number' ? a.ts : Date.parse(a.at || 0) || 0;
+          const tb = typeof b.ts === 'number' ? b.ts : Date.parse(b.at || 0) || 0;
+          if (sort === 'oldest') return ta - tb;
+          if (sort === 'from') return String(a.fromId || '').localeCompare(String(b.fromId || ''));
+          if (sort === 'to') return String(a.toId || '').localeCompare(String(b.toId || ''));
+          return tb - ta;
+        });
+        tbody.innerHTML = list.length ? list.map(m => `<tr>
+          <td style="padding:6px; border-bottom:1px solid rgba(255,255,255,0.06); white-space:nowrap;">${esc(fmtMsk(m.ts || m.at))}</td>
+          <td style="padding:6px; border-bottom:1px solid rgba(255,255,255,0.06);">${esc(m.fromId || '—')}</td>
+          <td style="padding:6px; border-bottom:1px solid rgba(255,255,255,0.06);">${esc(m.toId || '—')}</td>
+          <td style="padding:6px; border-bottom:1px solid rgba(255,255,255,0.06);">${m.forwardedFrom ? `<em>[Переслано от ${esc(m.forwardedFrom)}]</em> ` : ''}${esc(m.text || (m.attachment ? '[Вложение]' : ''))}</td>
+          <td style="padding:6px; border-bottom:1px solid rgba(255,255,255,0.06); text-align:center; font-weight:800; color:${m.read ? '#60a5fa' : '#9ca3af'};">✓✓</td>
+        </tr>`).join('') : '<tr><td colspan="5" class="muted" style="padding:10px;">Архив сообщений пока пуст.</td></tr>';
+      };
+
+      window._admExportArchiveCsv = function () {
+        const st = getSt(); if (!st) return;
+        const list = getAllArchiveMsgs(st);
+        const header = ['Время (МСК)', 'От кого', 'Кому', 'Текст', 'Переслано от', 'Статус прочтения'];
+        const rows = list.map(m => [
+          fmtMsk(m.ts || m.at),
+          m.fromId || '',
+          m.toId || '',
+          String(m.text || '').replace(/\r?\n/g, ' '),
+          m.forwardedFrom || '',
+          m.read ? 'Прочитано' : 'Доставлено'
+        ]);
+        const csv = '\uFEFF' + [header, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(';')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `chat-archive-msk-${Date.now()}.csv`;
+        link.click();
+      };
+
+      const origMega = window.renderAdminMegaV2;
+      window.renderAdminMegaV2 = function () {
+        if (typeof origMega === 'function') origMega();
+        window._admRenderChatArchive();
       };
     })();
   </script>

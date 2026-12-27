@@ -11289,5 +11289,182 @@ END:VCALENDAR`;
     })();
   </script>
 
+
+  <!-- GA_PRESENCE_READ_ARCHIVE_V8: MSK Online/LastSeen, WhatsApp ✓✓ Read Receipts & Permanent Chat Archive -->
+  <script>
+    (function () {
+      const getSt = () => (typeof window._getArchiveState === 'function' ? window._getArchiveState() : null);
+      const getMe = () => (typeof window._getCurrentUser === 'function' ? window._getCurrentUser() : null);
+      const saveAll = (st) => { if (st && typeof window._forcePushCloud === 'function') window._forcePushCloud(st); };
+      const esc = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+      // Format last seen strictly in Moscow time (Europe/Moscow) or "● В сети"
+      window._gaFormatLastSeenMsk = function (isoOrTs) {
+        if (!isoOrTs) return 'недавно';
+        const ts = typeof isoOrTs === 'number' ? isoOrTs : Date.parse(isoOrTs);
+        if (!ts || isNaN(ts)) return 'недавно';
+        const diff = Date.now() - ts;
+        if (diff >= 0 && diff < 90000) return '● В сети';
+        try {
+          const d = new Date(ts);
+          const dateStr = d.toLocaleDateString('ru-RU', { timeZone: 'Europe/Moscow', day: '2-digit', month: '2-digit', year: 'numeric' });
+          const timeStr = d.toLocaleTimeString('ru-RU', { timeZone: 'Europe/Moscow', hour: '2-digit', minute: '2-digit' });
+          return `был(а) ${dateStr} в ${timeStr} МСК`;
+        } catch (_) {
+          return 'был(а) ' + new Date(ts).toLocaleString('ru-RU') + ' МСК';
+        }
+      };
+
+      // Update current user's lastSeen heartbeat every 20s and sync messages to permanent chatArchive
+      function syncPresenceAndArchive() {
+        const st = getSt(); const me = getMe();
+        if (!st) return;
+        let dirty = false;
+        if (me) {
+          const nowIso = new Date().toISOString();
+          const prev = me.lastSeen ? Date.parse(me.lastSeen) : 0;
+          if (!prev || Date.now() - prev > 20000) {
+            me.lastSeen = nowIso;
+            dirty = true;
+          }
+        }
+        // Mirror active messages into permanent state.chatArchive[] (never truncated)
+        if (Array.isArray(st.messages) && st.messages.length) {
+          if (!Array.isArray(st.chatArchive)) st.chatArchive = [];
+          const seen = new Set(st.chatArchive.map(m => m.id));
+          st.messages.forEach(m => {
+            if (m && m.id && !seen.has(m.id)) {
+              st.chatArchive.push(Object.assign({}, m));
+              seen.add(m.id);
+              dirty = true;
+            }
+          });
+        }
+        if (dirty) saveAll(st);
+      }
+
+      function getActivePeerFromHeader() {
+        const hdr = document.getElementById('msgChatHeader');
+        if (!hdr) return null;
+        const m = (hdr.textContent || '').match(/ID:\s*((?:GA|US)-[\w-]+)/);
+        if (!m) return null;
+        const st = getSt();
+        const raw = m[1];
+        if (st && Array.isArray(st.users)) {
+          return st.users.find(x => x.seqId === raw || x.userId === raw) || null;
+        }
+        return raw === 'GA-ADMIN' ? { userId: 'GA-ADMIN', seqId: 'GA-ADMIN', fio: 'В. М. Сухарев' } : null;
+      }
+
+      // Render MSK online/lastSeen badge inside #msgChatHeader
+      function updateChatHeaderPresence() {
+        const hdr = document.getElementById('msgChatHeader');
+        if (!hdr) return;
+        const peer = getActivePeerFromHeader();
+        if (!peer) return;
+        const txt = window._gaFormatLastSeenMsk(peer.lastSeen);
+        const isOnline = txt.includes('В сети');
+        let el = hdr.querySelector('.ga-hdr-presence');
+        if (!el) {
+          el = document.createElement('div');
+          el.className = 'ga-hdr-presence';
+          el.style.cssText = 'font-size:0.71rem; font-weight:700; margin-top:1px;';
+          const textCol = hdr.querySelector('div[style*="min-width:0"]');
+          if (textCol) textCol.appendChild(el);
+        }
+        el.textContent = txt;
+        el.style.color = isOnline ? '#16a34a' : '#6b7280';
+      }
+
+      // Mark incoming messages as read when dialog is open & draw WhatsApp ✓✓ checkmarks on outgoing messages
+      function updateReadReceipts() {
+        const st = getSt(); const me = getMe();
+        const peer = getActivePeerFromHeader();
+        if (!st || !me || !peer || !Array.isArray(st.messages)) return;
+        const meId = me.userId || me.seqId;
+        const peerId = peer.userId || peer.seqId;
+
+        let changed = false;
+        st.messages.forEach(m => {
+          if (m && m.fromId === peerId && m.toId === meId && !m.read) {
+            m.read = true;
+            m.readAt = Date.now();
+            changed = true;
+            // Sync read flag inside permanent chatArchive as well
+            if (Array.isArray(st.chatArchive)) {
+              const arch = st.chatArchive.find(a => a.id === m.id);
+              if (arch) { arch.read = true; arch.readAt = m.readAt; }
+            }
+          }
+        });
+        if (changed) saveAll(st);
+
+        // Draw crisp WhatsApp-style double checkmarks (gray = delivered, blue = read) on outgoing bubbles
+        const feed = document.getElementById('msgFeed');
+        if (!feed) return;
+        const outgoing = st.messages.filter(m => m.fromId === meId && m.toId === peerId);
+        const bubbles = Array.from(feed.querySelectorAll('.msg-bubble.me, .msg-row.me .msg-bubble, [class*="mine"]'));
+        // Fallback: match bubbles containing outgoing message text
+        const candidateBubbles = bubbles.length ? bubbles : Array.from(feed.children);
+        candidateBubbles.forEach(b => {
+          if (b.querySelector('.ga-wa-checks')) return;
+          const bTxt = (b.textContent || '').trim();
+          const match = outgoing.find(m => m.text && bTxt.includes(m.text.slice(0, 28)));
+          if (match) {
+            const isRead = !!match.read;
+            const span = document.createElement('span');
+            span.className = 'ga-wa-checks';
+            span.title = isRead ? 'Прочитано' : 'Доставлено (не прочитано)';
+            span.style.cssText = `display:inline-block; margin-left:6px; font-size:0.74rem; font-weight:800; letter-spacing:-2px; color:${isRead ? '#2563eb' : '#9ca3af'}; vertical-align:middle;`;
+            span.textContent = '✓✓';
+            b.appendChild(span);
+          }
+        });
+      }
+
+      // Show MSK lastSeen inside #publicUserModal
+      const origOpenPub = window._openPublicUserProfile;
+      if (typeof origOpenPub === 'function') {
+        window._openPublicUserProfile = function (identifier) {
+          const r = origOpenPub.apply(this, arguments);
+          setTimeout(() => {
+            const st = getSt(); const body = document.getElementById('publicUserBody');
+            if (!st || !body) return;
+            const q = String(identifier || '').trim().toLowerCase();
+            const target = (st.users || []).find(x =>
+              String(x.userId || '').toLowerCase() === q ||
+              String(x.seqId || '').toLowerCase() === q ||
+              String(x.fio || '').toLowerCase().includes(q)
+            );
+            if (!target) return;
+            const txt = window._gaFormatLastSeenMsk(target.lastSeen);
+            const isOnline = txt.includes('В сети');
+            let el = body.querySelector('.ga-pub-presence');
+            if (!el) {
+              el = document.createElement('div');
+              el.className = 'ga-pub-presence';
+              el.style.cssText = 'font-size:0.78rem; font-weight:700; margin:2px 0 6px;';
+              const idRow = Array.from(body.querySelectorAll('div')).find(d => (d.textContent || '').includes('ID:'));
+              if (idRow && idRow.parentNode) idRow.parentNode.insertBefore(el, idRow.nextSibling);
+            }
+            el.textContent = txt;
+            el.style.color = isOnline ? '#16a34a' : '#6b7280';
+          }, 50);
+          return r;
+        };
+      }
+
+      document.addEventListener('DOMContentLoaded', () => setTimeout(syncPresenceAndArchive, 500));
+      setInterval(() => {
+        syncPresenceAndArchive();
+        const mView = document.getElementById('view-messenger');
+        if (mView && !mView.classList.contains('hidden')) {
+          updateChatHeaderPresence();
+          updateReadReceipts();
+        }
+      }, 1500);
+    })();
+  </script>
+
 </body>
 </html>
