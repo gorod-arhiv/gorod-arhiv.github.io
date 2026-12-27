@@ -3155,7 +3155,7 @@
 
         bodyEl.innerHTML = `
           <div style="font-size:0.84rem; color:var(--ink-muted); line-height:1.5; margin-bottom:8px;">
-            <div><strong>Email:</strong> ${escapeHtml(u.email || '—')} · <strong>Тел.:</strong> ${escapeHtml(u.phone || '—')}</div>
+            <div><strong>ID:</strong> <code>${escapeHtml(u.userId || ('GA-' + (10001 + idx)))}</code> · <strong>Email:</strong> ${escapeHtml(u.email || '—')} · <strong>Тел.:</strong> ${escapeHtml(u.phone || '—')}</div>
             <div><strong>Дата рождения:</strong> ${escapeHtml(u.birth || u.dob || u.birthDate || '—')} · <strong>Статус:</strong> ${escapeHtml(statusTxt)}</div>
             <div><strong>Согласие на ПДн:</strong> ${escapeHtml(consentStr)}</div>
           </div>
@@ -3250,8 +3250,9 @@
       function renderUsers() {
         const q = (document.getElementById('searchUsers').value || '').toLowerCase();
         const allUsers = state.users || [];
+        allUsers.forEach((u, i) => { if (!u.userId) u.userId = 'GA-' + String(10001 + i); });
         const indexed = allUsers.map((u, idx) => ({ u, idx })).filter(({ u }) =>
-          !q || `${u.name || u.fio || ''} ${u.email || ''} ${u.phone || ''}`.toLowerCase().includes(q)
+          !q || `${u.userId || ''} ${u.name || u.fio || ''} ${u.email || ''} ${u.phone || ''}`.toLowerCase().includes(q)
         );
         const tbody = document.getElementById('tableUsers');
         if (!indexed.length) {
