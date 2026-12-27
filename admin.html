@@ -799,32 +799,44 @@
     return '<img class="' + (lg ? 'ga-imp-badge-img-lg' : 'ga-imp-badge-img') + '" src="' + src + '" alt="" />';
   };
 
+  let _gaImpObserver = null;
+  let _gaImpRunning = false;
   function enhanceBadgeNodes(root) {
-    if (!root || !root.querySelectorAll) return;
-    const els = root.querySelectorAll('span, div, button, label');
-    const names = Object.keys(window.GA_IMPERIAL_BADGE_NAMES).sort((a, b) => b.length - a.length);
-    els.forEach(el => {
-      if (el.dataset.gaImpDone === '1') return;
-      if (el.querySelector('.ga-imp-badge-img, .ga-imp-badge-img-lg, input, select, textarea, option')) return;
-      if (el.children.length > 0 && el.tagName !== 'BUTTON') return;
-      const txt = (el.textContent || '').trim();
-      if (!txt || txt.length > 68) return;
-      for (let i = 0; i < names.length; i++) {
-        const nm = names[i];
-        const idx = txt.indexOf(nm);
-        if (idx !== -1 && idx <= 6) {
-          const key = window.GA_IMPERIAL_BADGE_NAMES[nm];
-          const src = window.GA_IMPERIAL_BADGES_RAW[key];
-          if (src) {
-            const after = txt.slice(idx);
-            el.dataset.gaImpDone = '1';
-            el.classList.add('ga-imp-badge-chip');
-            el.innerHTML = '<img class="ga-imp-badge-img" src="' + src + '" alt="" /><span>' + after.replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</span>';
-            break;
+    if (_gaImpRunning || !root || !root.querySelectorAll) return;
+    _gaImpRunning = true;
+    if (_gaImpObserver) { try { _gaImpObserver.disconnect(); } catch (_) {} }
+    try {
+      const els = root.querySelectorAll('span, div, button, label');
+      const names = Object.keys(window.GA_IMPERIAL_BADGE_NAMES).sort((a, b) => b.length - a.length);
+      els.forEach(el => {
+        if (el.dataset.gaImpDone === '1' || el.dataset.gaImpChild === '1') return;
+        if (el.closest && el.closest('[data-ga-imp-done="1"]')) return;
+        if (el.querySelector('.ga-imp-badge-img, .ga-imp-badge-img-lg, input, select, textarea, option')) return;
+        if (el.children.length > 0 && el.tagName !== 'BUTTON') return;
+        const txt = (el.textContent || '').trim();
+        if (!txt || txt.length > 68) return;
+        for (let i = 0; i < names.length; i++) {
+          const nm = names[i];
+          const idx = txt.indexOf(nm);
+          if (idx !== -1 && idx <= 6) {
+            const key = window.GA_IMPERIAL_BADGE_NAMES[nm];
+            const src = window.GA_IMPERIAL_BADGES_RAW[key];
+            if (src) {
+              const after = txt.slice(idx);
+              el.dataset.gaImpDone = '1';
+              el.classList.add('ga-imp-badge-chip');
+              el.innerHTML = '<img class="ga-imp-badge-img" src="' + src + '" alt="" /><span data-ga-imp-child="1">' + after.replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</span>';
+              break;
+            }
           }
         }
+      });
+    } finally {
+      _gaImpRunning = false;
+      if (_gaImpObserver && document.body) {
+        try { _gaImpObserver.observe(document.body, { childList: true, subtree: true }); } catch (_) {}
       }
-    });
+    }
   }
 
   window._gaApplyFrameRingToEl = function (wrapEl, frameId) {
@@ -862,8 +874,8 @@
   document.addEventListener('DOMContentLoaded', function () {
     enhanceBadgeNodes(document.body);
     try {
-      const obs = new MutationObserver(scheduleEnhance);
-      obs.observe(document.body, { childList: true, subtree: true });
+      _gaImpObserver = new MutationObserver(scheduleEnhance);
+      _gaImpObserver.observe(document.body, { childList: true, subtree: true });
     } catch (_) {}
   });
 })();
