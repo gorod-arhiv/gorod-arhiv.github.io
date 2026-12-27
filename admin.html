@@ -745,6 +745,7 @@
         <button class="nav-btn" data-section="moderation"><span>Модерация</span><span class="nav-count" id="cntMod">0</span></button>
         <button class="nav-btn" data-section="database"><span>База данных</span></button>
         <button class="nav-btn" data-section="quizzes"><span>Тесты и дипломы</span></button>
+        <button class="nav-btn" data-section="stand"><span>Стенд и жюри</span></button>
         <button class="nav-btn" data-section="settings"><span>Настройки</span></button>
       </nav>
 
@@ -1283,6 +1284,26 @@
         </div>
       </section>
 
+      <section id="sec-stand" class="hidden">
+        <div class="card" style="margin-bottom:16px;">
+          <h3>🖥️ Презентация для жюри и уроков (слайд-шоу)</h3>
+          <p class="muted" style="font-size:0.84rem;">Запустите полноэкранную презентацию с живой статистикой платформы прямо из панели управления (стрелки ← / → и Esc).</p>
+          <button type="button" class="btn btn-primary" onclick="window._admOpenJurySlideshow()">Запустить презентацию для жюри</button>
+        </div>
+
+        <div class="card">
+          <h3>🖨️ QR-стенд А4 для печати</h3>
+          <p class="muted" style="font-size:0.84rem;">Создайте готовую табличку «Отсканируй и узнай историю этого места» для школ, библиотек, музеев или выставок.</p>
+          <div class="form-grid" style="margin-bottom:10px;">
+            <div class="form-group"><label>Название места / заголовок</label><input type="text" id="admQrsTitle" value="Города-архивы: Козлов — Мичуринск" /></div>
+            <div class="form-group"><label>Ссылка (по умолчанию — главная страница)</label><input type="text" id="admQrsUrl" value="https://gorod-arhiv.github.io/" /></div>
+          </div>
+          <div class="form-group" style="margin-bottom:10px;"><label>Подпись под QR-кодом</label><input type="text" id="admQrsSubtitle" value="Отсканируйте камерой телефона, чтобы открыть карту памяти, старые фото и пройти исторические викторины." /></div>
+          <div id="admQrsPreviewBox" style="padding:18px;border:2px double #2c5e3b;border-radius:12px;background:#fffdf8;text-align:center;margin:10px 0;color:#1e2420;"></div>
+          <button type="button" class="btn btn-primary" id="admQrsPrintBtn">Распечатать лист А4 / Сохранить PDF</button>
+        </div>
+      </section>
+
       <section id="sec-settings" class="hidden">
         <div class="card">
           <h3>Смена пароля администратора</h3>
@@ -1348,7 +1369,21 @@
     </div>
   </div>
 
-  <script>
+  
+  <div id="admJuryOverlay" style="display:none;position:fixed;inset:0;z-index:5000;background:linear-gradient(155deg,#102016 0%,#1d3525 100%);color:#f6f4ee;flex-direction:column;justify-content:space-between;padding:28px 34px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:0.85rem;letter-spacing:1px;text-transform:uppercase;opacity:0.8;">Города-архивы: Козлов — Мичуринск</span>
+      <button type="button" class="btn btn-outline btn-sm" style="color:#fff;border-color:rgba(255,255,255,0.4);" onclick="window._admCloseJurySlideshow()">✕ Закрыть (Esc)</button>
+    </div>
+    <div id="admJuryBody" style="max-width:960px;width:100%;margin:auto;text-align:center;"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <button type="button" class="btn btn-outline btn-sm" style="color:#fff;border-color:rgba(255,255,255,0.4);" id="admJuryPrev">◀ Назад</button>
+      <div id="admJuryDots" style="display:flex;gap:6px;"></div>
+      <button type="button" class="btn btn-primary btn-sm" id="admJuryNext">Далее ▶</button>
+    </div>
+  </div>
+
+<script>
     (function () {
       const STORAGE_KEY = 'kozlov_michurinsk_archive_v4';
       const CLOUD_CFG_KEY = 'km_admin_cloud_cfg_v1';
@@ -2002,6 +2037,61 @@
       window._admDelFam = function(i) { state.familyArchive.splice(i, 1); saveState(); renderAdminFamilyAndCapsule(); };
       window._admDelCap = function(i) { state.timeCapsule.splice(i, 1); saveState(); renderAdminFamilyAndCapsule(); };
 
+
+      // === Admin QR Stand A4 & Jury Slideshow ===
+      function renderAdmQrStand() {
+        const box = document.getElementById('admQrsPreviewBox');
+        if (!box) return;
+        const t = document.getElementById('admQrsTitle')?.value.trim() || 'Города-архивы: Козлов — Мичуринск';
+        const sub = document.getElementById('admQrsSubtitle')?.value.trim() || '';
+        const url = document.getElementById('admQrsUrl')?.value.trim() || 'https://gorod-arhiv.github.io/';
+        const logoSrc = document.querySelector('link[rel="icon"]')?.href || '';
+        const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(url)}`;
+        box.innerHTML = `${logoSrc ? `<img src="${logoSrc}" alt="" style="width:48px;height:48px;object-fit:contain;margin-bottom:6px;" />` : ''}<div style="font-size:0.74rem;letter-spacing:1.2px;text-transform:uppercase;color:#556059;">Цифровой проект</div><div style="font-family:Georgia,serif;font-size:1.3rem;font-weight:700;margin:4px 0 10px;">${escapeHtml(t)}</div><img src="${qrSrc}" alt="QR-код" style="width:164px;height:164px;padding:8px;background:#fff;border:1px solid #d4cfc3;border-radius:10px;display:block;margin:0 auto 10px;" /><div style="font-size:0.83rem;color:#3d4842;max-width:420px;margin:0 auto 6px;">${escapeHtml(sub)}</div><div style="font-size:0.78rem;color:#2c5e3b;font-weight:700;">${escapeHtml(url)}</div>`;
+      }
+      ['admQrsTitle','admQrsSubtitle','admQrsUrl'].forEach(id => document.getElementById(id)?.addEventListener('input', renderAdmQrStand));
+      document.getElementById('admQrsPrintBtn')?.addEventListener('click', () => {
+        const t = document.getElementById('admQrsTitle')?.value.trim() || 'Города-архивы: Козлов — Мичуринск';
+        const sub = document.getElementById('admQrsSubtitle')?.value.trim() || '';
+        const url = document.getElementById('admQrsUrl')?.value.trim() || 'https://gorod-arhiv.github.io/';
+        const logoSrc = document.querySelector('link[rel="icon"]')?.href || '';
+        const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=420x420&data=${encodeURIComponent(url)}`;
+        const w = window.open('', '_blank', 'width=800,height=950');
+        if (!w) { alert('Разрешите всплывающие окна для печати.'); return; }
+        w.document.write(`<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><title>QR-стенд А4</title><style>@page{size:A4 portrait;margin:14mm;}body{margin:0;font-family:Arial,sans-serif;display:flex;align-items:center;justify-content:center;min-height:95vh;text-align:center;}.poster{width:100%;max-width:680px;border:6px double #2c5e3b;border-radius:18px;padding:42px 36px;background:#fffdf8;}.np{position:fixed;top:12px;right:16px;}.np button{padding:10px 18px;background:#2c5e3b;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;}@media print{.np{display:none;}}</style></head><body><div class="np"><button onclick="window.print()">Печать А4 / PDF</button></div><div class="poster">${logoSrc?`<img src="${logoSrc}" style="width:96px;height:96px;object-fit:contain;margin-bottom:14px;"/>`:''}<div style="font-size:15px;letter-spacing:2px;text-transform:uppercase;color:#4f5d55;margin-bottom:10px;">Цифровой краеведческий проект</div><h1 style="font-family:Georgia,serif;font-size:34px;color:#1e2420;margin:0 0 24px;">${escapeHtml(t)}</h1><img src="${qrSrc}" style="width:300px;height:300px;padding:14px;background:#fff;border:2px solid #2c5e3b;border-radius:16px;display:block;margin:0 auto 24px;"/><p style="font-size:20px;line-height:1.5;color:#2f3a34;max-width:520px;margin:0 auto 18px;">${escapeHtml(sub)}</p><div style="font-size:18px;color:#2c5e3b;font-weight:700;">${escapeHtml(url)}</div></div></body></html>`);
+        w.document.close();
+      });
+
+      let admJuryIdx = 0;
+      function buildAdmJurySlides() {
+        const memN = (state.memories || []).length;
+        const usrN = (state.users || []).length;
+        const certN = (state.users || []).reduce((s, u) => s + ((u.certificates || []).length), 0);
+        const resN = (state.users || []).reduce((s, u) => s + ((u.quizResults || []).length), 0);
+        const kpi = (v, l) => `<div style="padding:18px;border-radius:16px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);"><div style="font-size:2.4rem;font-weight:800;">${v}</div><div>${l}</div></div>`;
+        return [
+          `<div style="font-size:0.9rem;letter-spacing:2px;text-transform:uppercase;opacity:0.75;margin-bottom:10px;">Цифровой краеведческий проект</div><h1 style="font-family:Georgia,serif;font-size:3rem;margin:0 0 14px;">Города-архивы: Козлов — Мичуринск</h1><p style="font-size:1.15rem;opacity:0.9;">Интерактивная платформа сохранения памяти, истории и будущего города на 2026–2045 годы.</p>`,
+          `<h2 style="font-family:Georgia,serif;font-size:2rem;margin-bottom:16px;">Живая статистика платформы</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;">${kpi(memN,'точек на карте памяти')}${kpi(88,'вопросов в 6 тестах')}${kpi(usrN,'участников проекта')}${kpi(certN,'выдано дипломов')}</div><div style="margin-top:16px;opacity:0.8;">Пройдено тестов: ${resN} · Работает на ПК, смартфонах и как Android-приложение</div>`,
+          `<h2 style="font-family:Georgia,serif;font-size:2rem;margin-bottom:12px;">Возможности для жителей</h2><p style="font-size:1.08rem;opacity:0.9;line-height:1.6;">Интерактивная карта с домами и спутником · GPS-квест «Я здесь!» · Семейный архив с фото · Встроенный мессенджер с поиском по ID · Капсула времени 2045 · Викторины и именные дипломы с личной подписью.</p>`,
+          `<h2 style="font-family:Georgia,serif;font-size:2.1rem;margin-bottom:12px;">Спасибо за внимание!</h2><p style="font-size:1.15rem;opacity:0.9;"><strong>gorod-arhiv.github.io</strong></p><p style="font-size:0.95rem;opacity:0.75;">Автор проекта: Сухарев Владислав Михайлович</p>`
+        ];
+      }
+      function renderAdmJurySlide() {
+        const s = buildAdmJurySlides();
+        document.getElementById('admJuryBody').innerHTML = s[admJuryIdx];
+        document.getElementById('admJuryDots').innerHTML = s.map((_, i) => `<span style="width:10px;height:10px;border-radius:50%;background:${i===admJuryIdx?'#fff':'rgba(255,255,255,0.3)'};display:inline-block;"></span>`).join('');
+      }
+      window._admOpenJurySlideshow = function () { admJuryIdx = 0; renderAdmJurySlide(); document.getElementById('admJuryOverlay').style.display = 'flex'; };
+      window._admCloseJurySlideshow = function () { document.getElementById('admJuryOverlay').style.display = 'none'; };
+      document.getElementById('admJuryPrev')?.addEventListener('click', () => { admJuryIdx = (admJuryIdx + 3) % 4; renderAdmJurySlide(); });
+      document.getElementById('admJuryNext')?.addEventListener('click', () => { admJuryIdx = (admJuryIdx + 1) % 4; renderAdmJurySlide(); });
+      document.addEventListener('keydown', (e) => {
+        if (document.getElementById('admJuryOverlay')?.style.display !== 'flex') return;
+        if (e.key === 'Escape') window._admCloseJurySlideshow();
+        if (e.key === 'ArrowRight') { admJuryIdx = (admJuryIdx + 1) % 4; renderAdmJurySlide(); }
+        if (e.key === 'ArrowLeft') { admJuryIdx = (admJuryIdx + 3) % 4; renderAdmJurySlide(); }
+      });
+
       function renderAdminFeedback() {
         const wrap = document.getElementById('admFeedbackListWrap');
         const badge = document.getElementById('admFeedbackCountBadge');
@@ -2360,6 +2450,7 @@
         document.querySelectorAll('main > section').forEach(s => s.classList.toggle('hidden', s.id !== 'sec-' + name));
         document.getElementById('pageTitle').textContent = TITLES[name] || 'Панель управления';
         if (name === 'content') fillSiteContentForm();
+        if (name === 'stand') renderAdmQrStand();
         if (name === 'quizzes') { initAdminCertBuilder(); renderAdminQuizQuestions(); renderAdminQuizAnalytics(); renderAdminCertRegistry(); }
         if (name === 'settings') renderSnapshotsAndAudit();
         if (name === 'memories') {
