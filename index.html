@@ -10414,43 +10414,30 @@ END:VCALENDAR`;
         const btn = document.getElementById('gaSupSendBtn');
         if (!name || !contact || !message) return false;
         if (btn) btn.disabled = true;
-        if (statusEl) statusEl.textContent = 'Отправка…';
+        if (statusEl) statusEl.textContent = 'Отправка в панель управления…';
 
-        // 1. Save copy to admin panel reports
         const st = getSt();
+        const me = getMe();
         if (st) {
           if (!Array.isArray(st.reports)) st.reports = [];
           st.reports.unshift({
             id: 'sup-' + Date.now(),
             type: 'support',
-            fromName: name + ' (' + contact + ')',
+            fromId: me ? (me.userId || me.seqId || '') : '',
+            fromSeqId: me ? (me.seqId || me.userId || '') : '',
+            fromName: name,
+            contact,
             reason: subject,
             text: message,
+            status: 'new',
             at: new Date().toISOString()
           });
           saveAll(st);
-        }
-
-        // 2. Send email via FormSubmit directly to vladlovely0501@gmail.com
-        try {
-          const res = await fetch('https://formsubmit.co/ajax/vladlovely0501@gmail.com', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-            body: JSON.stringify({
-              name,
-              contact,
-              _subject: '[Города-архивы · Поддержка] ' + subject,
-              message
-            })
-          });
-          if (res.ok) {
-            if (statusEl) statusEl.textContent = '✓ Сообщение отправлено на vladlovely0501@gmail.com!';
-            document.getElementById('gaFooterSupportForm')?.reset();
-          } else {
-            if (statusEl) statusEl.textContent = '✓ Сохранено в панели управления (для прямой почты нажмите «Написать через почту»).';
-          }
-        } catch (_) {
-          if (statusEl) statusEl.textContent = '✓ Сохранено в панели управления (для прямой почты нажмите «Написать через почту»).';
+          if (statusEl) statusEl.textContent = '✓ Обращение отправлено в панель управления! Ответ придёт в ваш чат или по указанным контактам.';
+          document.getElementById('gaFooterSupportForm')?.reset();
+          if (window.showToast) window.showToast('Обращение передано в панель управления!');
+        } else {
+          if (statusEl) statusEl.textContent = 'Не удалось подключиться к базе — попробуйте кнопку «Написать через почту».';
         }
         if (btn) btn.disabled = false;
         return false;
@@ -11045,7 +11032,7 @@ END:VCALENDAR`;
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
         <div>
           <div style="font-weight:800; font-size:1rem;">Служба поддержки сайта</div>
-          <div style="font-size:0.8rem; color:var(--ink-muted);">Опишите проблему или предложение — сообщение отправится на <strong>vladlovely0501@gmail.com</strong></div>
+          <div style="font-size:0.8rem; color:var(--ink-muted);">Опишите проблему или предложение — обращение поступит напрямую в панель управления проекта</div>
         </div>
         <a href="mailto:vladlovely0501@gmail.com?subject=%D0%9F%D0%BE%D0%B4%D0%B4%D0%B5%D1%80%D0%B6%D0%BA%D0%B0%20%D0%93%D0%BE%D1%80%D0%BE%D0%B4%D0%B0-%D0%B0%D1%80%D1%85%D0%B8%D0%B2%D1%8B" class="btn btn-outline btn-sm" style="text-decoration:none;">✉ Написать через почту</a>
         <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('gaFooterSupportModal').classList.add('hidden')">✕</button>

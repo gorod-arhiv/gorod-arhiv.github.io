@@ -1431,6 +1431,27 @@
       </section>
 
             <section id="sec-megav2" class="hidden">
+        <!-- Direct Chat from Admin Panel as В. М. Сухарев (Автор проекта) [GA-ADMIN] -->
+        <div class="card" id="admAuthorChatCard" style="margin-bottom:16px; border:1px solid rgba(37,99,235,0.45);">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+            <div>
+              <h3 style="margin:0;">💬 Чат от имени: В. М. Сухарев (Автор проекта)</h3>
+              <p class="muted" style="margin:3px 0 0; font-size:0.82rem;">Пишите и отвечайте любым пользователям прямо из панели управления (сообщения отправляются от <code>GA-ADMIN</code>).</p>
+            </div>
+            <button type="button" class="btn btn-secondary" onclick="window._admPullCloud && window._admPullCloud(); setTimeout(window._admRenderAuthorChat, 350);">🔄 Обновить чаты</button>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
+            <select id="admAuthorPeerSel" class="input" style="flex:1; min-width:220px; padding:7px 9px; font-size:0.84rem;" onchange="window._admRenderAuthorChatMessages()"></select>
+          </div>
+          <div id="admAuthorChatFeed" style="max-height:280px; overflow-y:auto; padding:10px; border-radius:10px; border:1px solid rgba(255,255,255,0.12); background:rgba(0,0,0,0.2); margin-bottom:10px; display:flex; flex-direction:column; gap:7px; font-size:0.84rem;">
+            <div class="muted">Выберите пользователя для переписки…</div>
+          </div>
+          <form onsubmit="return window._admSendAsAuthor(event)" style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input id="admAuthorMsgInput" class="input" placeholder="Написать ответ пользователю от имени В. М. Сухарева..." style="flex:1; min-width:200px; padding:8px 10px; font-size:0.85rem;" />
+            <button type="submit" class="btn btn-primary">Отправить</button>
+          </form>
+        </div>
+
         <!-- #26: Chat export to Excel -->
         <div class="card" style="margin-bottom:16px;">
           <h3>📊 Экспорт чата в Excel (.csv UTF-8)</h3>
@@ -4837,6 +4858,159 @@
       window.renderAdminMegaV2 = function () {
         if (typeof origMega === 'function') origMega();
         window._admRenderChatArchive();
+      };
+    })();
+  </script>
+
+
+  <!-- GA_ADMIN_AUTHOR_CHAT_V9: Send/Reply as В. М. Сухарев (GA-ADMIN) & Support Inbox -->
+  <script>
+    (function () {
+      const getSt = () => (typeof window._admGetState === 'function' ? window._admGetState() : null);
+      const saveSync = (m) => { if (typeof window._admSaveAndSync === 'function') window._admSaveAndSync(m); };
+      const toast = (m) => { if (typeof window._admShowToast === 'function') window._admShowToast(m); };
+      const esc = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+      function fmtMsk(tsOrIso) {
+        const ts = typeof tsOrIso === 'number' ? tsOrIso : Date.parse(tsOrIso || '');
+        if (!ts || isNaN(ts)) return '';
+        try {
+          const d = new Date(ts);
+          return d.toLocaleDateString('ru-RU', { timeZone: 'Europe/Moscow', day: '2-digit', month: '2-digit' }) + ' ' +
+                 d.toLocaleTimeString('ru-RU', { timeZone: 'Europe/Moscow', hour: '2-digit', minute: '2-digit' }) + ' МСК';
+        } catch (_) { return ''; }
+      }
+
+      window._admRenderAuthorChat = function () {
+        const st = getSt();
+        const sel = document.getElementById('admAuthorPeerSel');
+        if (!st || !sel) return;
+        const prev = sel.value;
+        const users = Array.isArray(st.users) ? st.users : [];
+        const msgs = Array.isArray(st.messages) ? st.messages : [];
+        sel.innerHTML = users.length
+          ? users.map(u => {
+              const uid = u.userId || u.seqId || '';
+              const unread = msgs.filter(m => m.fromId === uid && m.toId === 'GA-ADMIN' && !m.read).length;
+              const tag = unread ? ` (🔔 новых: ${unread})` : '';
+              return `<option value="${esc(uid)}">${esc(u.fio || u.email || 'Пользователь')} [${esc(u.seqId || uid)}]${tag}</option>`;
+            }).join('')
+          : '<option value="">Нет зарегистрированных пользователей</option>';
+        if (prev && Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
+        window._admRenderAuthorChatMessages();
+      };
+
+      window._admRenderAuthorChatMessages = function () {
+        const st = getSt();
+        const sel = document.getElementById('admAuthorPeerSel');
+        const feed = document.getElementById('admAuthorChatFeed');
+        if (!st || !sel || !feed) return;
+        const peerId = sel.value;
+        if (!peerId) {
+          feed.innerHTML = '<div class="muted">Выберите пользователя для переписки…</div>';
+          return;
+        }
+        const peerUser = (st.users || []).find(u => u.userId === peerId || u.seqId === peerId);
+        const peerIds = new Set([peerId]);
+        if (peerUser) { if (peerUser.userId) peerIds.add(peerUser.userId); if (peerUser.seqId) peerIds.add(peerUser.seqId); }
+
+        const msgs = (Array.isArray(st.messages) ? st.messages : []).filter(m =>
+          (m.fromId === 'GA-ADMIN' && peerIds.has(m.toId)) ||
+          (peerIds.has(m.fromId) && m.toId === 'GA-ADMIN')
+        );
+
+        // Mark incoming messages to GA-ADMIN as read when opened
+        let marked = false;
+        msgs.forEach(m => {
+          if (peerIds.has(m.fromId) && m.toId === 'GA-ADMIN' && !m.read) {
+            m.read = true; m.readAt = Date.now(); marked = true;
+          }
+        });
+        if (marked) saveSync();
+
+        if (!msgs.length) {
+          feed.innerHTML = '<div class="muted">Переписки с этим пользователем пока нет — напишите первое сообщение ниже.</div>';
+          return;
+        }
+        feed.innerHTML = msgs.map(m => {
+          const isMe = m.fromId === 'GA-ADMIN';
+          const bg = isMe ? 'rgba(37,99,235,0.28)' : 'rgba(255,255,255,0.08)';
+          const align = isMe ? 'flex-end' : 'flex-start';
+          const who = isMe ? 'В. М. Сухарев (Автор)' : esc(peerUser?.fio || m.fromId);
+          const checks = isMe ? ` <span style="font-weight:800; color:${m.read ? '#60a5fa' : '#9ca3af'};">✓✓</span>` : '';
+          return `<div style="align-self:${align}; max-width:82%; padding:7px 10px; border-radius:10px; background:${bg};">
+            <div style="font-size:0.71rem; opacity:0.8; margin-bottom:2px;"><strong>${who}</strong> · ${esc(fmtMsk(m.ts || m.at))}${checks}</div>
+            <div style="white-space:pre-wrap;">${esc(m.text || (m.attachment ? '[Вложение]' : ''))}</div>
+          </div>`;
+        }).join('');
+        feed.scrollTop = feed.scrollHeight;
+      };
+
+      window._admSendAsAuthor = function (e) {
+        e.preventDefault();
+        const st = getSt();
+        const sel = document.getElementById('admAuthorPeerSel');
+        const inp = document.getElementById('admAuthorMsgInput');
+        if (!st || !sel || !inp) return false;
+        const peerId = sel.value;
+        const txt = inp.value.trim();
+        if (!peerId || !txt) return false;
+        if (!Array.isArray(st.messages)) st.messages = [];
+        if (!Array.isArray(st.chatArchive)) st.chatArchive = [];
+        const msgObj = {
+          id: 'm_ga_' + Date.now(),
+          fromId: 'GA-ADMIN',
+          fromName: 'В. М. Сухарев (Автор проекта)',
+          toId: peerId,
+          text: txt,
+          ts: Date.now(),
+          at: new Date().toISOString(),
+          read: false
+        };
+        st.messages.push(msgObj);
+        st.chatArchive.push(Object.assign({}, msgObj));
+        if (st.messages.length > 500) st.messages = st.messages.slice(-500);
+        inp.value = '';
+        saveSync(`Ответ в чат от В. М. Сухарева → ${peerId}`);
+        toast('Сообщение отправлено от имени В. М. Сухарева!');
+        window._admRenderAuthorChatMessages();
+        return false;
+      };
+
+      window._admReplySupportInChat = function (userId) {
+        const sel = document.getElementById('admAuthorPeerSel');
+        if (sel && userId) {
+          sel.value = userId;
+          window._admRenderAuthorChatMessages();
+          document.getElementById('admAuthorMsgInput')?.focus();
+          document.getElementById('admAuthorChatCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      };
+
+      // Enhance renderAdminMegaV2 to also populate Author Chat & Support Reply buttons
+      const origMega = window.renderAdminMegaV2;
+      window.renderAdminMegaV2 = function () {
+        if (typeof origMega === 'function') origMega();
+        window._admRenderAuthorChat();
+        const st = getSt();
+        const rBody = document.getElementById('admReportsBody');
+        if (st && rBody) {
+          const reps = Array.isArray(st.reports) ? st.reports : [];
+          if (reps.length) {
+            rBody.innerHTML = reps.map((r, i) => `
+              <div style="padding:10px; border:1px solid ${r.type === 'support' ? '#2563eb' : 'rgba(255,255,255,0.12)'}; border-radius:8px;">
+                <div><strong>${r.type === 'support' ? 'Поддержка' : 'Жалоба'}</strong> · Тема: ${esc(r.reason || '—')} <span class="muted" style="font-size:0.74rem;">${esc(fmtMsk(r.at))}</span></div>
+                <div style="margin:4px 0;">${esc(r.text || '')}</div>
+                <div class="muted" style="font-size:0.75rem;">От: ${esc(r.fromName || r.fromId || '—')}${r.contact ? ' · Контакт: ' + esc(r.contact) : ''}${r.targetId ? ' → Цель: ' + esc(r.targetId) : ''}</div>
+                <div style="display:flex; gap:6px; margin-top:6px; flex-wrap:wrap;">
+                  ${r.fromId ? `<button type="button" class="btn btn-primary" style="padding:3px 9px; font-size:0.75rem;" onclick="window._admReplySupportInChat('${esc(r.fromId)}')">↩ Ответить от В. М. Сухарева</button>` : ''}
+                  ${r.targetId ? `<button type="button" class="btn btn-secondary" style="padding:3px 9px; font-size:0.75rem;" onclick="window._admBlockUser('${esc(r.targetId)}', 'freeze')">Заморозить (7 дн.)</button>` : ''}
+                  ${r.targetId ? `<button type="button" class="btn btn-secondary" style="padding:3px 9px; font-size:0.75rem;" onclick="window._admBlockUser('${esc(r.targetId)}', 'ban')">Заблокировать + ЧС</button>` : ''}
+                </div>
+              </div>
+            `).join('');
+          }
+        }
       };
     })();
   </script>
