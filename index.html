@@ -1922,6 +1922,28 @@
     .a11y-fab-wrap.open .a11y-dots-btn { transform: rotate(90deg); }
     body.dark-theme .a11y-dots-btn { background: #4c9a64; }
 
+  
+    /* === Keep header nav cleanly on ONE horizontal row === */
+    @media (min-width: 960px) {
+      .header-inner {
+        flex-wrap: nowrap !important;
+        gap: 10px !important;
+      }
+      .site-nav, .nav-pills, nav[aria-label] {
+        flex-wrap: nowrap !important;
+        white-space: nowrap !important;
+      }
+      .nav-btn {
+        padding: 7px 11px !important;
+        font-size: 0.84rem !important;
+        white-space: nowrap !important;
+      }
+      .header-controls {
+        flex-shrink: 0 !important;
+        white-space: nowrap !important;
+      }
+    }
+
   </style>
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -1957,7 +1979,7 @@
         <button class="nav-btn" data-tab="crafts">Ремёсла и смыслы</button>
         <button class="nav-btn" data-tab="future">Конструктор будущего</button>
         <button class="nav-btn" data-tab="dialogue">Диалог поколений</button>
-        <button class="nav-btn" type="button" id="navMessengerBtn" onclick="if(window._openMessengerModal)window._openMessengerModal();">💬 Мессенджер</button>
+        <button class="nav-btn" type="button" id="navMessengerBtn" onclick="if(window._openMessengerModal)window._openMessengerModal();">💬 Чат</button>
       </nav>
 
       <div class="header-controls">
@@ -3287,7 +3309,7 @@
         } catch (e) {}
       }
 
-      window.showToast = showToast; window._forcePushCloud = function(stObj){ try { Object.assign(state, stObj); saveState(true); pushStateToCloud(); } catch(_){} };
+      window.showToast = showToast; window._getCurrentUser = function(){ try { return getCurrentUser(); } catch(_) { return null; } }; window._getArchiveState = function(){ return state; }; window._forcePushCloud = function(stObj){ try { Object.assign(state, stObj); saveState(true); pushStateToCloud(); } catch(_){} };
       function showToast(msg) {
         const el = document.getElementById('toast');
         el.textContent = msg;
@@ -7013,14 +7035,20 @@ END:VCALENDAR`;
         return changed;
       }
       function getActiveUser(st) {
+        try {
+          if (typeof window._getCurrentUser === 'function') {
+            const cu = window._getCurrentUser();
+            if (cu) {
+              const found = (st.users || []).find(u => (cu.email && u.email === cu.email) || (cu.phone && u.phone === cu.phone) || (cu.fio && u.fio === cu.fio));
+              if (found) return found;
+              return cu;
+            }
+          }
+        } catch (_) {}
         const phone = localStorage.getItem('km_current_user_phone') || '';
         const email = localStorage.getItem('km_current_user_email') || '';
         const users = st.users || [];
-        return users.find(u => (phone && u.phone === phone) || (email && u.email === email)) ||
-               users.find(u => u.isCurrent) ||
-               (document.getElementById('profFio')?.textContent?.trim()
-                  ? users.find(u => u.fio === document.getElementById('profFio').textContent.trim())
-                  : null);
+        return users.find(u => (phone && u.phone === phone) || (email && u.email === email)) || null;
       }
       function avatarHtml(u, cls) {
         const ini = ((u?.fio || u?.name || 'У').trim()[0] || 'У').toUpperCase();
