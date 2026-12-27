@@ -1025,6 +1025,37 @@
       <!-- Users -->
       <!-- Moderation & Reports -->
       <section id="sec-moderation" class="hidden">
+        <!-- Конструктор опроса «Пульс города» -->
+        <div class="card" style="margin-bottom:16px;">
+          <h3>📊 Конструктор опроса «Пульс города»</h3>
+          <div class="form-group"><label>Вопрос недели</label><input type="text" id="admPollQ" placeholder="Какой маршрут добавить следующим?" /></div>
+          <div class="form-group"><label>Варианты (по одному в строке)</label><textarea id="admPollOpts" rows="4" placeholder="Вариант 1&#10;Вариант 2&#10;Вариант 3"></textarea></div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" id="admPollSaveBtn">Сохранить и запустить опрос</button>
+            <button type="button" class="btn btn-outline btn-sm" id="admPollResetVotesBtn">Сбросить голоса</button>
+          </div>
+        </div>
+
+        <!-- Управление афишей -->
+        <div class="card" style="margin-bottom:16px;">
+          <h3>📅 Управление афишей и событиями</h3>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:8px; margin-bottom:8px;">
+            <input type="text" id="admEvTitle" placeholder="Название события" />
+            <input type="date" id="admEvDate" />
+            <input type="text" id="admEvPlace" placeholder="Место проведения" />
+          </div>
+          <textarea id="admEvDesc" rows="2" placeholder="Короткое описание..." style="width:100%; margin-bottom:8px;"></textarea>
+          <button type="button" class="btn btn-primary btn-sm" id="admEvAddBtn" style="margin-bottom:10px;">+ Добавить событие</button>
+          <div id="admEventsListWrap"></div>
+        </div>
+
+        <!-- Модерация «Семейного архива» и «Капсулы времени 2045» -->
+        <div class="card" style="margin-bottom:16px;">
+          <h3>👨‍👩‍👧 Семейный архив и ⏳ Капсула времени 2045</h3>
+          <div id="admFamilyListWrap" style="margin-bottom:12px;"></div>
+          <div id="admCapsuleListWrap"></div>
+        </div>
+
         <div class="card" style="margin-bottom:16px;">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
             <h3 style="margin:0;">✉️ Обращения и предложения правок от пользователей</h3>
@@ -1165,7 +1196,10 @@
         <div class="card" style="margin-bottom:16px;">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
             <h3 style="margin:0;">🏆 Пройденные тесты и выданные сертификаты участников</h3>
-            <input type="text" id="admCertRegistrySearch" placeholder="Поиск по ФИО, тесту или № документа..." style="max-width:290px; padding:7px 11px; border-radius:9px; border:1px solid var(--border);" />
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <input type="text" id="admCertRegistrySearch" placeholder="Поиск по ФИО, тесту или № документа..." style="max-width:260px; padding:7px 11px; border-radius:9px; border:1px solid var(--border);" />
+              <button type="button" class="btn btn-outline btn-sm" id="admExportCertCsvBtn">📥 Экспорт CSV (Excel)</button>
+            </div>
           </div>
           <div id="admCertRegistryWrap" style="max-height:360px; overflow-y:auto;"></div>
         </div>
@@ -1784,7 +1818,7 @@
             <div><span class="rec">${escapeHtml(recipient)}</span></div>
             <div class="rsn">${escapeHtml(reason)}<br><strong>«${escapeHtml(c.quizTitle || '')}»</strong><br>${resLine}</div>
             <div class="ft">
-              <div><div><strong>Дата выдачи:</strong> ${escapeHtml(c.dateStr || '—')}</div><div><strong>№ документа:</strong> ${escapeHtml(c.docNo || '—')}</div></div>
+              <div><div><strong>Дата выдачи:</strong> ${escapeHtml(c.dateStr || '—')}</div><div><strong>№ документа:</strong> ${escapeHtml(c.docNo || '—')}</div><img src="https://api.qrserver.com/v1/create-qr-code/?size=84x84&data=${encodeURIComponent('https://gorod-arhiv.github.io/?verify=' + (c.docNo || ''))}" alt="QR проверки" style="width:62px;height:62px;margin-top:6px;border:1px solid #d4cfc3;border-radius:4px;background:#fff;padding:2px;" /></div>
               <div style="text-align:right;">
                 <div style="display:flex;justify-content:flex-end;align-items:flex-end;height:78px;border-bottom:1px solid #8b9690;padding-bottom:2px;margin-bottom:3px;">
                   <img src="${ADM_SIG_URI}" alt="Подпись" style="height:74px;width:auto;max-width:160px;object-fit:contain;filter:contrast(1.06);" />
@@ -1877,6 +1911,96 @@
         `).join('');
       }
       document.getElementById('admCertRegistrySearch')?.addEventListener('input', renderAdminCertRegistry);
+      document.getElementById('admExportCertCsvBtn')?.addEventListener('click', () => {
+        const rows = [['ФИО', 'Email', 'Телефон', 'Тест / Викторина', 'Балл', 'Всего', 'Процент', 'Награда', '№ документа', 'Дата']];
+        (state.users || []).forEach(u => {
+          (u.certificates || []).forEach(c => {
+            rows.push([
+              c.recipient || u.fio || '',
+              u.email || '',
+              u.phone || '',
+              c.quizTitle || '',
+              c.score || 0,
+              c.total || 0,
+              (c.pct || 0) + '%',
+              c.tierLabel || '',
+              c.docNo || '',
+              c.dateStr || ''
+            ]);
+          });
+        });
+        const csv = '\uFEFF' + rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(';')).join('\r\n');
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+        a.download = `reestr_diplomov_${new Date().toISOString().slice(0,10)}.csv`;
+        a.click();
+      });
+
+
+
+      function renderAdminPollEditor() {
+        const q = document.getElementById('admPollQ');
+        const o = document.getElementById('admPollOpts');
+        if (!q || !o) return;
+        const p = (Array.isArray(state.polls) && state.polls.length) ? state.polls[0] : {
+          id: 'poll_main_2026',
+          question: 'Какой маршрут добавить на карту памяти следующим?',
+          options: ['Купеческий Козлов и старинные особняки', 'Сады и лаборатории Мичурина', 'Театральный и кинематографический маршрут', 'Железнодорожная история Кочетовки'],
+          votes: [14, 19, 11, 8]
+        };
+        q.value = p.question || '';
+        o.value = (p.options || []).join('\n');
+      }
+      document.getElementById('admPollSaveBtn')?.addEventListener('click', () => {
+        const question = (document.getElementById('admPollQ')?.value || '').trim();
+        const options = (document.getElementById('admPollOpts')?.value || '').split('\n').map(x => x.trim()).filter(Boolean);
+        if (!question || options.length < 2) { alert('Укажите вопрос и минимум 2 варианта ответа.'); return; }
+        state.polls = [{ id: 'poll_' + Date.now(), question, options, votes: options.map(() => 0) }];
+        saveState();
+        alert('Новый опрос «Пульс города» сохранён и опубликован!');
+      });
+      document.getElementById('admPollResetVotesBtn')?.addEventListener('click', () => {
+        if (!Array.isArray(state.polls) || !state.polls.length) return;
+        state.polls[0].votes = state.polls[0].options.map(() => 0);
+        saveState();
+        alert('Счётчики голосов сброшены.');
+      });
+
+      function renderAdminEvents() {
+        const w = document.getElementById('admEventsListWrap');
+        if (!w) return;
+        const list = Array.isArray(state.events) ? state.events : [];
+        if (!list.length) { w.innerHTML = '<div class="muted" style="font-size:0.82rem;">Своих событий пока нет (на сайте показываются 3 базовых).</div>'; return; }
+        w.innerHTML = list.map((ev, i) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 9px;border-bottom:1px solid var(--border);font-size:0.83rem;"><span><strong>${escapeHtml(ev.title)}</strong> · ${escapeHtml(ev.date)} · ${escapeHtml(ev.place)}</span><button type="button" class="btn btn-outline btn-sm" onclick="window._admDelEv(${i})">Удалить</button></div>`).join('');
+      }
+      window._admDelEv = function(i) { state.events.splice(i, 1); saveState(); renderAdminEvents(); };
+      document.getElementById('admEvAddBtn')?.addEventListener('click', () => {
+        const title = (document.getElementById('admEvTitle')?.value || '').trim();
+        const date = document.getElementById('admEvDate')?.value || '';
+        const place = (document.getElementById('admEvPlace')?.value || '').trim();
+        const desc = (document.getElementById('admEvDesc')?.value || '').trim();
+        if (!title || !date) { alert('Введите название и дату события.'); return; }
+        if (!Array.isArray(state.events)) state.events = [];
+        state.events.unshift({ id: 'ev_' + Date.now(), title, date, place: place || 'Мичуринск', desc, goingCount: 0 });
+        saveState();
+        ['admEvTitle','admEvDate','admEvPlace','admEvDesc'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+        renderAdminEvents();
+      });
+
+      function renderAdminFamilyAndCapsule() {
+        const fw = document.getElementById('admFamilyListWrap');
+        if (fw) {
+          const fl = Array.isArray(state.familyArchive) ? state.familyArchive : [];
+          fw.innerHTML = '<div style="font-weight:700;font-size:0.86rem;margin-bottom:4px;">Семейный архив (' + fl.length + ')</div>' + (fl.length ? fl.map((x, i) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;border-bottom:1px solid var(--border);font-size:0.82rem;"><span>${x.photo?'🖼️ ':''}<strong>${escapeHtml(x.surname)}</strong> — ${escapeHtml(x.fullName)}</span><button type="button" class="btn btn-outline btn-sm" onclick="window._admDelFam(${i})">Удалить</button></div>`).join('') : '<div class="muted" style="font-size:0.8rem;">Записей пока нет.</div>');
+        }
+        const cw = document.getElementById('admCapsuleListWrap');
+        if (cw) {
+          const cl = Array.isArray(state.timeCapsule) ? state.timeCapsule : [];
+          cw.innerHTML = '<div style="font-weight:700;font-size:0.86rem;margin:8px 0 4px;">Капсула времени 2045 (' + cl.length + ')</div>' + (cl.length ? cl.map((x, i) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;border-bottom:1px solid var(--border);font-size:0.82rem;"><span><strong>${escapeHtml(x.author)}</strong>: ${escapeHtml((x.message||'').slice(0,80))}</span><button type="button" class="btn btn-outline btn-sm" onclick="window._admDelCap(${i})">Удалить</button></div>`).join('') : '<div class="muted" style="font-size:0.8rem;">Посланий пока нет.</div>');
+        }
+      }
+      window._admDelFam = function(i) { state.familyArchive.splice(i, 1); saveState(); renderAdminFamilyAndCapsule(); };
+      window._admDelCap = function(i) { state.timeCapsule.splice(i, 1); saveState(); renderAdminFamilyAndCapsule(); };
 
       function renderAdminFeedback() {
         const wrap = document.getElementById('admFeedbackListWrap');
