@@ -2273,6 +2273,10 @@
           <div style="font-weight:700; margin-bottom:4px;">★ Избранное</div>
           <div id="profFavoritesList" class="fav-list-box"><div style="color:var(--ink-muted);">Пока пусто — нажмите «☆ В избранное» на любой карточке.</div></div>
         </div>
+        <div id="profCertsWrap" style="margin-bottom:14px; padding:12px; border-radius:12px; border:1px solid var(--border); font-size:0.84rem;">
+          <div style="font-weight:700; margin-bottom:4px;">🏆 Мои сертификаты и дипломы</div>
+          <div id="profCertsList" class="fav-list-box"><div style="color:var(--ink-muted);">Пройдите любую викторину на вкладке «Обзор», чтобы получить документ.</div></div>
+        </div>
 
         <form id="profPassForm" style="margin-bottom:14px; padding:12px; border-radius:12px; border:1px solid var(--border);">
           <div style="font-weight:600; font-size:0.9rem; margin-bottom:8px;">Установить / сменить пароль</div>
@@ -2804,7 +2808,7 @@
       }
 
       function renderProfileStats(user) {
-        try { renderFavoritesInProfile(); } catch (_) {}
+        try { renderFavoritesInProfile(); renderCertsInProfile(); } catch (_) {}
         const key = getUserKey(user);
         const voteList = (state.userVotes && state.userVotes[normalizePhone(user.phone)]) || [];
         const myIdeas = (state.ideas || []).filter(i => i.createdBy && i.createdBy === key);
@@ -2874,7 +2878,7 @@
         return sc.requireModeration === true || sc.requireModeration === '1' ? 'pending' : 'approved';
       }
 
-      const DEFAULT_BADGES = [{"id": "keeper", "name": "Хранитель памяти", "metric": "mems", "threshold": 3, "icon": "🏛"}, {"id": "archivist", "name": "Летописец Козлова", "metric": "mems", "threshold": 5, "icon": "📜"}, {"id": "innovator", "name": "Новатор", "metric": "ideas", "threshold": 1, "icon": "💡"}, {"id": "visionary", "name": "Архитектор 2045", "metric": "ideas", "threshold": 3, "icon": "🚀"}, {"id": "master", "name": "Мастер традиций", "metric": "craftsDlgs", "threshold": 1, "icon": "🎨"}, {"id": "voice", "name": "Голос города", "metric": "votes", "threshold": 5, "icon": "🗳"}, {"id": "elector", "name": "Эксперт голосования", "metric": "votes", "threshold": 10, "icon": "⭐"}, {"id": "speaker", "name": "Собеседник", "metric": "comments", "threshold": 3, "icon": "💬"}, {"id": "activist", "name": "Активист", "metric": "posts", "threshold": 3, "icon": "🌿"}, {"id": "ambassador", "name": "Амбассадор проекта", "metric": "manual", "threshold": 0, "icon": "🏆"}, {"id": "quiz_master", "name": "Знаток истории", "metric": "manual", "threshold": 0, "icon": "🎓"}];
+      const DEFAULT_BADGES = [{"id": "keeper", "name": "Хранитель памяти", "metric": "mems", "threshold": 3, "icon": "🏛"}, {"id": "archivist", "name": "Летописец Козлова", "metric": "mems", "threshold": 5, "icon": "📜"}, {"id": "innovator", "name": "Новатор", "metric": "ideas", "threshold": 1, "icon": "💡"}, {"id": "visionary", "name": "Архитектор 2045", "metric": "ideas", "threshold": 3, "icon": "🚀"}, {"id": "master", "name": "Мастер традиций", "metric": "craftsDlgs", "threshold": 1, "icon": "🎨"}, {"id": "voice", "name": "Голос города", "metric": "votes", "threshold": 5, "icon": "🗳"}, {"id": "elector", "name": "Эксперт голосования", "metric": "votes", "threshold": 10, "icon": "⭐"}, {"id": "speaker", "name": "Собеседник", "metric": "comments", "threshold": 3, "icon": "💬"}, {"id": "activist", "name": "Активист", "metric": "posts", "threshold": 3, "icon": "🌿"}, {"id": "ambassador", "name": "Амбассадор проекта", "metric": "manual", "threshold": 0, "icon": "🏆"}, {"id": "quiz_master", "name": "Знаток истории", "metric": "manual", "threshold": 0, "icon": "🎓"}, {"id": "quiz_general", "name": "Знаток Козлова — Мичуринска", "metric": "manual", "threshold": 0, "icon": "🏛"}, {"id": "quiz_kozlov", "name": "Летописец крепости Козлов", "metric": "manual", "threshold": 0, "icon": "🏰"}, {"id": "quiz_michurin", "name": "Ученик Мичурина", "metric": "manual", "threshold": 0, "icon": "🍎"}, {"id": "quiz_gerasimov", "name": "Ценитель живописи", "metric": "manual", "threshold": 0, "icon": "🎨"}, {"id": "quiz_zeldin", "name": "Почитатель театра", "metric": "manual", "threshold": 0, "icon": "🎭"}, {"id": "quiz_project", "name": "Проводник «Города-архивы»", "metric": "manual", "threshold": 0, "icon": "🧭"}, {"id": "award_participant", "name": "Сертификат участника", "metric": "manual", "threshold": 0, "icon": "📄"}, {"id": "award_prize", "name": "Диплом призёра", "metric": "manual", "threshold": 0, "icon": "🥈"}, {"id": "award_winner", "name": "Диплом победителя", "metric": "manual", "threshold": 0, "icon": "🥇"}];
 
       function getBadgeConfig() {
         const sc = (state && state.siteContent) || {};
@@ -4791,6 +4795,44 @@
         renderAll();
         renderFavoritesInProfile();
       }
+      function renderCertsInProfile() {
+        const wrap = document.getElementById('profCertsList');
+        if (!wrap) return;
+        const u = getCurrentUser();
+        const certs = (u && Array.isArray(u.certificates)) ? u.certificates : [];
+        if (!certs.length) {
+          wrap.innerHTML = '<div style="color:var(--ink-muted);">Пройдите любую викторину на вкладке «Обзор», чтобы получить документ.</div>';
+          return;
+        }
+        wrap.innerHTML = certs.map((c, idx) => `
+          <div class="fav-item-row">
+            <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${c.tierKey === 'winner' ? '🥇' : c.tierKey === 'prize' ? '🥈' : '📄'} <strong>${escapeHtml(c.tierLabel)}</strong> · ${escapeHtml(c.quizTitle)} (${c.pct}%)</span>
+            <button type="button" class="mini-link-btn" style="flex-shrink:0;" onclick="window._reopenCert(${idx})">PDF</button>
+          </div>
+        `).join('');
+      }
+      window._reopenCert = function(idx) {
+        const u = getCurrentUser();
+        if (!u || !Array.isArray(u.certificates) || !u.certificates[idx]) return;
+        const c = u.certificates[idx];
+        const tier = c.tierKey === 'winner'
+          ? { key: 'winner', label: 'ДИПЛОМ ПОБЕДИТЕЛЯ', cls: 'tier-winner', reason: 'за блестящие знания и победу в исторической викторине' }
+          : c.tierKey === 'prize'
+            ? { key: 'prize', label: 'ДИПЛОМ ПРИЗЁРА', cls: 'tier-prize', reason: 'за высокий результат и призовое место в исторической викторине' }
+            : { key: 'participant', label: 'СЕРТИФИКАТ УЧАСТНИКА', cls: 'tier-participant', reason: 'за активное участие и интерес к истории родного края в викторине' };
+        _lastCertData = {
+          tier,
+          quizTitle: c.quizTitle,
+          score: c.score,
+          total: c.total,
+          pct: c.pct,
+          recipient: c.recipient || u.fio || 'Участник проекта',
+          dateStr: c.dateStr || new Date().toLocaleDateString('ru-RU'),
+          docNo: c.docNo || 'ГА-2026'
+        };
+        window._printCurrentCert();
+      };
+
       function renderFavoritesInProfile() {
         const wrap = document.getElementById('profFavoritesList');
         if (!wrap) return;
@@ -5060,18 +5102,27 @@
           const tier = getAwardTier(_quizScore, list.length);
           tag.textContent = `Итог: ${_quizScore} из ${list.length} (${pct}%)`;
           const u = getCurrentUser();
-          let badgeMsg = '';
-          if (tier.key === 'winner' && u) {
-            if (!Array.isArray(u.manualBadges)) u.manualBadges = [];
-            if (!u.manualBadges.includes('quiz_master')) {
-              u.manualBadges.push('quiz_master');
-              saveState(true);
-              pushStateToCloud();
-              renderLeaderboard();
-              renderProfileStats(u);
-            }
-            badgeMsg = '<div style="margin:6px 0; padding:8px; border-radius:10px; background:rgba(22,163,74,0.14); font-size:0.84rem; font-weight:600; text-align:center;">🎓 Вам выдан значок «Знаток истории» в профиль!</div>';
-          }
+          const topicBadgeMap = {
+            general: 'quiz_general',
+            kozlov: 'quiz_kozlov',
+            michurin: 'quiz_michurin',
+            gerasimov: 'quiz_gerasimov',
+            zeldin: 'quiz_zeldin',
+            project: 'quiz_project'
+          };
+          const tierBadgeMap = {
+            participant: 'award_participant',
+            prize: 'award_prize',
+            winner: 'award_winner'
+          };
+          const earnedIds = [topicBadgeMap[_activeQuizKey], tierBadgeMap[tier.key]].filter(Boolean);
+          if (tier.key === 'winner') earnedIds.push('quiz_master');
+          const allBadgeDefs = getBadgeConfig();
+          const earnedLabels = earnedIds.map(id => {
+            const b = allBadgeDefs.find(x => x.id === id);
+            return b ? `${b.icon} ${b.name}` : '';
+          }).filter(Boolean);
+
           const recipientDefault = u ? (u.fio || 'Участник проекта') : 'Участник проекта';
           _lastCertData = {
             tier,
@@ -5083,6 +5134,35 @@
             dateStr: new Date().toLocaleDateString('ru-RU'),
             docNo: `ГА-${new Date().getFullYear()}-${String(Date.now()).slice(-4)}`
           };
+
+          let badgeMsg = '';
+          if (u) {
+            if (!Array.isArray(u.manualBadges)) u.manualBadges = [];
+            earnedIds.forEach(bid => {
+              if (!u.manualBadges.includes(bid)) u.manualBadges.push(bid);
+            });
+            if (!Array.isArray(u.certificates)) u.certificates = [];
+            u.certificates.unshift({
+              tierKey: tier.key,
+              tierLabel: tier.label,
+              quizKey: _activeQuizKey,
+              quizTitle: topic.title,
+              score: _quizScore,
+              total: list.length,
+              pct,
+              recipient: recipientDefault,
+              dateStr: _lastCertData.dateStr,
+              docNo: _lastCertData.docNo
+            });
+            u.certificates = u.certificates.slice(0, 20);
+            saveState(true);
+            pushStateToCloud();
+            renderLeaderboard();
+            renderProfileStats(u);
+            badgeMsg = `<div style="margin:6px 0; padding:9px; border-radius:10px; background:rgba(22,163,74,0.13); font-size:0.83rem; text-align:center;"><strong>Полученные значки (сохранены в профиль):</strong><br>${earnedLabels.map(x => `<span style="display:inline-block;margin:3px 4px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,0.75);color:#1e2420;font-weight:600;">${escapeHtml(x)}</span>`).join('')}</div>`;
+          } else {
+            badgeMsg = `<div style="margin:6px 0; padding:9px; border-radius:10px; background:rgba(176,128,48,0.12); font-size:0.82rem; text-align:center;">Войдите в аккаунт, чтобы сохранить диплом и значки: ${earnedLabels.map(escapeHtml).join(', ')}.</div>`;
+          }
           body.innerHTML = `
             <div style="font-size:0.84rem; color:var(--ink-muted); margin-bottom:8px;">Пороги награждения: <strong>0–59%</strong> — Сертификат участника · <strong>60–82%</strong> — Диплом призёра · <strong>83–100%</strong> — Диплом победителя.</div>
             ${badgeMsg}
