@@ -10578,19 +10578,7 @@ END:VCALENDAR`;
         if (idSpan && me.seqId) {
           idSpan.innerHTML = `${esc(me.seqId)} ${window._gaVerifyBadgeSvg(me, 16)}`;
         }
-        // Attach small checkmark next to profile hero avatar
-        const avWrap = document.getElementById('profAvatarWrap');
-        if (avWrap) {
-          let oldDot = avWrap.querySelector('.ga-av-role-dot');
-          if (!oldDot) {
-            avWrap.style.position = 'relative';
-            oldDot = document.createElement('span');
-            oldDot.className = 'ga-av-role-dot';
-            oldDot.style.cssText = 'position:absolute; right:-2px; bottom:-2px; background:#fff; border-radius:50%; padding:1px; display:inline-flex; box-shadow:0 1px 4px rgba(0,0,0,0.25);';
-            avWrap.appendChild(oldDot);
-          }
-          oldDot.innerHTML = window._gaVerifyBadgeSvg(me, 16);
-        }
+        // Avatar dot handled cleanly by GA_SYNC_BADGE_EVERYWHERE_V5 (single dot only)
         // Ensure quick button to request status verification sits inside #authProfileView
         const profView = document.getElementById('authProfileView');
         if (profView && !document.getElementById('gaProfRoleReqBtn')) {
@@ -10745,6 +10733,8 @@ END:VCALENDAR`;
         window._gaSyncSequentialIds(st);
         const avWrap = document.getElementById('profAvatarWrap');
         if (avWrap) {
+          // Remove any stray legacy dot attached directly to #profAvatarWrap
+          avWrap.querySelectorAll(':scope > .ga-av-role-dot').forEach(el => el.remove());
           const imgOrCircle = avWrap.querySelector('img, .prof-avatar') || avWrap;
           // Place dot on avWrap if it's tightly sized, else wrap around avatar
           let avHolder = avWrap.querySelector('.ga-prof-av-holder');
@@ -10784,7 +10774,7 @@ END:VCALENDAR`;
             ) || (q === 'ga-admin' ? { verifyType: 'admin', seqId: 'GA-ADMIN', userId: 'GA-ADMIN' } : null);
             const body = document.getElementById('publicUserBody');
             if (!target || !body) return;
-            if (target.seqId) replaceOldIdText(body, target.userId, target.seqId);
+            if (target.seqId) { replaceOldIdText(body, target.userId, target.seqId); replaceOldIdText(body, 'GA-10001', target.seqId); replaceOldIdText(body, 'GA-10002', target.seqId); }
             // Put checkmark on avatar inside public modal
             const av = body.querySelector('img, div[style*="border-radius:50%"]');
             if (av) {
@@ -10821,8 +10811,22 @@ END:VCALENDAR`;
           || (rawId === 'GA-ADMIN' ? { verifyType: 'admin', seqId: 'GA-ADMIN', userId: 'GA-ADMIN' } : null);
         if (!u) return;
         if (u.seqId && rawId !== u.seqId) replaceOldIdText(hdr, rawId, u.seqId);
+        // Remove any stray dot attached directly to the wide flex header container
+        hdr.querySelectorAll(':scope > .ga-av-role-dot, div > .ga-av-role-dot').forEach(d => {
+          if (!d.parentElement.classList.contains('ga-hdr-av-holder')) d.remove();
+        });
         const av = hdr.querySelector('.msg-av-sm');
-        if (av && av.parentElement) attachDot(av.parentElement, u, 13);
+        if (av) {
+          let holder = av.parentElement && av.parentElement.classList.contains('ga-hdr-av-holder') ? av.parentElement : null;
+          if (!holder) {
+            holder = document.createElement('span');
+            holder.className = 'ga-hdr-av-holder';
+            holder.style.cssText = 'position:relative; display:inline-flex; flex-shrink:0; align-items:center; justify-content:center; width:auto; height:auto;';
+            av.parentNode.insertBefore(holder, av);
+            holder.appendChild(av);
+          }
+          attachDot(holder, u, 13);
+        }
       }
 
       setInterval(() => {
