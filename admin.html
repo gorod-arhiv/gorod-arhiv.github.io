@@ -748,6 +748,7 @@
         <button class="nav-btn" data-section="stand"><span>Стенд и жюри</span></button>
         <button class="nav-btn" data-section="catalogs"><span>Каталоги и баллы</span></button>
         <button class="nav-btn" data-section="megav2"><span>Верификация, жалобы, чаты</span></button>
+        <button class="nav-btn" data-section="eduadmin"><span>Ученикам, Преподу, Подвиг</span></button>
         <button class="nav-btn" data-section="settings"><span>Настройки</span></button>
       </nav>
 
@@ -1470,6 +1471,39 @@
         <div class="card" style="margin-bottom:16px;">
           <h3>🛡️ Фильтрация постов (мат / транслит / жалобы)</h3>
           <div id="admFilterBody" style="display:flex; flex-direction:column; gap:8px; font-size:0.84rem;"></div>
+        </div>
+      </section>
+
+            <section id="sec-eduadmin" class="hidden">
+        <!-- Подвиг народа editor -->
+        <div class="card" style="margin-bottom:16px;">
+          <h3>🎖️ Редактор раздела «Подвиг народа»</h3>
+          <p class="muted" style="margin:4px 0 10px; font-size:0.84rem;">Изменения сразу отображаются на вкладке «Подвиг народа» на сайте.</p>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <input id="admPodvigTitle" class="input" placeholder="Заголовок раздела" value="Подвиг народа" />
+            <input id="admPodvigStatus" class="input" placeholder="Плашка статуса / даты релиза" value="Раздел разрабатывается до 8 мая 2027 года" />
+            <textarea id="admPodvigDesc" class="input" rows="3" placeholder="Описание раздела..."></textarea>
+            <button type="button" class="btn btn-primary" style="align-self:flex-start;" onclick="window._admSavePodvigInfo()">Сохранить раздел «Подвиг народа»</button>
+          </div>
+        </div>
+
+        <!-- Курсы -->
+        <div class="card" style="margin-bottom:16px;">
+          <h3>📘 Курсы (раздел «Ученикам» и «Преподавателям»)</h3>
+          <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;">
+            <input id="admEduCourseTitle" class="input" placeholder="Название нового курса" />
+            <textarea id="admEduCourseContent" class="input" rows="3" placeholder="Материал курса..."></textarea>
+            <button type="button" class="btn btn-primary" style="align-self:flex-start;" onclick="window._admAddEduCourse()">+ Добавить курс</button>
+          </div>
+          <div id="admEduCoursesList" style="display:flex; flex-direction:column; gap:6px; font-size:0.84rem;"></div>
+        </div>
+
+        <!-- Тесты и статистика -->
+        <div class="card" style="margin-bottom:16px;">
+          <h3>📝 Тесты преподавателей и статистика прохождения</h3>
+          <div id="admEduTestsList" style="display:flex; flex-direction:column; gap:6px; font-size:0.84rem; margin-bottom:12px;"></div>
+          <div style="font-weight:700; margin-bottom:6px;">Попытки учеников:</div>
+          <div id="admEduAttemptsList" style="display:flex; flex-direction:column; gap:5px; font-size:0.82rem;"></div>
         </div>
       </section>
 
@@ -2637,6 +2671,7 @@
         stand: 'Стенд и презентация для жюри',
         catalogs: 'Каталоги и баллы краеведа',
         megav2: 'Верификация, жалобы, фильтрация и экспорт',
+        eduadmin: 'Управление: Ученикам, Преподавателям и Подвиг народа',
         settings: 'Настройки панели'
       };
 
@@ -2646,6 +2681,7 @@
         document.getElementById('pageTitle').textContent = TITLES[name] || 'Панель управления';
         if (name === 'content') fillSiteContentForm();
         if (name === 'stand') renderAdmQrStand();
+        if (name === 'eduadmin') { if (typeof window.renderAdminEduAndPodvig === 'function') window.renderAdminEduAndPodvig(); if (isCloudConfigured()) pullFromCloud(true); }
         if (name === 'megav2') { if (typeof window.renderAdminMegaV2 === 'function') window.renderAdminMegaV2(); if (isCloudConfigured()) pullFromCloud(true); }
         if (name === 'catalogs') { if (typeof window.renderAdminCatalogs === 'function') window.renderAdminCatalogs(); if (isCloudConfigured()) pullFromCloud(true); }
         if (name === 'quizzes') { initAdminCertBuilder(); renderAdminQuizQuestions(); renderAdminQuizAnalytics(); renderAdminCertRegistry(); }
@@ -4527,6 +4563,96 @@
         const uIdx = (st.users || []).findIndex(x => x.userId === vr.userId || x.seqId === vr.seqId || (vr.email && x.email === vr.email));
         if (uIdx !== -1) window._admSetUserRole(uIdx, role);
         else { saveSync(`Заявка одобрена (${role}): ${vr.fio}`); toast('Заявка одобрена'); window.renderAdminMegaV2(); }
+      };
+    })();
+  </script>
+
+
+  <!-- GA_ADMIN_EDU_PODVIG_V4 -->
+  <script>
+    (function () {
+      const getSt = () => (typeof window._admGetState === 'function' ? window._admGetState() : null);
+      const saveSync = (m) => { if (typeof window._admSaveAndSync === 'function') window._admSaveAndSync(m); };
+      const toast = (m) => { if (typeof window._admShowToast === 'function') window._admShowToast(m); };
+      const esc = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+      window.renderAdminEduAndPodvig = function () {
+        const st = getSt(); if (!st) return;
+        const pv = st.podvigInfo || {
+          title: 'Подвиг народа',
+          statusText: 'Раздел разрабатывается до 8 мая 2027 года',
+          desc: 'Здесь появится архив памяти о героях и жителях Козлова — Мичуринска в годы Великой Отечественной войны: фронтовые письма, семейные истории, карта мемориалов и памятные материалы.'
+        };
+        const tEl = document.getElementById('admPodvigTitle');
+        const sEl = document.getElementById('admPodvigStatus');
+        const dEl = document.getElementById('admPodvigDesc');
+        if (tEl) tEl.value = pv.title || '';
+        if (sEl) sEl.value = pv.statusText || '';
+        if (dEl) dEl.value = pv.desc || '';
+
+        const courses = Array.isArray(st.eduCourses) ? st.eduCourses : [];
+        const cWrap = document.getElementById('admEduCoursesList');
+        if (cWrap) {
+          cWrap.innerHTML = courses.length ? courses.map((c, i) => `<div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; border:1px solid rgba(255,255,255,0.12); border-radius:8px; gap:8px;">
+            <div><strong>📘 ${esc(c.title)}</strong> <span class="muted" style="font-size:0.76rem;">· ${esc(c.author || 'Админ')}</span></div>
+            <button type="button" class="btn btn-secondary" style="padding:3px 8px; font-size:0.74rem;" onclick="window._admDelEduCourse(${i})">Удалить</button>
+          </div>`).join('') : '<div class="muted">Курсов пока нет.</div>';
+        }
+
+        const tests = Array.isArray(st.eduTests) ? st.eduTests : [];
+        const tWrap = document.getElementById('admEduTestsList');
+        if (tWrap) {
+          tWrap.innerHTML = tests.length ? tests.map((t, i) => `<div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; border:1px solid rgba(255,255,255,0.12); border-radius:8px; gap:8px;">
+            <div><strong>📝 ${esc(t.title)}</strong> <span class="muted" style="font-size:0.76rem;">(${(t.questions || []).length} вопр.) · ${esc(t.author || '')}</span></div>
+            <button type="button" class="btn btn-secondary" style="padding:3px 8px; font-size:0.74rem;" onclick="window._admDelEduTest(${i})">Удалить</button>
+          </div>`).join('') : '<div class="muted">Тестов пока нет.</div>';
+        }
+
+        const atts = Array.isArray(st.eduAttempts) ? st.eduAttempts : [];
+        const aWrap = document.getElementById('admEduAttemptsList');
+        if (aWrap) {
+          aWrap.innerHTML = atts.length ? atts.map(a => `<div style="padding:6px 10px; border:1px solid rgba(255,255,255,0.08); border-radius:6px;">
+            <strong>${esc(a.studentName || 'Ученик')}</strong> [${esc(a.studentId || '')}] — ${esc(a.title || '')}: <strong>${a.kind === 'test' ? (a.score + '/' + a.total + ' (' + a.pct + '%)') : 'Изучен ✓'}</strong>
+          </div>`).join('') : '<div class="muted">Попыток учеников пока нет.</div>';
+        }
+      };
+
+      window._admSavePodvigInfo = function () {
+        const st = getSt(); if (!st) return;
+        st.podvigInfo = {
+          title: (document.getElementById('admPodvigTitle')?.value || 'Подвиг народа').trim(),
+          statusText: (document.getElementById('admPodvigStatus')?.value || '').trim(),
+          desc: (document.getElementById('admPodvigDesc')?.value || '').trim()
+        };
+        saveSync('Обновлён раздел «Подвиг народа»');
+        toast('Раздел «Подвиг народа» сохранён и отправлен на сайт!');
+      };
+
+      window._admAddEduCourse = function () {
+        const st = getSt(); if (!st) return;
+        const title = (document.getElementById('admEduCourseTitle')?.value || '').trim();
+        const content = (document.getElementById('admEduCourseContent')?.value || '').trim();
+        if (!title || !content) return;
+        if (!Array.isArray(st.eduCourses)) st.eduCourses = [];
+        st.eduCourses.unshift({ id: 'course-' + Date.now(), title, content, author: 'Администратор', at: new Date().toISOString() });
+        document.getElementById('admEduCourseTitle').value = '';
+        document.getElementById('admEduCourseContent').value = '';
+        saveSync('Добавлен курс: ' + title);
+        toast('Курс добавлен!');
+        window.renderAdminEduAndPodvig();
+      };
+
+      window._admDelEduCourse = function (idx) {
+        const st = getSt(); if (!st || !Array.isArray(st.eduCourses)) return;
+        st.eduCourses.splice(idx, 1);
+        saveSync('Удалён курс');
+        window.renderAdminEduAndPodvig();
+      };
+      window._admDelEduTest = function (idx) {
+        const st = getSt(); if (!st || !Array.isArray(st.eduTests)) return;
+        st.eduTests.splice(idx, 1);
+        saveSync('Удалён тест');
+        window.renderAdminEduAndPodvig();
       };
     })();
   </script>

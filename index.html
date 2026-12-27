@@ -9728,7 +9728,7 @@ END:VCALENDAR`;
         });
         st.users.forEach(u => {
           if (!u.seqId) {
-            if (u.isAdmin || String(u.fio || '').toLowerCase().includes('сухарев')) {
+            if (u.isAdmin === true || u.userId === 'GA-ADMIN') {
               maxGa += 1; u.seqId = 'GA-' + maxGa;
             } else {
               maxUs += 1; u.seqId = 'US-' + maxUs;
@@ -10411,7 +10411,7 @@ END:VCALENDAR`;
 
 
   <!-- GA_ROLES_V4: 4-Role Verification (gray/blue/green/red), US-/GA- IDs, Teacher Gate & Request Form -->
-  <div id="gaRoleRequestModal" class="modal hidden" onclick="if(event.target===this) this.classList.add('hidden')">
+  <div id="gaRoleRequestModal" class="modal hidden" style="z-index:13000;" onclick="if(event.target===this) this.classList.add('hidden')">
     <div class="modal-card" style="max-width:460px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
         <h3 style="margin:0;">🛡️ Подтверждение статуса</h3>
@@ -10441,9 +10441,16 @@ END:VCALENDAR`;
       // Normalize user role: 'admin' | 'teacher' | 'city_admin' | 'user'
       window._gaGetUserRole = function (u) {
         if (!u) return 'user';
-        if (u.verifyType === 'city_admin' || u.role === 'city_admin') return 'city_admin';
-        if (u.verifyType === 'admin' || u.role === 'admin' || u.isAdmin || String(u.fio || '').toLowerCase().includes('сухарев') || u.userId === 'GA-ADMIN') return 'admin';
-        if (u.verifyType === 'teacher' || u.role === 'teacher') return 'teacher';
+        // Explicit role / verifyType from Admin Panel ALWAYS wins!
+        const exp = u.verifyType || u.role;
+        if (exp === 'city_admin') return 'city_admin';
+        if (exp === 'teacher') return 'teacher';
+        if (exp === 'admin') return 'admin';
+        if (exp === 'user') return 'user';
+        // Fallback ONLY when no explicit role is saved:
+        if (u.isAdmin === true || u.userId === 'GA-ADMIN') return 'admin';
+        const fioLow = String(u.fio || '').toLowerCase();
+        if (fioLow.includes('в. м. сухарев') || (fioLow.includes('сухарев') && fioLow.includes('владислав') && !fioLow.includes('сухарева'))) return 'admin';
         return 'user';
       };
 
@@ -10488,7 +10495,13 @@ END:VCALENDAR`;
       };
 
       // Open Role Request Modal
-      window._openRoleRequestModal = () => document.getElementById('gaRoleRequestModal')?.classList.remove('hidden');
+      window._openRoleRequestModal = () => {
+        const m = document.getElementById('gaRoleRequestModal');
+        if (!m) return;
+        m.style.zIndex = '13000';
+        m.style.display = 'flex';
+        m.classList.remove('hidden');
+      };
 
       window._submitRoleVerifyRequest = function () {
         const st = getSt(); const me = getMe();
@@ -10515,7 +10528,7 @@ END:VCALENDAR`;
           at: new Date().toISOString()
         });
         saveAll(st);
-        document.getElementById('gaRoleRequestModal')?.classList.add('hidden');
+        (function(){const m=document.getElementById('gaRoleRequestModal');if(m){m.classList.add('hidden');m.style.display='';}})();
         document.getElementById('gaRoleReqOrg').value = '';
         document.getElementById('gaRoleReqNote').value = '';
         if (window.showToast) window.showToast('Заявка отправлена в панель управления для подтверждения!');
@@ -10597,20 +10610,48 @@ END:VCALENDAR`;
         document.querySelectorAll('#msgContactsList .msg-contact').forEach(el => {
           const pid = el.dataset.pid;
           if (!pid) return;
-          const u = (st.users || []).find(x => x.userId === pid || x.seqId === pid) || (pid === 'GA-ADMIN' ? { verifyType: 'admin' } : null);
+          const u = (st.users || []).find(x => x.userId === pid || x.seqId === pid) || (pid === 'GA-ADMIN' ? { verifyType: 'admin', seqId: 'GA-ADMIN' } : null);
           if (!u) return;
+          // 1) Update/create checkmark dot cleanly positioned on avatar corner
           const av = el.querySelector('.msg-av-sm');
-          if (av && !av.parentElement.querySelector('.ga-av-role-dot')) {
+          if (av) {
             const p = av.parentElement;
             p.style.position = 'relative';
             p.style.display = 'inline-flex';
-            const dot = document.createElement('span');
-            dot.className = 'ga-av-role-dot';
-            dot.style.cssText = 'position:absolute; right:-3px; bottom:-2px; background:#fff; border-radius:50%; padding:1px; display:inline-flex; box-shadow:0 1px 3px rgba(0,0,0,0.25);';
-            dot.innerHTML = window._gaVerifyBadgeSvg(u, 12);
-            p.appendChild(dot);
+            p.style.alignItems = 'center';
+            p.style.justifyContent = 'center';
+            let dot = p.querySelector('.ga-av-role-dot');
+            if (!dot) {
+              dot = document.createElement('span');
+              dot.className = 'ga-av-role-dot';
+              dot.style.cssText = 'position:absolute; right:-2px; bottom:-2px; width:15px; height:15px; background:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; box-shadow:0 1px 3px rgba(0,0,0,0.28); pointer-events:none; line-height:0;';
+              p.appendChild(dot);
+            }
+            dot.innerHTML = window._gaVerifyBadgeSvg(u, 12).replace('margin-left:3px;', 'margin-left:0;');
+          }
+          // 2) Replace displayed old "ID: GA-10002" with synced seqId (US-1 / GA-1)
+          if (u.seqId) {
+            const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+            let node;
+            while ((node = walker.nextNode())) {
+              if (/ID:\s*(GA|US)-\d+/.test(node.nodeValue)) {
+                node.nodeValue = node.nodeValue.replace(/ID:\s*(GA|US)-\d+/, 'ID: ' + u.seqId);
+              }
+            }
           }
         });
+        // Sync Подвиг народа text from Admin Panel (state.podvigInfo) if customized
+        if (st.podvigInfo) {
+          const pv = document.getElementById('view-podvig');
+          if (pv) {
+            const h2 = pv.querySelector('h2');
+            const p = pv.querySelector('p');
+            const bdg = pv.querySelector('div[style*="background:#b45309"]');
+            if (h2 && st.podvigInfo.title) h2.textContent = st.podvigInfo.title;
+            if (bdg && st.podvigInfo.statusText) bdg.textContent = st.podvigInfo.statusText;
+            if (p && st.podvigInfo.desc) p.textContent = st.podvigInfo.desc;
+          }
+        }
       }
 
       document.addEventListener('DOMContentLoaded', () => {
