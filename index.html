@@ -7487,5 +7487,204 @@ END:VCALENDAR`;
     })();
   </script>
 
+
+  <!-- GA_NATIVE_NOTIFICATIONS_V1 -->
+  <script>
+    (function () {
+      const SEEN_MSGS_KEY = 'ga_seen_msgs_v1';
+      const SEEN_CERTS_KEY = 'ga_seen_certs_v1';
+      const ASKED_KEY = 'ga_notif_asked_v1';
+      const CHANNEL_ID = 'ga_default';
+
+      function getCapLocal() {
+        try {
+          return (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications) || null;
+        } catch (_) { return null; }
+      }
+
+      async function ensureChannel(cap) {
+        if (!cap || typeof cap.createChannel !== 'function') return;
+        try {
+          await cap.createChannel({
+            id: CHANNEL_ID,
+            name: 'Города-архивы',
+            description: 'Уведомления о сообщениях, дипломах и событиях',
+            importance: 4,
+            visibility: 1,
+            vibration: true
+          });
+        } catch (_) {}
+      }
+
+      async function requestPermission() {
+        const cap = getCapLocal();
+        if (cap) {
+          try {
+            await ensureChannel(cap);
+            const cur = await cap.checkPermissions();
+            if (cur && cur.display === 'granted') return true;
+            const res = await cap.requestPermissions();
+            return !!(res && res.display === 'granted');
+          } catch (_) { return false; }
+        }
+        if ('Notification' in window) {
+          try {
+            if (Notification.permission === 'granted') return true;
+            if (Notification.permission === 'denied') return false;
+            const r = await Notification.requestPermission();
+            return r === 'granted';
+          } catch (_) { return false; }
+        }
+        return false;
+      }
+
+      async function send(title, body, extra) {
+        const safeTitle = String(title || 'Города-архивы');
+        const safeBody = String(body || '');
+        const cap = getCapLocal();
+        if (cap) {
+          try {
+            await ensureChannel(cap);
+            const ok = await requestPermission();
+            if (ok) {
+              const id = Math.floor(Date.now() % 2147483000);
+              await cap.schedule({
+                notifications: [{
+                  id: id,
+                  title: safeTitle,
+                  body: safeBody,
+                  channelId: CHANNEL_ID,
+                  schedule: { at: new Date(Date.now() + 300) },
+                  extra: extra || {}
+                }]
+              });
+              return true;
+            }
+          } catch (_) {}
+        }
+        if ('Notification' in window && Notification.permission === 'granted') {
+          try {
+            new Notification(safeTitle, { body: safeBody });
+            return true;
+          } catch (_) {}
+        }
+        if (typeof window.showToast === 'function') {
+          window.showToast(safeTitle + (safeBody ? ': ' + safeBody : ''));
+        }
+        return false;
+      }
+
+      async function scheduleEvent(title, body, atMs) {
+        const ts = Number(atMs);
+        if (!ts || ts <= Date.now()) return false;
+        const cap = getCapLocal();
+        if (!cap) return false;
+        try {
+          await ensureChannel(cap);
+          const ok = await requestPermission();
+          if (!ok) return false;
+          const id = Math.floor(ts % 2147483000);
+          await cap.schedule({
+            notifications: [{
+              id: id,
+              title: String(title || 'Напоминание: Афиша'),
+              body: String(body || ''),
+              channelId: CHANNEL_ID,
+              schedule: { at: new Date(ts) }
+            }]
+          });
+          return true;
+        } catch (_) { return false; }
+      }
+
+      window.AppNotify = { requestPermission, send, scheduleEvent };
+      window._notifyTest = function () {
+        return send('Города-архивы', 'Уведомления успешно подключены!');
+      };
+
+      // Request permission gracefully after first user tap inside app
+      document.addEventListener('click', function onFirstTap() {
+        try {
+          if (localStorage.getItem(ASKED_KEY)) {
+            document.removeEventListener('click', onFirstTap);
+            return;
+          }
+          localStorage.setItem(ASKED_KEY, '1');
+          requestPermission();
+        } catch (_) {}
+        document.removeEventListener('click', onFirstTap);
+      }, { once: true });
+
+      function loadSet(key) {
+        try {
+          const arr = JSON.parse(localStorage.getItem(key) || 'null');
+          return Array.isArray(arr) ? new Set(arr) : null;
+        } catch (_) { return null; }
+      }
+      function saveSet(key, set) {
+        try {
+          const arr = Array.from(set).slice(-300);
+          localStorage.setItem(key, JSON.stringify(arr));
+        } catch (_) {}
+      }
+
+      // Background watcher for new chat messages & earned diplomas
+      function checkNewEvents() {
+        try {
+          const st = typeof window._getArchiveState === 'function' ? window._getArchiveState() : null;
+          const me = typeof window._getCurrentUser === 'function' ? window._getCurrentUser() : null;
+          if (!st || !me || !me.userId) return;
+
+          const myId = me.userId;
+          const isAuthor = String(me.fio || '').toLowerCase().includes('сухарев');
+          const msgs = Array.isArray(st.messages) ? st.messages : [];
+
+          let seenMsgs = loadSet(SEEN_MSGS_KEY);
+          if (!seenMsgs) {
+            seenMsgs = new Set(msgs.map(m => m && m.id).filter(Boolean));
+            saveSet(SEEN_MSGS_KEY, seenMsgs);
+          } else {
+            let changed = false;
+            for (const m of msgs) {
+              if (!m || !m.id || seenMsgs.has(m.id)) continue;
+              seenMsgs.add(m.id);
+              changed = true;
+              const isForMe = (m.toId === myId) || (isAuthor && m.toId === 'GA-ADMIN');
+              if (isForMe && m.fromId !== myId) {
+                const sender = (st.users || []).find(u => u.userId === m.fromId);
+                const senderName = (m.fromId === 'GA-ADMIN')
+                  ? 'В. М. Сухарев'
+                  : (sender && sender.fio ? sender.fio : 'Новое сообщение');
+                const preview = m.text ? String(m.text).slice(0, 90) : (m.attachment ? '📎 Вложение' : 'Откройте чат');
+                send('Сообщение: ' + senderName, preview, { type: 'chat', fromId: m.fromId });
+              }
+            }
+            if (changed) saveSet(SEEN_MSGS_KEY, seenMsgs);
+          }
+
+          const certs = Array.isArray(me.certificates) ? me.certificates : [];
+          let seenCerts = loadSet(SEEN_CERTS_KEY);
+          if (!seenCerts) {
+            seenCerts = new Set(certs.map(c => c && (c.docNo || c.id || c.topic)).filter(Boolean));
+            saveSet(SEEN_CERTS_KEY, seenCerts);
+          } else {
+            let changed = false;
+            for (const c of certs) {
+              const cid = c && (c.docNo || c.id || c.topic);
+              if (!cid || seenCerts.has(cid)) continue;
+              seenCerts.add(cid);
+              changed = true;
+              send('Новый сертификат!', String(c.topic || c.title || 'Откройте личный кабинет'), { type: 'cert', docNo: c.docNo || '' });
+            }
+            if (changed) saveSet(SEEN_CERTS_KEY, seenCerts);
+          }
+        } catch (_) {}
+      }
+
+      setTimeout(checkNewEvents, 4000);
+      setInterval(checkNewEvents, 10000);
+    })();
+  </script>
+
 </body>
 </html>
