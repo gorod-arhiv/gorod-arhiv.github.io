@@ -1958,6 +1958,21 @@
     }
     .comment-reply-btn:hover { text-decoration: underline; }
 
+  
+    /* === Full-screen large Messenger layout === */
+    #messengerModal { padding: 12px !important; }
+    #messengerModal .msg-shell {
+      flex: 1 !important;
+      height: calc(94vh - 82px) !important;
+      max-height: none !important;
+      grid-template-columns: 310px 1fr !important;
+    }
+    @media (max-width: 720px) {
+      #messengerModal { padding: 0 !important; }
+      #messengerModal .modal-card { width: 100vw !important; height: 100vh !important; max-height: 100vh !important; border-radius: 0 !important; }
+      #messengerModal .msg-shell { grid-template-columns: 1fr !important; height: calc(100vh - 80px) !important; }
+    }
+
   </style>
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -2673,7 +2688,7 @@
       <div id="authProfileView" class="hidden">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
           <h3 style="font-family:var(--font-serif); font-size:1.3rem; margin:0;">Личный кабинет</h3>
-          <button type="button" class="btn btn-primary btn-sm" onclick="window._openMessengerModal()">💬 Мессенджер</button>
+
         </div>
 
         <div class="prof-hero">
@@ -2866,7 +2881,7 @@
 
   <!-- MAX-style Built-in Messenger Modal -->
   <div class="modal-backdrop hidden" id="messengerModal" role="dialog" aria-modal="true" style="z-index:2740;" onclick="if(event.target===this)this.classList.add('hidden')">
-    <div class="modal-card" style="max-width:820px; width:96%; padding:14px; max-height:94vh; overflow-y:auto;">
+    <div class="modal-card" style="max-width:1280px; width:98vw; height:94vh; max-height:94vh; padding:18px; display:flex; flex-direction:column; border-radius:16px;">
       <button class="modal-close" type="button" onclick="document.getElementById('messengerModal').classList.add('hidden')">×</button>
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; padding-right:28px;">
         <h3 style="font-family:var(--font-serif); margin:0; font-size:1.2rem;">💬 Мессенджер «Города-Архивы»</h3>
