@@ -2581,7 +2581,7 @@
               <input class="input" id="msgSearchInput" type="search" placeholder="Поиск по ID, ФИО, Email..." style="padding:7px 10px; font-size:0.83rem;" />
               <div style="display:flex; gap:6px; align-items:center;">
                 <input class="input" id="gaFindUserByIdInput" placeholder="ID (GA-10001) или ФИО" style="flex:1; min-width:0; padding:6px 9px; font-size:0.79rem;" onkeydown="if(event.key==='Enter'){event.preventDefault();window._findAndOpenPublicUser();}" />
-                <button type="button" class="btn btn-outline btn-sm" style="white-space:nowrap; padding:6px 9px; font-size:0.78rem; flex-shrink:0;" onclick="window._findAndOpenPublicUser()" title="Найти пользователя и открыть его профиль">👤 Профиль</button>
+                <button type="button" class="btn btn-outline btn-sm" style="white-space:nowrap; padding:6px 9px; font-size:0.78rem; flex-shrink:0;" onclick="window._findAndOpenPublicUser()" title="Найти пользователя">🔍</button>
               </div>
             </div>
             <div class="msg-list" id="msgContactsList"></div>
@@ -9273,6 +9273,705 @@ END:VCALENDAR`;
         if (view && !view.classList.contains('hidden')) renderShop();
       }, 3000);
       window._renderGaShop = renderShop;
+    })();
+  </script>
+
+
+  <!-- GA_MEGA_UPGRADE_V2 STYLES & MODALS -->
+  <style id="gaMegaV2Styles">
+    /* #6 & #34: Full dark/light theme synchronization across all panels, modals, text, and inputs */
+    body.dark-theme, html[data-theme="dark"] body {
+      --bg: #111613;
+      --surface: #18201b;
+      --surface-2: #1f2a23;
+      --ink: #eef4ef;
+      --ink-muted: #9eb0a3;
+      --border: #2f3e34;
+      background: #111613 !important;
+      color: #eef4ef !important;
+    }
+    body.dark-theme .modal-card,
+    body.dark-theme .card,
+    body.dark-theme .msg-shell,
+    body.dark-theme .msg-sidebar,
+    body.dark-theme .msg-main,
+    body.dark-theme .msg-header,
+    body.dark-theme .msg-input-bar,
+    body.dark-theme .ba-box,
+    html[data-theme="dark"] .modal-card,
+    html[data-theme="dark"] .card {
+      background: #18201b !important;
+      color: #eef4ef !important;
+      border-color: #2f3e34 !important;
+    }
+    body.dark-theme .input,
+    body.dark-theme select,
+    body.dark-theme textarea,
+    html[data-theme="dark"] .input {
+      background: #121915 !important;
+      color: #eef4ef !important;
+      border-color: #36493d !important;
+    }
+    body.dark-theme .msg-contact:hover,
+    body.dark-theme .msg-contact.active {
+      background: #223027 !important;
+    }
+    /* #8: Shift guess streak badge left so it never overlaps close (×) button */
+    #guessStreakBadge, .guess-streak, [id*="streak" i] {
+      margin-right: 48px !important;
+    }
+    /* #9a: Background scroll lock when any modal is active */
+    body.ga-modal-locked {
+      overflow: hidden !important;
+      touch-action: none;
+    }
+    /* Floating quick action dock (#3, #5, #10, #46) */
+    #gaQuickDock {
+      position: fixed;
+      right: 12px;
+      bottom: 84px;
+      z-index: 950;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    #gaQuickDock button {
+      border: 1px solid rgba(31,94,59,0.45);
+      background: rgba(255,255,255,0.94);
+      color: #163022;
+      border-radius: 999px;
+      padding: 7px 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.16);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: transform 0.15s;
+    }
+    #gaQuickDock button:hover { transform: translateX(-3px); }
+    body.dark-theme #gaQuickDock button {
+      background: rgba(24,32,27,0.95);
+      color: #eef4ef;
+      border-color: #3c5445;
+    }
+    /* Photo lightbox (#4) */
+    #gaPhotoLightbox {
+      position: fixed; inset: 0; z-index: 12000;
+      background: rgba(0,0,0,0.92);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 16px;
+    }
+    #gaPhotoLightbox.hidden { display: none !important; }
+    #gaPhotoLightboxImg {
+      max-width: 90vw; max-height: 76vh;
+      object-fit: contain; transition: transform 0.15s ease;
+      cursor: grab; border-radius: 8px;
+    }
+    /* Protected assignment text (#12) */
+    .ga-protected-text {
+      user-select: none !important;
+      -webkit-user-select: none !important;
+      -moz-user-select: none !important;
+      -ms-user-select: none !important;
+      transition: filter 0.15s ease;
+    }
+    .ga-protected-blur {
+      filter: blur(18px) !important;
+      opacity: 0.08 !important;
+    }
+    /* Message selection circle (#22) */
+    .ga-msg-sel-wrap {
+      display: flex; align-items: flex-start; gap: 7px; padding: 3px 6px; border-radius: 10px;
+      cursor: pointer; transition: background 0.12s;
+    }
+    .ga-msg-sel-wrap.selected {
+      background: rgba(31,94,59,0.18) !important;
+    }
+    body.dark-theme .ga-msg-sel-wrap.selected {
+      background: rgba(74,222,128,0.18) !important;
+    }
+    .ga-msg-chk {
+      width: 20px; height: 20px; min-width: 20px; border-radius: 50%;
+      border: 2px solid #6b7280; display: inline-flex; align-items: center; justify-content: center;
+      font-size: 0.72rem; font-weight: 800; margin-top: 6px; color: #fff;
+    }
+    .ga-msg-sel-wrap.selected .ga-msg-chk {
+      background: #1f5e3b; border-color: #1f5e3b;
+    }
+    /* Telegram-style compact chat user card (#18) */
+    #gaTgUserCard {
+      position: fixed; inset: 0; z-index: 11500;
+      background: rgba(0,0,0,0.55); display: flex; align-items: center; justify-content: center; padding: 14px;
+    }
+    #gaTgUserCard.hidden { display: none !important; }
+    .ga-tg-card-inner {
+      width: 100%; max-width: 310px; border-radius: 18px;
+      background: var(--surface, #fff); color: var(--ink, #111);
+      border: 1px solid var(--border, #d1d5db); overflow: hidden;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.35);
+    }
+    .ga-wall-post {
+      padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border, #d7d1c3);
+      background: rgba(0,0,0,0.02); margin-bottom: 8px;
+    }
+  </style>
+
+  <!-- Quick Access Dock (#3, #5, #10, #46) -->
+  <div id="gaQuickDock" aria-label="Быстрые разделы">
+    <button type="button" onclick="window._openDedicatedShop()" title="Магазин значков и рамок">🛍️ <span>Магазин</span></button>
+    <button type="button" onclick="window._openEduModal()" title="Ученикам и преподавателям">🎓 <span>Ученикам</span></button>
+    <button type="button" onclick="window._openPodvigModal()" title="Подвиг народа (в разработке)">🎖️ <span>Подвиг народа</span></button>
+    <button type="button" onclick="window._openSupportModal()" title="Поддержка пользователей">🆘 <span>Поддержка</span></button>
+  </div>
+
+  <!-- #4: Photo Lightbox with Zoom & Open in New Tab -->
+  <div id="gaPhotoLightbox" class="hidden" onclick="if(event.target===this) window._closePhotoLightbox()">
+    <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; justify-content:center;">
+      <button type="button" class="btn btn-secondary btn-sm" onclick="window._zoomLightbox(0.3)">➕ Приблизить</button>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="window._zoomLightbox(-0.3)">➖ Отдалить</button>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="window._zoomLightbox(0)">↺ Сброс</button>
+      <a id="gaPhotoOpenNewTab" href="#" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="text-decoration:none;">↗ В новой вкладке</a>
+      <button type="button" class="btn btn-outline btn-sm" style="color:#fff; border-color:#fff;" onclick="window._closePhotoLightbox()">✕ Закрыть</button>
+    </div>
+    <img id="gaPhotoLightboxImg" src="" alt="Фото" ondblclick="window._zoomLightbox(0.5)" />
+  </div>
+
+  <!-- #3: Dedicated Shop Modal -->
+  <div id="gaDedicatedShopModal" class="modal hidden" onclick="if(event.target===this) this.classList.add('hidden')">
+    <div class="modal-card" style="max-width:640px; max-height:86vh; overflow-y:auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="margin:0;">🛍️ Магазин значков и рамок</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('gaDedicatedShopModal').classList.add('hidden')">✕</button>
+      </div>
+      <div id="gaDedicatedShopBody" style="font-size:0.86rem;"></div>
+    </div>
+  </div>
+
+  <!-- #5: Support Modal -->
+  <div id="gaSupportModal" class="modal hidden" onclick="if(event.target===this) this.classList.add('hidden')">
+    <div class="modal-card" style="max-width:460px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="margin:0;">🆘 Поддержка пользователей</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('gaSupportModal').classList.add('hidden')">✕</button>
+      </div>
+      <p style="font-size:0.83rem; color:var(--ink-muted); margin-bottom:10px;">Опишите проблему или вопрос — обращение сразу уйдёт автору проекта (В. М. Сухареву) и появится в панели управления.</p>
+      <textarea id="gaSupportText" class="input" rows="4" placeholder="Например: не загружается фото, вопрос по диплому, предложение..." style="width:100%; margin-bottom:10px;"></textarea>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="window._openSupportChat()">Открыть чат с автором</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="window._submitSupportTicket()">Отправить обращение</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- #46 & #47: Подвиг народа (в разработке, релиз 8 мая 2027) -->
+  <div id="gaPodvigModal" class="modal hidden" onclick="if(event.target===this) this.classList.add('hidden')">
+    <div class="modal-card" style="max-width:520px; text-align:center;">
+      <div style="display:flex; justify-content:flex-end;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('gaPodvigModal').classList.add('hidden')">✕</button>
+      </div>
+      <div style="font-size:2.8rem; margin-bottom:6px;">🎖️</div>
+      <h2 style="margin:0 0 8px;">Подвиг народа</h2>
+      <div style="display:inline-block; padding:4px 12px; border-radius:999px; background:#b45309; color:#fff; font-size:0.78rem; font-weight:800; margin-bottom:12px;">В РАЗРАБОТКЕ</div>
+      <p style="font-size:0.9rem; line-height:1.5; margin-bottom:12px;">Архивный раздел, посвящённый героям и жителям Козлова — Мичуринска в годы Великой Отечественной войны: фронтовые письма, семейные истории, карта мемориалов и судьбы земляков.</p>
+      <div style="padding:12px; border-radius:12px; border:1px solid #d4af37; background:rgba(212,175,55,0.12); font-size:0.88rem;">
+        <strong>Ориентировочная дата релиза:</strong><br/>
+        <span style="font-size:1.15rem; font-weight:800; color:#1f5e3b;">8 мая 2027 года</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- #10, #11, #12: Ученикам и преподавателям + Защищённые курсы/тесты -->
+  <div id="gaEduModal" class="modal hidden" onclick="if(event.target===this) this.classList.add('hidden')">
+    <div class="modal-card" style="max-width:740px; max-height:88vh; overflow-y:auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="margin:0;">🎓 Ученикам и преподавателям</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('gaEduModal').classList.add('hidden')">✕</button>
+      </div>
+      <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary btn-sm" onclick="window._switchEduTab('student')">📘 Ученику (мой прогресс)</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="window._switchEduTab('teacher')">👨‍🏫 Преподавателю (курсы и тесты)</button>
+      </div>
+      <div id="gaEduStudentPane"></div>
+      <div id="gaEduTeacherPane" class="hidden"></div>
+    </div>
+  </div>
+
+  <!-- #18: Telegram-style compact user card overlay from chat -->
+  <div id="gaTgUserCard" class="hidden" onclick="if(event.target===this) this.classList.add('hidden')">
+    <div class="ga-tg-card-inner" id="gaTgUserCardInner"></div>
+  </div>
+
+  <!-- #22: Forward messages modal (up to 50, multiple chats) -->
+  <div id="gaForwardModal" class="modal hidden" onclick="if(event.target===this) this.classList.add('hidden')">
+    <div class="modal-card" style="max-width:440px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="margin:0;">↪ Переслать (<span id="gaFwdCount">0</span>)</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('gaForwardModal').classList.add('hidden')">✕</button>
+      </div>
+      <div id="gaFwdChatsList" style="max-height:280px; overflow-y:auto; display:flex; flex-direction:column; gap:6px; margin-bottom:12px;"></div>
+      <button type="button" class="btn btn-primary" style="width:100%;" onclick="window._confirmForwardMessages()">Переслать выбранным</button>
+    </div>
+  </div>
+
+  <!-- #27: Report profile modal -->
+  <div id="gaReportModal" class="modal hidden" onclick="if(event.target===this) this.classList.add('hidden')">
+    <div class="modal-card" style="max-width:430px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="margin:0;">🚩 Пожаловаться на профиль</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('gaReportModal').classList.add('hidden')">✕</button>
+      </div>
+      <select id="gaReportReason" class="input" style="width:100%; margin-bottom:8px;">
+        <option value="Спам или реклама">Спам или реклама</option>
+        <option value="Оскорбления / мат">Оскорбления / мат</option>
+        <option value="Фейковый профиль">Фейковый профиль</option>
+        <option value="Неприемлемый контент">Неприемлемый контент</option>
+        <option value="Другое">Другое (своя причина)</option>
+      </select>
+      <textarea id="gaReportCustom" class="input" rows="3" placeholder="Уточните причину жалобы..." style="width:100%; margin-bottom:10px;"></textarea>
+      <button type="button" class="btn btn-primary" style="width:100%;" onclick="window._submitProfileReport()">Отправить жалобу</button>
+    </div>
+  </div>
+
+  <!-- #43, #44, #45: Verification Modal (Real User Live Camera / Teacher) -->
+  <div id="gaVerifyModal" class="modal hidden" onclick="if(event.target===this) window._closeVerifyModal()">
+    <div class="modal-card" style="max-width:480px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="margin:0;">✅ Заявка на верификацию</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="window._closeVerifyModal()">✕</button>
+      </div>
+      <div style="display:flex; gap:8px; margin-bottom:12px;">
+        <button type="button" class="btn btn-primary btn-sm" onclick="window._startLiveVerifyCamera()">Обычный пользователь (камера)</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="window._submitTeacherVerify()">Я учитель</button>
+      </div>
+      <div id="gaVerifyCamArea" class="hidden" style="text-align:center;">
+        <video id="gaVerifyVideo" autoplay playsinline muted style="width:100%; max-height:240px; border-radius:10px; background:#000;"></video>
+        <div id="gaVerifyCamLabel" style="font-size:0.76rem; color:var(--ink-muted); margin:6px 0;"></div>
+        <button type="button" class="btn btn-primary btn-sm" id="gaVerifyRecBtn" onclick="window._recordAndSendVerify()">● Записать видео (3 сек) и отправить</button>
+      </div>
+      <div id="gaVerifyStatus" style="font-size:0.82rem; margin-top:8px;"></div>
+    </div>
+  </div>
+
+  <!-- GA_MEGA_UPGRADE_V2 SCRIPT -->
+  <script>
+    (function () {
+      const getSt = () => (typeof window._getArchiveState === 'function' ? window._getArchiveState() : null);
+      const getMe = () => (typeof window._getCurrentUser === 'function' ? window._getCurrentUser() : null);
+      const saveAll = (st) => { if (st && typeof window._forcePushCloud === 'function') window._forcePushCloud(st); };
+      const esc = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+      // #6: Full Dark/Light Theme Synchronization
+      const THEME_KEY = 'km_theme_v1';
+      function applyThemeSync(dark) {
+        document.body.classList.toggle('dark-theme', !!dark);
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+        try { localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light'); } catch (_) {}
+        document.querySelectorAll('#a11yThemeBtn, [data-theme-toggle]').forEach(btn => {
+          btn.textContent = dark ? '☀️ Светлая тема' : '🌙 Тёмная тема';
+        });
+      }
+      document.addEventListener('DOMContentLoaded', () => {
+        try { applyThemeSync(localStorage.getItem(THEME_KEY) === 'dark'); } catch (_) {}
+        const tBtn = document.getElementById('a11yThemeBtn');
+        if (tBtn) {
+          tBtn.addEventListener('click', (e) => {
+            e.stopImmediatePropagation();
+            applyThemeSync(!document.body.classList.contains('dark-theme'));
+          }, true);
+        }
+      });
+
+      // #9a: Background scroll lock when any modal is open
+      setInterval(() => {
+        const anyOpen = Array.from(document.querySelectorAll('.modal, #gaPhotoLightbox, #gaTgUserCard'))
+          .some(el => !el.classList.contains('hidden') && getComputedStyle(el).display !== 'none');
+        document.body.classList.toggle('ga-modal-locked', anyOpen);
+      }, 220);
+
+      // #9b: Guard quizzes — only registered/logged-in users can take quizzes & get diplomas
+      const origOpenQuiz = window._openQuizModal;
+      if (typeof origOpenQuiz === 'function') {
+        window._openQuizModal = function (key) {
+          const me = getMe();
+          if (!me) {
+            if (window.showToast) window.showToast('Войдите или зарегистрируйтесь, чтобы проходить тесты и получать дипломы!');
+            document.getElementById('authOpenBtn')?.click();
+            return;
+          }
+          return origOpenQuiz.apply(this, arguments);
+        };
+      }
+
+      // #31: Immutable Sequential IDs (GA-1.. for admins, US-1.. for users) + #41 lastSeen
+      function ensureSequentialIds(st) {
+        if (!st || !Array.isArray(st.users)) return;
+        let maxUs = 0, maxGa = 0;
+        st.users.forEach(u => {
+          const mUs = String(u.seqId || '').match(/^US-(\d+)$/);
+          const mGa = String(u.seqId || '').match(/^GA-(\d+)$/);
+          if (mUs) maxUs = Math.max(maxUs, Number(mUs[1]));
+          if (mGa) maxGa = Math.max(maxGa, Number(mGa[1]));
+        });
+        st.users.forEach(u => {
+          if (!u.seqId) {
+            if (u.isAdmin || String(u.fio || '').toLowerCase().includes('сухарев')) {
+              maxGa += 1; u.seqId = 'GA-' + maxGa;
+            } else {
+              maxUs += 1; u.seqId = 'US-' + maxUs;
+            }
+          }
+        });
+      }
+      setInterval(() => {
+        const st = getSt(); const me = getMe();
+        if (st && me) {
+          ensureSequentialIds(st);
+          me.lastSeen = new Date().toISOString();
+        }
+      }, 30000);
+
+      // #42: 3 Verification Badge SVG helpers
+      window._gaVerifyBadgeSvg = function (u) {
+        const t = u && u.verifyType;
+        if (t === 'teacher') {
+          return `<span title="Верифицированный преподаватель" style="display:inline-flex;vertical-align:middle;margin-left:4px;"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="#7c3aed" d="M12 2l2.9 2.2 3.6-.3 1.3 3.4 3.1 2-1.1 3.5 1.1 3.5-3.1 2-1.3 3.4-3.6-.3L12 22l-2.9-2.2-3.6.3-1.3-3.4-3.1-2 1.1-3.5-1.1-3.5 3.1-2 1.3-3.4 3.6.3z"/><path fill="#fff" d="M12 7l-6 3 6 3 5-2.5V14h1v-4L12 7zm-3.5 4.7V14c0 1.2 1.6 2 3.5 2s3.5-.8 3.5-2v-2.3L12 13.5l-3.5-1.8z"/></svg></span>`;
+        }
+        if (t === 'vk') {
+          return `<span title="Проверенный участник" style="display:inline-flex;vertical-align:middle;margin-left:4px;"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="#2563eb" d="M12 2l2.9 2.2 3.6-.3 1.3 3.4 3.1 2-1.1 3.5 1.1 3.5-3.1 2-1.3 3.4-3.6-.3L12 22l-2.9-2.2-3.6.3-1.3-3.4-3.1-2 1.1-3.5-1.1-3.5 3.1-2 1.3-3.4 3.6.3z"/><path fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M8.5 12.5l2.3 2.3 4.7-5"/></svg></span>`;
+        }
+        if (t === 'user') {
+          return `<span title="Подтверждённый реальный пользователь" style="display:inline-flex;vertical-align:middle;margin-left:4px;"><svg width="15" height="15" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#16a34a"/><path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M8 12.5l2.5 2.5 5.5-5.5"/></svg></span>`;
+        }
+        return '';
+      };
+
+      // #4: Photo Lightbox with Zoom & Open in New Tab
+      let _lbZoom = 1;
+      window._openPhotoLightbox = function (src) {
+        if (!src) return;
+        _lbZoom = 1;
+        const img = document.getElementById('gaPhotoLightboxImg');
+        const link = document.getElementById('gaPhotoOpenNewTab');
+        const lb = document.getElementById('gaPhotoLightbox');
+        if (!img || !lb) return;
+        img.src = src;
+        img.style.transform = 'scale(1)';
+        if (link) link.href = src;
+        lb.classList.remove('hidden');
+      };
+      window._zoomLightbox = function (delta) {
+        const img = document.getElementById('gaPhotoLightboxImg');
+        if (!img) return;
+        _lbZoom = delta === 0 ? 1 : Math.min(4, Math.max(0.5, _lbZoom + delta));
+        img.style.transform = `scale(${_lbZoom})`;
+      };
+      window._closePhotoLightbox = () => document.getElementById('gaPhotoLightbox')?.classList.add('hidden');
+      document.addEventListener('click', (e) => {
+        const im = e.target.closest('#msgFeed img');
+        if (im && im.src) {
+          e.preventDefault();
+          window._openPhotoLightbox(im.src);
+        }
+      });
+
+      // #3: Dedicated Shop Modal
+      window._openDedicatedShop = function () {
+        if (typeof window._renderGaShop === 'function') window._renderGaShop();
+        const src = document.getElementById('gaShopWrap');
+        const dst = document.getElementById('gaDedicatedShopBody');
+        if (dst) {
+          if (src) {
+            const bal = document.getElementById('gaShopBalance')?.textContent || '0';
+            const fg = document.getElementById('gaShopFramesGrid')?.innerHTML || '';
+            const bg = document.getElementById('gaShopBadgesGrid')?.innerHTML || '';
+            dst.innerHTML = `<div style="font-weight:800; color:#1f5e3b; margin-bottom:10px;">Ваш баланс к трате: ${esc(bal)} б.</div>
+              <div style="font-weight:700; margin-bottom:6px;">🖼️ Рамки аватара</div>
+              <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:8px; margin-bottom:14px;">${fg}</div>
+              <div style="font-weight:700; margin-bottom:6px;">🏅 Значки</div>
+              <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:8px;">${bg}</div>`;
+          } else {
+            dst.innerHTML = 'Войдите в личный кабинет, чтобы покупать рамки и значки за баллы краеведа.';
+          }
+        }
+        document.getElementById('gaDedicatedShopModal')?.classList.remove('hidden');
+      };
+
+      // #5: Support Modal
+      window._openSupportModal = () => document.getElementById('gaSupportModal')?.classList.remove('hidden');
+      window._openSupportChat = function () {
+        document.getElementById('gaSupportModal')?.classList.add('hidden');
+        document.getElementById('msgOpenBtn')?.click();
+      };
+      window._submitSupportTicket = function () {
+        const st = getSt(); const me = getMe();
+        const txt = (document.getElementById('gaSupportText')?.value || '').trim();
+        if (!txt) return;
+        if (st) {
+          if (!Array.isArray(st.reports)) st.reports = [];
+          st.reports.unshift({
+            id: 'sup-' + Date.now(),
+            type: 'support',
+            fromId: me ? (me.seqId || me.userId || '') : 'guest',
+            fromName: me ? (me.fio || me.email || 'Пользователь') : 'Гость',
+            reason: 'Обращение в поддержку',
+            text: txt,
+            at: new Date().toISOString()
+          });
+          saveAll(st);
+        }
+        document.getElementById('gaSupportText').value = '';
+        document.getElementById('gaSupportModal')?.classList.add('hidden');
+        if (window.showToast) window.showToast('Обращение отправлено в поддержку!');
+      };
+
+      // #46: Подвиг народа
+      window._openPodvigModal = () => document.getElementById('gaPodvigModal')?.classList.remove('hidden');
+
+      // #10, #11, #12: Ученикам и преподавателям + Антикопирование/антискриншот
+      window._openEduModal = function () {
+        window._switchEduTab('student');
+        document.getElementById('gaEduModal')?.classList.remove('hidden');
+      };
+      window._switchEduTab = function (tab) {
+        const sPane = document.getElementById('gaEduStudentPane');
+        const tPane = document.getElementById('gaEduTeacherPane');
+        if (!sPane || !tPane) return;
+        sPane.classList.toggle('hidden', tab !== 'student');
+        tPane.classList.toggle('hidden', tab !== 'teacher');
+        const st = getSt(); const me = getMe();
+        if (tab === 'student') {
+          const gps = me && Array.isArray(me.gpsVisited) ? me.gpsVisited.length : 0;
+          const qz = me && Array.isArray(me.quizResults) ? me.quizResults.length : 0;
+          const certs = me && Array.isArray(me.certificates) ? me.certificates.length : 0;
+          const courses = (st && Array.isArray(st.eduCourses)) ? st.eduCourses : [];
+          sPane.innerHTML = `<div style="padding:12px; border-radius:10px; border:1px solid var(--border); margin-bottom:12px;">
+            <div style="font-weight:800; margin-bottom:6px;">Ваш прогресс по сайту:</div>
+            <div>📍 GPS-точек посещено: <strong>${gps} / 22</strong></div>
+            <div>📝 Тестов пройдено: <strong>${qz}</strong></div>
+            <div>🎓 Дипломов и сертификатов: <strong>${certs}</strong></div>
+          </div>
+          <div style="font-weight:800; margin-bottom:6px;">Доступные курсы и задания (защищённый режим):</div>
+          ${courses.length ? courses.map(c => `<div class="ga-protected-text" style="padding:10px 12px; border-radius:10px; border:1px solid var(--border); margin-bottom:8px;">
+            <div style="font-weight:800;">📘 ${esc(c.title)}</div>
+            <div style="font-size:0.84rem; margin-top:4px;">${esc(c.content)}</div>
+            <div style="font-size:0.74rem; color:var(--ink-muted); margin-top:4px;">Автор: ${esc(c.author || 'Преподаватель')} · Копирование заблокировано</div>
+          </div>`).join('') : '<div style="color:var(--ink-muted); font-size:0.84rem;">Пока курсов нет — преподаватель может добавить их во вкладке «Преподавателю».</div>'}`;
+        } else {
+          tPane.innerHTML = `<div style="padding:12px; border-radius:10px; border:1px solid var(--border); margin-bottom:10px;">
+            <div style="font-weight:800; margin-bottom:8px;">➕ Создать курс / защищённое задание</div>
+            <input id="gaEduCourseTitle" class="input" placeholder="Название курса или задания" style="width:100%; margin-bottom:8px;" />
+            <textarea id="gaEduCourseBody" class="input" rows="4" placeholder="Текст материала или вопроса (для учеников будет включена защита от копирования и скриншотов)..." style="width:100%; margin-bottom:8px;"></textarea>
+            <button type="button" class="btn btn-primary btn-sm" onclick="window._addEduCourse()">Опубликовать курс / задание</button>
+          </div>`;
+        }
+      };
+      window._addEduCourse = function () {
+        const st = getSt(); const me = getMe();
+        const title = (document.getElementById('gaEduCourseTitle')?.value || '').trim();
+        const content = (document.getElementById('gaEduCourseBody')?.value || '').trim();
+        if (!title || !content || !st) return;
+        if (!Array.isArray(st.eduCourses)) st.eduCourses = [];
+        st.eduCourses.unshift({ id: 'edu-' + Date.now(), title, content, author: me ? (me.fio || 'Преподаватель') : 'Администратор', at: new Date().toISOString() });
+        saveAll(st);
+        if (window.showToast) window.showToast('Курс добавлен и защищён!');
+        window._switchEduTab('student');
+      };
+
+      // #12: Anti-copy & anti-screenshot blur shield on protected content
+      const blurProtected = (on) => document.querySelectorAll('.ga-protected-text').forEach(el => el.classList.toggle('ga-protected-blur', on));
+      document.addEventListener('copy', (e) => { if (e.target.closest?.('.ga-protected-text')) { e.preventDefault(); if (window.showToast) window.showToast('Копирование учебного текста запрещено'); } });
+      document.addEventListener('contextmenu', (e) => { if (e.target.closest?.('.ga-protected-text')) e.preventDefault(); });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'PrintScreen' || (e.shiftKey && e.metaKey) || (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 's')) {
+          blurProtected(true);
+          setTimeout(() => blurProtected(false), 3500);
+        }
+      });
+      window.addEventListener('blur', () => blurProtected(true));
+      window.addEventListener('focus', () => blurProtected(false));
+      document.addEventListener('visibilitychange', () => blurProtected(document.hidden));
+
+      // #13: Improved Voice Dictation (reliable ru-RU fallback)
+      window._startSafeDictation = function (targetInputId) {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) {
+          if (window.showToast) window.showToast('Голосовой ввод не поддерживается вашим браузером (используйте Chrome/Edge)');
+          return;
+        }
+        try {
+          const rec = new SR();
+          rec.lang = 'ru-RU';
+          rec.interimResults = false;
+          rec.onstart = () => { if (window.showToast) window.showToast('🎙 Говорите… запись идёт'); };
+          rec.onresult = (ev) => {
+            const txt = ev.results?.[0]?.[0]?.transcript || '';
+            const el = document.getElementById(targetInputId);
+            if (el && txt) el.value = (el.value ? el.value + ' ' : '') + txt;
+          };
+          rec.onerror = () => { if (window.showToast) window.showToast('Нет доступа к микрофону или речь не распознана'); };
+          rec.start();
+        } catch (_) {}
+      };
+
+      // #18: Telegram-style compact user card overlay in chat
+      window._openTgUserCard = function (userId) {
+        const st = getSt(); if (!st) return;
+        const u = (st.users || []).find(x => x.userId === userId || x.seqId === userId);
+        if (!u) { if (typeof window._openPublicUserProfile === 'function') window._openPublicUserProfile(userId); return; }
+        const av = u.avatar || '';
+        const inner = document.getElementById('gaTgUserCardInner');
+        const wrap = document.getElementById('gaTgUserCard');
+        if (!inner || !wrap) return;
+        inner.innerHTML = `<div style="position:relative; background:#1f5e3b; color:#fff; text-align:center; padding:22px 16px 16px;">
+          ${av ? `<img src="${av}" alt="" style="width:110px; height:110px; border-radius:50%; object-fit:cover; border:3px solid #fff;" />` : `<div style="width:110px; height:110px; border-radius:50%; margin:0 auto; background:#2e7d50; display:flex; align-items:center; justify-content:center; font-size:2.6rem; font-weight:800;">${esc((u.fio || 'У')[0])}</div>`}
+          <div style="font-size:1.05rem; font-weight:800; margin-top:10px;">${esc(u.fio || u.email || 'Пользователь')}${window._gaVerifyBadgeSvg(u)}</div>
+          <div style="font-size:0.76rem; opacity:0.88;">${esc(u.seqId || u.userId || '')}${u.lastSeen ? ' · был(а) ' + new Date(u.lastSeen).toLocaleString('ru-RU') : ''}</div>
+          ${av ? `<a href="${av}" download="avatar-${esc(u.seqId || u.userId || 'user')}.jpg" style="display:inline-block; margin-top:8px; font-size:0.74rem; color:#fff; text-decoration:underline;">💾 Сохранить аватар</a>` : ''}
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:12px;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('gaTgUserCard').classList.add('hidden');">💬 Написать</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('gaTgUserCard').classList.add('hidden'); if(window._openPublicUserProfile)window._openPublicUserProfile('${esc(u.userId)}');">👤 Профиль</button>
+        </div>`;
+        wrap.classList.remove('hidden');
+      };
+
+      // #27: Report Profile Modal
+      let _reportTargetId = null;
+      window._openReportModal = function (targetId) {
+        _reportTargetId = targetId;
+        document.getElementById('gaReportModal')?.classList.remove('hidden');
+      };
+      window._submitProfileReport = function () {
+        const st = getSt(); const me = getMe();
+        if (!st || !_reportTargetId) return;
+        if (!Array.isArray(st.reports)) st.reports = [];
+        st.reports.unshift({
+          id: 'rep-' + Date.now(),
+          type: 'profile',
+          targetId: _reportTargetId,
+          fromId: me ? (me.seqId || me.userId || '') : 'guest',
+          reason: document.getElementById('gaReportReason')?.value || 'Другое',
+          text: (document.getElementById('gaReportCustom')?.value || '').trim(),
+          at: new Date().toISOString()
+        });
+        saveAll(st);
+        document.getElementById('gaReportModal')?.classList.add('hidden');
+        if (window.showToast) window.showToast('Жалоба отправлена в панель управления');
+      };
+
+      // #43, #44, #45: Verification Modal (live webcam w/ OBS/VirtualCam detection + teacher request)
+      let _verifyStream = null;
+      window._openVerifyModal = () => document.getElementById('gaVerifyModal')?.classList.remove('hidden');
+      window._closeVerifyModal = function () {
+        if (_verifyStream) { _verifyStream.getTracks().forEach(t => t.stop()); _verifyStream = null; }
+        document.getElementById('gaVerifyModal')?.classList.add('hidden');
+      };
+      window._startLiveVerifyCamera = async function () {
+        const area = document.getElementById('gaVerifyCamArea');
+        const vid = document.getElementById('gaVerifyVideo');
+        const lbl = document.getElementById('gaVerifyCamLabel');
+        try {
+          _verifyStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+          if (vid) vid.srcObject = _verifyStream;
+          const vTrack = _verifyStream.getVideoTracks()[0];
+          const camName = vTrack ? vTrack.label : 'Неизвестная камера';
+          if (lbl) lbl.textContent = 'Камера: ' + camName;
+          area?.classList.remove('hidden');
+        } catch (err) {
+          document.getElementById('gaVerifyStatus').textContent = 'Не удалось открыть камеру: ' + err.message;
+        }
+      };
+      window._recordAndSendVerify = function () {
+        const st = getSt(); const me = getMe();
+        if (!_verifyStream || !st || !me) return;
+        const vTrack = _verifyStream.getVideoTracks()[0];
+        const camName = vTrack ? vTrack.label : 'Unknown Camera';
+        const suspicious = /obs|virtual|manycam|snap camera|droidcam|iriun/i.test(camName);
+        if (!Array.isArray(st.verificationRequests)) st.verificationRequests = [];
+        st.verificationRequests.unshift({
+          id: 'ver-' + Date.now(),
+          kind: 'user',
+          userId: me.userId || me.seqId || '',
+          seqId: me.seqId || me.userId || '',
+          fio: me.fio || me.email || 'Пользователь',
+          cameraName: camName,
+          suspicious,
+          status: 'pending',
+          at: new Date().toISOString()
+        });
+        saveAll(st);
+        window._closeVerifyModal();
+        if (window.showToast) window.showToast(suspicious ? 'Заявка отправлена (обнаружена виртуальная камера — отмечена для проверки)' : 'Заявка на верификацию отправлена!');
+      };
+      window._submitTeacherVerify = function () {
+        const st = getSt(); const me = getMe();
+        if (!st || !me) return;
+        if (!Array.isArray(st.verificationRequests)) st.verificationRequests = [];
+        st.verificationRequests.unshift({
+          id: 'ver-t-' + Date.now(),
+          kind: 'teacher',
+          userId: me.userId || me.seqId || '',
+          seqId: me.seqId || me.userId || '',
+          fio: me.fio || me.email || 'Пользователь',
+          status: 'pending',
+          at: new Date().toISOString()
+        });
+        saveAll(st);
+        window._closeVerifyModal();
+        if (window.showToast) window.showToast('Заявка преподавателя отправлена в панель управления!');
+      };
+
+      // #29: Profanity & translit filter helper (used by profile wall posts)
+      const BAD_WORDS = ['бля','блять','сука','хуй','пизд','ебат','ебан','еблан','нахуй','пидор','гандон','blya','blyat','suka','huy','hui','pizd','ebat','eban','nahuy','pidor'];
+      window._gaCheckProfanity = function (txt) {
+        const low = String(txt || '').toLowerCase();
+        return BAD_WORDS.find(w => low.includes(w)) || null;
+      };
+
+      // #22: Forward messages helper (up to 50)
+      window._gaSelectedMsgIds = new Set();
+      window._openForwardModal = function () {
+        const st = getSt(); const me = getMe();
+        if (!st || !me) return;
+        const cnt = window._gaSelectedMsgIds.size;
+        if (!cnt) return;
+        document.getElementById('gaFwdCount').textContent = String(cnt);
+        const list = document.getElementById('gaFwdChatsList');
+        const peers = (st.users || []).filter(u => u.userId !== me.userId);
+        list.innerHTML = peers.map(u => `<label style="display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--border);border-radius:8px;cursor:pointer;">
+          <input type="checkbox" class="ga-fwd-peer" value="${esc(u.userId)}" />
+          <span><strong>${esc(u.fio || u.email || 'Пользователь')}</strong> <span style="font-size:0.74rem;color:var(--ink-muted);">${esc(u.seqId || u.userId)}</span></span>
+        </label>`).join('');
+        document.getElementById('gaForwardModal')?.classList.remove('hidden');
+      };
+      window._confirmForwardMessages = function () {
+        const st = getSt(); const me = getMe();
+        if (!st || !me) return;
+        const targets = Array.from(document.querySelectorAll('.ga-fwd-peer:checked')).map(x => x.value);
+        if (!targets.length) return;
+        if (!Array.isArray(st.messages)) st.messages = [];
+        const selected = (st.messages || []).filter(m => window._gaSelectedMsgIds.has(m.id)).slice(0, 50);
+        targets.forEach(toId => {
+          selected.forEach(orig => {
+            st.messages.push({
+              id: 'm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+              fromId: me.userId,
+              toId,
+              text: orig.text || '',
+              forwardedFrom: orig.fromName || orig.fromId || 'Пользователь',
+              at: new Date().toISOString(),
+              read: false
+            });
+          });
+        });
+        window._gaSelectedMsgIds.clear();
+        saveAll(st);
+        document.getElementById('gaForwardModal')?.classList.add('hidden');
+        if (window.showToast) window.showToast(`Переслано сообщений: ${selected.length} → чатов: ${targets.length}`);
+      };
     })();
   </script>
 

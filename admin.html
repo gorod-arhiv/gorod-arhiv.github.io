@@ -747,6 +747,7 @@
         <button class="nav-btn" data-section="quizzes"><span>Тесты и дипломы</span></button>
         <button class="nav-btn" data-section="stand"><span>Стенд и жюри</span></button>
         <button class="nav-btn" data-section="catalogs"><span>Каталоги и баллы</span></button>
+        <button class="nav-btn" data-section="megav2"><span>Верификация, жалобы, чаты</span></button>
         <button class="nav-btn" data-section="settings"><span>Настройки</span></button>
       </nav>
 
@@ -1425,6 +1426,50 @@
             <summary style="cursor:pointer; font-weight:700; padding:6px 0;">Открытки из Козлова с реальными объектами (16)</summary>
             <ol style="margin:6px 0 0 18px; line-height:1.5; font-size:0.86rem;"><li><strong>БОГОЛЮБСКИЙ СОБОР</strong> <span class="muted">(1873)</span></li><li><strong>ИЛЬИНСКАЯ ЦЕРКОВЬ</strong> <span class="muted">(1781)</span></li><li><strong>УЛИЦА СОВЕТСКАЯ</strong> <span class="muted">(XIX век)</span></li><li><strong>САДЫ И ЦГЛ МИЧУРИНА</strong> <span class="muted">(1932)</span></li><li><strong>ДОМ-МУЗЕЙ МИЧУРИНА</strong> <span class="muted">(1900)</span></li><li><strong>МИЧГАУ · НАУКОГРАД</strong> <span class="muted">(1931)</span></li><li><strong>ДРАМАТИЧЕСКИЙ ТЕАТР</strong> <span class="muted">(1913)</span></li><li><strong>МУЗЕЙ А. ГЕРАСИМОВА</strong> <span class="muted">(1881)</span></li><li><strong>МИЧУРИНСК-УРАЛЬСКИЙ</strong> <span class="muted">(1866)</span></li><li><strong>ЛЕСНОЙ ВОРОНЕЖ</strong> <span class="muted">(Козлов — Мичуринск)</span></li><li><strong>ПЛОЩАДЬ СЛАВЫ</strong> <span class="muted">(1945)</span></li><li><strong>КРЕПОСТЬ КОЗЛОВ</strong> <span class="muted">(1635)</span></li><li><strong>КОЧЕТОВКА · ДЕПО</strong> <span class="muted">(XX век)</span></li><li><strong>УЛ. ИНТЕРНАЦИОНАЛЬНАЯ</strong> <span class="muted">(XIX век)</span></li><li><strong>КРАЕВЕДЧЕСКИЙ МУЗЕЙ</strong> <span class="muted">(1908)</span></li><li><strong>ГОРОДСКОЙ ПАРК</strong> <span class="muted">(Мичуринск)</span></li></ol>
           </details>
+        </div>
+      </section>
+
+            <section id="sec-megav2" class="hidden">
+        <!-- #26: Chat export to Excel -->
+        <div class="card" style="margin-bottom:16px;">
+          <h3>📊 Экспорт чата в Excel (.csv UTF-8)</h3>
+          <p class="muted" style="margin:4px 0 10px; font-size:0.84rem;">Выгружает переписку с временем, авторами, вложениями, голосовыми и пометкой «Переслано от: ...».</p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <select id="admExpUserA" class="input" style="min-width:190px; padding:6px 8px; font-size:0.83rem;"></select>
+            <select id="admExpUserB" class="input" style="min-width:190px; padding:6px 8px; font-size:0.83rem;"></select>
+            <button type="button" class="btn btn-primary" onclick="window._admExportChatCsv()">⬇ Скачать чат в Excel</button>
+          </div>
+        </div>
+
+        <!-- #30: Export all users' awards archive -->
+        <div class="card" style="margin-bottom:16px;">
+          <h3>🗂️ Выгрузка реестра наград всех пользователей</h3>
+          <p class="muted" style="margin:4px 0 10px; font-size:0.84rem;">Скачивает полный архив-реестр, сгруппированный по папкам «ФИО_ID» для каждого участника.</p>
+          <button type="button" class="btn btn-primary" onclick="window._admExportAwardsArchive()">⬇ Скачать реестр наград (архив JSON)</button>
+        </div>
+
+        <!-- #31: Switch ID Prefix GA- <-> US- -->
+        <div class="card" style="margin-bottom:16px;">
+          <h3>🆔 Регистр ID пользователей (GA- для админов / US- для остальных)</h3>
+          <div id="admIdPrefixBody" style="display:flex; flex-direction:column; gap:6px; font-size:0.84rem;"></div>
+        </div>
+
+        <!-- #43 & #44: Verification (Users & Teachers) -->
+        <div class="card" style="margin-bottom:16px;">
+          <h3>✅ Верификация пользователей и учителей</h3>
+          <div id="admVerifyBody" style="display:flex; flex-direction:column; gap:8px; font-size:0.84rem;"></div>
+        </div>
+
+        <!-- #27: Reports & Blacklist -->
+        <div class="card" style="margin-bottom:16px;">
+          <h3>🚩 Жалобы, обращения в поддержку и чёрный список</h3>
+          <div id="admReportsBody" style="display:flex; flex-direction:column; gap:8px; font-size:0.84rem;"></div>
+        </div>
+
+        <!-- #29: Profanity / Post Filter -->
+        <div class="card" style="margin-bottom:16px;">
+          <h3>🛡️ Фильтрация постов (мат / транслит / жалобы)</h3>
+          <div id="admFilterBody" style="display:flex; flex-direction:column; gap:8px; font-size:0.84rem;"></div>
         </div>
       </section>
 
@@ -2591,6 +2636,7 @@
         quizzes: 'Тесты, ответы и выдача дипломов',
         stand: 'Стенд и презентация для жюри',
         catalogs: 'Каталоги и баллы краеведа',
+        megav2: 'Верификация, жалобы, фильтрация и экспорт',
         settings: 'Настройки панели'
       };
 
@@ -2600,6 +2646,7 @@
         document.getElementById('pageTitle').textContent = TITLES[name] || 'Панель управления';
         if (name === 'content') fillSiteContentForm();
         if (name === 'stand') renderAdmQrStand();
+        if (name === 'megav2') { if (typeof window.renderAdminMegaV2 === 'function') window.renderAdminMegaV2(); if (isCloudConfigured()) pullFromCloud(true); }
         if (name === 'catalogs') { if (typeof window.renderAdminCatalogs === 'function') window.renderAdminCatalogs(); if (isCloudConfigured()) pullFromCloud(true); }
         if (name === 'quizzes') { initAdminCertBuilder(); renderAdminQuizQuestions(); renderAdminQuizAnalytics(); renderAdminCertRegistry(); }
         if (name === 'settings') renderSnapshotsAndAudit();
@@ -4187,6 +4234,195 @@
         setTimeout(() => { if (typeof window.renderAdminCatalogs === 'function') window.renderAdminCatalogs(); }, 250);
         setTimeout(() => { if (typeof window.renderAdminCatalogs === 'function') window.renderAdminCatalogs(); }, 1500);
       });
+    })();
+  </script>
+
+
+  <!-- GA_ADMIN_MEGA_V2 -->
+  <script>
+    (function () {
+      const getSt = () => (typeof window._admGetState === 'function' ? window._admGetState() : null);
+      const saveSync = (msg) => { if (typeof window._admSaveAndSync === 'function') window._admSaveAndSync(msg); };
+      const toast = (m) => { if (typeof window._admShowToast === 'function') window._admShowToast(m); };
+      const esc = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+      window.renderAdminMegaV2 = function () {
+        const st = getSt(); if (!st) return;
+        const users = Array.isArray(st.users) ? st.users : [];
+
+        // #26 Chat export dropdowns
+        const opts = users.map((u, i) => `<option value="${esc(u.userId || i)}">${esc(u.fio || u.email || ('#' + (i + 1)))} [${esc(u.seqId || u.userId || '')}]</option>`).join('');
+        const aSel = document.getElementById('admExpUserA');
+        const bSel = document.getElementById('admExpUserB');
+        if (aSel) aSel.innerHTML = `<option value="ALL">Все чаты</option>` + opts;
+        if (bSel) bSel.innerHTML = `<option value="ALL">Все собеседники</option>` + opts;
+
+        // #31 ID prefix manager
+        const idBody = document.getElementById('admIdPrefixBody');
+        if (idBody) {
+          idBody.innerHTML = users.length ? users.map((u, i) => {
+            const seq = u.seqId || (u.isAdmin ? ('GA-' + (i + 1)) : ('US-' + (i + 1)));
+            const isGa = String(seq).startsWith('GA-');
+            return `<div style="display:flex; justify-content:space-between; align-items:center; padding:6px 10px; border:1px solid rgba(255,255,255,0.1); border-radius:8px; gap:8px; flex-wrap:wrap;">
+              <div><strong>${esc(u.fio || u.email || 'Пользователь')}</strong> — <code>${esc(seq)}</code></div>
+              <button type="button" class="btn btn-secondary" style="padding:3px 9px; font-size:0.76rem;" onclick="window._admToggleIdPrefix(${i})">Сменить на ${isGa ? 'US-' : 'GA-'}</button>
+            </div>`;
+          }).join('') : '<div class="muted">Пользователей пока нет.</div>';
+        }
+
+        // #43 & #44 Verification queue
+        const vBody = document.getElementById('admVerifyBody');
+        if (vBody) {
+          const vrs = Array.isArray(st.verificationRequests) ? st.verificationRequests : [];
+          vBody.innerHTML = vrs.length ? vrs.map((v, i) => {
+            const badge = v.kind === 'teacher' ? '🎓 Учитель' : '✓ Обычный пользователь';
+            const warn = v.suspicious ? `<span style="background:#dc2626;color:#fff;padding:2px 6px;border-radius:6px;font-size:0.72rem;font-weight:800;margin-left:6px;">⚠ ПОДОЗРИТЕЛЬНО (${esc(v.cameraName)})</span>` : '';
+            return `<div style="padding:10px; border:1px solid ${v.suspicious ? '#dc2626' : 'rgba(255,255,255,0.12)'}; border-radius:8px;">
+              <div><strong>${esc(v.fio)}</strong> [${esc(v.seqId || v.userId)}] · ${badge}${warn}</div>
+              ${v.cameraName ? `<div class="muted" style="font-size:0.76rem;">Камера: ${esc(v.cameraName)} · Статус: ${esc(v.status)}</div>` : `<div class="muted" style="font-size:0.76rem;">Статус: ${esc(v.status)}</div>`}
+              <div style="display:flex; gap:6px; margin-top:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary" style="padding:3px 9px; font-size:0.76rem;" onclick="window._admApproveVerify(${i}, '${v.kind === 'teacher' ? 'teacher' : 'user'}')">Одобрить</button>
+                <button type="button" class="btn btn-secondary" style="padding:3px 9px; font-size:0.76rem;" onclick="window._admApproveVerify(${i}, 'vk')">Выдать 6-угольную</button>
+                <button type="button" class="btn btn-secondary" style="padding:3px 9px; font-size:0.76rem;" onclick="window._admRejectVerify(${i})">Отклонить</button>
+              </div>
+            </div>`;
+          }).join('') : '<div class="muted">Новых заявок на верификацию пока нет.</div>';
+        }
+
+        // #27 Reports & Support
+        const rBody = document.getElementById('admReportsBody');
+        if (rBody) {
+          const reps = Array.isArray(st.reports) ? st.reports : [];
+          rBody.innerHTML = reps.length ? reps.map((r, i) => `
+            <div style="padding:10px; border:1px solid rgba(255,255,255,0.12); border-radius:8px;">
+              <div><strong>${r.type === 'support' ? '🆘 Поддержка' : '🚩 Жалоба'}</strong> · Причина: ${esc(r.reason || '—')}</div>
+              <div style="margin:4px 0;">${esc(r.text || '')}</div>
+              <div class="muted" style="font-size:0.74rem;">От: ${esc(r.fromName || r.fromId || '—')}${r.targetId ? ' → Цель: ' + esc(r.targetId) : ''}</div>
+              ${r.targetId ? `<div style="display:flex; gap:6px; margin-top:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-secondary" style="padding:3px 9px; font-size:0.76rem;" onclick="window._admBlockUser('${esc(r.targetId)}', 'freeze')">Заморозить (7 дн.)</button>
+                <button type="button" class="btn btn-secondary" style="padding:3px 9px; font-size:0.76rem;" onclick="window._admBlockUser('${esc(r.targetId)}', 'ban')">Заблокировать + ЧС</button>
+              </div>` : ''}
+            </div>
+          `).join('') : '<div class="muted">Жалоб и обращений пока нет.</div>';
+        }
+
+        // #29 Flagged posts
+        const fBody = document.getElementById('admFilterBody');
+        if (fBody) {
+          const flagged = Array.isArray(st.flaggedPosts) ? st.flaggedPosts : [];
+          fBody.innerHTML = flagged.length ? flagged.map((fp, i) => {
+            const hl = fp.word ? esc(fp.text).replace(new RegExp(fp.word, 'gi'), `<mark style="background:#ef4444;color:#fff;padding:0 3px;border-radius:3px;">${esc(fp.word)}</mark>`) : esc(fp.text);
+            return `<div style="padding:10px; border:1px solid #ef4444; border-radius:8px;">
+              <div><strong>${esc(fp.author || 'Пользователь')}</strong> · Слово: <code>${esc(fp.word || 'жалоба')}</code></div>
+              <div style="margin:5px 0;">${hl}</div>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn btn-secondary" style="padding:3px 9px; font-size:0.76rem;" onclick="window._admDeleteFlagged(${i})">Удалить</button>
+              </div>
+            </div>`;
+          }).join('') : '<div class="muted">Сработавших постов пока нет.</div>';
+        }
+      };
+
+      window._admExportChatCsv = function () {
+        const st = getSt(); if (!st) return;
+        const a = document.getElementById('admExpUserA')?.value || 'ALL';
+        const b = document.getElementById('admExpUserB')?.value || 'ALL';
+        const msgs = (Array.isArray(st.messages) ? st.messages : []).filter(m => {
+          if (a === 'ALL' && b === 'ALL') return true;
+          if (a !== 'ALL' && b === 'ALL') return m.fromId === a || m.toId === a;
+          if (a === 'ALL' && b !== 'ALL') return m.fromId === b || m.toId === b;
+          return (m.fromId === a && m.toId === b) || (m.fromId === b && m.toId === a);
+        });
+        const header = ['Дата/время', 'От кого', 'Кому', 'Текст', 'Переслано от', 'Вложение/Аудио'];
+        const rows = msgs.map(m => [
+          m.at || '',
+          m.fromId || '',
+          m.toId || '',
+          String(m.text || '').replace(/\r?\n/g, ' '),
+          m.forwardedFrom ? ('Переслано от: ' + m.forwardedFrom) : '',
+          m.fileName || (m.audio ? '[голосовое]' : '')
+        ]);
+        const csv = '﻿' + [header, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(';')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `chat-export-${Date.now()}.csv`;
+        link.click();
+        toast(`Выгружено сообщений: ${msgs.length}`);
+      };
+
+      window._admExportAwardsArchive = function () {
+        const st = getSt(); if (!st) return;
+        const folders = {};
+        (st.users || []).forEach((u, i) => {
+          const folderName = `${(u.fio || 'user_' + i).replace(/[\/\:*?"<>|]/g, '_')}_${u.seqId || u.userId || i}`;
+          folders[folderName] = {
+            profile: { fio: u.fio || '', id: u.seqId || u.userId || '', email: u.email || '' },
+            certificates: u.certificates || [],
+            grantedBadges: u.grantedBadges || [],
+            ownedBadges: u.ownedBadges || [],
+            grantedFrames: u.grantedFrames || [],
+            ownedFrames: u.ownedFrames || []
+          };
+        });
+        const blob = new Blob([JSON.stringify(folders, null, 2)], { type: 'application/json' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `awards-registry-folders-${Date.now()}.json`;
+        link.click();
+        toast('Реестр наград по папкам ФИО_ID скачан!');
+      };
+
+      window._admToggleIdPrefix = function (idx) {
+        const st = getSt(); if (!st || !st.users[idx]) return;
+        const u = st.users[idx];
+        const cur = String(u.seqId || ('US-' + (idx + 1)));
+        const num = cur.replace(/^[A-Z]+-/, '') || (idx + 1);
+        u.seqId = cur.startsWith('GA-') ? ('US-' + num) : ('GA-' + num);
+        u.isAdmin = u.seqId.startsWith('GA-');
+        saveSync(`Смена регистра ID: ${u.fio || idx} → ${u.seqId}`);
+        toast(`Новый ID: ${u.seqId}`);
+        window.renderAdminMegaV2();
+      };
+
+      window._admApproveVerify = function (vIdx, badgeType) {
+        const st = getSt(); if (!st || !st.verificationRequests?.[vIdx]) return;
+        const vr = st.verificationRequests[vIdx];
+        vr.status = 'approved';
+        const u = (st.users || []).find(x => x.userId === vr.userId || x.seqId === vr.seqId);
+        if (u) u.verifyType = badgeType;
+        saveSync(`Верификация одобрена (${badgeType}): ${vr.fio}`);
+        toast(`Выдана галочка (${badgeType}) → ${vr.fio}`);
+        window.renderAdminMegaV2();
+      };
+      window._admRejectVerify = function (vIdx) {
+        const st = getSt(); if (!st || !st.verificationRequests?.[vIdx]) return;
+        st.verificationRequests[vIdx].status = 'rejected';
+        saveSync(`Верификация отклонена: ${st.verificationRequests[vIdx].fio}`);
+        window.renderAdminMegaV2();
+      };
+      window._admBlockUser = function (targetId, mode) {
+        const st = getSt(); if (!st) return;
+        const u = (st.users || []).find(x => x.userId === targetId || x.seqId === targetId);
+        if (!u) return;
+        if (mode === 'freeze') {
+          u.frozenUntil = new Date(Date.now() + 7 * 86400000).toISOString();
+          saveSync(`Заморожен профиль (7 дн.): ${u.fio || targetId}`);
+          toast('Профиль заморожен на 7 дней');
+        } else {
+          u.banned = true;
+          if (!Array.isArray(st.blacklist)) st.blacklist = [];
+          st.blacklist.push({ fio: u.fio || '', phone: u.phone || '', email: u.email || '', at: new Date().toISOString() });
+          saveSync(`Блокировка и ЧС: ${u.fio || targetId}`);
+          toast('Пользователь заблокирован и внесён в ЧС (ФИО + телефон + почта)');
+        }
+      };
+      window._admDeleteFlagged = function (idx) {
+        const st = getSt(); if (!st || !Array.isArray(st.flaggedPosts)) return;
+        st.flaggedPosts.splice(idx, 1);
+        saveSync('Удалён пост из фильтрации');
+        window.renderAdminMegaV2();
+      };
     })();
   </script>
 
