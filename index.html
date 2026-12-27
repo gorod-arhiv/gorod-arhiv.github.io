@@ -4816,10 +4816,12 @@
         if (!u || !Array.isArray(u.certificates) || !u.certificates[idx]) return;
         const c = u.certificates[idx];
         const tier = c.tierKey === 'winner'
-          ? { key: 'winner', label: 'ДИПЛОМ ПОБЕДИТЕЛЯ', cls: 'tier-winner', reason: 'за блестящие знания и победу в исторической викторине' }
+          ? { key: 'winner', label: c.tierLabel || 'ДИПЛОМ ПОБЕДИТЕЛЯ', cls: 'tier-winner', reason: c.reason || 'за блестящие знания и победу в исторической викторине' }
           : c.tierKey === 'prize'
-            ? { key: 'prize', label: 'ДИПЛОМ ПРИЗЁРА', cls: 'tier-prize', reason: 'за высокий результат и призовое место в исторической викторине' }
-            : { key: 'participant', label: 'СЕРТИФИКАТ УЧАСТНИКА', cls: 'tier-participant', reason: 'за активное участие и интерес к истории родного края в викторине' };
+            ? { key: 'prize', label: c.tierLabel || 'ДИПЛОМ ПРИЗЁРА', cls: 'tier-prize', reason: c.reason || 'за высокий результат и призовое место в исторической викторине' }
+            : c.tierKey === 'custom'
+              ? { key: 'winner', label: c.tierLabel || 'ДИПЛОМ', cls: 'tier-winner', reason: c.reason || 'за вклад в развитие проекта' }
+              : { key: 'participant', label: c.tierLabel || 'СЕРТИФИКАТ УЧАСТНИКА', cls: 'tier-participant', reason: c.reason || 'за активное участие и интерес к истории родного края в викторине' };
         _lastCertData = {
           tier,
           quizTitle: c.quizTitle,
@@ -4828,7 +4830,10 @@
           pct: c.pct,
           recipient: c.recipient || u.fio || 'Участник проекта',
           dateStr: c.dateStr || new Date().toLocaleDateString('ru-RU'),
-          docNo: c.docNo || 'ГА-2026'
+          docNo: c.docNo || 'ГА-2026',
+          orgHeader: c.orgHeader || 'Цифровой проект «Города-Архивы: Козлов — Мичуринск»',
+          authorLine: c.authorLine || 'Автор проекта · Сухарев В. М.',
+          authorLinePrint: c.authorLine || 'Автор проекта · Сухарев Владислав Михайлович'
         };
         window._printCurrentCert();
       };
@@ -4995,11 +5000,10 @@
         return t.questions;
       }
 
+      const AUTHOR_SIG_DATA_URI = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGkAAAA4CAYAAAD+UNZoAAAE0UlEQVR42u2cP2wcRRTGfxuCFAqkWAYRgURihHABMRUiWAg3tpAQcuhiNynckMLIpgAlTSSSwonSHCJIoXAkVwl0ly44TShiAQVKXDmFcRpwpER3DZDKR3Fv5dXqdndm5+2fu5tPsva8mptZv2/em++9mXXw6nvLeNQbB7wJPEkeniRPkkf5mOt186C3S+WYBj4FfgRuepLqhWvAZ8DbwJ26hLs9oCM//YCVAvr8AGiJLS4DR4CndViTjgNjMlYQuVcVFoHdjDYd4KzimOelz3vAm2KLP+sgHOaAphAUfaCHwGaFJH0HvJJBIpEJ5YLbQs6C9BeYeE5Za9IccAI4Gbk3CjxR+uPzogO0gZGUNu8oPON9YEKL7CI8aRr4EliO3b9XIUGLQtCzFIJmZR06o+A5ExHPcUYRnvQ9MB75fQzYznjgNeB34GpBgiUAfgJOJbRpAEsORl2JrGFv2Kw3VZDU6jFTt4HJlNn7usjRDcP+bMMbEuKyCHopR/9rwGn5fAk4V0QY0CSpKcaOI2l27gJ3U4y3IwmeCzlkhLhrwOcy+20W9AVgVT5/2yO0qyJQ3KroGIaLaWBd4vamQn+9ws4Dg4U7DMMzWclkzPOb8vkRcKyMBVVLOKzElFwa1iW0ZBH0haUXd8QjAuBQBkFzQtAlQ4LGpP+mpBBBWQRpkvQJcMug3Q7wQ0JoiSe4JiLirhjvbzHcKcnq38rwwhtyPWcYIbYjpI+XLU01SBoV45vgaA+JOysSedMwzIXZ+3/ARWl7Jib1bxmsV1mhNJTTjzTldFXC4bpFqAuN9Fi8gJhwWDRUUkEGAScdCArHeVxx4q1K0qyNUDEo2QQJ+cdvGd/fMyQwMMh1akFO0WWhvOrwWUT9hflNlgoMhUMgcjipTJNl/LN1I0dzTWpHZqlrdfsQ8HOkrDKCWTE29OblBEEyAcw7enlfkzQC/CKJYZ7q9l4sFB2w7CcrjD2QiXSTPoVWuJuybL8jSu9hxLh5ZnIWQZ3IROpblLkzGyaEUVk77kBQQ67zKROh1mGsTiQ1IgnhvBhtKibH82BJvt8rjE2Lp04yAChS3YXFS6QMlFTAPOIQ5pIm2bp468YgkFSUJzWBv0jfMr7NfhHUBi3DdegYA4KiPMmkAvGxg5rsSyldtSeFgmDFov19yzEW6J/jYLUiKTw70JYZbLMz+a7lWKsMKQ46ek+e8NKRBLOMsYbWk7YUjGbjRWG1fMJ7UjkzukW3mm2K48BHwNdUe6CyLzxplP0qtUvIOQy8b9F+Uwi6whDDlKQndIuoLziMdT7n94aaIFOSwlrblONY35DvbBuepHTsKWXvY3J96k2uT5LWAYxt7I5oeRiSpP3C11Vv7mI86WWFMX6lu7mnga+GkaS0Y8Z5jvkW2Y92XwNdcbBBk25dTwMtRY8c6IqDLWYVZ/5h+vysQlGe1HDoe03yKw3sMCBb4UWQtOTQ92n0dke3GJCtcG2SZhz6XVBci7bIv4s78GvSHYd+VxXXoss+T0pHm/Q3HZJksiaue5LSMUL3TQdTjIb5l68T6OG5F187YeIZz7P/tlsa/vUEVZPMXgD+yZDjDSFz0pu0umR2A/iQ3mWZXbr/q2dmmGVyXSoOV4A/egiDtg9x9SEplOWekJLxPy9L/lkoy69WAAAAAElFTkSuQmCC';
+
       function getCertSignatureSvg() {
-        return `<svg viewBox="0 0 180 48" width="140" height="36" style="display:block; margin-left:auto;" xmlns="http://www.w3.org/2000/svg" aria-label="Подпись В. М. Сухарева">
-          <path d="M12 34 C18 10, 34 8, 28 28 C25 38, 15 39, 32 30 C44 23, 52 16, 48 31 C47 36, 56 32, 62 24 C66 19, 64 33, 72 30 C78 28, 86 15, 84 31 C83 36, 94 27, 102 25 C108 23, 108 33, 116 30 C124 27, 134 22, 146 24 C156 26, 162 22, 168 18" fill="none" stroke="#1d3b53" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M14 40 C58 35, 118 33, 164 36" fill="none" stroke="#1d3b53" stroke-width="1.2" stroke-linecap="round" opacity="0.75"/>
-        </svg>`;
+        return `<img src="${AUTHOR_SIG_DATA_URI}" alt="Личная подпись В. М. Сухарева" style="height:48px; width:auto; display:block; margin:0 0 2px auto; object-fit:contain;" />`;
       }
 
       function buildCertInnerHtml(d) {
@@ -5008,14 +5012,14 @@
         return `
           <div class="cert-sheet ${d.tier.cls}">
             ${logoTag}
-            <div class="cert-org">ФГБОУ ВО «Мичуринский государственный аграрный университет» (МичГАУ)<br>Цифровой проект «Города-архивы: Козлов — Мичуринск» · Конкурс «Россия — взгляд в будущее»</div>
+            <div class="cert-org">${escapeHtml(d.orgHeader || 'Цифровой проект «Города-Архивы: Козлов — Мичуринск»')}</div>
             <div class="cert-title">${d.tier.label}</div>
             <div style="font-size:0.78rem; color:#555f58;">Настоящим документом награждается</div>
             <div class="cert-recipient" id="certRecipientName">${escapeHtml(d.recipient)}</div>
             <div class="cert-reason">
               ${d.tier.reason}<br>
               <strong>«${escapeHtml(d.quizTitle)}»</strong><br>
-              Результат: <strong>${d.score} из ${d.total} (${d.pct}%)</strong>
+              ${d.resultText !== undefined ? escapeHtml(d.resultText) : (d.total ? `${d.resultText !== undefined ? escapeHtml(d.resultText) : (d.total ? `Результат: <strong>${d.score} из ${d.total} (${d.pct}%)</strong>` : '')}` : '')}
             </div>
             <div class="cert-footer">
               <div>
@@ -5025,7 +5029,7 @@
               <div class="cert-sign-col">
                 ${getCertSignatureSvg()}
                 <div><strong>В. М. Сухарев</strong></div>
-                <div style="font-size:0.68rem; color:#5b665f;">Автор проекта · Сухарев В. М., МичГАУ</div>
+                <div style="font-size:0.68rem; color:#5b665f;">${escapeHtml(d.authorLine || 'Автор проекта · Сухарев В. М.')}</div>
               </div>
             </div>
           </div>`;
@@ -5061,17 +5065,17 @@
           <div class="sheet">
             <div>
               ${logoSrc ? `<img src="${logoSrc}" alt="" style="width:68px;height:68px;object-fit:contain;margin-bottom:8px;">` : ''}
-              <div class="org">ФГБОУ ВО «Мичуринский государственный аграрный университет» (МичГАУ)<br>Цифровая платформа «Города-архивы: Козлов — Мичуринск» · Всероссийский конкурс «Россия — взгляд в будущее»</div>
+              <div class="org">${escapeHtml(d.orgHeader || 'Цифровой проект «Города-Архивы: Козлов — Мичуринск»')}</div>
             </div>
             <div>
               <div class="title">${d.tier.label}</div>
               <div class="sub">Настоящим документом награждается</div>
               <div><span class="name">${escapeHtml(d.recipient)}</span></div>
-              <div class="reason">${d.tier.reason}<br><strong>«${escapeHtml(d.quizTitle)}»</strong><br>Результат: <strong>${d.score} из ${d.total} (${d.pct}%)</strong></div>
+              <div class="reason">${d.tier.reason}<br><strong>«${escapeHtml(d.quizTitle)}»</strong><br>${d.resultText !== undefined ? escapeHtml(d.resultText) : (d.total ? `${d.resultText !== undefined ? escapeHtml(d.resultText) : (d.total ? `Результат: <strong>${d.score} из ${d.total} (${d.pct}%)</strong>` : '')}` : '')}</div>
             </div>
             <div class="foot">
               <div><div><strong>Дата выдачи:</strong> ${d.dateStr}</div><div><strong>№ документа:</strong> ${d.docNo}</div></div>
-              <div class="sign">${getCertSignatureSvg()}<div><strong>В. М. Сухарев</strong></div><div style="font-size:10pt;color:#5b665f;">Автор и руководитель проекта · Сухарев Владислав Михайлович, МичГАУ</div></div>
+              <div class="sign">${getCertSignatureSvg()}<div><strong>В. М. Сухарев</strong></div><div style="font-size:10pt;color:#5b665f;">${escapeHtml(d.authorLinePrint || 'Автор проекта · Сухарев Владислав Михайлович')}</div></div>
             </div>
           </div>
           <script>setTimeout(function(){ window.print(); }, 350);<\/script>
