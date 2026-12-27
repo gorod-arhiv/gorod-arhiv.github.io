@@ -1645,6 +1645,65 @@
       margin-bottom: 3px;
     }
     #commentsModal { z-index: 2550 !important; }
+  
+    /* === A11y (large font) + Mini-Cert + Overview Extras === */
+    body.a11y-large { font-size: 118% !important; }
+    body.a11y-large .card, body.a11y-large p, body.a11y-large li, body.a11y-large .muted { line-height: 1.68 !important; }
+    body.a11y-large .btn { font-size: 1.02em !important; padding: 11px 18px !important; }
+    .a11y-fab-wrap {
+      position: fixed; right: 14px; bottom: 16px; z-index: 1800;
+      display: flex; gap: 6px; align-items: center;
+      background: rgba(255,255,255,0.94); border: 1px solid rgba(44,94,59,0.28);
+      border-radius: 999px; padding: 5px 8px;
+      box-shadow: 0 8px 24px rgba(15,23,42,0.14); backdrop-filter: blur(8px);
+    }
+    .a11y-fab-btn {
+      border: 1px solid transparent; background: transparent; color: #243028;
+      font-size: 0.78rem; font-weight: 700; padding: 6px 10px; border-radius: 999px;
+      cursor: pointer; transition: background 0.15s, color 0.15s; white-space: nowrap;
+    }
+    .a11y-fab-btn:hover { background: rgba(44,94,59,0.1); }
+    .a11y-fab-btn.active { background: #2c5e3b; color: #fff; }
+    .mini-cert-card {
+      border: 1.5px solid #cfd8d1; border-radius: 12px; padding: 10px 12px;
+      background: linear-gradient(160deg, #fffdf8 0%, #f5f8f5 100%);
+      display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px;
+    }
+    .mini-cert-card.tier-winner { border-color: #c8a23a; background: linear-gradient(160deg, #fffdf4 0%, #fbf5e0 100%); }
+    .mini-cert-card.tier-prize { border-color: #7c96b2; background: linear-gradient(160deg, #fbfdff 0%, #eef4fa 100%); }
+    .mini-cert-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .mini-cert-sig-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; border-top: 1px dashed rgba(44,94,59,0.22); padding-top: 6px; margin-top: 2px; font-size: 0.74rem; color: #47554d; }
+    .quiz-res-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 7px 9px; border-radius: 9px; background: rgba(44,94,59,0.05);
+      border: 1px solid rgba(44,94,59,0.14); margin-bottom: 6px; font-size: 0.8rem; flex-wrap: wrap;
+    }
+    .ov-ba-wrap {
+      position: relative; width: 100%; height: 290px; border-radius: 14px; overflow: hidden;
+      background: #1a241d; border: 1px solid var(--border); user-select: none;
+    }
+    .ov-ba-wrap img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+    .ov-ba-after { clip-path: inset(0 0 0 50%); }
+    .ov-ba-label {
+      position: absolute; top: 10px; padding: 4px 10px; border-radius: 999px;
+      background: rgba(15,23,42,0.72); color: #fff; font-size: 0.72rem; font-weight: 700; z-index: 3;
+    }
+    .ov-ba-line {
+      position: absolute; top: 0; bottom: 0; left: 50%; width: 2px;
+      background: #fff; box-shadow: 0 0 8px rgba(0,0,0,0.5); z-index: 4; pointer-events: none;
+    }
+    .ov-ba-range {
+      position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; z-index: 5;
+    }
+    .locked-input-note {
+      font-size: 0.76rem; color: #2c5e3b; margin-top: 4px; display: flex; align-items: center; gap: 5px;
+    }
+    @media (max-width: 600px) {
+      .ov-ba-wrap { height: 220px; }
+      .a11y-fab-wrap { right: 10px; bottom: 12px; padding: 4px 6px; }
+      .a11y-fab-btn { font-size: 0.72rem; padding: 5px 8px; }
+    }
+
   </style>
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -1797,7 +1856,7 @@
       <div class="card" style="margin-top:18px;">
         <div class="tag-row"><span class="tag-burgundy">Исторические тесты и награды</span><span class="tag-muted">Сертификат · Диплом призёра · Диплом победителя</span></div>
         <h3 style="margin-bottom:4px;">Викторины о Козлове — Мичуринске и великих земляках</h3>
-        <p style="font-size:0.88rem; color:var(--ink-muted); margin-bottom:4px;">Выберите тему, пройдите 6 вопросов и получите именной сертификат или диплом с подписью автора проекта <strong>В. М. Сухарева</strong>.</p>
+        <p style="font-size:0.88rem; color:var(--ink-muted); margin-bottom:4px;">Выберите тему, пройдите тест (12–28 вопросов) и получите именной сертификат или диплом с личной подписью автора проекта <strong>В. М. Сухарева</strong>. ФИО подставляется автоматически из вашего профиля.</p>
         <div class="quiz-grid">
           <div class="quiz-topic-card">
             <div style="font-weight:700; font-size:0.92rem;">🏛 Козлов — Мичуринск</div>
@@ -1829,6 +1888,29 @@
             <div style="font-size:0.78rem; color:var(--ink-muted);">Обучающий тест по функциям и идее платформы (12 вопросов)</div>
             <button type="button" class="btn btn-primary btn-sm" style="margin-top:auto;" onclick="window._openQuizModal('project')">Пройти обучение</button>
           </div>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
+          <button type="button" class="btn btn-outline btn-sm" onclick="window._openVerifyCertModal()">🔎 Проверить подлинность диплома по номеру</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="window._openFeedbackModal()">✉️ Написать автору / Предложить правку</button>
+        </div>
+      </div>
+
+      <!-- Витрина «Было — Стало» на вкладке «Обзор» -->
+      <div class="card" id="overviewBeforeAfterCard" style="margin-top:18px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+          <div>
+            <h3 style="margin:0; font-family:var(--font-serif);">🕰 Витрина «Было — Стало»</h3>
+            <p style="font-size:0.84rem; color:var(--ink-muted); margin:3px 0 0;" id="ovBaCaption">Потяните ползунок влево или вправо, чтобы сравнить эпохи Козлова и Мичуринска.</p>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;" id="ovBaSwitchWrap"></div>
+        </div>
+        <div class="ov-ba-wrap" id="ovBaWrap">
+          <img id="ovBaBeforeImg" src="m1.jpg" alt="Было" />
+          <img id="ovBaAfterImg" class="ov-ba-after" src="m2.jpg" alt="Стало" />
+          <span class="ov-ba-label" style="left:10px;" id="ovBaBeforeLbl">Было</span>
+          <span class="ov-ba-label" style="right:10px;" id="ovBaAfterLbl">Стало</span>
+          <div class="ov-ba-line" id="ovBaLine"></div>
+          <input type="range" min="0" max="100" value="50" class="ov-ba-range" id="ovBaRange" aria-label="Сравнить Было и Стало" />
         </div>
       </div>
     </section>
@@ -2115,10 +2197,19 @@
       <button type="button" class="footer-link-btn" data-open-legal="rules">Правила сообщества</button>
       <button type="button" class="footer-link-btn" data-open-legal="privacy">Соглашение о персональных данных</button>
       <button type="button" class="footer-link-btn" id="openQrBtn" onclick="document.getElementById('qrModal').classList.remove('hidden')">QR-код сайта</button>
+      <button type="button" class="footer-link-btn" onclick="window._openVerifyCertModal && window._openVerifyCertModal()">Проверить диплом</button>
+      <button type="button" class="footer-link-btn" onclick="window._openFeedbackModal && window._openFeedbackModal()">Написать автору</button>
       <button type="button" class="footer-link-btn footer-donate-btn" id="openDonateBtn" onclick="window._openDonateModal && window._openDonateModal()">Поддержать автора</button>
     </div>
   </footer>
 
+  </div>
+
+
+  <!-- Accessibility quick bar (large font + Russian TTS) -->
+  <div class="a11y-fab-wrap" role="group" aria-label="Режим доступности">
+    <button type="button" class="a11y-fab-btn" id="a11yFontBtn" title="Крупный шрифт для удобного чтения">A+ Шрифт</button>
+    <button type="button" class="a11y-fab-btn" id="a11yTtsBtn" title="Озвучить открытый раздел голосом">🔊 Озвучить</button>
   </div>
 
   <!-- Auth / Profile Modal -->
@@ -2273,9 +2364,13 @@
           <div style="font-weight:700; margin-bottom:4px;">★ Избранное</div>
           <div id="profFavoritesList" class="fav-list-box"><div style="color:var(--ink-muted);">Пока пусто — нажмите «☆ В избранное» на любой карточке.</div></div>
         </div>
+        <div id="profQuizResultsWrap" style="margin-bottom:14px; padding:12px; border-radius:12px; border:1px solid var(--border); font-size:0.84rem;">
+          <div style="font-weight:700; margin-bottom:6px;">📊 Мои пройденные тесты и результаты</div>
+          <div id="profQuizResultsList"><div style="color:var(--ink-muted);">Вы ещё не проходили тесты и викторины. Выберите любую тему на вкладке «Обзор».</div></div>
+        </div>
         <div id="profCertsWrap" style="margin-bottom:14px; padding:12px; border-radius:12px; border:1px solid var(--border); font-size:0.84rem;">
-          <div style="font-weight:700; margin-bottom:4px;">🏆 Мои сертификаты и дипломы</div>
-          <div id="profCertsList" class="fav-list-box"><div style="color:var(--ink-muted);">Пройдите любую викторину на вкладке «Обзор», чтобы получить документ.</div></div>
+          <div style="font-weight:700; margin-bottom:6px;">🏆 Мои сертификаты и дипломы</div>
+          <div id="profCertsList"><div style="color:var(--ink-muted);">Пройдите любую викторину на вкладке «Обзор», чтобы получить документ.</div></div>
         </div>
 
         <form id="profPassForm" style="margin-bottom:14px; padding:12px; border-radius:12px; border:1px solid var(--border);">
@@ -2360,7 +2455,59 @@
     </div>
   </div>
 
-  <script>
+  
+  <!-- Verify Certificate Modal -->
+  <div class="modal-backdrop hidden" id="verifyCertModal" role="dialog" aria-modal="true" aria-labelledby="verifyCertTitle" style="z-index:2680;" onclick="if(event.target===this)this.classList.add('hidden')">
+    <div class="modal-card" style="max-width:560px; max-height:92vh; overflow-y:auto;">
+      <button class="modal-close" type="button" aria-label="Закрыть" onclick="document.getElementById('verifyCertModal').classList.add('hidden')">×</button>
+      <h3 id="verifyCertTitle" style="font-family:var(--font-serif); font-size:1.25rem; margin-bottom:6px;">🔎 Проверка подлинности документа</h3>
+      <p style="font-size:0.84rem; color:var(--ink-muted); margin-bottom:12px;">Введите номер сертификата или диплома (например, <strong>ГА-2026-1234</strong>), чтобы подтвердить его подлинность в реестре проекта.</p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+        <input class="input" id="verifyCertInput" type="text" placeholder="ГА-2026-..." style="flex:1; min-width:180px; text-transform:uppercase;" />
+        <button type="button" class="btn btn-primary" id="verifyCertBtn">Проверить</button>
+      </div>
+      <div id="verifyCertResult"></div>
+    </div>
+  </div>
+
+  <!-- Feedback / Suggest Edit Modal -->
+  <div class="modal-backdrop hidden" id="feedbackModal" role="dialog" aria-modal="true" aria-labelledby="feedbackModalTitle" style="z-index:2690;" onclick="if(event.target===this)this.classList.add('hidden')">
+    <div class="modal-card" style="max-width:500px; max-height:92vh; overflow-y:auto;">
+      <button class="modal-close" type="button" aria-label="Закрыть" onclick="document.getElementById('feedbackModal').classList.add('hidden')">×</button>
+      <h3 id="feedbackModalTitle" style="font-family:var(--font-serif); font-size:1.25rem; margin-bottom:6px;">✉️ Написать автору / Предложить правку</h3>
+      <p style="font-size:0.84rem; color:var(--ink-muted); margin-bottom:12px;">Нашли неточность в дате, адресе или вопросе викторины? Хотите поделиться архивом? Сообщение попадёт напрямую автору проекта в панель управления.</p>
+      <form id="feedbackForm">
+        <div class="form-group">
+          <label class="label" for="fbName">Ваше имя / ФИО</label>
+          <input class="input" id="fbName" type="text" placeholder="Например: Петрова Анна" required />
+        </div>
+        <div class="form-group">
+          <label class="label" for="fbContact">Контакт для ответа (email или телефон)</label>
+          <input class="input" id="fbContact" type="text" placeholder="По желанию" />
+        </div>
+        <div class="form-group">
+          <label class="label" for="fbTopic">Тема обращения</label>
+          <select class="select" id="fbTopic">
+            <option value="Предложить правку факта / даты">Предложить правку факта / даты</option>
+            <option value="Ошибка на карте или в адресе">Ошибка на карте или в адресе</option>
+            <option value="Вопрос по тесту / диплому">Вопрос по тесту / диплому</option>
+            <option value="Передать архивное фото / историю">Передать архивное фото / историю</option>
+            <option value="Другой вопрос автору">Другой вопрос автору</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="label" for="fbMessage">Сообщение</label>
+          <textarea class="textarea" id="fbMessage" rows="4" placeholder="Опишите предложение или вопрос..." required></textarea>
+        </div>
+        <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline" onclick="document.getElementById('feedbackModal').classList.add('hidden')">Отмена</button>
+          <button type="submit" class="btn btn-primary">Отправить автору</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+<script>
     (function () {
       const STORAGE_KEY = 'kozlov_michurinsk_archive_v4';
       const ERA_LABELS = {
@@ -2645,7 +2792,7 @@
         } catch (e) {}
       }
 
-      window.showToast = showToast;
+      window.showToast = showToast; window._forcePushCloud = function(stObj){ try { Object.assign(state, stObj); saveState(true); pushStateToCloud(); } catch(_){} };
       function showToast(msg) {
         const el = document.getElementById('toast');
         el.textContent = msg;
@@ -4796,20 +4943,53 @@
         renderFavoritesInProfile();
       }
       function renderCertsInProfile() {
+        const u = getCurrentUser();
+        const resWrap = document.getElementById('profQuizResultsList');
+        if (resWrap) {
+          const results = (u && Array.isArray(u.quizResults)) ? u.quizResults : [];
+          if (!results.length) {
+            resWrap.innerHTML = '<div style="color:var(--ink-muted);">Вы ещё не проходили тесты и викторины. Выберите тему на вкладке «Обзор».</div>';
+          } else {
+            resWrap.innerHTML = results.map(r => {
+              const ico = r.tierKey === 'winner' ? '🥇' : r.tierKey === 'prize' ? '🥈' : '📄';
+              const pctColor = r.pct >= 83 ? '#9a6b00' : r.pct >= 60 ? '#2b547e' : '#4a5568';
+              return `<div class="quiz-res-row">
+                <div><strong>${ico} ${escapeHtml(r.quizTitle || 'Викторина')}</strong><div style="font-size:0.74rem; color:var(--ink-muted);">${escapeHtml(r.dateStr || '')} ${r.docNo ? '· № ' + escapeHtml(r.docNo) : ''}</div></div>
+                <div style="text-align:right; font-weight:700; color:${pctColor};">${r.score} из ${r.total} (${r.pct}%)<div style="font-size:0.7rem; font-weight:600;">${escapeHtml(r.tierLabel || '')}</div></div>
+              </div>`;
+            }).join('');
+          }
+        }
         const wrap = document.getElementById('profCertsList');
         if (!wrap) return;
-        const u = getCurrentUser();
         const certs = (u && Array.isArray(u.certificates)) ? u.certificates : [];
         if (!certs.length) {
           wrap.innerHTML = '<div style="color:var(--ink-muted);">Пройдите любую викторину на вкладке «Обзор», чтобы получить документ.</div>';
           return;
         }
-        wrap.innerHTML = certs.map((c, idx) => `
-          <div class="fav-item-row">
-            <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${c.tierKey === 'winner' ? '🥇' : c.tierKey === 'prize' ? '🥈' : '📄'} <strong>${escapeHtml(c.tierLabel)}</strong> · ${escapeHtml(c.quizTitle)} (${c.pct}%)</span>
-            <button type="button" class="mini-link-btn" style="flex-shrink:0;" onclick="window._reopenCert(${idx})">PDF</button>
-          </div>
-        `).join('');
+        const logoSrc = document.querySelector('link[rel="icon"]')?.href || '';
+        wrap.innerHTML = certs.map((c, idx) => {
+          const cls = c.tierKey === 'winner' ? 'tier-winner' : c.tierKey === 'prize' ? 'tier-prize' : '';
+          const ico = c.tierKey === 'winner' ? '🥇' : c.tierKey === 'prize' ? '🥈' : '📄';
+          return `
+          <div class="mini-cert-card ${cls}">
+            <div class="mini-cert-head">
+              <div style="display:flex; align-items:center; gap:7px;">
+                ${logoSrc ? `<img src="${logoSrc}" alt="" style="width:24px; height:24px; object-fit:contain;" />` : ''}
+                <div>
+                  <div style="font-size:0.72rem; color:#555f58;">Цифровой проект «Города-Архивы: Козлов — Мичуринск»</div>
+                  <div style="font-weight:800; font-size:0.86rem;">${ico} ${escapeHtml(c.tierLabel || 'СЕРТИФИКАТ')}</div>
+                </div>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" style="padding:4px 10px; font-size:0.75rem;" onclick="window._reopenCert(${idx})">Открыть / PDF</button>
+            </div>
+            <div style="font-size:0.8rem;"><strong>${escapeHtml(c.recipient || (u && u.fio) || 'Участник')}</strong> — «${escapeHtml(c.quizTitle || '')}» ${c.total ? `(${c.score}/${c.total}, ${c.pct}%)` : ''}</div>
+            <div class="mini-cert-sig-row">
+              <span>Дата: ${escapeHtml(c.dateStr || '—')} · № ${escapeHtml(c.docNo || '—')}</span>
+              <span style="display:flex; align-items:center; gap:6px;"><img src="${AUTHOR_SIG_DATA_URI}" alt="Подпись" style="height:26px; width:auto; object-fit:contain;" /><strong>В. М. Сухарев</strong></span>
+            </div>
+          </div>`;
+        }).join('');
       }
       window._reopenCert = function(idx) {
         const u = getCurrentUser();
@@ -5000,10 +5180,10 @@
         return t.questions;
       }
 
-      const AUTHOR_SIG_DATA_URI = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGkAAAA4CAYAAAD+UNZoAAAE0UlEQVR42u2cP2wcRRTGfxuCFAqkWAYRgURihHABMRUiWAg3tpAQcuhiNynckMLIpgAlTSSSwonSHCJIoXAkVwl0ly44TShiAQVKXDmFcRpwpER3DZDKR3Fv5dXqdndm5+2fu5tPsva8mptZv2/em++9mXXw6nvLeNQbB7wJPEkeniRPkkf5mOt186C3S+WYBj4FfgRuepLqhWvAZ8DbwJ26hLs9oCM//YCVAvr8AGiJLS4DR4CndViTjgNjMlYQuVcVFoHdjDYd4KzimOelz3vAm2KLP+sgHOaAphAUfaCHwGaFJH0HvJJBIpEJ5YLbQs6C9BeYeE5Za9IccAI4Gbk3CjxR+uPzogO0gZGUNu8oPON9YEKL7CI8aRr4EliO3b9XIUGLQtCzFIJmZR06o+A5ExHPcUYRnvQ9MB75fQzYznjgNeB34GpBgiUAfgJOJbRpAEsORl2JrGFv2Kw3VZDU6jFTt4HJlNn7usjRDcP+bMMbEuKyCHopR/9rwGn5fAk4V0QY0CSpKcaOI2l27gJ3U4y3IwmeCzlkhLhrwOcy+20W9AVgVT5/2yO0qyJQ3KroGIaLaWBd4vamQn+9ws4Dg4U7DMMzWclkzPOb8vkRcKyMBVVLOKzElFwa1iW0ZBH0haUXd8QjAuBQBkFzQtAlQ4LGpP+mpBBBWQRpkvQJcMug3Q7wQ0JoiSe4JiLirhjvbzHcKcnq38rwwhtyPWcYIbYjpI+XLU01SBoV45vgaA+JOysSedMwzIXZ+3/ARWl7Jib1bxmsV1mhNJTTjzTldFXC4bpFqAuN9Fi8gJhwWDRUUkEGAScdCArHeVxx4q1K0qyNUDEo2QQJ+cdvGd/fMyQwMMh1akFO0WWhvOrwWUT9hflNlgoMhUMgcjipTJNl/LN1I0dzTWpHZqlrdfsQ8HOkrDKCWTE29OblBEEyAcw7enlfkzQC/CKJYZ7q9l4sFB2w7CcrjD2QiXSTPoVWuJuybL8jSu9hxLh5ZnIWQZ3IROpblLkzGyaEUVk77kBQQ67zKROh1mGsTiQ1IgnhvBhtKibH82BJvt8rjE2Lp04yAChS3YXFS6QMlFTAPOIQ5pIm2bp468YgkFSUJzWBv0jfMr7NfhHUBi3DdegYA4KiPMmkAvGxg5rsSyldtSeFgmDFov19yzEW6J/jYLUiKTw70JYZbLMz+a7lWKsMKQ46ek+e8NKRBLOMsYbWk7YUjGbjRWG1fMJ7UjkzukW3mm2K48BHwNdUe6CyLzxplP0qtUvIOQy8b9F+Uwi6whDDlKQndIuoLziMdT7n94aaIFOSwlrblONY35DvbBuepHTsKWXvY3J96k2uT5LWAYxt7I5oeRiSpP3C11Vv7mI86WWFMX6lu7mnga+GkaS0Y8Z5jvkW2Y92XwNdcbBBk25dTwMtRY8c6IqDLWYVZ/5h+vysQlGe1HDoe03yKw3sMCBb4UWQtOTQ92n0dke3GJCtcG2SZhz6XVBci7bIv4s78GvSHYd+VxXXoss+T0pHm/Q3HZJksiaue5LSMUL3TQdTjIb5l68T6OG5F187YeIZz7P/tlsa/vUEVZPMXgD+yZDjDSFz0pu0umR2A/iQ3mWZXbr/q2dmmGVyXSoOV4A/egiDtg9x9SEplOWekJLxPy9L/lkoy69WAAAAAElFTkSuQmCC';
+      const AUTHOR_SIG_DATA_URI = 'data:image/png;base64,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';
 
       function getCertSignatureSvg() {
-        return `<img src="${AUTHOR_SIG_DATA_URI}" alt="Личная подпись В. М. Сухарева" style="height:48px; width:auto; display:block; margin:0 0 2px auto; object-fit:contain;" />`;
+        return `<div style="display:flex; justify-content:flex-end; align-items:flex-end; height:64px; margin-bottom:2px; border-bottom:1px solid #9aa49e; padding-bottom:2px;"><img src="${AUTHOR_SIG_DATA_URI}" alt="Личная подпись В. М. Сухарева" style="height:62px; width:auto; max-width:140px; display:block; object-fit:contain; filter:contrast(1.06);" /></div>`;
       }
 
       function buildCertInnerHtml(d) {
@@ -5019,7 +5199,7 @@
             <div class="cert-reason">
               ${d.tier.reason}<br>
               <strong>«${escapeHtml(d.quizTitle)}»</strong><br>
-              ${d.resultText !== undefined ? escapeHtml(d.resultText) : (d.total ? `${d.resultText !== undefined ? escapeHtml(d.resultText) : (d.total ? `Результат: <strong>${d.score} из ${d.total} (${d.pct}%)</strong>` : '')}` : '')}
+              ${d.resultText !== undefined ? escapeHtml(d.resultText) : (d.total ? `Результат: <strong>${d.score} из ${d.total} (${d.pct}%)</strong>` : '')}
             </div>
             <div class="cert-footer">
               <div>
@@ -5071,7 +5251,7 @@
               <div class="title">${d.tier.label}</div>
               <div class="sub">Настоящим документом награждается</div>
               <div><span class="name">${escapeHtml(d.recipient)}</span></div>
-              <div class="reason">${d.tier.reason}<br><strong>«${escapeHtml(d.quizTitle)}»</strong><br>${d.resultText !== undefined ? escapeHtml(d.resultText) : (d.total ? `${d.resultText !== undefined ? escapeHtml(d.resultText) : (d.total ? `Результат: <strong>${d.score} из ${d.total} (${d.pct}%)</strong>` : '')}` : '')}</div>
+              <div class="reason">${d.tier.reason}<br><strong>«${escapeHtml(d.quizTitle)}»</strong><br>${d.resultText !== undefined ? escapeHtml(d.resultText) : (d.total ? `Результат: <strong>${d.score} из ${d.total} (${d.pct}%)</strong>` : '')}</div>
             </div>
             <div class="foot">
               <div><div><strong>Дата выдачи:</strong> ${d.dateStr}</div><div><strong>№ документа:</strong> ${d.docNo}</div></div>
@@ -5079,7 +5259,8 @@
             </div>
           </div>
           <script>setTimeout(function(){ window.print(); }, 350);<\/script>
-          </body></html>`);
+          
+</body></html>`);
         win.document.close();
       };
 
@@ -5127,16 +5308,20 @@
             return b ? `${b.icon} ${b.name}` : '';
           }).filter(Boolean);
 
-          const recipientDefault = u ? (u.fio || 'Участник проекта') : 'Участник проекта';
+          const profileFio = u ? (u.fio || u.name || u.email || 'Участник проекта').trim() : 'Участник проекта';
+          const recipientDefault = profileFio;
+          const docNo = `ГА-${new Date().getFullYear()}-${String(Date.now()).slice(-4)}${Math.floor(Math.random()*9)}`;
+          const dateStr = new Date().toLocaleDateString('ru-RU');
           _lastCertData = {
             tier,
+            quizKey: _activeQuizKey,
             quizTitle: topic.title,
             score: _quizScore,
             total: list.length,
             pct,
             recipient: recipientDefault,
-            dateStr: new Date().toLocaleDateString('ru-RU'),
-            docNo: `ГА-${new Date().getFullYear()}-${String(Date.now()).slice(-4)}`
+            dateStr,
+            docNo
           };
 
           let badgeMsg = '';
@@ -5145,34 +5330,55 @@
             earnedIds.forEach(bid => {
               if (!u.manualBadges.includes(bid)) u.manualBadges.push(bid);
             });
-            if (!Array.isArray(u.certificates)) u.certificates = [];
-            u.certificates.unshift({
+            if (!Array.isArray(u.quizResults)) u.quizResults = [];
+            u.quizResults.unshift({
+              quizKey: _activeQuizKey,
+              quizTitle: topic.title,
+              score: _quizScore,
+              total: list.length,
+              pct,
               tierKey: tier.key,
               tierLabel: tier.label,
+              dateStr,
+              ts: Date.now(),
+              docNo
+            });
+            u.quizResults = u.quizResults.slice(0, 60);
+            if (!Array.isArray(u.certificates)) u.certificates = [];
+            const certRec = {
+              tierKey: tier.key,
+              tierLabel: tier.label,
+              reason: tier.reason,
               quizKey: _activeQuizKey,
               quizTitle: topic.title,
               score: _quizScore,
               total: list.length,
               pct,
               recipient: recipientDefault,
-              dateStr: _lastCertData.dateStr,
-              docNo: _lastCertData.docNo
-            });
-            u.certificates = u.certificates.slice(0, 20);
+              dateStr,
+              docNo,
+              issuedBy: 'auto'
+            };
+            u.certificates.unshift(certRec);
+            u.certificates = u.certificates.slice(0, 40);
+            if (!Array.isArray(state.issuedCertificates)) state.issuedCertificates = [];
+            state.issuedCertificates.unshift({ ...certRec, userEmail: u.email || '', userPhone: u.phone || '' });
+            state.issuedCertificates = state.issuedCertificates.slice(0, 500);
             saveState(true);
             pushStateToCloud();
             renderLeaderboard();
             renderProfileStats(u);
-            badgeMsg = `<div style="margin:6px 0; padding:9px; border-radius:10px; background:rgba(22,163,74,0.13); font-size:0.83rem; text-align:center;"><strong>Полученные значки (сохранены в профиль):</strong><br>${earnedLabels.map(x => `<span style="display:inline-block;margin:3px 4px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,0.75);color:#1e2420;font-weight:600;">${escapeHtml(x)}</span>`).join('')}</div>`;
+            badgeMsg = `<div style="margin:6px 0; padding:9px; border-radius:10px; background:rgba(22,163,74,0.13); font-size:0.83rem; text-align:center;"><strong>Полученные значки и документ (сохранены в профиль):</strong><br>${earnedLabels.map(x => `<span style="display:inline-block;margin:3px 4px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,0.75);color:#1e2420;font-weight:600;">${escapeHtml(x)}</span>`).join('')}<div style="margin-top:4px;font-size:0.78rem;">📊 Результат <strong>${_quizScore} из ${list.length} (${pct}%)</strong> и документ <strong>№ ${escapeHtml(docNo)}</strong> записаны в ваш личный кабинет.</div></div>`;
           } else {
-            badgeMsg = `<div style="margin:6px 0; padding:9px; border-radius:10px; background:rgba(176,128,48,0.12); font-size:0.82rem; text-align:center;">Войдите в аккаунт, чтобы сохранить диплом и значки: ${earnedLabels.map(escapeHtml).join(', ')}.</div>`;
+            badgeMsg = `<div style="margin:6px 0; padding:9px; border-radius:10px; background:rgba(176,128,48,0.12); font-size:0.82rem; text-align:center;">Войдите в аккаунт, чтобы ФИО подставлялись автоматически из профиля, а результат, диплом и значки сохранились навсегда: ${earnedLabels.map(escapeHtml).join(', ')}. <button type="button" class="mini-link-btn" onclick="document.getElementById('quizModal').classList.add('hidden'); document.getElementById('authOpenBtn')?.click();">Войти →</button></div>`;
           }
           body.innerHTML = `
             <div style="font-size:0.84rem; color:var(--ink-muted); margin-bottom:8px;">Пороги награждения: <strong>0–59%</strong> — Сертификат участника · <strong>60–82%</strong> — Диплом призёра · <strong>83–100%</strong> — Диплом победителя.</div>
             ${badgeMsg}
             <div class="form-group" style="margin-bottom:8px;">
-              <label class="label" for="certNameInput">ФИО для указания в дипломе / сертификате</label>
-              <input class="input" id="certNameInput" type="text" value="${escapeHtml(recipientDefault)}" placeholder="Например: Иванов Иван Иванович" />
+              <label class="label" for="certNameInput">ФИО участника (зафиксировано из профиля)</label>
+              <input class="input" id="certNameInput" type="text" value="${escapeHtml(recipientDefault)}" readonly tabindex="-1" style="background:rgba(44,94,59,0.06); color:#1f2d24; font-weight:700; cursor:not-allowed;" />
+              <div class="locked-input-note">${u ? '🔒 Подставлено автоматически из вашего профиля. Изменение отключено.' : '🔒 Для именного документа с вашими ФИО войдите в профиль.'}</div>
             </div>
             <div id="certPreviewWrap">${buildCertInnerHtml(_lastCertData)}</div>
             <div style="display:flex; gap:8px; justify-content:center; margin-top:10px; flex-wrap:wrap;">
@@ -5180,12 +5386,7 @@
               <button type="button" class="btn btn-outline" onclick="window._openQuizModal('${_activeQuizKey}')">Пройти заново</button>
               <button type="button" class="btn btn-outline" onclick="document.getElementById('quizModal').classList.add('hidden')">Закрыть</button>
             </div>`;
-          document.getElementById('certNameInput')?.addEventListener('input', (ev) => {
-            if (!_lastCertData) return;
-            _lastCertData.recipient = ev.target.value.trim() || 'Участник проекта';
-            const nm = document.getElementById('certRecipientName');
-            if (nm) nm.textContent = _lastCertData.recipient;
-          });
+          // ФИО участника строго заблокировано и берётся из профиля
           return;
         }
 
@@ -5445,5 +5646,193 @@
     })();
   </script>
 
+
+  <script>
+    (function () {
+      // === 1. Check Certificate Authenticity by docNo ===
+      function findCertByDocNo(rawNo) {
+        const q = String(rawNo || '').trim().toUpperCase();
+        if (!q) return null;
+        try {
+          const st = JSON.parse(localStorage.getItem('kozlov_michurinsk_archive_v1') || '{}');
+          const pools = [];
+          if (Array.isArray(st.issuedCertificates)) {
+            st.issuedCertificates.forEach(c => pools.push(c));
+          }
+          if (Array.isArray(st.users)) {
+            st.users.forEach(u => {
+              if (Array.isArray(u.certificates)) {
+                u.certificates.forEach(c => pools.push({ ...c, recipient: c.recipient || u.fio || 'Участник' }));
+              }
+            });
+          }
+          return pools.find(c => String(c.docNo || '').trim().toUpperCase() === q) || null;
+        } catch (_) { return null; }
+      }
+      function esc(s) {
+        return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+      }
+      window._openVerifyCertModal = function () {
+        document.getElementById('verifyCertResult').innerHTML = '';
+        document.getElementById('verifyCertModal')?.classList.remove('hidden');
+        setTimeout(() => document.getElementById('verifyCertInput')?.focus(), 80);
+      };
+      function runVerify() {
+        const val = document.getElementById('verifyCertInput')?.value || '';
+        const box = document.getElementById('verifyCertResult');
+        if (!box) return;
+        const found = findCertByDocNo(val);
+        if (!found) {
+          box.innerHTML = `<div style="padding:12px; border-radius:10px; background:rgba(220,38,38,0.09); border:1px solid rgba(220,38,38,0.3); color:#991b1b; font-size:0.86rem;">❌ Документ с номером <strong>${esc(val.trim().toUpperCase() || '—')}</strong> не найден в локальном реестре проекта. Убедитесь, что номер введён без опечаток.</div>`;
+          return;
+        }
+        const logoSrc = document.querySelector('link[rel="icon"]')?.href || '';
+        box.innerHTML = `
+          <div style="padding:10px 12px; border-radius:10px; background:rgba(22,163,74,0.12); border:1px solid rgba(22,163,74,0.35); color:#166534; font-size:0.86rem; margin-bottom:10px;">
+            ✅ <strong>Документ подлинный!</strong> Зарегистрирован в реестре проекта «Города-Архивы».
+          </div>
+          <div class="mini-cert-card ${found.tierKey === 'winner' ? 'tier-winner' : found.tierKey === 'prize' ? 'tier-prize' : ''}" style="padding:14px;">
+            ${logoSrc ? `<img src="${logoSrc}" alt="Герб Мичуринска" style="width:36px; height:36px; object-fit:contain; margin:0 auto;" />` : ''}
+            <div style="text-align:center; font-size:0.74rem; color:#555f58;">Цифровой проект «Города-Архивы: Козлов — Мичуринск»</div>
+            <div style="text-align:center; font-weight:800; font-size:1.05rem;">${esc(found.tierLabel || 'СЕРТИФИКАТ')}</div>
+            <div style="text-align:center; font-size:0.95rem; font-weight:700; margin:4px 0;">${esc(found.recipient || 'Участник')}</div>
+            <div style="text-align:center; font-size:0.82rem; color:#374151;">«${esc(found.quizTitle || found.event || 'Викторина')}»${found.total ? `<br>Результат: <strong>${found.score} из ${found.total} (${found.pct}%)</strong>` : ''}</div>
+            <div class="mini-cert-sig-row" style="margin-top:8px;">
+              <span><strong>Дата:</strong> ${esc(found.dateStr || '—')}<br><strong>№:</strong> ${esc(found.docNo || '—')}</span>
+              <span style="text-align:right;"><strong>В. М. Сухарев</strong><br>Автор проекта</span>
+            </div>
+          </div>`;
+      }
+      document.getElementById('verifyCertBtn')?.addEventListener('click', runVerify);
+      document.getElementById('verifyCertInput')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); runVerify(); } });
+
+      // === 2. Feedback / Suggest Edit Form ===
+      window._openFeedbackModal = function () {
+        document.getElementById('feedbackModal')?.classList.remove('hidden');
+      };
+      document.getElementById('feedbackForm')?.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const name = (document.getElementById('fbName')?.value || '').trim();
+        const contact = (document.getElementById('fbContact')?.value || '').trim();
+        const topic = (document.getElementById('fbTopic')?.value || '').trim();
+        const message = (document.getElementById('fbMessage')?.value || '').trim();
+        if (!name || !message) return;
+        try {
+          const st = JSON.parse(localStorage.getItem('kozlov_michurinsk_archive_v1') || '{}');
+          if (!Array.isArray(st.feedback)) st.feedback = [];
+          st.feedback.unshift({
+            id: 'fb_' + Date.now(),
+            name, contact, topic, message,
+            status: 'new',
+            createdAt: new Date().toISOString()
+          });
+          localStorage.setItem('kozlov_michurinsk_archive_v1', JSON.stringify(st));
+          // Sync to Supabase via app global push if available
+          if (window._forcePushCloud) window._forcePushCloud(st);
+          document.getElementById('feedbackForm').reset();
+          document.getElementById('feedbackModal').classList.add('hidden');
+          if (window.showToast) window.showToast('Сообщение отправлено автору проекта! Спасибо.');
+          else alert('Сообщение отправлено автору проекта!');
+        } catch (err) {
+          alert('Не удалось сохранить сообщение. Попробуйте ещё раз.');
+        }
+      });
+
+      // === 3. Accessibility: Large Font + Russian TTS ===
+      const a11yKey = 'km_a11y_large_v1';
+      const fontBtn = document.getElementById('a11yFontBtn');
+      if (localStorage.getItem(a11yKey) === '1') {
+        document.body.classList.add('a11y-large');
+        fontBtn?.classList.add('active');
+      }
+      fontBtn?.addEventListener('click', () => {
+        const on = document.body.classList.toggle('a11y-large');
+        fontBtn.classList.toggle('active', on);
+        try { localStorage.setItem(a11yKey, on ? '1' : '0'); } catch (_) {}
+      });
+      const ttsBtn = document.getElementById('a11yTtsBtn');
+      let speaking = false;
+      ttsBtn?.addEventListener('click', () => {
+        if (!('speechSynthesis' in window)) {
+          alert('Озвучка текста не поддерживается вашим браузером.');
+          return;
+        }
+        if (speaking) {
+          window.speechSynthesis.cancel();
+          speaking = false;
+          ttsBtn.classList.remove('active');
+          ttsBtn.textContent = '🔊 Озвучить';
+          return;
+        }
+        const activeSec = document.querySelector('main section:not(.hidden)') || document.body;
+        const txt = (activeSec.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 1400);
+        if (!txt) return;
+        const u = new SpeechSynthesisUtterance(txt);
+        u.lang = 'ru-RU';
+        u.rate = 0.95;
+        u.onend = () => { speaking = false; ttsBtn.classList.remove('active'); ttsBtn.textContent = '🔊 Озвучить'; };
+        u.onerror = () => { speaking = false; ttsBtn.classList.remove('active'); ttsBtn.textContent = '🔊 Озвучить'; };
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(u);
+        speaking = true;
+        ttsBtn.classList.add('active');
+        ttsBtn.textContent = '⏹ Стоп';
+      });
+
+      // === 4. Overview Before/After Showcase ===
+      function initOverviewBA() {
+        const range = document.getElementById('ovBaRange');
+        const after = document.getElementById('ovBaAfterImg');
+        const line = document.getElementById('ovBaLine');
+        const bImg = document.getElementById('ovBaBeforeImg');
+        const bLbl = document.getElementById('ovBaBeforeLbl');
+        const aLbl = document.getElementById('ovBaAfterLbl');
+        const cap = document.getElementById('ovBaCaption');
+        const sw = document.getElementById('ovBaSwitchWrap');
+        if (!range || !after || !line) return;
+
+        const applyPos = (v) => {
+          after.style.clipPath = `inset(0 0 0 ${v}%)`;
+          line.style.left = `${v}%`;
+        };
+        range.addEventListener('input', () => applyPos(range.value));
+        applyPos(50);
+
+        const pairs = [];
+        try {
+          const st = JSON.parse(localStorage.getItem('kozlov_michurinsk_archive_v1') || '{}');
+          (st.ideas || []).forEach(it => {
+            if (it.beforeImg && it.afterImg) {
+              pairs.push({ label: it.title || 'Идея', b: it.beforeImg, a: it.afterImg, bl: 'Было', al: 'Станет', desc: it.desc || '' });
+            }
+          });
+        } catch (_) {}
+        if (!pairs.length) {
+          pairs.push({ label: 'Козлов — Мичуринск', b: 'm1.jpg', a: 'm2.jpg', bl: 'Архивный образ', al: 'Современный взгляд', desc: 'Перемещайте ползунок, чтобы сравнить фотографии из коллекции проекта.' });
+          pairs.push({ label: 'Сады и улицы', b: 'm3.jpg', a: 'm4.jpg', bl: 'До обновления', al: 'После обновления', desc: 'Исторический и современный облик ключевых мест наукограда Мичуринска.' });
+        }
+        const pick = (i) => {
+          const p = pairs[i];
+          if (!p) return;
+          bImg.src = p.b;
+          after.src = p.a;
+          bLbl.textContent = p.bl;
+          aLbl.textContent = p.al;
+          cap.textContent = p.desc || p.label;
+          range.value = 50;
+          applyPos(50);
+          sw.querySelectorAll('button').forEach((btn, idx) => btn.classList.toggle('btn-primary', idx === i));
+          sw.querySelectorAll('button').forEach((btn, idx) => btn.classList.toggle('btn-outline', idx !== i));
+        };
+        if (sw && pairs.length > 1) {
+          sw.innerHTML = pairs.slice(0, 4).map((p, i) => `<button type="button" class="btn btn-sm ${i===0?'btn-primary':'btn-outline'}" data-bai="${i}">${esc(p.label.slice(0, 22))}</button>`).join('');
+          sw.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => pick(Number(btn.dataset.bai))));
+        }
+        pick(0);
+      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initOverviewBA);
+      else initOverviewBA();
+    })();
+  </script>
 </body>
 </html>
