@@ -1976,6 +1976,41 @@
   </style>
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+
+  <style id="gaRoleTipStyles">
+    .ga-role-badge-tip {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      cursor: help;
+      pointer-events: auto !important;
+    }
+    .ga-role-badge-tip::after {
+      content: attr(data-role-tip);
+      position: absolute;
+      bottom: calc(100% + 7px);
+      left: 50%;
+      transform: translateX(-50%) translateY(3px);
+      background: #111827;
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 7px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.14s ease, transform 0.14s ease;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      z-index: 15000;
+      line-height: 1.25;
+    }
+    .ga-role-badge-tip:hover::after,
+    .ga-role-badge-tip:focus::after {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
 </head>
 <body data-tab="overview">
 
@@ -10486,12 +10521,12 @@ END:VCALENDAR`;
         const r = window._gaGetUserRole(u);
         const map = {
           admin:      { fill: '#2563eb', title: 'Администратор сайта' },
-          teacher:    { fill: '#16a34a', title: 'Верифицированный преподаватель' },
+          teacher:    { fill: '#16a34a', title: 'Преподаватель' },
           city_admin: { fill: '#dc2626', title: 'Администрация города' },
           user:       { fill: '#6b7280', title: 'Обычный пользователь' }
         };
         const cfg = map[r] || map.user;
-        return `<span title="${cfg.title}" style="display:inline-flex;align-items:center;vertical-align:middle;margin-left:3px;flex-shrink:0;"><svg width="${sz}" height="${sz}" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="${cfg.fill}"/><path fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M7.8 12.4l2.7 2.7 5.7-5.9"/></svg></span>`;
+        return `<span class="ga-role-badge-tip" data-role-tip="${cfg.title}" title="${cfg.title}" style="display:inline-flex;align-items:center;vertical-align:middle;margin-left:3px;flex-shrink:0;"><svg width="${sz}" height="${sz}" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="${cfg.fill}"/><path fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M7.8 12.4l2.7 2.7 5.7-5.9"/></svg></span>`;
       };
 
       // Open Role Request Modal
@@ -10664,6 +10699,138 @@ END:VCALENDAR`;
         const mView = document.getElementById('view-messenger');
         if (mView && !mView.classList.contains('hidden')) decorateChatCheckmarks();
       }, 1500);
+    })();
+  </script>
+
+
+  <!-- GA_SYNC_BADGE_EVERYWHERE_V5 -->
+  <script>
+    (function () {
+      const getSt = () => (typeof window._getArchiveState === 'function' ? window._getArchiveState() : null);
+      const getMe = () => (typeof window._getCurrentUser === 'function' ? window._getCurrentUser() : null);
+      const esc = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+      function attachDot(container, user, size) {
+        if (!container || !user || typeof window._gaVerifyBadgeSvg !== 'function') return;
+        const pos = getComputedStyle(container).position;
+        if (pos === 'static') container.style.position = 'relative';
+        let dot = container.querySelector(':scope > .ga-av-role-dot');
+        if (!dot) {
+          dot = document.createElement('span');
+          dot.className = 'ga-av-role-dot';
+          dot.style.cssText = `position:absolute; right:-2px; bottom:-2px; width:${size + 4}px; height:${size + 4}px; background:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; box-shadow:0 1px 4px rgba(0,0,0,0.28); line-height:0; z-index:4;`;
+          container.appendChild(dot);
+        }
+        dot.innerHTML = window._gaVerifyBadgeSvg(user, size).replace('margin-left:3px;', 'margin-left:0;');
+      }
+
+      function replaceOldIdText(root, oldId, newId) {
+        if (!root || !newId) return;
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+        let node;
+        while ((node = walker.nextNode())) {
+          const val = node.nodeValue || '';
+          if (oldId && val.includes(oldId) && oldId !== newId) {
+            node.nodeValue = val.split(oldId).join(newId);
+          } else if (/ID:\s*(GA|US)-\d{3,}/.test(val)) {
+            node.nodeValue = val.replace(/ID:\s*(GA|US)-\d{3,}/, 'ID: ' + newId);
+          }
+        }
+      }
+
+      // 1) Keep Personal Cabinet (#authProfileView) synced with seqId + avatar checkmark + tooltip
+      function syncMyProfile() {
+        const st = getSt(); const me = getMe();
+        if (!st || !me || typeof window._gaSyncSequentialIds !== 'function') return;
+        window._gaSyncSequentialIds(st);
+        const avWrap = document.getElementById('profAvatarWrap');
+        if (avWrap) {
+          const imgOrCircle = avWrap.querySelector('img, .prof-avatar') || avWrap;
+          // Place dot on avWrap if it's tightly sized, else wrap around avatar
+          let avHolder = avWrap.querySelector('.ga-prof-av-holder');
+          if (!avHolder && imgOrCircle && imgOrCircle !== avWrap) {
+            avHolder = document.createElement('span');
+            avHolder.className = 'ga-prof-av-holder';
+            avHolder.style.cssText = 'position:relative; display:inline-flex; flex-shrink:0;';
+            imgOrCircle.parentNode.insertBefore(avHolder, imgOrCircle);
+            avHolder.appendChild(imgOrCircle);
+          }
+          attachDot(avHolder || avWrap, me, 17);
+        }
+        const idEl = document.getElementById('profUserId');
+        if (idEl && me.seqId) {
+          idEl.innerHTML = `${esc(me.seqId)} ${window._gaVerifyBadgeSvg(me, 16)}`;
+        }
+        // Replace any old ID text inside #authProfileView
+        const pv = document.getElementById('authProfileView');
+        if (pv && me.seqId) replaceOldIdText(pv, me.userId, me.seqId);
+      }
+
+      // 2) Wrap _openPublicUserProfile to ALWAYS show seqId (US-1/GA-1) + avatar checkmark + name checkmark
+      const origOpenPub = window._openPublicUserProfile;
+      if (typeof origOpenPub === 'function') {
+        window._openPublicUserProfile = function (identifier) {
+          const st = getSt();
+          if (st && typeof window._gaSyncSequentialIds === 'function') window._gaSyncSequentialIds(st);
+          const res = origOpenPub.apply(this, arguments);
+          setTimeout(() => {
+            const st2 = getSt(); if (!st2) return;
+            const q = String(identifier || '').trim().toLowerCase();
+            const target = (st2.users || []).find(x =>
+              String(x.userId || '').toLowerCase() === q ||
+              String(x.seqId || '').toLowerCase() === q ||
+              String(x.fio || '').toLowerCase() === q ||
+              String(x.fio || '').toLowerCase().includes(q)
+            ) || (q === 'ga-admin' ? { verifyType: 'admin', seqId: 'GA-ADMIN', userId: 'GA-ADMIN' } : null);
+            const body = document.getElementById('publicUserBody');
+            if (!target || !body) return;
+            if (target.seqId) replaceOldIdText(body, target.userId, target.seqId);
+            // Put checkmark on avatar inside public modal
+            const av = body.querySelector('img, div[style*="border-radius:50%"]');
+            if (av) {
+              let holder = av.parentElement && av.parentElement.classList.contains('ga-pub-av-holder') ? av.parentElement : null;
+              if (!holder) {
+                holder = document.createElement('span');
+                holder.className = 'ga-pub-av-holder';
+                holder.style.cssText = 'position:relative; display:inline-flex; flex-shrink:0;';
+                av.parentNode.insertBefore(holder, av);
+                holder.appendChild(av);
+              }
+              attachDot(holder, target, 18);
+            }
+            // Put checkmark right next to the user's name heading
+            const nameEl = body.querySelector('h3, h2, div[style*="font-size:1.1"], div[style*="font-weight:800"]');
+            if (nameEl && !nameEl.querySelector('.ga-role-badge-tip')) {
+              nameEl.insertAdjacentHTML('beforeend', ' ' + window._gaVerifyBadgeSvg(target, 16));
+            }
+          }, 25);
+          return res;
+        };
+      }
+
+      // 3) Keep opened chat header (#msgChatHeader) synced with seqId + checkmark
+      function syncChatHeader() {
+        const st = getSt(); if (!st) return;
+        const hdr = document.getElementById('msgChatHeader');
+        if (!hdr) return;
+        const txt = hdr.textContent || '';
+        const m = txt.match(/ID:\s*((?:GA|US)-[\w-]+)/);
+        if (!m) return;
+        const rawId = m[1];
+        const u = (st.users || []).find(x => x.userId === rawId || x.seqId === rawId)
+          || (rawId === 'GA-ADMIN' ? { verifyType: 'admin', seqId: 'GA-ADMIN', userId: 'GA-ADMIN' } : null);
+        if (!u) return;
+        if (u.seqId && rawId !== u.seqId) replaceOldIdText(hdr, rawId, u.seqId);
+        const av = hdr.querySelector('.msg-av-sm');
+        if (av && av.parentElement) attachDot(av.parentElement, u, 13);
+      }
+
+      setInterval(() => {
+        const pv = document.getElementById('authProfileView');
+        if (pv && !pv.classList.contains('hidden')) syncMyProfile();
+        syncChatHeader();
+      }, 600);
+      document.addEventListener('DOMContentLoaded', () => setTimeout(syncMyProfile, 350));
     })();
   </script>
 
