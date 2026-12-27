@@ -3357,7 +3357,7 @@
         } catch (e) {}
       }
 
-      window.showToast = showToast; window._getCurrentUser = function(){ try { return getCurrentUser(); } catch(_) { return null; } }; window._getArchiveState = function(){ return state; }; window._forcePushCloud = function(stObj){ try { Object.assign(state, stObj); saveState(true); pushStateToCloud(); } catch(_){} };
+      window.showToast = showToast; window._getCurrentUser = function(){ try { return getCurrentUser(); } catch(_) { return null; } }; window._getArchiveState = function(){ return state; }; window._forcePushCloud = function(stObj){ try { if (stObj && stObj !== state) Object.assign(state, stObj); saveState(true); if (typeof pushStateToCloud === 'function') pushStateToCloud(); } catch(_){} };
       function showToast(msg) {
         const el = document.getElementById('toast');
         el.textContent = msg;
@@ -6247,7 +6247,7 @@
         const q = String(rawNo || '').trim().toUpperCase();
         if (!q) return null;
         try {
-          const st = JSON.parse(localStorage.getItem('kozlov_michurinsk_archive_v1') || '{}');
+          const st = JSON.parse(localStorage.getItem('kozlov_michurinsk_archive_v4') || '{}');
           const pools = [];
           if (Array.isArray(st.issuedCertificates)) {
             st.issuedCertificates.forEach(c => pools.push(c));
@@ -6311,7 +6311,7 @@
         const message = (document.getElementById('fbMessage')?.value || '').trim();
         if (!name || !message) return;
         try {
-          const st = JSON.parse(localStorage.getItem('kozlov_michurinsk_archive_v1') || '{}');
+          const st = JSON.parse(localStorage.getItem('kozlov_michurinsk_archive_v4') || '{}');
           if (!Array.isArray(st.feedback)) st.feedback = [];
           st.feedback.unshift({
             id: 'fb_' + Date.now(),
@@ -6319,7 +6319,7 @@
             status: 'new',
             createdAt: new Date().toISOString()
           });
-          localStorage.setItem('kozlov_michurinsk_archive_v1', JSON.stringify(st));
+          localStorage.setItem('kozlov_michurinsk_archive_v4', JSON.stringify(st));
           // Sync to Supabase via app global push if available
           if (window._forcePushCloud) window._forcePushCloud(st);
           document.getElementById('feedbackForm').reset();
@@ -6393,7 +6393,7 @@
 
         const pairs = [];
         try {
-          const st = JSON.parse(localStorage.getItem('kozlov_michurinsk_archive_v1') || '{}');
+          const st = JSON.parse(localStorage.getItem('kozlov_michurinsk_archive_v4') || '{}');
           (st.ideas || []).forEach(it => {
             if (it.beforeImg && it.afterImg) {
               pairs.push({ label: it.title || 'Идея', b: it.beforeImg, a: it.afterImg, bl: 'Было', al: 'Станет', desc: it.desc || '' });
@@ -6430,7 +6430,7 @@
 
   <script>
     (function () {
-      const STORE_KEY = 'kozlov_michurinsk_archive_v1';
+      const STORE_KEY = 'kozlov_michurinsk_archive_v4';
       function getSt() {
         try {
           if (typeof window._getArchiveState === 'function') {
@@ -6996,7 +6996,7 @@ END:VCALENDAR`;
 
   <script>
     (function () {
-      const STORE_KEY = 'kozlov_michurinsk_archive_v1';
+      const STORE_KEY = 'kozlov_michurinsk_archive_v4';
       function getSt() {
         try {
           if (typeof window._getArchiveState === 'function') {
@@ -7103,7 +7103,7 @@ END:VCALENDAR`;
 
   <script>
     (function () {
-      const STORE_KEY = 'kozlov_michurinsk_archive_v1';
+      const STORE_KEY = 'kozlov_michurinsk_archive_v4';
       function getSt() {
         try {
           if (typeof window._getArchiveState === 'function') {
@@ -7299,6 +7299,9 @@ END:VCALENDAR`;
         }).join('') : '<div style="margin:auto;text-align:center;color:var(--ink-muted);font-size:0.84rem;">Начните диалог — напишите первое сообщение!</div>';
         feed.scrollTop = feed.scrollHeight;
       }
+      window._refreshChatIfOpen = function () {
+        try { renderMsgContacts(); if (activePeerId) renderMsgChat(); } catch (_) {}
+      };
       window._openMessengerModal = function () {
         const st = getSt();
         if (ensureUserIds(st)) putSt(st);
@@ -7460,6 +7463,18 @@ END:VCALENDAR`;
           setTimeout(() => { if (window._openMessengerModal) window._openMessengerModal(); }, 20);
         });
       }
+    })();
+  </script>
+
+
+  <script>
+    (function () {
+      // Auto-sync incoming messages every 6s while Messenger tab is open
+      setInterval(() => {
+        const sec = document.getElementById('view-messenger');
+        if (!sec || sec.classList.contains('hidden')) return;
+        if (typeof window._refreshChatIfOpen === 'function') window._refreshChatIfOpen();
+      }, 6000);
     })();
   </script>
 
