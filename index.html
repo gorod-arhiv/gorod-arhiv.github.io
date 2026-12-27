@@ -3897,6 +3897,9 @@
 
       async function loadStateFromCloud() {
         try {
+          if (document.hidden) return;
+          const _ae = document.activeElement;
+          if (_ae && (_ae.tagName === 'INPUT' || _ae.tagName === 'TEXTAREA' || _ae.isContentEditable) && window._gaCloudLoadedOnce) return;
           const res = await fetch(`${SB_URL}/rest/v1/${encodeURIComponent(SB_TABLE)}?id=eq.${encodeURIComponent(SB_ROW_ID)}&select=data`, {
             cache: 'no-store',
             headers: {
@@ -3917,6 +3920,7 @@
               (Array.isArray(remote.users)) ||
               (remote.siteContent && Object.keys(remote.siteContent).length);
             if (!hasContent) return;
+            window._gaCloudLoadedOnce = true;
             const remoteUsers = Array.isArray(remote.users) ? remote.users : [];
             const prevModKey = (() => {
               const u = getCurrentUser();
@@ -6810,7 +6814,7 @@
       renderAll();
       handleDeepLink();
       loadStateFromCloud().then(() => handleDeepLink());
-      setInterval(loadStateFromCloud, 15000);
+      setInterval(loadStateFromCloud, 45000);
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden) loadStateFromCloud();
       });
@@ -8179,7 +8183,7 @@ END:VCALENDAR`;
         } catch (_) {}
       };
       setTimeout(window._syncHeaderAvatar, 500);
-      setInterval(window._syncHeaderAvatar, 4000);
+      setInterval(() => { if (!document.hidden) window._syncHeaderAvatar(); }, 12000);
 </script>
 
   <script>
@@ -8427,7 +8431,7 @@ END:VCALENDAR`;
       }
 
       setTimeout(checkNewEvents, 4000);
-      setInterval(checkNewEvents, 10000);
+      setInterval(() => { if (!document.hidden) checkNewEvents(); }, 25000);
     })();
   </script>
 
@@ -11563,13 +11567,14 @@ END:VCALENDAR`;
 
       // Update current user's lastSeen heartbeat every 20s and sync messages to permanent chatArchive
       function syncPresenceAndArchive() {
+        if (document.hidden) return;
         const st = getSt(); const me = getMe();
         if (!st) return;
         let dirty = false;
         if (me) {
           const nowIso = new Date().toISOString();
           const prev = me.lastSeen ? Date.parse(me.lastSeen) : 0;
-          if (!prev || Date.now() - prev > 20000) {
+          if (!document.hidden && (!prev || Date.now() - prev > 90000)) {
             me.lastSeen = nowIso;
             dirty = true;
           }
@@ -11711,6 +11716,508 @@ END:VCALENDAR`;
       }, 1500);
     })();
   </script>
+
+
+<!-- GA_WALL_BLACKLIST_DEL_STABLE_V9 -->
+<style id="ga-v9-styles">
+  .ga-v9-wall { margin-top: 14px; border-top: 1px solid rgba(128,128,128,0.22); padding-top: 12px; }
+  .ga-v9-wall-title { font-weight: 800; font-size: 0.96rem; margin-bottom: 8px; display:flex; align-items:center; justify-content:space-between; }
+  .ga-v9-composer { background: rgba(128,128,128,0.06); border: 1px solid rgba(128,128,128,0.2); border-radius: 12px; padding: 10px; margin-bottom: 12px; }
+  .ga-v9-composer textarea { width: 100%; min-height: 64px; resize: vertical; border-radius: 9px; border: 1px solid rgba(128,128,128,0.28); padding: 8px 10px; font-family: inherit; font-size: 0.86rem; box-sizing: border-box; background: var(--surface, #fff); color: inherit; }
+  .ga-v9-post { border: 1px solid rgba(128,128,128,0.2); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; background: var(--surface, #fff); }
+  .ga-v9-post-hdr { display:flex; align-items:center; gap:8px; margin-bottom:6px; }
+  .ga-v9-post-meta { flex:1; min-width:0; }
+  .ga-v9-post-author { font-weight:700; font-size:0.86rem; line-height:1.2; }
+  .ga-v9-post-date { font-size:0.72rem; opacity:0.65; }
+  .ga-v9-post-text { font-size:0.88rem; line-height:1.42; white-space:pre-wrap; word-break:break-word; margin:4px 0 6px; }
+  .ga-v9-post-img { max-width:100%; max-height:320px; border-radius:10px; object-fit:cover; cursor:pointer; display:block; margin:6px 0; border:1px solid rgba(128,128,128,0.16); }
+  .ga-v9-file-link { display:inline-flex; align-items:center; gap:6px; padding:5px 10px; border-radius:8px; background:rgba(31,94,59,0.09); border:1px solid rgba(31,94,59,0.25); font-size:0.78rem; font-weight:600; text-decoration:none; color:inherit; margin:4px 0; }
+  .ga-v9-actions { display:flex; align-items:center; gap:10px; margin-top:6px; padding-top:6px; border-top:1px dashed rgba(128,128,128,0.2); }
+  .ga-v9-like-btn { border:1px solid rgba(128,128,128,0.25); background:transparent; color:inherit; border-radius:999px; padding:3px 10px; font-size:0.76rem; font-weight:700; cursor:pointer; }
+  .ga-v9-like-btn.liked { border-color:#dc2626; color:#dc2626; background:rgba(220,38,38,0.08); }
+  .ga-v9-comments { margin-top:8px; display:flex; flex-direction:column; gap:5px; }
+  .ga-v9-comment { font-size:0.79rem; padding:5px 8px; border-radius:8px; background:rgba(128,128,128,0.07); }
+  .ga-v9-cform { display:flex; gap:6px; margin-top:6px; }
+  .ga-v9-cform input { flex:1; border-radius:8px; border:1px solid rgba(128,128,128,0.28); padding:5px 8px; font-size:0.8rem; background:var(--surface,#fff); color:inherit; }
+  .ga-v9-chat-tools { display:inline-flex; gap:6px; align-items:center; margin-left:auto; flex-wrap:wrap; }
+  .ga-v9-mini-btn { padding:4px 9px; border-radius:8px; font-size:0.72rem; font-weight:700; border:1px solid rgba(128,128,128,0.3); background:var(--surface,#fff); color:inherit; cursor:pointer; }
+  .ga-v9-mini-btn.danger { border-color:rgba(220,38,38,0.45); color:#b91c1c; }
+  .ga-v9-mini-btn.danger:hover { background:rgba(220,38,38,0.08); }
+  .ga-v9-bl-card { margin-top:12px; padding:12px; border-radius:12px; border:1px solid rgba(128,128,128,0.22); background:rgba(128,128,128,0.04); }
+  .ga-v9-bl-item { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 8px; border-radius:8px; background:var(--surface,#fff); border:1px solid rgba(128,128,128,0.16); margin-top:6px; font-size:0.82rem; }
+  .ga-v9-blocked-banner { padding:10px 12px; border-radius:10px; background:rgba(220,38,38,0.09); border:1px solid rgba(220,38,38,0.35); color:#991b1b; font-size:0.82rem; font-weight:600; text-align:center; margin:6px 0; }
+</style>
+<script>
+(function () {
+  const getSt = () => (typeof window._getArchiveState === 'function' ? window._getArchiveState() : null);
+  const getMe = () => (typeof window._getCurrentUser === 'function' ? window._getCurrentUser() : null);
+  const saveSt = (st) => {
+    try {
+      if (st && typeof window._saveLocalArchive === 'function') window._saveLocalArchive(st);
+      if (st && typeof window._forcePushCloud === 'function') window._forcePushCloud(st);
+    } catch (_) {}
+  };
+  const esc = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const fmtMsk = (ts) => {
+    try {
+      const d = new Date(ts || Date.now());
+      return d.toLocaleDateString('ru-RU', { timeZone: 'Europe/Moscow', day: '2-digit', month: '2-digit', year: 'numeric' })
+        + ' в ' + d.toLocaleTimeString('ru-RU', { timeZone: 'Europe/Moscow', hour: '2-digit', minute: '2-digit' }) + ' МСК';
+    } catch (_) { return ''; }
+  };
+
+  const uidOf = (u) => (!u ? '' : (u.userId || u.seqId || u.phone || u.email || ''));
+
+  function getUserByKey(st, key) {
+    if (!st || !Array.isArray(st.users) || !key) return null;
+    return st.users.find(x => x && (x.userId === key || x.seqId === key || x.phone === key || x.email === key)) || null;
+  }
+
+  function isStaffUser(u) {
+    if (!u) return false;
+    const role = String(u.verifyType || u.role || '').toLowerCase();
+    if (role === 'admin' || role === 'teacher' || role === 'city_admin') return true;
+    const fio = String(u.fio || u.name || '').toLowerCase();
+    if (fio.includes('владислав михайлович') && fio.includes('сухарев')) return true;
+    return false;
+  }
+
+  function isBlockedPair(st, aKey, bKey) {
+    if (!st || !aKey || !bKey) return { blocked: false, byMe: false, byThem: false };
+    const a = getUserByKey(st, aKey);
+    const b = getUserByKey(st, bKey);
+    const aList = (a && Array.isArray(a.blockedUsers)) ? a.blockedUsers : [];
+    const bList = (b && Array.isArray(b.blockedUsers)) ? b.blockedUsers : [];
+    const byMe = aList.includes(bKey) || (b && (aList.includes(b.userId) || aList.includes(b.seqId)));
+    const byThem = bList.includes(aKey) || (a && (bList.includes(a.userId) || bList.includes(a.seqId)));
+    return { blocked: !!(byMe || byThem), byMe, byThem };
+  }
+
+  window._gaBlockUser = function (targetKey) {
+    const st = getSt(); const me = getMe();
+    if (!st || !me || !targetKey) return;
+    const target = getUserByKey(st, targetKey);
+    if (isStaffUser(target)) {
+      alert('Администраторов, администрацию города и преподавателей нельзя добавить в чёрный список.');
+      return;
+    }
+    const myKey = uidOf(me);
+    const tKey = uidOf(target) || targetKey;
+    if (!myKey || myKey === tKey) return;
+    if (!confirm('Добавить пользователя ' + ((target && (target.fio || target.name)) || tKey) + ' в чёрный список? Вы не сможете писать друг другу, пока не уберёте его в настройках личного кабинета.')) return;
+    if (!Array.isArray(me.blockedUsers)) me.blockedUsers = [];
+    if (!me.blockedUsers.includes(tKey)) me.blockedUsers.push(tKey);
+    saveSt(st);
+    renderBlacklistSettings();
+    updateChatHeaderTools();
+    alert('Пользователь добавлен в чёрный список. Убрать его можно в разделе «Настройки → Чёрный список» в личном кабинете.');
+  };
+
+  window._gaUnblockUser = function (targetKey) {
+    const st = getSt(); const me = getMe();
+    if (!st || !me || !Array.isArray(me.blockedUsers)) return;
+    me.blockedUsers = me.blockedUsers.filter(k => k !== targetKey);
+    saveSt(st);
+    renderBlacklistSettings();
+    updateChatHeaderTools();
+  };
+
+  // === Delete dialogue for current user while keeping 100% in permanent state.chatArchive[] ===
+  window._gaDeleteDialogForMe = function (peerKey) {
+    const st = getSt(); const me = getMe();
+    if (!st || !me || !peerKey) return;
+    if (!confirm('Удалить переписку для вас? Диалог скроется только у вас — в архиве панели управления он сохранится.')) return;
+    if (!Array.isArray(st.chatArchive)) st.chatArchive = [];
+    const seen = new Set(st.chatArchive.map(m => m && m.id));
+    if (Array.isArray(st.messages)) {
+      st.messages.forEach(m => {
+        if (m && m.id && !seen.has(m.id)) {
+          st.chatArchive.push(Object.assign({}, m));
+          seen.add(m.id);
+        }
+      });
+    }
+    if (!me.hiddenDialogs || typeof me.hiddenDialogs !== 'object') me.hiddenDialogs = {};
+    const myKey = uidOf(me);
+    const nowTs = Date.now();
+    me.hiddenDialogs[peerKey] = nowTs;
+    const peerObj = getUserByKey(st, peerKey);
+    if (peerObj && peerObj.userId) me.hiddenDialogs[peerObj.userId] = nowTs;
+    if (peerObj && peerObj.seqId) me.hiddenDialogs[peerObj.seqId] = nowTs;
+    // Mark matching messages hidden ONLY for this user ID
+    if (Array.isArray(st.messages) && myKey) {
+      st.messages.forEach(m => {
+        if (!m) return;
+        const involves = (m.from === myKey && (m.to === peerKey || (peerObj && (m.to === peerObj.userId || m.to === peerObj.seqId))))
+          || (m.to === myKey && (m.from === peerKey || (peerObj && (m.from === peerObj.userId || m.from === peerObj.seqId))));
+        if (involves) {
+          if (!Array.isArray(m.hiddenFor)) m.hiddenFor = [];
+          if (!m.hiddenFor.includes(myKey)) m.hiddenFor.push(myKey);
+        }
+      });
+    }
+    saveSt(st);
+    const msgList = document.getElementById('msgMessages');
+    if (msgList) msgList.innerHTML = '<div style="padding:24px;text-align:center;opacity:0.65;font-size:0.88rem;">Диалог удалён для вас (сохранён в архиве панели управления).</div>';
+    alert('Диалог удалён для вас.');
+  };
+
+  function getActivePeerObj() {
+    const hdr = document.getElementById('msgChatHeader');
+    if (!hdr) return null;
+    const m = (hdr.textContent || '').match(/ID:\s*((?:GA|US)-[\w-]+)/);
+    if (!m) return null;
+    const st = getSt();
+    return getUserByKey(st, m[1]);
+  }
+
+  function updateChatHeaderTools() {
+    const hdr = document.getElementById('msgChatHeader');
+    const st = getSt(); const me = getMe();
+    if (!hdr || !st || !me) return;
+    const peer = getActivePeerObj();
+    let tools = hdr.querySelector('.ga-v9-chat-tools');
+    if (!peer) { if (tools) tools.remove(); return; }
+    const peerKey = uidOf(peer);
+    if (!peerKey || peerKey === uidOf(me)) return;
+    const blk = isBlockedPair(st, uidOf(me), peerKey);
+    const canBlock = !isStaffUser(peer) && !blk.byMe;
+    const nextSig = peerKey + '|' + (blk.blocked ? 1 : 0) + '|' + (canBlock ? 1 : 0);
+    if (tools && tools.dataset.sig === nextSig) {
+      applyChatBlockBanner(blk);
+      return;
+    }
+    if (!tools) {
+      tools = document.createElement('div');
+      tools.className = 'ga-v9-chat-tools';
+      hdr.appendChild(tools);
+    }
+    tools.dataset.sig = nextSig;
+    tools.innerHTML = '<button type="button" class="ga-v9-mini-btn" onclick="window._gaDeleteDialogForMe(\'' + esc(peerKey) + '\')" title="Удалить переписку у себя (сохранится в архиве)">Удалить диалог</button>'
+      + (canBlock ? '<button type="button" class="ga-v9-mini-btn danger" onclick="window._gaBlockUser(\'' + esc(peerKey) + '\')" title="Добавить в чёрный список">В ЧС</button>' : '');
+    applyChatBlockBanner(blk);
+  }
+
+  function applyChatBlockBanner(blk) {
+    const form = document.querySelector('#view-messenger form, #msgForm, #msgInputWrap');
+    const inp = document.getElementById('msgInput');
+    const sendBtn = document.getElementById('msgSendBtn');
+    let banner = document.getElementById('gaV9BlockedBanner');
+    if (blk && blk.blocked) {
+      if (inp) { inp.disabled = true; inp.placeholder = 'Переписка заблокирована'; }
+      if (sendBtn) sendBtn.disabled = true;
+      if (!banner && (form || inp)) {
+        banner = document.createElement('div');
+        banner.id = 'gaV9BlockedBanner';
+        banner.className = 'ga-v9-blocked-banner';
+        const anchor = form || (inp && inp.parentNode);
+        if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(banner, anchor);
+      }
+      if (banner) {
+        banner.textContent = blk.byMe
+          ? 'Вы добавили этого пользователя в чёрный список. Чтобы снова переписываться, уберите его в «Настройки → Чёрный список».'
+          : 'Переписка недоступна: вы находитесь в чёрном списке у этого пользователя.';
+      }
+    } else {
+      if (banner) banner.remove();
+      if (inp && inp.disabled && inp.placeholder === 'Переписка заблокирована') {
+        inp.disabled = false;
+        inp.placeholder = 'Напишите сообщение...';
+      }
+      if (sendBtn && sendBtn.disabled) sendBtn.disabled = false;
+    }
+  }
+
+  // Intercept message sending if blocked
+  document.addEventListener('submit', function (e) {
+    const t = e.target;
+    if (!t || (t.id !== 'msgForm' && !t.closest('#view-messenger'))) return;
+    const st = getSt(); const me = getMe(); const peer = getActivePeerObj();
+    if (!st || !me || !peer) return;
+    const blk = isBlockedPair(st, uidOf(me), uidOf(peer));
+    if (blk.blocked) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      alert('Отправка невозможна: пользователь находится в чёрном списке.');
+    }
+  }, true);
+
+  // === Blacklist manager inside Личный кабинет (Настройки) ===
+  function renderBlacklistSettings() {
+    const pv = document.getElementById('authProfileView');
+    const st = getSt(); const me = getMe();
+    if (!pv || !st || !me) return;
+    let box = document.getElementById('gaV9BlacklistBox');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'gaV9BlacklistBox';
+      box.className = 'ga-v9-bl-card';
+      pv.appendChild(box);
+    }
+    const list = Array.isArray(me.blockedUsers) ? me.blockedUsers : [];
+    const sig = list.join(',');
+    if (box.dataset.sig === sig) return;
+    box.dataset.sig = sig;
+    if (!list.length) {
+      box.innerHTML = '<div style="font-weight:700;font-size:0.86rem;">Чёрный список</div><div style="font-size:0.78rem;opacity:0.68;margin-top:4px;">Список пуст. Администраторов, администрацию города и преподавателей нельзя добавить в ЧС.</div>';
+      return;
+    }
+    const rows = list.map(k => {
+      const u = getUserByKey(st, k);
+      const label = u ? ((u.fio || u.name || k) + (u.seqId ? ' (' + u.seqId + ')' : '')) : k;
+      return '<div class="ga-v9-bl-item"><span>' + esc(label) + '</span><button type="button" class="ga-v9-mini-btn" onclick="window._gaUnblockUser(\'' + esc(k) + '\')">Убрать из ЧС</button></div>';
+    }).join('');
+    box.innerHTML = '<div style="font-weight:700;font-size:0.86rem;">Чёрный список (' + list.length + ')</div>'
+      + '<div style="font-size:0.75rem;opacity:0.68;margin-top:2px;">Чтобы снова переписываться с пользователем, уберите его отсюда.</div>'
+      + rows;
+  }
+
+  // === USER PROFILE WALL («Стена публикаций»: фото, файлы, лайки, комментарии) ===
+  function compressPhoto(file) {
+    return new Promise((resolve) => {
+      if (!file) return resolve('');
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 900;
+          const sc = img.width > maxW ? (maxW / img.width) : 1;
+          const c = document.createElement('canvas');
+          c.width = Math.round(img.width * sc);
+          c.height = Math.round(img.height * sc);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          resolve(c.toDataURL('image/jpeg', 0.78));
+        };
+        img.onerror = () => resolve('');
+        img.src = String(reader.result || '');
+      };
+      reader.onerror = () => resolve('');
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function readAttachment(file) {
+    return new Promise((resolve) => {
+      if (!file) return resolve(null);
+      if (file.size > 1200 * 1024) {
+        alert('Файл слишком большой (максимум 1,2 МБ).');
+        return resolve(null);
+      }
+      const r = new FileReader();
+      r.onload = () => resolve({ name: file.name, size: file.size, dataUrl: String(r.result || '') });
+      r.onerror = () => resolve(null);
+      r.readAsDataURL(file);
+    });
+  }
+
+  function renderWallInto(containerId, ownerKey) {
+    const st = getSt(); const me = getMe();
+    const container = document.getElementById(containerId);
+    if (!container || !st || !ownerKey) return;
+    if (!st.userWalls || typeof st.userWalls !== 'object') st.userWalls = {};
+    const posts = Array.isArray(st.userWalls[ownerKey]) ? st.userWalls[ownerKey] : [];
+    const myKey = uidOf(me);
+    const isOwner = !!myKey && myKey === ownerKey;
+    const canDeleteAny = isStaffUser(me) && String((me && (me.verifyType || me.role)) || '').toLowerCase() === 'admin';
+    const ownerObj = getUserByKey(st, ownerKey);
+    const canBlockOwner = !!me && !!ownerObj && !isOwner && !isStaffUser(ownerObj);
+
+    const blockBtnHtml = canBlockOwner
+      ? (isBlockedPair(st, myKey, ownerKey).byMe
+        ? '<span style="font-size:0.72rem;color:#b91c1c;font-weight:700;">В вашем ЧС (убрать в настройках)</span>'
+        : '<button type="button" class="ga-v9-mini-btn danger" onclick="window._gaBlockUser(\'' + esc(ownerKey) + '\')">В чёрный список</button>')
+      : '';
+
+    const composerHtml = isOwner
+      ? '<div class="ga-v9-composer">'
+        + '<textarea id="gaWallTxt_' + esc(containerId) + '" placeholder="Поделитесь новостью, воспоминанием или фотографией на вашей стене..."></textarea>'
+        + '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;">'
+        + '<label class="ga-v9-mini-btn" style="cursor:pointer;">Фото <input type="file" accept="image/*" id="gaWallImg_' + esc(containerId) + '" style="display:none;" /></label>'
+        + '<label class="ga-v9-mini-btn" style="cursor:pointer;">Файл <input type="file" id="gaWallFile_' + esc(containerId) + '" style="display:none;" /></label>'
+        + '<span id="gaWallAttachInfo_' + esc(containerId) + '" style="font-size:0.74rem;opacity:0.7;"></span>'
+        + '<button type="button" class="btn btn-primary btn-sm" style="margin-left:auto;" onclick="window._gaPublishWallPost(\'' + esc(containerId) + '\',\'' + esc(ownerKey) + '\')">Опубликовать</button>'
+        + '</div></div>'
+      : '';
+
+    const postsHtml = posts.length
+      ? posts.map(p => {
+          const likes = Array.isArray(p.likes) ? p.likes : [];
+          const liked = !!myKey && likes.includes(myKey);
+          const comments = Array.isArray(p.comments) ? p.comments : [];
+          const canDel = isOwner || canDeleteAny;
+          return '<div class="ga-v9-post">'
+            + '<div class="ga-v9-post-hdr">'
+            + '<div class="ga-v9-post-meta"><div class="ga-v9-post-author">' + esc(p.authorName || 'Участник') + '</div>'
+            + '<div class="ga-v9-post-date">' + fmtMsk(p.createdAt) + '</div></div>'
+            + (canDel ? '<button type="button" class="ga-v9-mini-btn danger" onclick="window._gaDeleteWallPost(\'' + esc(ownerKey) + '\',\'' + esc(p.id) + '\',\'' + esc(containerId) + '\')">Удалить</button>' : '')
+            + '</div>'
+            + (p.text ? '<div class="ga-v9-post-text">' + esc(p.text) + '</div>' : '')
+            + (p.photo ? '<img class="ga-v9-post-img" src="' + p.photo + '" alt="" onclick="window._openPhotoLightbox ? window._openPhotoLightbox(this.src) : window.open(this.src,\'_blank\')" />' : '')
+            + (p.file && p.file.dataUrl ? '<a class="ga-v9-file-link" href="' + p.file.dataUrl + '" download="' + esc(p.file.name || 'file') + '">Скачать: ' + esc(p.file.name || 'файл') + ' (' + Math.max(1, Math.round((p.file.size || 0)/1024)) + ' КБ)</a>' : '')
+            + '<div class="ga-v9-actions">'
+            + '<button type="button" class="ga-v9-like-btn ' + (liked ? 'liked' : '') + '" onclick="window._gaToggleWallLike(\'' + esc(ownerKey) + '\',\'' + esc(p.id) + '\',\'' + esc(containerId) + '\')">♥ ' + likes.length + '</button>'
+            + '<span style="font-size:0.75rem;opacity:0.65;">Комментариев: ' + comments.length + '</span>'
+            + '</div>'
+            + (comments.length ? '<div class="ga-v9-comments">' + comments.map(c => '<div class="ga-v9-comment"><strong>' + esc(c.authorName || 'Участник') + ':</strong> ' + esc(c.text) + '</div>').join('') + '</div>' : '')
+            + (me ? '<div class="ga-v9-cform"><input type="text" id="gaWallC_' + esc(p.id) + '" placeholder="Написать комментарий..." /><button type="button" class="ga-v9-mini-btn" onclick="window._gaAddWallComment(\'' + esc(ownerKey) + '\',\'' + esc(p.id) + '\',\'' + esc(containerId) + '\')">Отправить</button></div>' : '')
+            + '</div>';
+        }).join('')
+      : '<div style="font-size:0.82rem;opacity:0.65;padding:8px 0;">На стене пока нет публикаций.</div>';
+
+    container.innerHTML = '<div class="ga-v9-wall-title"><span>Стена публикаций (' + posts.length + ')</span>' + blockBtnHtml + '</div>' + composerHtml + postsHtml;
+
+    if (isOwner) {
+      const fImg = document.getElementById('gaWallImg_' + containerId);
+      const fFile = document.getElementById('gaWallFile_' + containerId);
+      const info = document.getElementById('gaWallAttachInfo_' + containerId);
+      const upd = () => {
+        if (!info) return;
+        const parts = [];
+        if (fImg && fImg.files && fImg.files[0]) parts.push('Фото: ' + fImg.files[0].name);
+        if (fFile && fFile.files && fFile.files[0]) parts.push('Файл: ' + fFile.files[0].name);
+        info.textContent = parts.join(' · ');
+      };
+      if (fImg) fImg.onchange = upd;
+      if (fFile) fFile.onchange = upd;
+    }
+  }
+
+  window._gaPublishWallPost = async function (containerId, ownerKey) {
+    const st = getSt(); const me = getMe();
+    if (!st || !me) return;
+    const txtEl = document.getElementById('gaWallTxt_' + containerId);
+    const imgEl = document.getElementById('gaWallImg_' + containerId);
+    const fileEl = document.getElementById('gaWallFile_' + containerId);
+    const text = txtEl ? txtEl.value.trim() : '';
+    const photo = (imgEl && imgEl.files && imgEl.files[0]) ? await compressPhoto(imgEl.files[0]) : '';
+    const file = (fileEl && fileEl.files && fileEl.files[0]) ? await readAttachment(fileEl.files[0]) : null;
+    if (!text && !photo && !file) {
+      alert('Добавьте текст, фотографию или файл для публикации.');
+      return;
+    }
+    if (!st.userWalls || typeof st.userWalls !== 'object') st.userWalls = {};
+    if (!Array.isArray(st.userWalls[ownerKey])) st.userWalls[ownerKey] = [];
+    st.userWalls[ownerKey].unshift({
+      id: 'wp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      authorId: uidOf(me),
+      authorName: me.fio || me.name || 'Участник',
+      text,
+      photo,
+      file,
+      createdAt: Date.now(),
+      likes: [],
+      comments: []
+    });
+    saveSt(st);
+    renderWallInto(containerId, ownerKey);
+  };
+
+  window._gaToggleWallLike = function (ownerKey, postId, containerId) {
+    const st = getSt(); const me = getMe();
+    if (!st || !me) { alert('Войдите в аккаунт, чтобы ставить лайки.'); return; }
+    const myKey = uidOf(me);
+    const posts = (st.userWalls && st.userWalls[ownerKey]) || [];
+    const p = posts.find(x => x && x.id === postId);
+    if (!p) return;
+    if (!Array.isArray(p.likes)) p.likes = [];
+    const idx = p.likes.indexOf(myKey);
+    if (idx === -1) p.likes.push(myKey); else p.likes.splice(idx, 1);
+    saveSt(st);
+    renderWallInto(containerId, ownerKey);
+  };
+
+  window._gaAddWallComment = function (ownerKey, postId, containerId) {
+    const st = getSt(); const me = getMe();
+    if (!st || !me) return;
+    const inp = document.getElementById('gaWallC_' + postId);
+    const txt = inp ? inp.value.trim() : '';
+    if (!txt) return;
+    const posts = (st.userWalls && st.userWalls[ownerKey]) || [];
+    const p = posts.find(x => x && x.id === postId);
+    if (!p) return;
+    if (!Array.isArray(p.comments)) p.comments = [];
+    p.comments.push({
+      id: 'wc_' + Date.now(),
+      authorId: uidOf(me),
+      authorName: me.fio || me.name || 'Участник',
+      text: txt,
+      createdAt: Date.now()
+    });
+    saveSt(st);
+    renderWallInto(containerId, ownerKey);
+  };
+
+  window._gaDeleteWallPost = function (ownerKey, postId, containerId) {
+    const st = getSt();
+    if (!st || !st.userWalls || !Array.isArray(st.userWalls[ownerKey])) return;
+    if (!confirm('Удалить эту публикацию со стены?')) return;
+    st.userWalls[ownerKey] = st.userWalls[ownerKey].filter(x => x && x.id !== postId);
+    saveSt(st);
+    renderWallInto(containerId, ownerKey);
+  };
+
+  function ensureOwnWallMounted() {
+    const pv = document.getElementById('authProfileView');
+    const me = getMe();
+    if (!pv || !me || pv.classList.contains('hidden')) return;
+    let w = document.getElementById('gaOwnWallContainer');
+    if (!w) {
+      w = document.createElement('div');
+      w.id = 'gaOwnWallContainer';
+      w.className = 'ga-v9-wall';
+      pv.appendChild(w);
+    }
+    const myKey = uidOf(me);
+    if (w.dataset.owner !== myKey) {
+      w.dataset.owner = myKey;
+      renderWallInto('gaOwnWallContainer', myKey);
+    }
+  }
+
+  function ensurePublicWallMounted() {
+    const pm = document.getElementById('publicUserModal');
+    if (!pm || pm.classList.contains('hidden')) return;
+    const card = pm.querySelector('.modal-card');
+    if (!card) return;
+    const m = (card.textContent || '').match(/ID:\s*((?:GA|US)-[\w-]+)/);
+    if (!m) return;
+    const st = getSt();
+    const target = getUserByKey(st, m[1]);
+    const ownerKey = target ? uidOf(target) : m[1];
+    let w = document.getElementById('gaPublicWallContainer');
+    if (!w) {
+      w = document.createElement('div');
+      w.id = 'gaPublicWallContainer';
+      w.className = 'ga-v9-wall';
+      card.appendChild(w);
+    }
+    if (w.dataset.owner !== ownerKey) {
+      w.dataset.owner = ownerKey;
+      renderWallInto('gaPublicWallContainer', ownerKey);
+    }
+  }
+
+  // Lightweight, flicker-free tick (no full DOM re-renders!)
+  function lightTick() {
+    if (document.hidden) return;
+    const mView = document.getElementById('view-messenger');
+    if (mView && !mView.classList.contains('hidden')) updateChatHeaderTools();
+    const pv = document.getElementById('authProfileView');
+    if (pv && !pv.classList.contains('hidden')) {
+      renderBlacklistSettings();
+      ensureOwnWallMounted();
+    }
+    const pm = document.getElementById('publicUserModal');
+    if (pm && !pm.classList.contains('hidden')) ensurePublicWallMounted();
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    setTimeout(lightTick, 350);
+    setInterval(lightTick, 1500);
+    document.addEventListener('click', function () { setTimeout(lightTick, 120); }, { passive: true });
+  });
+})();
+</script>
 
 </body>
 </html>
