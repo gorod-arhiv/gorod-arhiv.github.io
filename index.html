@@ -7190,7 +7190,16 @@ END:VCALENDAR`;
           const s = Math.min(im.width, im.height);
           const sx = (im.width - s) / 2, sy = (im.height - s) / 2;
           cv.getContext('2d').drawImage(im, sx, sy, s, s, 0, 0, 180, 180);
-          u.avatar = cv.toDataURL('image/jpeg', 0.8);
+          const dataUrl = cv.toDataURL('image/jpeg', 0.72);
+          u.avatar = dataUrl;
+          u.showAvatar = true;
+          try {
+            const live = window._getArchiveState && window._getArchiveState();
+            if (live && Array.isArray(live.users)) {
+              const target = live.users.find(x => (u.email && x.email === u.email) || (u.phone && x.phone === u.phone) || (u.fio && x.fio === u.fio));
+              if (target) { target.avatar = dataUrl; target.showAvatar = true; }
+            }
+          } catch (_) {}
           putSt(st);
           refreshEnhancedProfile();
           if (window._syncHeaderAvatar) window._syncHeaderAvatar();
