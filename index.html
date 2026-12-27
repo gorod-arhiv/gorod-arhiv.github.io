@@ -1875,6 +1875,53 @@
     }
     body.dark-theme .msg-shell { background: #1a241e; }
 
+  
+    /* === Collapsible 3-dots Accessibility Drawer === */
+    .a11y-fab-wrap {
+      gap: 0 !important;
+      padding: 4px !important;
+      overflow: hidden;
+      transition: box-shadow 0.2s ease, background 0.2s ease;
+    }
+    .a11y-drawer-items {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      max-width: 0;
+      opacity: 0;
+      overflow: hidden;
+      transform: translateX(12px);
+      transition: max-width 0.28s ease, opacity 0.22s ease, transform 0.25s ease, margin-right 0.25s ease;
+      pointer-events: none;
+    }
+    .a11y-fab-wrap.open .a11y-drawer-items {
+      max-width: 340px;
+      opacity: 1;
+      transform: translateX(0);
+      margin-right: 4px;
+      pointer-events: auto;
+    }
+    .a11y-dots-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: none;
+      background: #2c5e3b;
+      color: #fff;
+      font-size: 1.25rem;
+      font-weight: 800;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .a11y-dots-btn:hover { background: #21482c; }
+    .a11y-fab-wrap.open .a11y-dots-btn { transform: rotate(90deg); }
+    body.dark-theme .a11y-dots-btn { background: #4c9a64; }
+
   </style>
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -1910,6 +1957,7 @@
         <button class="nav-btn" data-tab="crafts">Ремёсла и смыслы</button>
         <button class="nav-btn" data-tab="future">Конструктор будущего</button>
         <button class="nav-btn" data-tab="dialogue">Диалог поколений</button>
+        <button class="nav-btn" type="button" id="navMessengerBtn" onclick="if(window._openMessengerModal)window._openMessengerModal();">💬 Мессенджер</button>
       </nav>
 
       <div class="header-controls">
@@ -2458,10 +2506,13 @@
 
 
   <!-- Accessibility quick bar (large font + Russian TTS) -->
-  <div class="a11y-fab-wrap" role="group" aria-label="Режим доступности">
-    <button type="button" class="a11y-fab-btn" id="a11yFontBtn" title="Крупный шрифт для удобного чтения">A+ Шрифт</button>
-    <button type="button" class="a11y-fab-btn" id="a11yTtsBtn" title="Озвучить открытый раздел голосом">🔊 Озвучить</button>
-    <button type="button" class="a11y-fab-btn" id="a11yThemeBtn" title="Переключить светлую и тёмную тему">🌙</button>
+  <div class="a11y-fab-wrap" id="a11yFabWrap" role="group" aria-label="Режим доступности">
+    <div class="a11y-drawer-items" id="a11yDrawerItems">
+      <button type="button" class="a11y-fab-btn" id="a11yFontBtn" title="Крупный шрифт для удобного чтения">A+ Шрифт</button>
+      <button type="button" class="a11y-fab-btn" id="a11yTtsBtn" title="Озвучить открытый раздел голосом">🔊 Озвучить</button>
+      <button type="button" class="a11y-fab-btn" id="a11yThemeBtn" title="Переключить светлую и тёмную тему">🌙</button>
+    </div>
+    <button type="button" class="a11y-dots-btn" id="a11yDotsBtn" aria-label="Открыть панель настроек" aria-expanded="false" title="Доступность и тема">⋮</button>
   </div>
 
   <!-- Auth / Profile Modal -->
@@ -7063,7 +7114,9 @@ END:VCALENDAR`;
         const lw = document.getElementById('msgContactsList');
         if (!lw || !me) return;
         const msgs = Array.isArray(st.messages) ? st.messages : [];
-        const peers = (st.users || []).filter(u => u.userId !== me.userId && (u.searchable !== false || q));
+        const rawPeers = (st.users || []).filter(u => u.userId !== me.userId && (u.searchable !== false || q));
+        const adminContact = { userId: 'GA-ADMIN', fio: 'В. М. Сухарев (Автор проекта)', email: '', city: 'Мичуринск', bio: 'Поддержка и вопросы по проекту', searchable: true };
+        const peers = rawPeers.some(u => u.userId === 'GA-ADMIN') ? rawPeers : [adminContact, ...rawPeers];
         const filtered = q ? peers.filter(u => `${u.userId} ${u.fio} ${u.email} ${u.city}`.toLowerCase().includes(q)) : peers;
         if (!filtered.length) {
           lw.innerHTML = '<div style="padding:14px;font-size:0.82rem;color:var(--ink-muted);">Пользователи не найдены.</div>';
@@ -7094,7 +7147,9 @@ END:VCALENDAR`;
         const inp = document.getElementById('msgTextInput');
         const btn = document.getElementById('msgSendBtn');
         if (!me || !activePeerId) return;
-        const peer = (st.users || []).find(u => u.userId === activePeerId);
+        const peer = activePeerId === 'GA-ADMIN'
+          ? { userId: 'GA-ADMIN', fio: 'В. М. Сухарев (Автор проекта)', email: '', city: 'Мичуринск' }
+          : (st.users || []).find(u => u.userId === activePeerId);
         if (!peer) return;
         inp.disabled = false; btn.disabled = false;
         hdr.innerHTML = `${avatarHtml(peer, 'msg-av-sm')}<div><div>${esc(peer.fio || peer.email || 'Участник')}</div><div style="font-size:0.72rem;color:var(--accent);font-weight:600;">ID: ${esc(peer.userId)}${peer.city ? ' · ' + esc(peer.city) : ''}</div></div>`;
@@ -7139,6 +7194,20 @@ END:VCALENDAR`;
         inp.value = '';
         renderMsgContacts();
         renderMsgChat();
+      });
+    })();
+  </script>
+
+
+  <script>
+    (function () {
+      const wrap = document.getElementById('a11yFabWrap');
+      const btn = document.getElementById('a11yDotsBtn');
+      if (!wrap || !btn) return;
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = wrap.classList.toggle('open');
+        btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
       });
     })();
   </script>
