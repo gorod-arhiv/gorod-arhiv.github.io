@@ -2622,6 +2622,14 @@
                 <button type="button" class="btn btn-outline btn-sm" style="white-space:nowrap; padding:6px 9px; font-size:0.78rem; flex-shrink:0;" onclick="window._findAndOpenPublicUser()" title="Найти пользователя">🔍</button>
               </div>
             </div>
+            <div id="gaChatRoleCols" style="display:flex; flex-wrap:wrap; gap:4px; padding:6px 8px; border-bottom:1px solid var(--border); background:rgba(0,0,0,0.02); font-size:0.7rem;">
+              <button type="button" class="ga-role-col-btn active" data-rc="all" onclick="window._gaFilterChatByRole('all')">Все</button>
+              <button type="button" class="ga-role-col-btn" data-rc="admin" onclick="window._gaFilterChatByRole('admin')">🔵 Админы</button>
+              <button type="button" class="ga-role-col-btn" data-rc="teacher" onclick="window._gaFilterChatByRole('teacher')">🟢 Преподы</button>
+              <button type="button" class="ga-role-col-btn" data-rc="city_admin" onclick="window._gaFilterChatByRole('city_admin')">🔴 Адм. города</button>
+              <button type="button" class="ga-role-col-btn" data-rc="verified" onclick="window._gaFilterChatByRole('verified')">⚪ Подтв.</button>
+              <button type="button" class="ga-role-col-btn" data-rc="unverified" onclick="window._gaFilterChatByRole('unverified')">? Неподтв.</button>
+            </div>
             <div class="msg-list" id="msgContactsList"></div>
           </div>
           <div class="msg-main">
@@ -2637,6 +2645,8 @@
                 📎
                 <input type="file" id="msgFileInput" accept="image/*,audio/*,.pdf,.doc,.docx,.txt,.zip,.xlsx,.pptx" style="display:none;" disabled />
               </label>
+              <button type="button" class="btn btn-outline btn-sm" id="gaVoiceRecBtn" title="Записать и отправить голосовое сообщение" style="padding:7px 10px; flex-shrink:0;" onclick="window._gaToggleVoiceRecord()">🎤</button>
+              <span id="gaVoiceTimer" class="hidden" style="font-size:0.76rem; font-weight:800; color:#dc2626; white-space:nowrap;">0:00</span>
               <input class="input" id="msgTextInput" type="text" placeholder="Написать сообщение..." disabled style="flex:1; padding:8px 11px;" />
               <button type="submit" class="btn btn-primary btn-sm" id="msgSendBtn" disabled>Отправить</button>
             </form>
@@ -2733,26 +2743,6 @@
 </main>
 
   <footer class="footer">
-    <div id="gaFooterSupportWrap" style="max-width:860px; margin:0 auto 18px; padding:18px 20px; border-radius:16px; border:1px solid var(--border,#d7d1c3); background:var(--surface,#fff); text-align:left; box-shadow:0 6px 18px rgba(0,0,0,0.05);">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-        <div>
-          <div style="font-weight:800; font-size:1rem;">🆘 Служба поддержки сайта</div>
-          <div style="font-size:0.8rem; color:var(--ink-muted);">Опишите проблему или предложение — сообщение отправится на <strong>vladlovely0501@gmail.com</strong></div>
-        </div>
-        <a href="mailto:vladlovely0501@gmail.com?subject=%D0%9F%D0%BE%D0%B4%D0%B4%D0%B5%D1%80%D0%B6%D0%BA%D0%B0%20%D0%93%D0%BE%D1%80%D0%BE%D0%B4%D0%B0-%D0%B0%D1%80%D1%85%D0%B8%D0%B2%D1%8B" class="btn btn-outline btn-sm" style="text-decoration:none;">✉ Написать через почту</a>
-      </div>
-      <form id="gaFooterSupportForm" onsubmit="return window._submitFooterSupport(event)" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-        <input class="input" id="gaSupName" name="name" placeholder="Ваше имя / ФИО" required style="font-size:0.84rem;" />
-        <input class="input" id="gaSupContact" name="email" placeholder="Ваш email или телефон для ответа" required style="font-size:0.84rem;" />
-        <input class="input" id="gaSupSubject" name="subject" placeholder="Тема (например: ошибка, вопрос по диплому)" style="grid-column:1 / -1; font-size:0.84rem;" />
-        <textarea class="input" id="gaSupMessage" name="message" rows="3" placeholder="Опишите проблему подробно..." required style="grid-column:1 / -1; font-size:0.84rem;"></textarea>
-        <div style="grid-column:1 / -1; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-          <button type="submit" class="btn btn-primary btn-sm" id="gaSupSendBtn">Отправить в поддержку</button>
-          <span id="gaSupStatus" style="font-size:0.8rem; color:#1f5e3b; font-weight:600;"></span>
-        </div>
-      </form>
-    </div>
-    
     <div data-sc="footerText">Проект «Города-архивы» · г. Козлов (нынешний Мичуринск) · Автор концепции: Сухарев В. М., МичГАУ · 2026–2045</div>
     <div class="footer-links">
       <button type="button" class="footer-link-btn" data-open-legal="rules">Правила сообщества</button>
@@ -2760,6 +2750,7 @@
       <button type="button" class="footer-link-btn" id="openQrBtn" onclick="document.getElementById('qrModal').classList.remove('hidden')">QR-код сайта</button>
       <button type="button" class="footer-link-btn" onclick="window._openVerifyCertModal && window._openVerifyCertModal()">Проверить диплом</button>
       <button type="button" class="footer-link-btn" onclick="window._openFeedbackModal && window._openFeedbackModal()">Написать автору</button>
+      <button type="button" class="footer-link-btn" id="openSupportFooterBtn" onclick="document.getElementById('gaFooterSupportModal').classList.remove('hidden')">Поддержка</button>
       <button type="button" class="footer-link-btn footer-donate-btn" id="openDonateBtn" onclick="window._openDonateModal && window._openDonateModal()">Поддержать автора</button>
     </div>
   </footer>
@@ -9593,7 +9584,7 @@ END:VCALENDAR`;
     <button type="button" onclick="window._openDedicatedShop()" title="Магазин значков и рамок">🛍️ <span>Магазин</span></button>
     <button type="button" onclick="window._openEduModal()" title="Ученикам и преподавателям">🎓 <span>Ученикам</span></button>
     <button type="button" onclick="window._openPodvigModal()" title="Подвиг народа (в разработке)">🎖️ <span>Подвиг народа</span></button>
-    <button type="button" onclick="window._openSupportModal()" title="Поддержка пользователей">🆘 <span>Поддержка</span></button>
+    <button type="button" onclick="window._openSupportModal()" title="Поддержка пользователей"><span>Поддержка</span></button>
   </div>
 
   <!-- #4: Photo Lightbox with Zoom & Open in New Tab -->
@@ -9623,7 +9614,7 @@ END:VCALENDAR`;
   <div id="gaSupportModal" class="modal hidden" onclick="if(event.target===this){this.classList.add('hidden');this.style.display='';}">
     <div class="modal-card" style="max-width:460px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h3 style="margin:0;">🆘 Поддержка пользователей</h3>
+        <h3 style="margin:0;">Поддержка пользователей</h3>
         <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('gaSupportModal').classList.add('hidden')">✕</button>
       </div>
       <p style="font-size:0.83rem; color:var(--ink-muted); margin-bottom:10px;">Опишите проблему или вопрос — обращение сразу уйдёт автору проекта (В. М. Сухареву) и появится в панели управления.</p>
@@ -11044,6 +11035,257 @@ END:VCALENDAR`;
       };
 
       document.addEventListener('DOMContentLoaded', () => setTimeout(ensureCamBlock, 400));
+    })();
+  </script>
+
+
+  <!-- Footer Support Modal (opened from «Поддержка» next to «Поддержать автора») -->
+  <div id="gaFooterSupportModal" class="modal hidden" onclick="if(event.target===this) this.classList.add('hidden')">
+    <div id="gaFooterSupportWrap" style="max-width:620px; width:100%; margin:auto; padding:18px 20px; border-radius:16px; border:1px solid var(--border,#d7d1c3); background:var(--surface,#fff); text-align:left; box-shadow:0 6px 18px rgba(0,0,0,0.05);">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+        <div>
+          <div style="font-weight:800; font-size:1rem;">Служба поддержки сайта</div>
+          <div style="font-size:0.8rem; color:var(--ink-muted);">Опишите проблему или предложение — сообщение отправится на <strong>vladlovely0501@gmail.com</strong></div>
+        </div>
+        <a href="mailto:vladlovely0501@gmail.com?subject=%D0%9F%D0%BE%D0%B4%D0%B4%D0%B5%D1%80%D0%B6%D0%BA%D0%B0%20%D0%93%D0%BE%D1%80%D0%BE%D0%B4%D0%B0-%D0%B0%D1%80%D1%85%D0%B8%D0%B2%D1%8B" class="btn btn-outline btn-sm" style="text-decoration:none;">✉ Написать через почту</a>
+        <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('gaFooterSupportModal').classList.add('hidden')">✕</button>
+      </div>
+      <form id="gaFooterSupportForm" onsubmit="return window._submitFooterSupport(event)" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <input class="input" id="gaSupName" name="name" placeholder="Ваше имя / ФИО" required style="font-size:0.84rem;" />
+        <input class="input" id="gaSupContact" name="email" placeholder="Ваш email или телефон для ответа" required style="font-size:0.84rem;" />
+        <input class="input" id="gaSupSubject" name="subject" placeholder="Тема (например: ошибка, вопрос по диплому)" style="grid-column:1 / -1; font-size:0.84rem;" />
+        <textarea class="input" id="gaSupMessage" name="message" rows="3" placeholder="Опишите проблему подробно..." required style="grid-column:1 / -1; font-size:0.84rem;"></textarea>
+        <div style="grid-column:1 / -1; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <button type="submit" class="btn btn-primary btn-sm" id="gaSupSendBtn">Отправить в поддержку</button>
+          <span id="gaSupStatus" style="font-size:0.8rem; color:#1f5e3b; font-weight:600;"></span>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <style id="gaVoiceColsStyles">
+    .ga-role-col-btn {
+      border: 1px solid var(--border, #cbd5e1);
+      background: var(--surface, #fff);
+      color: var(--ink, #1f2937);
+      border-radius: 999px;
+      padding: 3px 7px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.12s, color 0.12s;
+    }
+    .ga-role-col-btn.active {
+      background: #1f5e3b;
+      color: #fff;
+      border-color: #1f5e3b;
+    }
+    #gaVoiceRecBtn.recording {
+      background: #dc2626 !important;
+      color: #fff !important;
+      border-color: #dc2626 !important;
+    }
+  </style>
+
+  <!-- GA_VOICE_AND_ROLE_COLS_V7 -->
+  <script>
+    (function () {
+      const getSt = () => (typeof window._getArchiveState === 'function' ? window._getArchiveState() : null);
+      const getMe = () => (typeof window._getCurrentUser === 'function' ? window._getCurrentUser() : null);
+      const saveAll = (st) => { if (st && typeof window._forcePushCloud === 'function') window._forcePushCloud(st); };
+
+      // 1) Role Columns Filter in Chat Sidebar
+      let _activeRoleCol = 'all';
+      function getCategoryForUser(u) {
+        const r = typeof window._gaGetUserRole === 'function' ? window._gaGetUserRole(u) : 'user';
+        if (r === 'admin') return 'admin';
+        if (r === 'teacher') return 'teacher';
+        if (r === 'city_admin') return 'city_admin';
+        return (u && u.verifiedUser === true) ? 'verified' : 'unverified';
+      }
+
+      window._gaFilterChatByRole = function (col) {
+        _activeRoleCol = col || 'all';
+        document.querySelectorAll('#gaChatRoleCols .ga-role-col-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.rc === _activeRoleCol);
+        });
+        applyChatRoleFilter();
+      };
+
+      function applyChatRoleFilter() {
+        const st = getSt();
+        if (!st) return;
+        const list = document.getElementById('msgContactsList');
+        if (!list) return;
+        const counts = { all: 0, admin: 0, teacher: 0, city_admin: 0, verified: 0, unverified: 0 };
+        list.querySelectorAll('.msg-contact').forEach(el => {
+          const pid = el.dataset.pid;
+          const u = (st.users || []).find(x => x.userId === pid || x.seqId === pid)
+            || (pid === 'GA-ADMIN' ? { verifyType: 'admin', seqId: 'GA-ADMIN' } : null);
+          const cat = getCategoryForUser(u);
+          counts.all += 1;
+          counts[cat] = (counts[cat] || 0) + 1;
+          el.style.display = (_activeRoleCol === 'all' || cat === _activeRoleCol) ? '' : 'none';
+        });
+        // Update live counter labels inside buttons
+        const labels = {
+          all: `Все (${counts.all})`,
+          admin: `🔵 Админы (${counts.admin})`,
+          teacher: `🟢 Преподы (${counts.teacher})`,
+          city_admin: `🔴 Адм. города (${counts.city_admin})`,
+          verified: `⚪ Подтв. (${counts.verified})`,
+          unverified: `? Неподтв. (${counts.unverified})`
+        };
+        document.querySelectorAll('#gaChatRoleCols .ga-role-col-btn').forEach(b => {
+          const key = b.dataset.rc;
+          if (labels[key]) b.textContent = labels[key];
+        });
+      }
+
+      // 2) Voice Message Recorder (MediaRecorder -> inline playable audio in chat)
+      let _vRecorder = null;
+      let _vStream = null;
+      let _vChunks = [];
+      let _vTimerInt = null;
+      let _vSeconds = 0;
+
+      function getActivePeerIdFromHeader() {
+        const hdr = document.getElementById('msgChatHeader');
+        if (!hdr) return null;
+        const m = (hdr.textContent || '').match(/ID:\s*((?:GA|US)-[\w-]+)/);
+        if (!m) return null;
+        const st = getSt();
+        const raw = m[1];
+        if (st && Array.isArray(st.users)) {
+          const u = st.users.find(x => x.seqId === raw || x.userId === raw);
+          if (u) return u.userId || u.seqId;
+        }
+        return raw;
+      }
+
+      function stopVoiceUi() {
+        clearInterval(_vTimerInt);
+        _vTimerInt = null;
+        const btn = document.getElementById('gaVoiceRecBtn');
+        const tmr = document.getElementById('gaVoiceTimer');
+        if (btn) { btn.classList.remove('recording'); btn.textContent = '🎤'; }
+        if (tmr) { tmr.classList.add('hidden'); tmr.textContent = '0:00'; }
+        if (_vStream) { _vStream.getTracks().forEach(t => t.stop()); _vStream = null; }
+      }
+
+      window._gaToggleVoiceRecord = async function () {
+        const me = getMe();
+        const peerId = getActivePeerIdFromHeader();
+        if (!me) {
+          if (window.showToast) window.showToast('Войдите в аккаунт, чтобы отправлять голосовые сообщения');
+          return;
+        }
+        if (!peerId) {
+          if (window.showToast) window.showToast('Сначала откройте диалог с пользователем слева');
+          return;
+        }
+        // Stop & send if already recording
+        if (_vRecorder && _vRecorder.state === 'recording') {
+          _vRecorder.stop();
+          return;
+        }
+        // Start recording
+        try {
+          _vStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          _vChunks = [];
+          _vSeconds = 0;
+          const mime = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : '';
+          _vRecorder = mime ? new MediaRecorder(_vStream, { mimeType: mime }) : new MediaRecorder(_vStream);
+
+          _vRecorder.ondataavailable = (ev) => {
+            if (ev.data && ev.data.size > 0) _vChunks.push(ev.data);
+          };
+
+          _vRecorder.onstop = () => {
+            const durSec = _vSeconds;
+            const durTxt = Math.floor(durSec / 60) + ':' + String(durSec % 60).padStart(2, '0');
+            const blob = new Blob(_vChunks, { type: _vRecorder.mimeType || 'audio/webm' });
+            stopVoiceUi();
+            if (blob.size > 1200000) {
+              if (window.showToast) window.showToast('Голосовое слишком длинное (макс. ~60 сек.)');
+              return;
+            }
+            const reader = new FileReader();
+            reader.onload = () => {
+              const st = getSt();
+              if (!st) return;
+              if (!Array.isArray(st.messages)) st.messages = [];
+              const dataUrl = String(reader.result || '');
+              st.messages.push({
+                id: 'm_v_' + Date.now(),
+                fromId: me.userId || me.seqId,
+                toId: peerId,
+                text: `🎤 Голосовое сообщение (${durTxt})`,
+                ts: Date.now(),
+                attachment: {
+                  kind: 'audio',
+                  type: blob.type || 'audio/webm',
+                  name: 'voice_' + durTxt.replace(':', '-') + '.webm',
+                  dataUrl: dataUrl,
+                  url: dataUrl
+                }
+              });
+              if (st.messages.length > 500) st.messages = st.messages.slice(-500);
+              saveAll(st);
+              // Refresh active chat view
+              const activeItem = document.querySelector('#msgContactsList .msg-contact.active');
+              if (activeItem) activeItem.click();
+              if (window.showToast) window.showToast('Голосовое сообщение отправлено!');
+            };
+            reader.readAsDataURL(blob);
+          };
+
+          _vRecorder.start();
+          const btn = document.getElementById('gaVoiceRecBtn');
+          const tmr = document.getElementById('gaVoiceTimer');
+          if (btn) { btn.classList.add('recording'); btn.textContent = '⏹'; }
+          if (tmr) { tmr.classList.remove('hidden'); tmr.textContent = '0:00'; }
+          _vTimerInt = setInterval(() => {
+            _vSeconds += 1;
+            if (tmr) tmr.textContent = Math.floor(_vSeconds / 60) + ':' + String(_vSeconds % 60).padStart(2, '0');
+            if (_vSeconds >= 60 && _vRecorder && _vRecorder.state === 'recording') _vRecorder.stop();
+          }, 1000);
+        } catch (err) {
+          stopVoiceUi();
+          if (window.showToast) window.showToast('Нет доступа к микрофону: ' + (err.message || err));
+        }
+      };
+
+      // Also guarantee audio attachments inside #msgFeed always render a playable <audio controls> element
+      function ensureAudioPlayers() {
+        const st = getSt(); if (!st || !Array.isArray(st.messages)) return;
+        const feed = document.getElementById('msgFeed');
+        if (!feed) return;
+        feed.querySelectorAll('.msg-bubble, div').forEach(el => {
+          const txt = el.textContent || '';
+          if (txt.includes('🎤 Голосовое сообщение') && !el.querySelector('audio')) {
+            const match = st.messages.find(m => m.text && m.text === txt.trim() && m.attachment && (m.attachment.dataUrl || m.attachment.url));
+            if (match) {
+              const src = match.attachment.dataUrl || match.attachment.url;
+              const au = document.createElement('audio');
+              au.controls = true;
+              au.src = src;
+              au.style.cssText = 'display:block; width:210px; max-width:100%; height:34px; margin-top:5px;';
+              el.appendChild(au);
+            }
+          }
+        });
+      }
+
+      setInterval(() => {
+        const mView = document.getElementById('view-messenger');
+        if (mView && !mView.classList.contains('hidden')) {
+          applyChatRoleFilter();
+          ensureAudioPlayers();
+        }
+      }, 900);
     })();
   </script>
 
