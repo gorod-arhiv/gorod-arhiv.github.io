@@ -4426,5 +4426,110 @@
     })();
   </script>
 
+
+  <!-- GA_ADMIN_ROLES_V4: 4-Role Verification & Auto GA-/US- IDs -->
+  <script>
+    (function () {
+      const getSt = () => (typeof window._admGetState === 'function' ? window._admGetState() : null);
+      const saveSync = (m) => { if (typeof window._admSaveAndSync === 'function') window._admSaveAndSync(m); };
+      const toast = (m) => { if (typeof window._admShowToast === 'function') window._admShowToast(m); };
+      const esc = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+      const ROLE_META = {
+        user:       { label: 'Обычный (серая)',   color: '#6b7280', prefix: 'US' },
+        admin:      { label: 'Админ (синяя)',     color: '#2563eb', prefix: 'GA' },
+        teacher:    { label: 'Препод (зелёная)',  color: '#16a34a', prefix: 'GA' },
+        city_admin: { label: 'Адм. города (красная)', color: '#dc2626', prefix: 'GA' }
+      };
+
+      function nextIdForPrefix(st, prefix) {
+        let max = 0;
+        (st.users || []).forEach(u => {
+          const m = String(u.seqId || '').match(new RegExp('^' + prefix + '-(\\d+)$'));
+          if (m) max = Math.max(max, Number(m[1]));
+        });
+        return prefix + '-' + (max + 1);
+      }
+
+      window._admSetUserRole = function (idx, role) {
+        const st = getSt(); if (!st || !st.users || !st.users[idx]) return;
+        const u = st.users[idx];
+        const meta = ROLE_META[role] || ROLE_META.user;
+        u.verifyType = role;
+        u.role = role;
+        u.isAdmin = (role === 'admin' || role === 'city_admin');
+        if (!String(u.seqId || '').startsWith(meta.prefix + '-')) {
+          u.seqId = nextIdForPrefix(st, meta.prefix);
+        }
+        saveSync(`Назначен статус ${role} (${u.seqId}): ${u.fio || u.email || idx}`);
+        toast(`Статус обновлён: ${meta.label} · ID: ${u.seqId}`);
+        if (typeof window.renderAdminMegaV2 === 'function') window.renderAdminMegaV2();
+      };
+
+      const origRender = window.renderAdminMegaV2;
+      window.renderAdminMegaV2 = function () {
+        if (typeof origRender === 'function') origRender();
+        const st = getSt(); if (!st) return;
+        const users = Array.isArray(st.users) ? st.users : [];
+
+        // Enhance ID / Role list with 4 color-coded verification buttons
+        const idBody = document.getElementById('admIdPrefixBody');
+        if (idBody && users.length) {
+          idBody.innerHTML = users.map((u, i) => {
+            const r = u.verifyType || u.role || (u.isAdmin ? 'admin' : 'user');
+            const meta = ROLE_META[r] || ROLE_META.user;
+            const seq = u.seqId || ((meta.prefix) + '-' + (i + 1));
+            return `<div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; border:1px solid rgba(255,255,255,0.12); border-radius:8px; gap:8px; flex-wrap:wrap;">
+              <div>
+                <span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${meta.color};margin-right:6px;"></span>
+                <strong>${esc(u.fio || u.email || 'Пользователь')}</strong>
+                — <code>${esc(seq)}</code>
+                <span class="muted" style="font-size:0.75rem;">(${meta.label})</span>
+              </div>
+              <div style="display:flex; gap:4px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-secondary" style="padding:3px 7px; font-size:0.72rem; border-color:#6b7280;" onclick="window._admSetUserRole(${i},'user')">⚪ US</button>
+                <button type="button" class="btn btn-secondary" style="padding:3px 7px; font-size:0.72rem; border-color:#2563eb;" onclick="window._admSetUserRole(${i},'admin')">🔵 Админ GA</button>
+                <button type="button" class="btn btn-secondary" style="padding:3px 7px; font-size:0.72rem; border-color:#16a34a;" onclick="window._admSetUserRole(${i},'teacher')">🟢 Препод GA</button>
+                <button type="button" class="btn btn-secondary" style="padding:3px 7px; font-size:0.72rem; border-color:#dc2626;" onclick="window._admSetUserRole(${i},'city_admin')">🔴 Адм. города GA</button>
+              </div>
+            </div>`;
+          }).join('');
+        }
+
+        // Enhance Verification queue with org/note + 4 role approve buttons
+        const vBody = document.getElementById('admVerifyBody');
+        const vrs = Array.isArray(st.verificationRequests) ? st.verificationRequests : [];
+        if (vBody && vrs.length) {
+          vBody.innerHTML = vrs.map((v, i) => {
+            const km = ROLE_META[v.kind] || ROLE_META.user;
+            const warn = v.suspicious ? `<span style="background:#dc2626;color:#fff;padding:2px 6px;border-radius:6px;font-size:0.7rem;font-weight:800;margin-left:6px;">⚠ ПОДОЗРИТЕЛЬНО</span>` : '';
+            return `<div style="padding:10px; border:1px solid ${v.suspicious ? '#dc2626' : km.color}; border-radius:8px;">
+              <div><strong>${esc(v.fio)}</strong> [${esc(v.seqId || v.userId)}] · Запрос: <strong style="color:${km.color};">${km.label}</strong>${warn}</div>
+              ${v.org ? `<div style="font-size:0.79rem; margin-top:3px;">🏢 ${esc(v.org)}</div>` : ''}
+              ${v.note ? `<div style="font-size:0.79rem; margin-top:2px;">💬 ${esc(v.note)}</div>` : ''}
+              <div class="muted" style="font-size:0.74rem; margin-top:2px;">Статус: ${esc(v.status)}${v.cameraName ? ' · Камера: ' + esc(v.cameraName) : ''}</div>
+              <div style="display:flex; gap:5px; margin-top:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-secondary" style="padding:3px 8px; font-size:0.73rem;" onclick="window._admApproveRoleReq(${i},'user')">⚪ Обычный</button>
+                <button type="button" class="btn btn-secondary" style="padding:3px 8px; font-size:0.73rem;" onclick="window._admApproveRoleReq(${i},'admin')">🔵 Админ</button>
+                <button type="button" class="btn btn-secondary" style="padding:3px 8px; font-size:0.73rem;" onclick="window._admApproveRoleReq(${i},'teacher')">🟢 Препод</button>
+                <button type="button" class="btn btn-secondary" style="padding:3px 8px; font-size:0.73rem;" onclick="window._admApproveRoleReq(${i},'city_admin')">🔴 Адм. города</button>
+                <button type="button" class="btn btn-secondary" style="padding:3px 8px; font-size:0.73rem;" onclick="window._admRejectVerify(${i})">Отклонить</button>
+              </div>
+            </div>`;
+          }).join('');
+        }
+      };
+
+      window._admApproveRoleReq = function (vIdx, role) {
+        const st = getSt(); if (!st || !st.verificationRequests?.[vIdx]) return;
+        const vr = st.verificationRequests[vIdx];
+        vr.status = 'approved';
+        const uIdx = (st.users || []).findIndex(x => x.userId === vr.userId || x.seqId === vr.seqId || (vr.email && x.email === vr.email));
+        if (uIdx !== -1) window._admSetUserRole(uIdx, role);
+        else { saveSync(`Заявка одобрена (${role}): ${vr.fio}`); toast('Заявка одобрена'); window.renderAdminMegaV2(); }
+      };
+    })();
+  </script>
+
 </body>
 </html>

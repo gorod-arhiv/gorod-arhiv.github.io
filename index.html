@@ -10409,5 +10409,222 @@ END:VCALENDAR`;
     })();
   </script>
 
+
+  <!-- GA_ROLES_V4: 4-Role Verification (gray/blue/green/red), US-/GA- IDs, Teacher Gate & Request Form -->
+  <div id="gaRoleRequestModal" class="modal hidden" onclick="if(event.target===this) this.classList.add('hidden')">
+    <div class="modal-card" style="max-width:460px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="margin:0;">🛡️ Подтверждение статуса</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('gaRoleRequestModal').classList.add('hidden')">✕</button>
+      </div>
+      <p style="font-size:0.83rem; color:var(--ink-muted); margin-bottom:10px;">Заявка придёт напрямую автору проекта в панель управления для ручной верификации и выдачи ID <code>GA-</code>.</p>
+      <label style="font-size:0.8rem; font-weight:700; display:block; margin-bottom:4px;">Запрашиваемый статус:</label>
+      <select id="gaRoleReqType" class="input" style="width:100%; margin-bottom:8px;">
+        <option value="teacher">🟢 Преподаватель (зелёная галочка, GA-ID)</option>
+        <option value="admin">🔵 Администратор сайта (синяя галочка, GA-ID)</option>
+        <option value="city_admin">🔴 Администрация города (красная галочка, GA-ID)</option>
+        <option value="user">⚪ Обычный пользователь (серая галочка, US-ID)</option>
+      </select>
+      <input id="gaRoleReqOrg" class="input" placeholder="Школа / вуз / организация и должность" style="width:100%; margin-bottom:8px;" />
+      <textarea id="gaRoleReqNote" class="input" rows="3" placeholder="Комментарий или подтверждающие данные для проверки..." style="width:100%; margin-bottom:10px;"></textarea>
+      <button type="button" class="btn btn-primary" style="width:100%;" onclick="window._submitRoleVerifyRequest()">Отправить заявку на подтверждение</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const getSt = () => (typeof window._getArchiveState === 'function' ? window._getArchiveState() : null);
+      const getMe = () => (typeof window._getCurrentUser === 'function' ? window._getCurrentUser() : null);
+      const saveAll = (st) => { if (st && typeof window._forcePushCloud === 'function') window._forcePushCloud(st); };
+      const esc = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+      // Normalize user role: 'admin' | 'teacher' | 'city_admin' | 'user'
+      window._gaGetUserRole = function (u) {
+        if (!u) return 'user';
+        if (u.verifyType === 'city_admin' || u.role === 'city_admin') return 'city_admin';
+        if (u.verifyType === 'admin' || u.role === 'admin' || u.isAdmin || String(u.fio || '').toLowerCase().includes('сухарев') || u.userId === 'GA-ADMIN') return 'admin';
+        if (u.verifyType === 'teacher' || u.role === 'teacher') return 'teacher';
+        return 'user';
+      };
+
+      window._gaIsStaff = function (u) {
+        const r = window._gaGetUserRole(u);
+        return r === 'admin' || r === 'teacher' || r === 'city_admin';
+      };
+
+      // Assign sequential IDs: GA-1.. for admin/teacher/city_admin, US-1.. for regular users
+      window._gaSyncSequentialIds = function (st) {
+        if (!st || !Array.isArray(st.users)) return;
+        let maxGa = 0, maxUs = 0;
+        st.users.forEach(u => {
+          const mG = String(u.seqId || '').match(/^GA-(\d+)$/);
+          const mU = String(u.seqId || '').match(/^US-(\d+)$/);
+          if (mG) maxGa = Math.max(maxGa, Number(mG[1]));
+          if (mU) maxUs = Math.max(maxUs, Number(mU[1]));
+        });
+        st.users.forEach(u => {
+          const staff = window._gaIsStaff(u);
+          const cur = String(u.seqId || '');
+          if (staff && !cur.startsWith('GA-')) {
+            maxGa += 1; u.seqId = 'GA-' + maxGa;
+          } else if (!staff && !cur.startsWith('US-')) {
+            maxUs += 1; u.seqId = 'US-' + maxUs;
+          }
+        });
+      };
+
+      // 4-Color Checkmark SVG (gray=user, blue=admin, green=teacher, red=city_admin)
+      window._gaVerifyBadgeSvg = function (u, size) {
+        const sz = size || 15;
+        const r = window._gaGetUserRole(u);
+        const map = {
+          admin:      { fill: '#2563eb', title: 'Администратор сайта' },
+          teacher:    { fill: '#16a34a', title: 'Верифицированный преподаватель' },
+          city_admin: { fill: '#dc2626', title: 'Администрация города' },
+          user:       { fill: '#6b7280', title: 'Обычный пользователь' }
+        };
+        const cfg = map[r] || map.user;
+        return `<span title="${cfg.title}" style="display:inline-flex;align-items:center;vertical-align:middle;margin-left:3px;flex-shrink:0;"><svg width="${sz}" height="${sz}" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="${cfg.fill}"/><path fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M7.8 12.4l2.7 2.7 5.7-5.9"/></svg></span>`;
+      };
+
+      // Open Role Request Modal
+      window._openRoleRequestModal = () => document.getElementById('gaRoleRequestModal')?.classList.remove('hidden');
+
+      window._submitRoleVerifyRequest = function () {
+        const st = getSt(); const me = getMe();
+        if (!me) {
+          if (window.showToast) window.showToast('Сначала войдите или зарегистрируйтесь на сайте');
+          document.getElementById('authOpenBtn')?.click();
+          return;
+        }
+        if (!st) return;
+        const reqRole = document.getElementById('gaRoleReqType')?.value || 'teacher';
+        const org = (document.getElementById('gaRoleReqOrg')?.value || '').trim();
+        const note = (document.getElementById('gaRoleReqNote')?.value || '').trim();
+        if (!Array.isArray(st.verificationRequests)) st.verificationRequests = [];
+        st.verificationRequests.unshift({
+          id: 'ver-role-' + Date.now(),
+          kind: reqRole,
+          userId: me.userId || me.seqId || '',
+          seqId: me.seqId || me.userId || '',
+          fio: me.fio || me.email || 'Пользователь',
+          email: me.email || '',
+          org,
+          note,
+          status: 'pending',
+          at: new Date().toISOString()
+        });
+        saveAll(st);
+        document.getElementById('gaRoleRequestModal')?.classList.add('hidden');
+        document.getElementById('gaRoleReqOrg').value = '';
+        document.getElementById('gaRoleReqNote').value = '';
+        if (window.showToast) window.showToast('Заявка отправлена в панель управления для подтверждения!');
+      };
+
+      // Add Role Badge + Request Button inside personal profile view
+      function enhanceMyProfileBadgeAndId() {
+        const st = getSt(); const me = getMe();
+        if (!st || !me) return;
+        window._gaSyncSequentialIds(st);
+        const idSpan = document.getElementById('profUserId');
+        if (idSpan && me.seqId) {
+          idSpan.innerHTML = `${esc(me.seqId)} ${window._gaVerifyBadgeSvg(me, 16)}`;
+        }
+        // Attach small checkmark next to profile hero avatar
+        const avWrap = document.getElementById('profAvatarWrap');
+        if (avWrap) {
+          let oldDot = avWrap.querySelector('.ga-av-role-dot');
+          if (!oldDot) {
+            avWrap.style.position = 'relative';
+            oldDot = document.createElement('span');
+            oldDot.className = 'ga-av-role-dot';
+            oldDot.style.cssText = 'position:absolute; right:-2px; bottom:-2px; background:#fff; border-radius:50%; padding:1px; display:inline-flex; box-shadow:0 1px 4px rgba(0,0,0,0.25);';
+            avWrap.appendChild(oldDot);
+          }
+          oldDot.innerHTML = window._gaVerifyBadgeSvg(me, 16);
+        }
+        // Ensure quick button to request status verification sits inside #authProfileView
+        const profView = document.getElementById('authProfileView');
+        if (profView && !document.getElementById('gaProfRoleReqBtn')) {
+          const btnWrap = document.createElement('div');
+          btnWrap.style.cssText = 'margin:8px 0 12px;';
+          btnWrap.innerHTML = `<button type="button" id="gaProfRoleReqBtn" class="btn btn-outline btn-sm" style="width:100%;" onclick="window._openRoleRequestModal()">🛡️ Подать заявку на статус (Преподаватель / Админ / Администрация города)</button>`;
+          const shopEl = document.getElementById('gaShopWrap');
+          if (shopEl && shopEl.parentNode) shopEl.parentNode.insertBefore(btnWrap, shopEl);
+          else profView.appendChild(btnWrap);
+        }
+      }
+
+      // Gate «Преподавателям» tab strictly for admin / teacher / city_admin
+      const origRenderTeachers = window._renderTeachersView;
+      window._renderTeachersView = function () {
+        const sec = document.getElementById('view-teachers');
+        if (!sec) return;
+        const me = getMe();
+        const allowed = window._gaIsStaff(me);
+        let gate = document.getElementById('gaTeachersGateBox');
+        Array.from(sec.children).forEach(ch => {
+          if (ch.id !== 'gaTeachersGateBox') ch.classList.toggle('hidden', !allowed);
+        });
+        if (!allowed) {
+          if (!gate) {
+            gate = document.createElement('div');
+            gate.id = 'gaTeachersGateBox';
+            gate.className = 'card';
+            gate.style.cssText = 'max-width:600px; margin:20px auto; padding:28px 22px; border-radius:18px; border:1px solid var(--border); background:var(--surface,#fff); text-align:center;';
+            sec.prepend(gate);
+          }
+          gate.classList.remove('hidden');
+          gate.innerHTML = `<div style="font-size:2.4rem; margin-bottom:8px;">🔒</div>
+            <h2 style="margin:0 0 8px;">Доступ ограничен</h2>
+            <p style="font-size:0.9rem; color:var(--ink-muted); line-height:1.5; margin-bottom:14px;">
+              Раздел <strong>«Преподавателям»</strong> доступен только подтверждённым <strong>администраторам</strong> (синяя галочка), <strong>преподавателям</strong> (зелёная галочка) и <strong>администрации города</strong> (красная галочка).
+            </p>
+            <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" onclick="window._openRoleRequestModal()">Подать заявку на подтверждение статуса</button>
+              ${!me ? `<button type="button" class="btn btn-outline" onclick="document.getElementById('authOpenBtn')?.click()">Войти в аккаунт</button>` : ''}
+            </div>`;
+          return;
+        }
+        if (gate) gate.classList.add('hidden');
+        if (typeof origRenderTeachers === 'function') origRenderTeachers();
+      };
+
+      // Also show role checkmark next to user names/avatars inside chat contacts & chat header
+      function decorateChatCheckmarks() {
+        const st = getSt(); if (!st) return;
+        window._gaSyncSequentialIds(st);
+        document.querySelectorAll('#msgContactsList .msg-contact').forEach(el => {
+          const pid = el.dataset.pid;
+          if (!pid) return;
+          const u = (st.users || []).find(x => x.userId === pid || x.seqId === pid) || (pid === 'GA-ADMIN' ? { verifyType: 'admin' } : null);
+          if (!u) return;
+          const av = el.querySelector('.msg-av-sm');
+          if (av && !av.parentElement.querySelector('.ga-av-role-dot')) {
+            const p = av.parentElement;
+            p.style.position = 'relative';
+            p.style.display = 'inline-flex';
+            const dot = document.createElement('span');
+            dot.className = 'ga-av-role-dot';
+            dot.style.cssText = 'position:absolute; right:-3px; bottom:-2px; background:#fff; border-radius:50%; padding:1px; display:inline-flex; box-shadow:0 1px 3px rgba(0,0,0,0.25);';
+            dot.innerHTML = window._gaVerifyBadgeSvg(u, 12);
+            p.appendChild(dot);
+          }
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        setTimeout(enhanceMyProfileBadgeAndId, 400);
+        setTimeout(decorateChatCheckmarks, 600);
+      });
+      setInterval(() => {
+        const pView = document.getElementById('authProfileView');
+        if (pView && !pView.classList.contains('hidden')) enhanceMyProfileBadgeAndId();
+        const mView = document.getElementById('view-messenger');
+        if (mView && !mView.classList.contains('hidden')) decorateChatCheckmarks();
+      }, 1500);
+    })();
+  </script>
+
 </body>
 </html>
