@@ -2077,6 +2077,23 @@
     align-items: center !important;
     gap: 4px !important;
   }
+  .ga-quiz-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+  .ga-quiz-ico {
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+    flex-shrink: 0;
+    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.28));
+    transition: transform 0.2s ease;
+  }
+  .quiz-topic-card:hover .ga-quiz-ico {
+    transform: scale(1.1);
+  }
 </style>
 <script>
 (function () {
@@ -2188,7 +2205,18 @@
     }, 80);
   }
 
+  function hydrateQuizIcons() {
+    document.querySelectorAll('img.ga-quiz-ico[data-ga-quiz-key]').forEach(img => {
+      if (img.getAttribute('src')) return;
+      const k = img.getAttribute('data-ga-quiz-key');
+      if (window.GA_IMPERIAL_BADGES_RAW && window.GA_IMPERIAL_BADGES_RAW[k]) {
+        img.src = window.GA_IMPERIAL_BADGES_RAW[k];
+      }
+    });
+  }
+  window._gaHydrateQuizIcons = hydrateQuizIcons;
   document.addEventListener('DOMContentLoaded', function () {
+    hydrateQuizIcons();
     enhanceBadgeNodes(document.body);
     try {
       _gaImpObserver = new MutationObserver(scheduleEnhance);
@@ -2230,10 +2258,10 @@
         <button class="nav-btn" data-tab="crafts">Ремёсла и смыслы</button>
         <button class="nav-btn" data-tab="future">Конструктор будущего</button>
         <button class="nav-btn" data-tab="dialogue">Диалог поколений</button>
-        <button class="nav-btn" data-tab="messenger" id="navMessengerBtn">💬 Чат</button>
-        <button class="nav-btn" data-tab="students" id="navStudentsBtn">🎓 Ученикам</button>
-        <button class="nav-btn" data-tab="teachers" id="navTeachersBtn">👨‍🏫 Преподавателям</button>
-        <button class="nav-btn" data-tab="podvig" id="navPodvigBtn">🎖️ Подвиг народа</button>
+        <button class="nav-btn" data-tab="messenger" id="navMessengerBtn">Чат</button>
+        <button class="nav-btn" data-tab="students" id="navStudentsBtn">Ученикам</button>
+        <button class="nav-btn" data-tab="teachers" id="navTeachersBtn">Преподавателям</button>
+        <button class="nav-btn" data-tab="podvig" id="navPodvigBtn">Подвиг народа</button>
       </nav>
 
       <div class="header-controls">
@@ -2354,32 +2382,32 @@
         <p style="font-size:0.88rem; color:var(--ink-muted); margin-bottom:4px;">Выберите тему, ответьте на все вопросы и получите именной сертификат или диплом с подписью автора проекта.</p>
         <div class="quiz-grid">
           <div class="quiz-topic-card">
-            <div style="font-weight:700; font-size:0.92rem;">🏛 Козлов — Мичуринск</div>
+            <div class="ga-quiz-head" data-ga-imp-done="1"><img class="ga-quiz-ico" data-ga-quiz-key="znatok_kozlova_michurinska" alt="" /><div style="font-weight:700; font-size:0.94rem;">Козлов — Мичуринск</div></div>
             <div style="font-size:0.78rem; color:var(--ink-muted);">Большая викторина: история, люди и наукоград (28 вопросов)</div>
             <button type="button" class="btn btn-primary btn-sm" style="margin-top:auto;" onclick="window._openQuizModal('general')">Пройти тест</button>
           </div>
           <div class="quiz-topic-card">
-            <div style="font-weight:700; font-size:0.92rem;">🏰 Город Козлов (1635–1932)</div>
+            <div class="ga-quiz-head" data-ga-imp-done="1"><img class="ga-quiz-ico" data-ga-quiz-key="letopisec_kreposti" alt="" /><div style="font-weight:700; font-size:0.94rem;">Город Козлов (1635–1932)</div></div>
             <div style="font-size:0.78rem; color:var(--ink-muted);">Крепость, купцы, храмы и старый город (12 вопросов)</div>
             <button type="button" class="btn btn-primary btn-sm" style="margin-top:auto;" onclick="window._openQuizModal('kozlov')">Пройти тест</button>
           </div>
           <div class="quiz-topic-card">
-            <div style="font-weight:700; font-size:0.92rem;">🍎 И. В. Мичурин</div>
+            <div class="ga-quiz-head" data-ga-imp-done="1"><img class="ga-quiz-ico" data-ga-quiz-key="uchenik_michurina" alt="" /><div style="font-weight:700; font-size:0.94rem;">И. В. Мичурин</div></div>
             <div style="font-size:0.78rem; color:var(--ink-muted);">Великий селекционер и его сад-питомник (12 вопросов)</div>
             <button type="button" class="btn btn-primary btn-sm" style="margin-top:auto;" onclick="window._openQuizModal('michurin')">Пройти тест</button>
           </div>
           <div class="quiz-topic-card">
-            <div style="font-weight:700; font-size:0.92rem;">🎨 А. М. Герасимов</div>
+            <div class="ga-quiz-head" data-ga-imp-done="1"><img class="ga-quiz-ico" data-ga-quiz-key="cenitel_zhivopisi" alt="" /><div style="font-weight:700; font-size:0.94rem;">А. М. Герасимов</div></div>
             <div style="font-size:0.78rem; color:var(--ink-muted);">Художник, президент Академии художеств СССР (12 вопросов)</div>
             <button type="button" class="btn btn-primary btn-sm" style="margin-top:auto;" onclick="window._openQuizModal('gerasimov')">Пройти тест</button>
           </div>
           <div class="quiz-topic-card">
-            <div style="font-weight:700; font-size:0.92rem;">🎭 В. М. Зельдин</div>
+            <div class="ga-quiz-head" data-ga-imp-done="1"><img class="ga-quiz-ico" data-ga-quiz-key="pochitatel_teatra" alt="" /><div style="font-weight:700; font-size:0.94rem;">В. М. Зельдин</div></div>
             <div style="font-size:0.78rem; color:var(--ink-muted);">Театр, кино и рекорд Гиннесса (12 вопросов)</div>
             <button type="button" class="btn btn-primary btn-sm" style="margin-top:auto;" onclick="window._openQuizModal('zeldin')">Пройти тест</button>
           </div>
           <div class="quiz-topic-card" style="border-color:rgba(44,94,59,0.45); background:rgba(44,94,59,0.06);">
-            <div style="font-weight:700; font-size:0.92rem;">🧭 Проект «Города-архивы»</div>
+            <div class="ga-quiz-head" data-ga-imp-done="1"><img class="ga-quiz-ico" data-ga-quiz-key="provodnik" alt="" /><div style="font-weight:700; font-size:0.94rem;">Проект «Города-архивы»</div></div>
             <div style="font-size:0.78rem; color:var(--ink-muted);">Обучающий тест по функциям и идее платформы (18 вопросов)</div>
             <button type="button" class="btn btn-primary btn-sm" style="margin-top:auto;" onclick="window._openQuizModal('project')">Пройти обучение</button>
           </div>
@@ -3220,8 +3248,8 @@
             <div style="margin-top:8px;">
               <div style="font-weight:700; font-size:0.78rem; margin-bottom:5px;">🖼️ Рамки аватара</div>
               <div id="gaShopFramesGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(125px, 1fr)); gap:8px; margin-bottom:10px;"></div>
-              <div style="font-weight:700; font-size:0.78rem; margin-bottom:5px;">🏅 Значки</div>
-              <div id="gaShopBadgesGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(125px, 1fr)); gap:8px;"></div>
+              <div style="font-weight:700; font-size:0.78rem; margin-bottom:5px;">Все 20 значков проекта (выдаются за достижения — нельзя купить за баллы)</div>
+              <div id="gaShopBadgesGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:10px;"></div>
             </div>
           </details>
         </div>
@@ -9490,20 +9518,54 @@ END:VCALENDAR`;
           }).join('');
         }
 
+        const ALL_20_BADGES_INFO = [
+          { id: 'keeper', key: 'hranitel_pamyati', name: 'Хранитель памяти', how: 'Опубликовать от 3 воспоминаний в «Карте памяти»' },
+          { id: 'archivist', key: 'letopisec_kozlova', name: 'Летописец Козлова', how: 'Опубликовать от 5 воспоминаний в «Карте памяти»' },
+          { id: 'innovator', key: 'novator', name: 'Новатор', how: 'Предложить 1 идею в «Конструкторе будущего»' },
+          { id: 'visionary', key: 'arhitektor_2045', name: 'Архитектор 2045', how: 'Предложить от 3 идей в «Конструкторе будущего»' },
+          { id: 'master', key: 'master_tradicij', name: 'Мастер традиций', how: 'Добавить запись в «Ремёсла и смыслы» или «Диалог поколений»' },
+          { id: 'voice', key: 'golos_goroda', name: 'Голос города', how: 'Принять участие в 5 голосованиях на сайте' },
+          { id: 'elector', key: 'ekspert_golosovaniya', name: 'Эксперт голосования', how: 'Принять участие в 10 голосованиях на сайте' },
+          { id: 'speaker', key: 'sobesednik', name: 'Собеседник', how: 'Оставить от 3 комментариев к публикациям' },
+          { id: 'activist', key: 'aktivist', name: 'Активист', how: 'Сделать от 3 публикаций в любых разделах архива' },
+          { id: 'ambassador', key: 'ambassador', name: 'Амбассадор проекта', how: 'Выдаётся автором проекта за особый вклад и развитие сообщества' },
+          { id: 'quiz_master', key: 'znatok_istorii', name: 'Знаток истории', how: 'Набрать 83–100% в любой исторической викторине' },
+          { id: 'quiz_general', key: 'znatok_kozlova_michurinska', name: 'Знаток Козлова — Мичуринска', how: 'Пройти большую викторину «Козлов — Мичуринск»' },
+          { id: 'quiz_fortress', key: 'letopisec_kreposti', name: 'Летописец крепости Козлов', how: 'Пройти викторину «Город Козлов (1635–1932)»' },
+          { id: 'quiz_michurin', key: 'uchenik_michurina', name: 'Ученик Мичурина', how: 'Пройти викторину «И. В. Мичурин»' },
+          { id: 'quiz_painting', key: 'cenitel_zhivopisi', name: 'Ценитель живописи', how: 'Пройти викторину «А. М. Герасимов»' },
+          { id: 'quiz_theater', key: 'pochitatel_teatra', name: 'Почитатель театра', how: 'Пройти викторину «В. М. Зельдин»' },
+          { id: 'quiz_project', key: 'provodnik', name: 'Проводник «Города-архивы»', how: 'Пройти обучающий тест по проекту «Города-архивы»' },
+          { id: 'award_cert', key: 'sertifikat_uchastnika', name: 'Сертификат участника', how: 'Получить сертификат участника (0–59% в викторине)' },
+          { id: 'award_prize', key: 'diplom_prizera', name: 'Диплом призёра', how: 'Получить диплом призёра (60–82% в викторине)' },
+          { id: 'award_winner', key: 'diplom_pobeditelya', name: 'Диплом победителя', how: 'Получить диплом победителя (83–100% в викторине)' }
+        ];
         const bGrid = document.getElementById('gaShopBadgesGrid');
         if (bGrid) {
-          bGrid.innerHTML = cat.badges.map(b => {
-            const owned = hasBadge(u, b.id);
-            const canBuy = !owned && b.enabled !== false && balance >= Number(b.price || 0);
-            const btnHtml = owned
-              ? `<div style="margin-top:5px; font-size:0.7rem; font-weight:700; color:#1f5e3b;">В коллекции ✓</div>`
-              : (b.enabled === false
-                ? `<div style="margin-top:5px; font-size:0.68rem; color:var(--ink-muted);">Выдаёт автор</div>`
-                : `<button type="button" class="btn btn-primary" style="width:100%; margin-top:5px; padding:4px 6px; font-size:0.72rem;" ${canBuy ? '' : 'disabled'} onclick="window._buyShopItem('badge','${b.id}')">Купить (${b.price} б.)</button>`);
-            return `<div style="padding:8px; border-radius:10px; border:1px solid ${owned ? '#1f5e3b' : 'var(--border,#d7d1c3)'}; background:${owned ? 'rgba(31,94,59,0.08)' : '#fff'}; text-align:center;">
-              <div style="line-height:1.1; margin-bottom:4px;">${(window._gaImpBadgeImg && (window._gaImpBadgeImg(b.id, true) || window._gaImpBadgeImg(b.name, true))) || ('<span style="font-size:1.3rem;">' + b.ico + '</span>')}</div>
-              <div style="font-size:0.72rem; font-weight:700; margin-top:3px; line-height:1.2;">${b.name}</div>
-              ${btnHtml}
+          const manualB = Array.isArray(u.manualBadges) ? u.manualBadges : [];
+          const grantedB = Array.isArray(u.grantedBadges) ? u.grantedBadges : [];
+          const ownedB = Array.isArray(u.ownedBadges) ? u.ownedBadges : [];
+          const certs = Array.isArray(u.certificates) ? u.certificates : [];
+          const qRes = Array.isArray(u.quizResults) ? u.quizResults : [];
+          const allU = new Set([...manualB, ...grantedB, ...ownedB]);
+          bGrid.innerHTML = ALL_20_BADGES_INFO.map(b => {
+            const hasCertType = (b.id === 'award_cert' && certs.some(c => c.tierKey === 'participant'))
+              || (b.id === 'award_prize' && certs.some(c => c.tierKey === 'prize'))
+              || (b.id === 'award_winner' && certs.some(c => c.tierKey === 'winner'));
+            const hasQuiz = (b.id === 'quiz_master' && qRes.some(r => (r.pct || 0) >= 83))
+              || (b.id === 'quiz_general' && qRes.some(r => r.topic === 'general'))
+              || (b.id === 'quiz_fortress' && qRes.some(r => r.topic === 'fortress'))
+              || (b.id === 'quiz_michurin' && qRes.some(r => r.topic === 'michurin'))
+              || (b.id === 'quiz_painting' && qRes.some(r => r.topic === 'painting'))
+              || (b.id === 'quiz_theater' && qRes.some(r => r.topic === 'theater'))
+              || (b.id === 'quiz_project' && qRes.some(r => r.topic === 'project'));
+            const earnedIt = allU.has(b.id) || hasCertType || hasQuiz;
+            const icoSrc = (window.GA_IMPERIAL_BADGES_RAW && window.GA_IMPERIAL_BADGES_RAW[b.key]) || '';
+            return `<div data-ga-imp-done="1" style="padding:10px 8px; border-radius:12px; border:1px solid ${earnedIt ? '#1f5e3b' : 'var(--border,#d7d1c3)'}; background:${earnedIt ? 'rgba(31,94,59,0.08)' : '#fff'}; text-align:center; display:flex; flex-direction:column; align-items:center; gap:4px;">
+              ${icoSrc ? `<img class="ga-imp-badge-img-lg" src="${icoSrc}" alt="" style="width:52px;height:52px;margin:0 auto 2px;opacity:${earnedIt ? '1' : '0.88'};" />` : ''}
+              <div data-ga-imp-done="1" style="font-size:0.78rem; font-weight:700; line-height:1.2;">${b.name}</div>
+              <div data-ga-imp-done="1" style="font-size:0.68rem; color:var(--ink-muted,#64748b); line-height:1.25; margin-top:2px;">${b.how}</div>
+              <div data-ga-imp-done="1" style="margin-top:auto; padding-top:4px; font-size:0.68rem; font-weight:700; color:${earnedIt ? '#15803d' : '#64748b'};">${earnedIt ? 'Получен ✓' : 'За достижение'}</div>
             </div>`;
           }).join('');
         }
@@ -9531,7 +9593,8 @@ END:VCALENDAR`;
         const u = typeof window._getCurrentUser === 'function' ? window._getCurrentUser() : null;
         if (!st || !u) return;
         const cat = getCatalog(st);
-        const item = type === 'frame' ? cat.frames.find(x => x.id === id) : cat.badges.find(x => x.id === id);
+        if (type !== 'frame') { alert('Значки нельзя купить за баллы — их можно получить только за достижения и участие в проекте.'); return; }
+        const item = cat.frames.find(x => x.id === id);
         if (!item || item.enabled === false) return;
         const earned = calcEarnedPts(u, st);
         const spent = Number(u.spentPoints || 0);

@@ -1579,20 +1579,11 @@
             </div>
           </details>
 
-          <details style="margin-top:10px;">
-            <summary style="cursor:pointer; font-weight:700; padding:4px 0; margin-bottom:6px;">🏅 Значки (12 шт.) — цены и автопокупка</summary>
-            <div style="overflow-x:auto;">
-              <table class="table" style="width:100%; border-collapse:collapse; font-size:0.84rem;">
-                <thead>
-                  <tr>
-                    <th style="text-align:left; padding:6px; border-bottom:1px solid rgba(0,0,0,0.1);">Значок</th>
-                    <th style="text-align:left; padding:6px; border-bottom:1px solid rgba(0,0,0,0.1);">Цена (б.)</th>
-                    <th style="text-align:left; padding:6px; border-bottom:1px solid rgba(0,0,0,0.1);">Автопокупка</th>
-                  </tr>
-                </thead>
-                <tbody id="admShopBadgesBody"></tbody>
-              </table>
-            </div>
+          <details open style="margin-top:14px;">
+            <summary style="cursor:pointer; font-weight:700; padding:6px 0;">Все 20 значков проекта (покупка за баллы отключена — только за достижения)</summary>
+            <div style="font-size:0.82rem; opacity:0.78; margin:4px 0 10px;">Все значки отображаются в ювелирном 3D-стиле. Ниже указаны условия получения и ID для ручной выдачи участникам.</div>
+            <div id="gaAdmAll20BadgesGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(158px, 1fr)); gap:10px; margin-top:8px;"></div>
+            <div style="display:none;"><tbody id="admShopBadgesBody"></tbody></div>
           </details>
         </div>
 
@@ -2331,7 +2322,8 @@
                 <div style="font-size:11px;color:#5b665f;">Автор проекта · Сухарев Владислав Михайлович</div>
               </div>
             </div>
-          </div></body></html>`);
+          </div>
+</body></html>`);
         w.document.close();
       }
 
@@ -5201,6 +5193,90 @@
       };
     })();
   </script>
+
+<!-- GA_ADMIN_ALL_20_BADGES_CLEAN_V2 -->
+<script>
+(function () {
+  const ALL_20_ADM = [
+    { id: 'keeper', key: 'hranitel_pamyati', name: 'Хранитель памяти', how: 'От 3 воспоминаний в «Карте памяти»' },
+    { id: 'archivist', key: 'letopisec_kozlova', name: 'Летописец Козлова', how: 'От 5 воспоминаний в «Карте памяти»' },
+    { id: 'innovator', key: 'novator', name: 'Новатор', how: '1 идея в «Конструкторе будущего»' },
+    { id: 'visionary', key: 'arhitektor_2045', name: 'Архитектор 2045', how: 'От 3 идей в «Конструкторе будущего»' },
+    { id: 'master', key: 'master_tradicij', name: 'Мастер традиций', how: 'Запись в «Ремёсла и смыслы» / «Диалог поколений»' },
+    { id: 'voice', key: 'golos_goroda', name: 'Голос города', how: '5 голосований на сайте' },
+    { id: 'elector', key: 'ekspert_golosovaniya', name: 'Эксперт голосования', how: '10 голосований на сайте' },
+    { id: 'speaker', key: 'sobesednik', name: 'Собеседник', how: 'От 3 комментариев' },
+    { id: 'activist', key: 'aktivist', name: 'Активист', how: 'От 3 публикаций в архиве' },
+    { id: 'ambassador', key: 'ambassador', name: 'Амбассадор проекта', how: 'Выдаётся автором проекта' },
+    { id: 'quiz_master', key: 'znatok_istorii', name: 'Знаток истории', how: '83–100% в любой викторине' },
+    { id: 'quiz_general', key: 'znatok_kozlova_michurinska', name: 'Знаток Козлова — Мичуринска', how: 'Пройти викторину «Козлов — Мичуринск»' },
+    { id: 'quiz_fortress', key: 'letopisec_kreposti', name: 'Летописец крепости Козлов', how: 'Пройти викторину «Город Козлов»' },
+    { id: 'quiz_michurin', key: 'uchenik_michurina', name: 'Ученик Мичурина', how: 'Пройти викторину «И. В. Мичурин»' },
+    { id: 'quiz_painting', key: 'cenitel_zhivopisi', name: 'Ценитель живописи', how: 'Пройти викторину «А. М. Герасимов»' },
+    { id: 'quiz_theater', key: 'pochitatel_teatra', name: 'Почитатель театра', how: 'Пройти викторину «В. М. Зельдин»' },
+    { id: 'quiz_project', key: 'provodnik', name: 'Проводник «Города-архивы»', how: 'Пройти тест по проекту' },
+    { id: 'award_cert', key: 'sertifikat_uchastnika', name: 'Сертификат участника', how: 'Сертификат за викторину (0–59%)' },
+    { id: 'award_prize', key: 'diplom_prizera', name: 'Диплом призёра', how: 'Диплом за викторину (60–82%)' },
+    { id: 'award_winner', key: 'diplom_pobeditelya', name: 'Диплом победителя', how: 'Диплом за викторину (83–100%)' }
+  ];
+
+  const FRAME_NAMES_TO_ID = {
+    'Купеческая бронза': 'bronze',
+    'Изумрудная': 'emerald',
+    'Серебряная': 'silver',
+    'Рубиновая': 'ruby',
+    'Сапфировая': 'sapphire',
+    'Золотая': 'gold',
+    'Сады Мичурина': 'michurin'
+  };
+
+  function renderAdmin20() {
+    const grid = document.getElementById('gaAdmAll20BadgesGrid');
+    if (grid && !grid.dataset.gaFilled) {
+      grid.dataset.gaFilled = '1';
+      grid.innerHTML = ALL_20_ADM.map(b => {
+        const src = (window.GA_IMPERIAL_BADGES_RAW && window.GA_IMPERIAL_BADGES_RAW[b.key]) || '';
+        return '<div data-ga-imp-done="1" style="padding:10px 8px; border-radius:12px; border:1px solid rgba(128,128,128,0.22); background:rgba(128,128,128,0.06); text-align:center; display:flex; flex-direction:column; align-items:center; gap:4px;">'
+          + (src ? '<img src="' + src + '" alt="" style="width:52px;height:52px;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,0.35));" />' : '')
+          + '<div data-ga-imp-done="1" style="font-size:0.78rem; font-weight:700; line-height:1.2;">' + b.name + '</div>'
+          + '<div data-ga-imp-done="1" style="font-size:0.68rem; opacity:0.76; line-height:1.25;">' + b.how + '</div>'
+          + '<div data-ga-imp-done="1" style="font-size:0.62rem; opacity:0.55; margin-top:auto;">ID: ' + b.id + '</div>'
+          + '</div>';
+      }).join('');
+    }
+
+    // Also upgrade frame previews inside #admShopFramesBody
+    const fBody = document.getElementById('admShopFramesBody');
+    if (fBody && window.GA_IMPERIAL_FRAMES) {
+      fBody.querySelectorAll('tr').forEach(tr => {
+        if (tr.dataset.gaFrameImg === '1') return;
+        const txt = tr.textContent || '';
+        for (const [nm, fid] of Object.entries(FRAME_NAMES_TO_ID)) {
+          if (txt.includes(nm)) {
+            const firstTd = tr.querySelector('td');
+            const src = window.GA_IMPERIAL_FRAMES[fid];
+            if (firstTd && src && !firstTd.querySelector('img.ga-adm-frame-ico')) {
+              tr.dataset.gaFrameImg = '1';
+              const wrap = document.createElement('span');
+              wrap.className = 'ga-imp-frame-preview-wrap';
+              wrap.style.cssText = 'display:inline-flex;width:36px;height:36px;margin:0 8px 0 0;vertical-align:middle;';
+              wrap.innerHTML = '<span class="ga-imp-frame-preview-inner" style="width:24px;height:24px;"></span><img class="ga-adm-frame-ico ga-imp-frame-ring" src="' + src + '" alt="" style="width:36px;height:36px;" />';
+              firstTd.insertBefore(wrap, firstTd.firstChild);
+            }
+            break;
+          }
+        }
+      });
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    renderAdmin20();
+    setTimeout(renderAdmin20, 400);
+    setTimeout(renderAdmin20, 1200);
+  });
+})();
+</script>
 
 </body>
 </html>
