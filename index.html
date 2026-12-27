@@ -2741,7 +2741,22 @@
             <span>Звуковые уведомления в чате</span>
             <input type="checkbox" id="profSetSound" checked />
           </div>
-          <button type="button" class="btn btn-primary btn-sm" id="profSaveSettingsBtn" style="margin-top:8px;">Сохранить настройки</button>
+          <div class="prof-switch-row">
+            <span>Показывать мою аватарку всем пользователям</span>
+            <input type="checkbox" id="profSetShowAvatar" checked />
+          </div>
+          <div class="prof-switch-row">
+            <span>Кто может писать мне в чат</span>
+            <select id="profSetMsgPrivacy" class="select" style="width:auto; padding:4px 8px; font-size:0.78rem;">
+              <option value="all">Все участники</option>
+              <option value="none">Никто</option>
+            </select>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+            <button type="button" class="btn btn-primary btn-sm" id="profSaveSettingsBtn">Сохранить настройки</button>
+            <button type="button" class="btn btn-outline btn-sm" id="profExportMyDataBtn">📥 Скачать мои данные (JSON)</button>
+            <button type="button" class="btn btn-outline btn-sm" id="profClearCacheBtn">🔄 Обновить кэш сайта</button>
+          </div>
         </div>
 
         <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; margin-bottom:14px;">
@@ -2905,7 +2920,12 @@
           <div class="msg-feed" id="msgFeed">
             <div style="margin:auto; text-align:center; color:var(--ink-muted); font-size:0.85rem;">Здесь появится ваша переписка.</div>
           </div>
+          <div id="msgAttachPreview" class="hidden" style="padding:6px 12px; border-top:1px solid var(--border); font-size:0.78rem; display:flex; align-items:center; gap:8px; background:rgba(44,94,59,0.06);"></div>
           <form class="msg-input-bar" id="msgSendForm">
+            <label class="btn btn-outline btn-sm" id="msgAttachLabel" title="Прикрепить фото, аудио или файл" style="cursor:pointer; margin:0; padding:7px 10px; flex-shrink:0;">
+              📎
+              <input type="file" id="msgFileInput" accept="image/*,audio/*,.pdf,.doc,.docx,.txt,.zip,.xlsx,.pptx" style="display:none;" disabled />
+            </label>
             <input class="input" id="msgTextInput" type="text" placeholder="Написать сообщение..." disabled style="flex:1; padding:8px 11px;" />
             <button type="submit" class="btn btn-primary btn-sm" id="msgSendBtn" disabled>Отправить</button>
           </form>
@@ -3655,6 +3675,20 @@
         inp.focus();
       };
 
+      
+      window._getUserAvatarByName = function (authorName) {
+        try {
+          const users = (state && Array.isArray(state.users)) ? state.users : [];
+          const n = String(authorName || '').trim().toLowerCase();
+          const u = users.find(x => String(x.fio || x.name || '').trim().toLowerCase() === n);
+          if (u && u.avatar && u.showAvatar !== false) {
+            return `<img src="${u.avatar}" alt="" style="width:24px;height:24px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px;" />`;
+          }
+          const ini = (String(authorName || 'Ж').trim()[0] || 'Ж').toUpperCase();
+          return `<span style="width:24px;height:24px;border-radius:50%;background:#2c5e3b;color:#fff;font-size:0.7rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin-right:6px;">${escapeHtml(ini)}</span>`;
+        } catch (_) { return ''; }
+      };
+
       function renderCommentsList() {
         const wrap = document.getElementById('commentsListWrap');
         if (!wrap || !_activeCommentCtx) return;
@@ -3671,7 +3705,7 @@
           return `
             <div class="comment-item">
               <div class="comment-meta">
-                <strong>${escapeHtml(c.author || 'Житель')}</strong>
+                <strong>${window._getUserAvatarByName(c.author || 'Житель')}${escapeHtml(c.author || 'Житель')}</strong>
                 <span>${dt}${canDel ? ` · <button type="button" class="inline-link-btn" data-del-comment="${escapeHtml(c.id)}">Удалить</button>` : ''}</span>
               </div>
               <div>${escapeHtml(c.text)}</div>
@@ -6884,13 +6918,13 @@ END:VCALENDAR`;
           const wins = res.filter(r => r.tierKey === 'winner').length;
           const avg = Math.round(res.reduce((s, r) => s + Number(r.pct || 0), 0) / res.length);
           const topics = new Set(res.map(r => r.quizKey || r.quizTitle)).size;
-          return { name: u.fio || u.name || 'Участник', wins, avg, topics, total: res.length };
+          return { name: u.fio || u.name || 'Участник', avatar: u.avatar || '', wins, avg, topics, total: res.length };
         }).filter(Boolean).sort((a, b) => (b.wins - a.wins) || (b.avg - a.avg) || (b.total - a.total));
         if (!users.length) {
           w.innerHTML = '<div style="font-size:0.84rem;color:var(--ink-muted);">Пройдите любой тест, чтобы занять первое место в рейтинге знатоков истории!</div>';
           return;
         }
-        w.innerHTML = users.slice(0, 10).map((u, i) => `<div class="leader-row"><span><strong>${i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1)+'.'} ${esc(u.name)}</strong><div style="font-size:0.74rem;color:var(--ink-muted);">Тем пройдено: ${u.topics} · Попыток: ${u.total}</div></span><span style="text-align:right;font-weight:700;color:var(--accent);">Средн. ${u.avg}%<div style="font-size:0.72rem;color:#9a6b00;">Побед: ${u.wins}</div></span></div>`).join('');
+        w.innerHTML = users.slice(0, 10).map((u, i) => `<div class="leader-row"><span style="display:flex;align-items:center;gap:8px;">${u.avatar ? `<img src="${u.avatar}" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover;flex-shrink:0;" />` : `<span style="width:28px;height:28px;border-radius:50%;background:#2c5e3b;color:#fff;font-weight:700;font-size:0.78rem;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">${esc((u.name||'У')[0].toUpperCase())}</span>`}<span><strong>${i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1)+'.'} ${esc(u.name)}</strong><div style="font-size:0.74rem;color:var(--ink-muted);">Тем пройдено: ${u.topics} · Попыток: ${u.total}</div></span></span><span style="text-align:right;font-weight:700;color:var(--accent);">Средн. ${u.avg}%<div style="font-size:0.72rem;color:#9a6b00;">Побед: ${u.wins}</div></span></div>`).join('');
       }
       renderQuizLeaders();
 
@@ -7177,6 +7211,8 @@ END:VCALENDAR`;
           u.bio = (document.getElementById('profBioInput')?.value || '').trim();
           u.city = (document.getElementById('profCityInput')?.value || '').trim();
           u.searchable = !!document.getElementById('profSetSearchable')?.checked;
+          u.showAvatar = !!document.getElementById('profSetShowAvatar')?.checked;
+          u.msgPrivacy = document.getElementById('profSetMsgPrivacy')?.value || 'all';
           putSt(st);
         }
         const dark = !!document.getElementById('profSetDark')?.checked;
@@ -7242,13 +7278,24 @@ END:VCALENDAR`;
           ? { userId: 'GA-ADMIN', fio: 'В. М. Сухарев (Автор проекта)', email: '', city: 'Мичуринск' }
           : (st.users || []).find(u => u.userId === activePeerId);
         if (!peer) return;
-        inp.disabled = false; btn.disabled = false;
+        inp.disabled = false; btn.disabled = false; const fi = document.getElementById('msgFileInput'); if (fi) fi.disabled = false;
         hdr.innerHTML = `${avatarHtml(peer, 'msg-av-sm')}<div><div>${esc(peer.fio || peer.email || 'Участник')}</div><div style="font-size:0.72rem;color:var(--accent);font-weight:600;">ID: ${esc(peer.userId)}${peer.city ? ' · ' + esc(peer.city) : ''}</div></div>`;
         const dialog = (Array.isArray(st.messages) ? st.messages : []).filter(m => (m.fromId === me.userId && m.toId === peer.userId) || (m.fromId === peer.userId && m.toId === me.userId));
         feed.innerHTML = dialog.length ? dialog.map(m => {
           const isMe = m.fromId === me.userId;
           const tm = m.ts ? new Date(m.ts).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) : '';
-          return `<div class="msg-bubble ${isMe ? 'me' : 'them'}">${esc(m.text)}<div class="msg-time">${tm}</div></div>`;
+          let attHtml = '';
+          if (m.attachment && m.attachment.dataUrl) {
+            const at = m.attachment;
+            if (String(at.type || '').startsWith('image/')) {
+              attHtml = `<img src="${at.dataUrl}" alt="${esc(at.name || 'Фото')}" style="max-width:260px; max-height:240px; border-radius:10px; display:block; margin-bottom:${m.text?'6px':'2px'}; cursor:pointer;" onclick="window.open('${at.dataUrl}','_blank')" />`;
+            } else if (String(at.type || '').startsWith('audio/')) {
+              attHtml = `<div style="margin-bottom:${m.text?'6px':'2px'};"><div style="font-size:0.72rem; opacity:0.85; margin-bottom:2px;">🎵 ${esc(at.name || 'Аудио')}</div><audio controls src="${at.dataUrl}" style="max-width:240px; height:34px;"></audio></div>`;
+            } else {
+              attHtml = `<a href="${at.dataUrl}" download="${esc(at.name || 'file')}" style="display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border-radius:8px; background:${isMe?'rgba(255,255,255,0.18)':'rgba(44,94,59,0.1)'}; color:${isMe?'#fff':'var(--accent)'}; text-decoration:none; font-weight:700; font-size:0.8rem; margin-bottom:${m.text?'6px':'2px'};">📄 ${esc(at.name || 'Файл')} <span style="opacity:0.75;font-weight:400;">(${Math.max(1, Math.round((at.size||0)/1024))} КБ)</span></a>`;
+            }
+          }
+          return `<div class="msg-bubble ${isMe ? 'me' : 'them'}">${attHtml}${m.text ? esc(m.text) : ''}<div class="msg-time">${tm}</div></div>`;
         }).join('') : '<div style="margin:auto;text-align:center;color:var(--ink-muted);font-size:0.84rem;">Начните диалог — напишите первое сообщение!</div>';
         feed.scrollTop = feed.scrollHeight;
       }
@@ -7271,18 +7318,68 @@ END:VCALENDAR`;
         document.getElementById('messengerModal')?.classList.remove('hidden');
       };
       document.getElementById('msgSearchInput')?.addEventListener('input', renderMsgContacts);
+      let pendingMsgAtt = null;
+      function renderMsgAttPreview() {
+        const box = document.getElementById('msgAttachPreview');
+        if (!box) return;
+        if (!pendingMsgAtt) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+        box.classList.remove('hidden');
+        const ico = pendingMsgAtt.type.startsWith('image/') ? '🖼️' : pendingMsgAtt.type.startsWith('audio/') ? '🎵' : '📄';
+        box.innerHTML = `<span>${ico} <strong>${esc(pendingMsgAtt.name)}</strong> (${Math.max(1, Math.round((pendingMsgAtt.size||0)/1024))} КБ)</span><button type="button" class="mini-link-btn" style="margin-left:auto;" id="msgClearAttBtn">✕ Убрать</button>`;
+        document.getElementById('msgClearAttBtn')?.addEventListener('click', () => {
+          pendingMsgAtt = null;
+          const fi = document.getElementById('msgFileInput'); if (fi) fi.value = '';
+          renderMsgAttPreview();
+        });
+      }
+      document.getElementById('msgFileInput')?.addEventListener('change', (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        if (f.type.startsWith('image/')) {
+          const im = new Image();
+          im.onload = () => {
+            const cv = document.createElement('canvas');
+            const maxS = 800, sc = Math.min(1, maxS / Math.max(im.width, im.height));
+            cv.width = Math.round(im.width * sc);
+            cv.height = Math.round(im.height * sc);
+            cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+            const dataUrl = cv.toDataURL('image/jpeg', 0.76);
+            pendingMsgAtt = { name: f.name, type: 'image/jpeg', size: Math.round(dataUrl.length * 0.75), dataUrl };
+            renderMsgAttPreview();
+          };
+          im.src = URL.createObjectURL(f);
+        } else {
+          if (f.size > 1500000) {
+            alert('Файл слишком большой (максимум ~1,5 МБ для хранения в облаке).');
+            e.target.value = '';
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = () => {
+            pendingMsgAtt = { name: f.name, type: f.type || 'application/octet-stream', size: f.size, dataUrl: reader.result };
+            renderMsgAttPreview();
+          };
+          reader.readAsDataURL(f);
+        }
+      });
+
       document.getElementById('msgSendForm')?.addEventListener('submit', (e) => {
         e.preventDefault();
         const inp = document.getElementById('msgTextInput');
         const txt = (inp?.value || '').trim();
-        if (!txt || !activePeerId) return;
+        if ((!txt && !pendingMsgAtt) || !activePeerId) return;
         const st = getSt(); ensureUserIds(st);
         const me = getActiveUser(st); if (!me) return;
         if (!Array.isArray(st.messages)) st.messages = [];
-        st.messages.push({ id: 'm_' + Date.now(), fromId: me.userId, toId: activePeerId, text: txt, ts: Date.now() });
+        const msgObj = { id: 'm_' + Date.now(), fromId: me.userId, toId: activePeerId, text: txt, ts: Date.now() };
+        if (pendingMsgAtt) msgObj.attachment = pendingMsgAtt;
+        st.messages.push(msgObj);
         if (st.messages.length > 500) st.messages = st.messages.slice(-500);
         putSt(st);
         inp.value = '';
+        pendingMsgAtt = null;
+        const fi = document.getElementById('msgFileInput'); if (fi) fi.value = '';
+        renderMsgAttPreview();
         renderMsgContacts();
         renderMsgChat();
       });
@@ -7327,5 +7424,32 @@ END:VCALENDAR`;
       setTimeout(window._syncHeaderAvatar, 500);
       setInterval(window._syncHeaderAvatar, 4000);
 </script>
+
+  <script>
+    (function () {
+      document.getElementById('profExportMyDataBtn')?.addEventListener('click', () => {
+        try {
+          const cu = window._getCurrentUser && window._getCurrentUser();
+          if (!cu) { alert('Сначала войдите в профиль.'); return; }
+          const blob = new Blob([JSON.stringify(cu, null, 2)], { type: 'application/json;charset=utf-8' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = `my_profile_${cu.userId || 'GA'}.json`;
+          a.click();
+        } catch (e) { alert('Не удалось выгрузить данные.'); }
+      });
+      document.getElementById('profClearCacheBtn')?.addEventListener('click', async () => {
+        try {
+          if ('caches' in window) {
+            const keys = await caches.keys();
+            await Promise.all(keys.map(k => caches.delete(k)));
+          }
+          alert('Кэш очищен! Страница сейчас обновится.');
+          location.reload();
+        } catch (_) { location.reload(); }
+      });
+    })();
+  </script>
+
 </body>
 </html>
