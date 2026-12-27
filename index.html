@@ -2577,8 +2577,12 @@
         </div>
         <div class="msg-shell" id="msgShell" style="flex:1; height:calc(76vh - 40px); min-height:480px; max-height:none;">
           <div class="msg-sidebar">
-            <div style="padding:8px; border-bottom:1px solid var(--border);">
+            <div style="padding:10px; border-bottom:1px solid var(--border); display:flex; flex-direction:column; gap:7px;">
               <input class="input" id="msgSearchInput" type="search" placeholder="Поиск по ID, ФИО, Email..." style="padding:7px 10px; font-size:0.83rem;" />
+              <div style="display:flex; gap:6px; align-items:center;">
+                <input class="input" id="gaFindUserByIdInput" placeholder="ID (GA-10001) или ФИО" style="flex:1; min-width:0; padding:6px 9px; font-size:0.79rem;" onkeydown="if(event.key==='Enter'){event.preventDefault();window._findAndOpenPublicUser();}" />
+                <button type="button" class="btn btn-outline btn-sm" style="white-space:nowrap; padding:6px 9px; font-size:0.78rem; flex-shrink:0;" onclick="window._findAndOpenPublicUser()" title="Найти пользователя и открыть его профиль">👤 Профиль</button>
+              </div>
             </div>
             <div class="msg-list" id="msgContactsList"></div>
           </div>
@@ -2901,11 +2905,7 @@
           </details>
         </div>
 
-        <!-- GA_PROFILE_SOCIAL_V1: Поиск другого пользователя -->
-        <div style="margin-bottom:14px; padding:10px 12px; border-radius:12px; border:1px solid var(--border); display:flex; gap:8px; flex-wrap:wrap; align-items:center; font-size:0.82rem;">
-          <input class="input" id="gaFindUserByIdInput" placeholder="Открыть профиль по ID (напр. GA-10001) или ФИО" style="flex:1; min-width:170px; padding:6px 10px;" />
-          <button type="button" class="btn btn-outline btn-sm" onclick="window._findAndOpenPublicUser()">👤 Открыть профиль</button>
-        </div>
+        
 
 <div id="profCertsWrap" style="margin-bottom:14px; padding:12px; border-radius:12px; border:1px solid var(--border); font-size:0.84rem;">
           <div style="font-weight:700; margin-bottom:6px;">🏆 Мои сертификаты и дипломы</div>
@@ -7581,7 +7581,7 @@ END:VCALENDAR`;
           const dialog = msgs.filter(m => (m.fromId === me.userId && m.toId === u.userId) || (m.fromId === u.userId && m.toId === me.userId));
           const last = dialog[dialog.length - 1];
           return `<div class="msg-contact ${u.userId === activePeerId ? 'active' : ''}" data-pid="${esc(u.userId)}">
-            ${avatarHtml(u, 'msg-av-sm')}
+            <span style="cursor:pointer;flex-shrink:0;" onclick="event.stopPropagation();if(window._openPublicUserProfile)window._openPublicUserProfile('${esc(u.userId)}')" title="Открыть профиль">${avatarHtml(u, 'msg-av-sm')}</span>
             <div style="overflow:hidden;flex:1;">
               <div style="font-weight:700;font-size:0.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(u.fio || u.email || 'Участник')}</div>
               <div style="font-size:0.72rem;color:var(--ink-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${last ? esc(last.text) : ('ID: ' + esc(u.userId))}</div>
@@ -7607,7 +7607,16 @@ END:VCALENDAR`;
           : (st.users || []).find(u => u.userId === activePeerId);
         if (!peer) return;
         inp.disabled = false; btn.disabled = false; const fi = document.getElementById('msgFileInput'); if (fi) fi.disabled = false;
-        hdr.innerHTML = `${avatarHtml(peer, 'msg-av-sm')}<div><div>${esc(peer.fio || peer.email || 'Участник')}</div><div style="font-size:0.72rem;color:var(--accent);font-weight:600;">ID: ${esc(peer.userId)}${peer.city ? ' · ' + esc(peer.city) : ''}</div></div>`;
+        hdr.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;width:100%;gap:10px;">
+          <div style="display:flex;align-items:center;gap:10px;cursor:pointer;min-width:0;" onclick="if(window._openPublicUserProfile)window._openPublicUserProfile('${esc(peer.userId)}')" title="Открыть профиль пользователя">
+            ${avatarHtml(peer, 'msg-av-sm')}
+            <div style="min-width:0;">
+              <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(peer.fio || peer.email || 'Участник')}</div>
+              <div style="font-size:0.72rem;color:var(--accent);font-weight:600;">ID: ${esc(peer.userId)}${peer.city ? ' · ' + esc(peer.city) : ''}</div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" style="white-space:nowrap;padding:5px 10px;font-size:0.78rem;flex-shrink:0;" onclick="if(window._openPublicUserProfile)window._openPublicUserProfile('${esc(peer.userId)}')">👤 Профиль</button>
+        </div>`;
         const dialog = (Array.isArray(st.messages) ? st.messages : []).filter(m => (m.fromId === me.userId && m.toId === peer.userId) || (m.fromId === peer.userId && m.toId === me.userId));
         feed.innerHTML = dialog.length ? dialog.map(m => {
           const isMe = m.fromId === me.userId;

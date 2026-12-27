@@ -1326,7 +1326,11 @@
               <h3 style="margin:0;">⭐ Управление баллами краеведа</h3>
               <p class="muted" style="margin:4px 0 0; font-size:0.84rem;">Уровни: Новичок Козлова (0) → Любитель истории (50, изумрудная рамка) → Знаток Мичуринска (120, серебряная) → Хранитель архива (250, золотая) → Почётный краевед (400).</p>
             </div>
-            <button type="button" class="btn btn-secondary" onclick="renderAdminCatalogs()">Обновить список</button>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <input type="search" id="admPointsSearchInput" class="input" placeholder="Поиск по имени, ID, email..." style="min-width:190px; padding:6px 10px; font-size:0.82rem;" oninput="renderAdminCatalogs()" />
+              <button type="button" class="btn btn-secondary" onclick="if(window._admPullCloud) window._admPullCloud(); setTimeout(renderAdminCatalogs, 300);">🔄 Загрузить с сайта</button>
+              <button type="button" class="btn btn-secondary" onclick="renderAdminCatalogs()">Обновить список</button>
+            </div>
           </div>
           <div style="overflow-x:auto;">
             <table class="table" style="width:100%; border-collapse:collapse; font-size:0.85rem;">
@@ -1590,6 +1594,23 @@
       let state = loadState();
       let cloudCfg = loadCloudCfg();
       let editingCtx = null;
+
+      // Global bridge so separate admin extension scripts access live state & Supabase sync
+      window._admGetState = function () { return state; };
+      window._admSaveAndSync = function (auditMsg) {
+        if (auditMsg && typeof pushAuditEntry === 'function') pushAuditEntry(auditMsg);
+        if (typeof saveState === 'function') saveState();
+        if (typeof isCloudConfigured === 'function' && isCloudConfigured() && typeof pushToCloud === 'function') {
+          pushToCloud(true);
+        }
+      };
+      window._admShowToast = function (msg) { if (typeof showToast === 'function') showToast(msg); };
+      window._admPullCloud = function () {
+        if (typeof isCloudConfigured === 'function' && isCloudConfigured() && typeof pullFromCloud === 'function') {
+          return pullFromCloud(true);
+        }
+        return Promise.resolve();
+      };
 
       function showToast(msg) {
         const el = document.getElementById('toast');
@@ -2573,7 +2594,7 @@
         document.getElementById('pageTitle').textContent = TITLES[name] || 'Панель управления';
         if (name === 'content') fillSiteContentForm();
         if (name === 'stand') renderAdmQrStand();
-        if (name === 'catalogs') renderAdminCatalogs();
+        if (name === 'catalogs') { if (typeof window.renderAdminCatalogs === 'function') window.renderAdminCatalogs(); if (isCloudConfigured()) pullFromCloud(true); }
         if (name === 'quizzes') { initAdminCertBuilder(); renderAdminQuizQuestions(); renderAdminQuizAnalytics(); renderAdminCertRegistry(); }
         if (name === 'settings') renderSnapshotsAndAudit();
         if (name === 'memories') {
@@ -2763,6 +2784,7 @@
         const totalVotes = ideas.reduce((acc, i) => acc + (Number(i.votes) || 0), 0);
 
         document.getElementById('cntMemories').textContent = mems.length;
+        if (typeof window.renderAdminCatalogs === 'function') { try { window.renderAdminCatalogs(); } catch (_) {} }
         document.getElementById('cntCrafts').textContent = crafts.length;
         document.getElementById('cntIdeas').textContent = ideas.length;
         document.getElementById('cntDialogues').textContent = dialogues.length;
@@ -3885,7 +3907,7 @@
 
   </div>
 
-  <!-- GA_ADMIN_CATALOGS_V1 -->
+    <!-- GA_ADMIN_CATALOGS_V1 -->
   <script>
     (function () {
       const GA_LEVELS = [
@@ -3896,6 +3918,9 @@
         { min: 400, name: 'Почётный краевед' }
       ];
 
+      function getSt() {
+        return typeof window._admGetState === 'function' ? window._admGetState() : (typeof state !== 'undefined' ? state : null);
+      }
       function esc(s) {
         return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       }
@@ -3913,55 +3938,69 @@
         const guessPts = Number(u.guessPoints || 0);
         const bonusPts = Number(u.bonusPoints || 0);
         const total = mems * 15 + ideas * 12 + fam * 20 + quizzes * 25 + wins * 30 + gps * 10 + guessPts + bonusPts;
+        const spent = Number(u.spentPoints || 0);
         let lvl = GA_LEVELS[0];
         for (const l of GA_LEVELS) { if (total >= l.min) lvl = l; }
-        return { total, lvl: lvl.name, guessPts, bonusPts };
+        return { total, balance: Math.max(0, total - spent), spent, lvl: lvl.name, guessPts, bonusPts };
       }
 
       window.renderAdminCatalogs = function () {
         const tbody = document.getElementById('admPointsTableBody');
-        if (!tbody || typeof state === 'undefined') return;
-        const users = Array.isArray(state.users) ? state.users : [];
+        const st = getSt();
+        if (!tbody || !st) return;
+        const users = Array.isArray(st.users) ? st.users : [];
         if (!users.length) {
-          tbody.innerHTML = '<tr><td colspan="5" class="muted" style="padding:10px;">Пользователей пока нет.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="5" class="muted" style="padding:12px;">Зарегистрированных пользователей пока нет. Нажмите «🔄 Загрузить с сайта» чтобы обновить данные из облака.</td></tr>';
+          if (typeof window.renderAdminShop === 'function') window.renderAdminShop();
           return;
         }
-        const rows = users.map((u, idx) => {
-          const info = calcPts(u, state);
-          return { u, idx, ...info };
-        }).sort((a, b) => b.total - a.total);
+        const q = (document.getElementById('admPointsSearchInput')?.value || '').trim().toLowerCase();
+        const rows = users.map((u, idx) => ({ u, idx, ...calcPts(u, st) }))
+          .filter(r => !q || `${r.u.fio || ''} ${r.u.email || ''} ${r.u.userId || ''} ${r.u.city || ''}`.toLowerCase().includes(q))
+          .sort((a, b) => b.total - a.total);
 
-        tbody.innerHTML = rows.map(r => {
-          const name = esc(r.u.fio || r.u.email || ('Пользователь #' + (r.idx + 1)));
-          const idTag = r.u.userId ? `<div class="muted" style="font-size:0.74rem;">ID: ${esc(r.u.userId)}</div>` : '';
-          return `<tr>
-            <td style="padding:8px; border-bottom:1px solid rgba(0,0,0,0.06);"><strong>${name}</strong>${idTag}</td>
-            <td style="padding:8px; border-bottom:1px solid rgba(0,0,0,0.06);">${esc(r.lvl)}</td>
-            <td style="padding:8px; border-bottom:1px solid rgba(0,0,0,0.06); text-align:right; font-weight:800; color:#1f5e3b;">${r.total}</td>
-            <td style="padding:8px; border-bottom:1px solid rgba(0,0,0,0.06); text-align:right;">${r.guessPts} / ${r.bonusPts >= 0 ? '+' : ''}${r.bonusPts}</td>
-            <td style="padding:8px; border-bottom:1px solid rgba(0,0,0,0.06); white-space:nowrap;">
-              <button type="button" class="btn btn-secondary" style="padding:3px 7px; font-size:0.76rem;" onclick="adjustUserBonusPoints(${r.idx}, 10)">+10</button>
-              <button type="button" class="btn btn-secondary" style="padding:3px 7px; font-size:0.76rem;" onclick="adjustUserBonusPoints(${r.idx}, 25)">+25</button>
-              <button type="button" class="btn btn-secondary" style="padding:3px 7px; font-size:0.76rem;" onclick="adjustUserBonusPoints(${r.idx}, 50)">+50</button>
-              <button type="button" class="btn btn-secondary" style="padding:3px 7px; font-size:0.76rem;" onclick="adjustUserBonusPoints(${r.idx}, -10)">-10</button>
-            </td>
-          </tr>`;
-        }).join('');
+        if (!rows.length) {
+          tbody.innerHTML = '<tr><td colspan="5" class="muted" style="padding:12px;">По запросу пользователи не найдены.</td></tr>';
+        } else {
+          tbody.innerHTML = rows.map(r => {
+            const name = esc(r.u.fio || r.u.email || ('Пользователь #' + (r.idx + 1)));
+            const meta = [r.u.userId ? 'ID: ' + r.u.userId : '', r.u.email || ''].filter(Boolean).join(' · ');
+            const gf = Array.isArray(r.u.grantedFrames) ? r.u.grantedFrames.length : 0;
+            const gb = Array.isArray(r.u.grantedBadges) ? r.u.grantedBadges.length : 0;
+            return `<tr>
+              <td style="padding:8px; border-bottom:1px solid rgba(255,255,255,0.08);">
+                <strong>${name}</strong>
+                ${meta ? `<div class="muted" style="font-size:0.74rem;">${esc(meta)}</div>` : ''}
+                ${(gf || gb) ? `<div style="font-size:0.72rem; color:#4ade80; margin-top:2px;">Выдано: рамок ${gf}, значков ${gb}</div>` : ''}
+              </td>
+              <td style="padding:8px; border-bottom:1px solid rgba(255,255,255,0.08);">${esc(r.lvl)}</td>
+              <td style="padding:8px; border-bottom:1px solid rgba(255,255,255,0.08); text-align:right; font-weight:800; color:#4ade80;">
+                ${r.total}
+                <div class="muted" style="font-size:0.7rem; font-weight:400;">баланс: ${r.balance}</div>
+              </td>
+              <td style="padding:8px; border-bottom:1px solid rgba(255,255,255,0.08); text-align:right;">${r.guessPts} / ${r.bonusPts >= 0 ? '+' : ''}${r.bonusPts}</td>
+              <td style="padding:8px; border-bottom:1px solid rgba(255,255,255,0.08); white-space:nowrap;">
+                <button type="button" class="btn btn-secondary" style="padding:4px 8px; font-size:0.76rem;" onclick="adjustUserBonusPoints(${r.idx}, 10)">+10</button>
+                <button type="button" class="btn btn-secondary" style="padding:4px 8px; font-size:0.76rem;" onclick="adjustUserBonusPoints(${r.idx}, 25)">+25</button>
+                <button type="button" class="btn btn-secondary" style="padding:4px 8px; font-size:0.76rem;" onclick="adjustUserBonusPoints(${r.idx}, 50)">+50</button>
+                <button type="button" class="btn btn-secondary" style="padding:4px 8px; font-size:0.76rem;" onclick="adjustUserBonusPoints(${r.idx}, -10)">-10</button>
+              </td>
+            </tr>`;
+          }).join('');
+        }
+        if (typeof window.renderAdminShop === 'function') window.renderAdminShop();
       };
 
       window.adjustUserBonusPoints = function (userIndex, delta) {
-        if (typeof state === 'undefined' || !Array.isArray(state.users) || !state.users[userIndex]) return;
-        const u = state.users[userIndex];
+        const st = getSt();
+        if (!st || !Array.isArray(st.users) || !st.users[userIndex]) return;
+        const u = st.users[userIndex];
         u.bonusPoints = Number(u.bonusPoints || 0) + Number(delta || 0);
-        if (typeof pushAuditEntry === 'function') {
-          pushAuditEntry(`Баллы краеведа (${delta >= 0 ? '+' : ''}${delta}): ${u.fio || u.email || userIndex}`);
+        if (typeof window._admSaveAndSync === 'function') {
+          window._admSaveAndSync(`Баллы краеведа (${delta >= 0 ? '+' : ''}${delta}): ${u.fio || u.email || userIndex}`);
         }
-        if (typeof saveState === 'function') saveState();
-        if (typeof isCloudConfigured === 'function' && isCloudConfigured() && typeof pushToCloud === 'function') {
-          pushToCloud(true);
-        }
-        if (typeof showToast === 'function') {
-          showToast(`Начислено ${delta >= 0 ? '+' : ''}${delta} б. пользователю ${u.fio || u.email || ''}`);
+        if (typeof window._admShowToast === 'function') {
+          window._admShowToast(`Начислено ${delta >= 0 ? '+' : ''}${delta} б. → ${u.fio || u.email || ''}`);
         }
         window.renderAdminCatalogs();
       };
@@ -3996,12 +4035,16 @@
         { id: 'legend', ico: '⭐', name: 'Легенда архива', price: 250, enabled: true }
       ];
 
+      function getSt() {
+        return typeof window._admGetState === 'function' ? window._admGetState() : (typeof state !== 'undefined' ? state : null);
+      }
       function esc(s) {
         return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       }
 
       function getCatalog() {
-        const sc = (typeof state !== 'undefined' && state.shopCatalog) ? state.shopCatalog : {};
+        const st = getSt();
+        const sc = (st && st.shopCatalog) ? st.shopCatalog : {};
         const frames = DEFAULT_FRAMES.map(d => {
           const ov = Array.isArray(sc.frames) ? sc.frames.find(x => x && x.id === d.id) : null;
           return ov ? Object.assign({}, d, ov) : Object.assign({}, d);
@@ -4026,54 +4069,56 @@
       function updateGrantInfo() {
         const uSel = document.getElementById('admGrantUserSel');
         const infoEl = document.getElementById('admGrantCurrentInfo');
-        if (!uSel || !infoEl || typeof state === 'undefined') return;
-        const u = (state.users || [])[Number(uSel.value)];
-        if (!u) { infoEl.textContent = ''; return; }
-        const gf = Array.isArray(u.grantedFrames) ? u.grantedFrames.length : 0;
-        const of = Array.isArray(u.ownedFrames) ? u.ownedFrames.length : 0;
-        const gb = Array.isArray(u.grantedBadges) ? u.grantedBadges.length : 0;
-        const ob = Array.isArray(u.ownedBadges) ? u.ownedBadges.length : 0;
+        const st = getSt();
+        if (!uSel || !infoEl || !st) return;
+        const u = (st.users || [])[Number(uSel.value)];
+        if (!u) { infoEl.textContent = 'Выберите зарегистрированного пользователя из списка.'; return; }
+        const gf = Array.isArray(u.grantedFrames) ? u.grantedFrames : [];
+        const of = Array.isArray(u.ownedFrames) ? u.ownedFrames : [];
+        const gb = Array.isArray(u.grantedBadges) ? u.grantedBadges : [];
+        const ob = Array.isArray(u.ownedBadges) ? u.ownedBadges : [];
         const spent = Number(u.spentPoints || 0);
-        infoEl.textContent = `У пользователя: рамок выдано ${gf} / куплено ${of} · значков выдано ${gb} / куплено ${ob} · потрачено баллов: ${spent}`;
+        infoEl.textContent = `У пользователя: рамок выдано ${gf.length} / куплено ${of.length} · значков выдано ${gb.length} / куплено ${ob.length} · потрачено баллов: ${spent}`;
       }
 
       window.renderAdminShop = function () {
+        const st = getSt();
         const cat = getCatalog();
         const fBody = document.getElementById('admShopFramesBody');
         const bBody = document.getElementById('admShopBadgesBody');
         if (fBody) {
           fBody.innerHTML = cat.frames.map(f => `<tr>
-            <td style="padding:6px; border-bottom:1px solid rgba(0,0,0,0.06);">
+            <td style="padding:6px; border-bottom:1px solid rgba(255,255,255,0.08);">
               <span style="display:inline-block; width:14px; height:14px; border-radius:50%; vertical-align:middle; margin-right:6px; background:#f1f5f9; ${f.css}"></span>
               <strong>${esc(f.name)}</strong>
             </td>
-            <td style="padding:6px; border-bottom:1px solid rgba(0,0,0,0.06);">
+            <td style="padding:6px; border-bottom:1px solid rgba(255,255,255,0.08);">
               <input type="number" min="0" class="input adm-shop-price" data-type="frame" data-id="${esc(f.id)}" value="${Number(f.price || 0)}" style="width:84px; padding:4px 6px; font-size:0.82rem;">
             </td>
-            <td style="padding:6px; border-bottom:1px solid rgba(0,0,0,0.06);">
+            <td style="padding:6px; border-bottom:1px solid rgba(255,255,255,0.08);">
               <label style="cursor:pointer;"><input type="checkbox" class="adm-shop-enabled" data-type="frame" data-id="${esc(f.id)}" ${f.enabled !== false ? 'checked' : ''}> В продаже</label>
             </td>
           </tr>`).join('');
         }
         if (bBody) {
           bBody.innerHTML = cat.badges.map(b => `<tr>
-            <td style="padding:6px; border-bottom:1px solid rgba(0,0,0,0.06);">${b.ico} <strong>${esc(b.name)}</strong></td>
-            <td style="padding:6px; border-bottom:1px solid rgba(0,0,0,0.06);">
+            <td style="padding:6px; border-bottom:1px solid rgba(255,255,255,0.08);">${b.ico} <strong>${esc(b.name)}</strong></td>
+            <td style="padding:6px; border-bottom:1px solid rgba(255,255,255,0.08);">
               <input type="number" min="0" class="input adm-shop-price" data-type="badge" data-id="${esc(b.id)}" value="${Number(b.price || 0)}" style="width:84px; padding:4px 6px; font-size:0.82rem;">
             </td>
-            <td style="padding:6px; border-bottom:1px solid rgba(0,0,0,0.06);">
+            <td style="padding:6px; border-bottom:1px solid rgba(255,255,255,0.08);">
               <label style="cursor:pointer;"><input type="checkbox" class="adm-shop-enabled" data-type="badge" data-id="${esc(b.id)}" ${b.enabled !== false ? 'checked' : ''}> В продаже</label>
             </td>
           </tr>`).join('');
         }
 
         const uSel = document.getElementById('admGrantUserSel');
-        if (uSel && typeof state !== 'undefined') {
+        if (uSel && st) {
           const prev = uSel.value;
-          const users = Array.isArray(state.users) ? state.users : [];
+          const users = Array.isArray(st.users) ? st.users : [];
           uSel.innerHTML = users.length
-            ? users.map((u, i) => `<option value="${i}">${esc(u.fio || u.email || ('Пользователь #' + (i + 1)))}${u.userId ? ' [' + esc(u.userId) + ']' : ''}</option>`).join('')
-            : '<option value="">Нет пользователей</option>';
+            ? users.map((u, i) => `<option value="${i}">${esc(u.fio || u.email || ('Пользователь #' + (i + 1)))}${u.userId ? ' [' + esc(u.userId) + ']' : ''}${u.email ? ' — ' + esc(u.email) : ''}</option>`).join('')
+            : '<option value="">Нет зарегистрированных пользователей (нажмите «Загрузить с сайта»)</option>';
           if (prev !== '' && users[Number(prev)]) uSel.value = prev;
           uSel.onchange = updateGrantInfo;
         }
@@ -4081,7 +4126,8 @@
       };
 
       window.saveAdminShopCatalog = function () {
-        if (typeof state === 'undefined') return;
+        const st = getSt();
+        if (!st) return;
         const cat = getCatalog();
         document.querySelectorAll('.adm-shop-price').forEach(inp => {
           const list = inp.dataset.type === 'badge' ? cat.badges : cat.frames;
@@ -4093,19 +4139,23 @@
           const obj = list.find(x => x.id === chk.dataset.id);
           if (obj) obj.enabled = !!chk.checked;
         });
-        state.shopCatalog = cat;
-        if (typeof pushAuditEntry === 'function') pushAuditEntry('Обновлён каталог магазина значков и рамок');
-        if (typeof saveState === 'function') saveState();
-        if (typeof isCloudConfigured === 'function' && isCloudConfigured() && typeof pushToCloud === 'function') pushToCloud(true);
-        if (typeof showToast === 'function') showToast('Цены и автопокупка значков/рамок сохранены!');
+        st.shopCatalog = cat;
+        if (typeof window._admSaveAndSync === 'function') window._admSaveAndSync('Обновлён каталог магазина значков и рамок');
+        if (typeof window._admShowToast === 'function') window._admShowToast('Цены и автопокупка значков/рамок сохранены!');
       };
 
       window.grantItemToUser = function (isGrant) {
-        if (typeof state === 'undefined' || !Array.isArray(state.users)) return;
-        const uIdx = Number((document.getElementById('admGrantUserSel') || {}).value);
+        const st = getSt();
+        if (!st || !Array.isArray(st.users)) return;
+        const uVal = (document.getElementById('admGrantUserSel') || {}).value;
+        if (uVal === '') {
+          if (typeof window._admShowToast === 'function') window._admShowToast('Сначала выберите пользователя из списка');
+          return;
+        }
+        const uIdx = Number(uVal);
         const type = (document.getElementById('admGrantTypeSel') || {}).value;
         const itemId = (document.getElementById('admGrantItemSel') || {}).value;
-        const u = state.users[uIdx];
+        const u = st.users[uIdx];
         if (!u || !itemId) return;
         const key = type === 'badge' ? 'grantedBadges' : 'grantedFrames';
         if (!Array.isArray(u[key])) u[key] = [];
@@ -4117,23 +4167,20 @@
         const cat = getCatalog();
         const itemObj = (type === 'badge' ? cat.badges : cat.frames).find(x => x.id === itemId);
         const label = itemObj ? itemObj.name : itemId;
-        if (typeof pushAuditEntry === 'function') {
-          pushAuditEntry(`${isGrant ? 'Выдано' : 'Забрано'} (${type === 'badge' ? 'значок' : 'рамка'}): ${label} → ${u.fio || u.email || uIdx}`);
+        if (typeof window._admSaveAndSync === 'function') {
+          window._admSaveAndSync(`${isGrant ? 'Выдано' : 'Забрано'} (${type === 'badge' ? 'значок' : 'рамка'}): ${label} → ${u.fio || u.email || uIdx}`);
         }
-        if (typeof saveState === 'function') saveState();
-        if (typeof isCloudConfigured === 'function' && isCloudConfigured() && typeof pushToCloud === 'function') pushToCloud(true);
-        if (typeof showToast === 'function') {
-          showToast(`${isGrant ? 'Выдано' : 'Забрано'}: ${label} (${u.fio || u.email || ''})`);
+        if (typeof window._admShowToast === 'function') {
+          window._admShowToast(`${isGrant ? 'Выдано' : 'Забрано'}: ${label} → ${u.fio || u.email || ''}`);
         }
         updateGrantInfo();
+        if (typeof window.renderAdminCatalogs === 'function') window.renderAdminCatalogs();
       };
 
-      // Hook into renderAdminCatalogs automatically
-      const origRenderCat = window.renderAdminCatalogs;
-      window.renderAdminCatalogs = function () {
-        if (typeof origRenderCat === 'function') origRenderCat();
-        window.renderAdminShop();
-      };
+      document.addEventListener('DOMContentLoaded', () => {
+        setTimeout(() => { if (typeof window.renderAdminCatalogs === 'function') window.renderAdminCatalogs(); }, 250);
+        setTimeout(() => { if (typeof window.renderAdminCatalogs === 'function') window.renderAdminCatalogs(); }, 1500);
+      });
     })();
   </script>
 
