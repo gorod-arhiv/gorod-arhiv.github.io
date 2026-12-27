@@ -9425,6 +9425,29 @@ END:VCALENDAR`;
 
   <!-- GA_MEGA_UPGRADE_V2 STYLES & MODALS -->
   <style id="gaMegaV2Styles">
+    /* Fixed overlay styling for all .modal dialogs (since base site uses .modal-backdrop) */
+    .modal {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 13000 !important;
+      background: rgba(15, 23, 18, 0.62) !important;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .modal.hidden {
+      display: none !important;
+    }
+    .modal > .modal-card {
+      margin: auto;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
     /* #6 & #34: Full dark/light theme synchronization across all panels, modals, text, and inputs */
     body.dark-theme, html[data-theme="dark"] body {
       --bg: #111613;
@@ -9586,7 +9609,7 @@ END:VCALENDAR`;
   </div>
 
   <!-- #3: Dedicated Shop Modal -->
-  <div id="gaDedicatedShopModal" class="modal hidden" onclick="if(event.target===this) this.classList.add('hidden')">
+  <div id="gaDedicatedShopModal" class="modal hidden" onclick="if(event.target===this){this.classList.add('hidden');this.style.display='';}">
     <div class="modal-card" style="max-width:640px; max-height:86vh; overflow-y:auto;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
         <h3 style="margin:0;">🛍️ Магазин значков и рамок</h3>
@@ -9597,7 +9620,7 @@ END:VCALENDAR`;
   </div>
 
   <!-- #5: Support Modal -->
-  <div id="gaSupportModal" class="modal hidden" onclick="if(event.target===this) this.classList.add('hidden')">
+  <div id="gaSupportModal" class="modal hidden" onclick="if(event.target===this){this.classList.add('hidden');this.style.display='';}">
     <div class="modal-card" style="max-width:460px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
         <h3 style="margin:0;">🆘 Поддержка пользователей</h3>
@@ -9613,7 +9636,7 @@ END:VCALENDAR`;
   </div>
 
   <!-- #46 & #47: Подвиг народа (в разработке, релиз 8 мая 2027) -->
-  <div id="gaPodvigModal" class="modal hidden" onclick="if(event.target===this) this.classList.add('hidden')">
+  <div id="gaPodvigModal" class="modal hidden" onclick="if(event.target===this){this.classList.add('hidden');this.style.display='';}">
     <div class="modal-card" style="max-width:520px; text-align:center;">
       <div style="display:flex; justify-content:flex-end;">
         <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('gaPodvigModal').classList.add('hidden')">✕</button>
@@ -9630,7 +9653,7 @@ END:VCALENDAR`;
   </div>
 
   <!-- #10, #11, #12: Ученикам и преподавателям + Защищённые курсы/тесты -->
-  <div id="gaEduModal" class="modal hidden" onclick="if(event.target===this) this.classList.add('hidden')">
+  <div id="gaEduModal" class="modal hidden" onclick="if(event.target===this){this.classList.add('hidden');this.style.display='';}">
     <div class="modal-card" style="max-width:740px; max-height:88vh; overflow-y:auto;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
         <h3 style="margin:0;">🎓 Ученикам и преподавателям</h3>
@@ -9646,12 +9669,12 @@ END:VCALENDAR`;
   </div>
 
   <!-- #18: Telegram-style compact user card overlay from chat -->
-  <div id="gaTgUserCard" class="hidden" onclick="if(event.target===this) this.classList.add('hidden')">
+  <div id="gaTgUserCard" class="hidden" onclick="if(event.target===this){this.classList.add('hidden');this.style.display='';}">
     <div class="ga-tg-card-inner" id="gaTgUserCardInner"></div>
   </div>
 
   <!-- #22: Forward messages modal (up to 50, multiple chats) -->
-  <div id="gaForwardModal" class="modal hidden" onclick="if(event.target===this) this.classList.add('hidden')">
+  <div id="gaForwardModal" class="modal hidden" onclick="if(event.target===this){this.classList.add('hidden');this.style.display='';}">
     <div class="modal-card" style="max-width:440px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
         <h3 style="margin:0;">↪ Переслать (<span id="gaFwdCount">0</span>)</h3>
@@ -9663,7 +9686,7 @@ END:VCALENDAR`;
   </div>
 
   <!-- #27: Report profile modal -->
-  <div id="gaReportModal" class="modal hidden" onclick="if(event.target===this) this.classList.add('hidden')">
+  <div id="gaReportModal" class="modal hidden" onclick="if(event.target===this){this.classList.add('hidden');this.style.display='';}">
     <div class="modal-card" style="max-width:430px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
         <h3 style="margin:0;">🚩 Пожаловаться на профиль</h3>
@@ -10446,11 +10469,11 @@ END:VCALENDAR`;
 
 
   <!-- GA_ROLES_V4: 4-Role Verification (gray/blue/green/red), US-/GA- IDs, Teacher Gate & Request Form -->
-  <div id="gaRoleRequestModal" class="modal hidden" style="z-index:13000;" onclick="if(event.target===this) this.classList.add('hidden')">
+  <div id="gaRoleRequestModal" class="modal hidden" style="z-index:13500;" onclick="if(event.target===this){this.classList.add('hidden');this.style.display='';}">
     <div class="modal-card" style="max-width:460px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
         <h3 style="margin:0;">🛡️ Подтверждение статуса</h3>
-        <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('gaRoleRequestModal').classList.add('hidden')">✕</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="var m=document.getElementById('gaRoleRequestModal');m.classList.add('hidden');m.style.display='';">✕</button>
       </div>
       <p style="font-size:0.83rem; color:var(--ink-muted); margin-bottom:10px;">Заявка придёт напрямую автору проекта в панель управления для ручной верификации и выдачи ID <code>GA-</code>.</p>
       <label style="font-size:0.8rem; font-weight:700; display:block; margin-bottom:4px;">Запрашиваемый статус:</label>
@@ -10533,7 +10556,7 @@ END:VCALENDAR`;
       window._openRoleRequestModal = () => {
         const m = document.getElementById('gaRoleRequestModal');
         if (!m) return;
-        m.style.zIndex = '13000';
+        m.style.zIndex = '13500';
         m.style.display = 'flex';
         m.classList.remove('hidden');
       };
