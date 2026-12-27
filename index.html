@@ -1704,6 +1704,98 @@
       .a11y-fab-btn { font-size: 0.72rem; padding: 5px 8px; }
     }
 
+  
+    /* === V5: Dark Theme + Tools Hub + Polls + Timeline + Streets + Slideshow + Photo Editor === */
+    body.dark-theme {
+      --bg: #111814;
+      --surface: rgba(24, 34, 28, 0.88);
+      --surface-solid: #1a241e;
+      --surface-alt: rgba(34, 48, 39, 0.85);
+      --ink: #eef3ef;
+      --ink-muted: #a6b4aa;
+      --accent: #4c9a64;
+      --accent-hover: #3d8252;
+      --accent-soft: #1f3326;
+      --burgundy-soft: #3a2020;
+      --border: rgba(76, 154, 100, 0.42);
+      --rim-color: rgba(76, 154, 100, 0.42);
+      background: #111814 !important;
+      color: #eef3ef !important;
+    }
+    body.dark-theme .card,
+    body.dark-theme .modal-card,
+    body.dark-theme .quiz-topic-card,
+    body.dark-theme .a11y-fab-wrap {
+      background: #1a241e !important;
+      color: #eef3ef !important;
+      border-color: rgba(76, 154, 100, 0.35) !important;
+    }
+    body.dark-theme .input, body.dark-theme .select, body.dark-theme .textarea {
+      background: #121a15 !important;
+      color: #eef3ef !important;
+      border-color: rgba(76, 154, 100, 0.4) !important;
+    }
+    body.dark-theme .a11y-fab-btn { color: #eef3ef; }
+    body.dark-theme .mini-cert-card { background: #1e2a23; border-color: rgba(200,162,58,0.4); color: #eef3ef; }
+    body.dark-theme .site-header { background: rgba(17, 24, 20, 0.92) !important; border-bottom-color: rgba(76,154,100,0.3) !important; }
+    body.dark-theme .btn-outline { color: #d8e5dc; border-color: rgba(76,154,100,0.5); }
+    body.dark-theme .hub-tile { background: #16201a; border-color: rgba(76,154,100,0.3); color: #eef3ef; }
+    body.dark-theme .hub-tile:hover { background: #1f2e25; }
+    body.dark-theme .tl-card, body.dark-theme .street-row, body.dark-theme .event-card, body.dark-theme .fam-card, body.dark-theme .gps-row {
+      background: #151e18; border-color: rgba(76,154,100,0.28); color: #eef3ef;
+    }
+    .hub-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 12px;
+    }
+    .hub-tile {
+      display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+      padding: 12px; border-radius: 12px; border: 1px solid rgba(44,94,59,0.22);
+      background: #faf9f5; cursor: pointer; text-align: left; transition: transform 0.14s, border-color 0.14s, box-shadow 0.14s;
+      color: var(--ink);
+    }
+    .hub-tile:hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: 0 6px 18px rgba(30,36,32,0.1); }
+    .hub-tile-ico { font-size: 1.3rem; }
+    .hub-tile-title { font-weight: 700; font-size: 0.86rem; }
+    .hub-tile-sub { font-size: 0.72rem; color: var(--ink-muted); line-height: 1.3; }
+    .ov-duo-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 16px;
+    }
+    @media (max-width: 760px) { .ov-duo-grid { grid-template-columns: 1fr; } }
+    .poll-opt-btn {
+      width: 100%; text-align: left; padding: 9px 12px; margin-bottom: 7px; border-radius: 10px;
+      border: 1px solid rgba(44,94,59,0.28); background: rgba(44,94,59,0.04); cursor: pointer;
+      color: var(--ink); font-size: 0.86rem; position: relative; overflow: hidden;
+    }
+    .poll-opt-btn:hover { border-color: var(--accent); background: rgba(44,94,59,0.09); }
+    .poll-bar-bg { height: 8px; border-radius: 999px; background: rgba(44,94,59,0.12); overflow: hidden; margin-top: 4px; }
+    .poll-bar-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.35s ease; }
+    .tl-card, .street-row, .event-card, .fam-card, .gps-row {
+      padding: 11px 13px; border-radius: 12px; border: 1px solid rgba(44,94,59,0.2);
+      background: rgba(44,94,59,0.03); margin-bottom: 9px;
+    }
+    .jury-slide-overlay {
+      position: fixed; inset: 0; z-index: 4000; background: linear-gradient(155deg, #102016 0%, #1d3525 100%);
+      color: #f6f4ee; display: flex; flex-direction: column; justify-content: space-between; padding: 28px 34px;
+    }
+    .jury-slide-overlay.hidden { display: none !important; }
+    .jury-slide-body {
+      max-width: 980px; width: 100%; margin: auto; text-align: center;
+    }
+    .jury-kpi-row {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin: 24px 0;
+    }
+    .jury-kpi-box {
+      padding: 18px; border-radius: 16px; background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.18);
+    }
+    .gsearch-item {
+      padding: 8px 10px; border-bottom: 1px solid rgba(44,94,59,0.14); font-size: 0.84rem;
+      display: flex; justify-content: space-between; gap: 8px; align-items: center;
+    }
+    .leader-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 8px 10px; border-bottom: 1px solid rgba(44,94,59,0.14); font-size: 0.84rem;
+    }
+
   </style>
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -1912,6 +2004,91 @@
           <div class="ov-ba-line" id="ovBaLine"></div>
           <input type="range" min="0" max="100" value="50" class="ov-ba-range" id="ovBaRange" aria-label="Сравнить Было и Стало" />
         </div>
+      </div>
+
+      <!-- Поиск по всему сайту -->
+      <div class="card" style="margin-top:16px;">
+        <h3 style="margin:0 0 8px; font-family:var(--font-serif);">🔍 Поиск по всему сайту</h3>
+        <input class="input" id="globalSearchInput" type="search" placeholder="Найти воспоминание, идею, улицу Козлова, событие, фамилию..." />
+        <div id="globalSearchResults" style="margin-top:8px;"></div>
+      </div>
+
+      <!-- История дня + Пульс города (опрос) -->
+      <div class="ov-duo-grid">
+        <div class="card" style="margin:0;">
+          <div style="font-size:0.72rem; font-weight:700; letter-spacing:0.8px; color:var(--burgundy); text-transform:uppercase;">История дня</div>
+          <h3 id="dailyFactTitle" style="margin:6px 0; font-family:var(--font-serif); font-size:1.12rem;">Загрузка факта...</h3>
+          <p id="dailyFactText" style="font-size:0.86rem; color:var(--ink-muted); line-height:1.55; margin:0;"></p>
+          <div style="margin-top:10px;">
+            <button type="button" class="btn btn-outline btn-sm" id="nextDailyFactBtn">Ещё факт ↻</button>
+          </div>
+        </div>
+        <div class="card" style="margin:0;">
+          <div style="font-size:0.72rem; font-weight:700; letter-spacing:0.8px; color:var(--accent); text-transform:uppercase;">Пульс города</div>
+          <h3 id="cityPollQuestion" style="margin:6px 0 10px; font-family:var(--font-serif); font-size:1.08rem;">Опрос жителей</h3>
+          <div id="cityPollOptions"></div>
+          <div id="cityPollMeta" style="font-size:0.74rem; color:var(--ink-muted); margin-top:6px;"></div>
+        </div>
+      </div>
+
+      <!-- Инструменты краеведа и жителя (7 разделов) -->
+      <div class="card" style="margin-top:16px;">
+        <h3 style="margin:0 0 4px; font-family:var(--font-serif);">🧭 Инструменты краеведа и жителя</h3>
+        <p style="font-size:0.83rem; color:var(--ink-muted); margin:0;">Интерактивные модули для прогулок, семейной истории, школ и защиты проекта.</p>
+        <div class="hub-grid">
+          <button type="button" class="hub-tile" onclick="window._openGpsQuestModal()">
+            <span class="hub-tile-ico">📍</span>
+            <span class="hub-tile-title">GPS-квест «Я здесь!»</span>
+            <span class="hub-tile-sub">Отмечайтесь у точек и получите значок краеведа</span>
+          </button>
+          <button type="button" class="hub-tile" onclick="window._openTimelineModal()">
+            <span class="hub-tile-ico">📜</span>
+            <span class="hub-tile-title">Хронология 1635–2045</span>
+            <span class="hub-tile-sub">Ключевые вехи Козлова и Мичуринска</span>
+          </button>
+          <button type="button" class="hub-tile" onclick="window._openStreetsModal()">
+            <span class="hub-tile-ico">📖</span>
+            <span class="hub-tile-title">Словарь улиц</span>
+            <span class="hub-tile-sub">Старые и новые названия с переходом на карту</span>
+          </button>
+          <button type="button" class="hub-tile" onclick="window._openFamilyArchiveModal()">
+            <span class="hub-tile-ico">👨‍👩‍👧</span>
+            <span class="hub-tile-title">Семейный архив</span>
+            <span class="hub-tile-sub">Поиск предков и однофамильцев</span>
+          </button>
+          <button type="button" class="hub-tile" onclick="window._openEventsModal()">
+            <span class="hub-tile-ico">📅</span>
+            <span class="hub-tile-title">Афиша и акции</span>
+            <span class="hub-tile-sub">Экскурсии, встречи и кнопка «Пойду»</span>
+          </button>
+          <button type="button" class="hub-tile" onclick="window._openPhotoEditorModal()">
+            <span class="hub-tile-ico">🖼️</span>
+            <span class="hub-tile-title">Редактор старых фото</span>
+            <span class="hub-tile-sub">Яркость, контраст, поворот и ретро-тон</span>
+          </button>
+          <button type="button" class="hub-tile" onclick="window._openJurySlideshow()">
+            <span class="hub-tile-ico">🖥️</span>
+            <span class="hub-tile-title">Презентация для жюри</span>
+            <span class="hub-tile-sub">Полноэкранный показ слайдов без PowerPoint</span>
+          </button>
+          <button type="button" class="hub-tile" onclick="window._openCapsuleModal()">
+            <span class="hub-tile-ico">⏳</span>
+            <span class="hub-tile-title">Капсула времени 2045</span>
+            <span class="hub-tile-sub">Послание городу будущего и счётчик дней</span>
+          </button>
+          <button type="button" class="hub-tile" onclick="window._openQrStandModal()">
+            <span class="hub-tile-ico">🖨️</span>
+            <span class="hub-tile-title">QR-стенд А4 для печати</span>
+            <span class="hub-tile-sub">Табличка для школ, библиотек и музеев</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Отдельный рейтинг «Знатоки истории» по тестам -->
+      <div class="card" id="quizLeadersCard" style="margin-top:16px;">
+        <h3 style="margin:0 0 6px; font-family:var(--font-serif);">🏅 Рейтинг «Знатоки истории» (по тестам)</h3>
+        <p style="font-size:0.82rem; color:var(--ink-muted); margin:0 0 8px;">Участники, набравшие лучший средний процент и наибольшее число побед в викторинах.</p>
+        <div id="quizLeadersList"></div>
       </div>
     </section>
 
@@ -2210,6 +2387,7 @@
   <div class="a11y-fab-wrap" role="group" aria-label="Режим доступности">
     <button type="button" class="a11y-fab-btn" id="a11yFontBtn" title="Крупный шрифт для удобного чтения">A+ Шрифт</button>
     <button type="button" class="a11y-fab-btn" id="a11yTtsBtn" title="Озвучить открытый раздел голосом">🔊 Озвучить</button>
+    <button type="button" class="a11y-fab-btn" id="a11yThemeBtn" title="Переключить светлую и тёмную тему">🌙</button>
   </div>
 
   <!-- Auth / Profile Modal -->
@@ -2456,6 +2634,142 @@
   </div>
 
   
+
+
+  <!-- Time Capsule 2045 Modal -->
+  <div class="modal-backdrop hidden" id="capsuleModal" role="dialog" aria-modal="true" style="z-index:2730;" onclick="if(event.target===this)this.classList.add('hidden')">
+    <div class="modal-card" style="max-width:600px; max-height:92vh; overflow-y:auto;">
+      <button class="modal-close" type="button" onclick="document.getElementById('capsuleModal').classList.add('hidden')">×</button>
+      <h3 style="font-family:var(--font-serif); margin-bottom:4px;">⏳ Капсула времени 2045</h3>
+      <div id="capsuleCountdown" style="padding:10px 14px; border-radius:12px; background:rgba(44,94,59,0.09); border:1px solid var(--border); font-weight:700; text-align:center; margin-bottom:12px;"></div>
+      <form id="capsuleForm" style="margin-bottom:14px;">
+        <div class="form-group"><label class="label">От кого (ФИО или семья)</label><input class="input" id="capAuthor" required placeholder="Например: Семья Петровых / Анна, 10 класс" /></div>
+        <div class="form-group"><label class="label">Ваше послание Мичуринску 2045 года</label><textarea class="textarea" id="capMessage" rows="3" required placeholder="Напишите пожелание, воспоминание или мечту о будущем города..."></textarea></div>
+        <button type="submit" class="btn btn-primary btn-sm">Запечатать послание до 2045 года</button>
+      </form>
+      <div style="font-weight:700; font-size:0.88rem; margin-bottom:6px;">Запечатанные послания</div>
+      <div id="capsuleListWrap"></div>
+    </div>
+  </div>
+
+  <!-- Printable A4 QR Stand Modal -->
+  <div class="modal-backdrop hidden" id="qrStandModal" role="dialog" aria-modal="true" style="z-index:2735;" onclick="if(event.target===this)this.classList.add('hidden')">
+    <div class="modal-card" style="max-width:560px; max-height:92vh; overflow-y:auto;">
+      <button class="modal-close" type="button" onclick="document.getElementById('qrStandModal').classList.add('hidden')">×</button>
+      <h3 style="font-family:var(--font-serif); margin-bottom:6px;">🖨️ QR-стенд А4 для печати</h3>
+      <p style="font-size:0.83rem; color:var(--ink-muted); margin-bottom:10px;">Создайте готовую табличку «Отсканируй и узнай историю этого места» для школ, библиотек, музеев или городских стендов.</p>
+      <div class="form-group"><label class="label">Название места / заголовок таблички</label><input class="input" id="qrsTitle" value="Города-архивы: Козлов — Мичуринск" /></div>
+      <div class="form-group"><label class="label">Подпись под QR-кодом</label><input class="input" id="qrsSubtitle" value="Отсканируйте камерой телефона, чтобы открыть карту памяти, старые фото и пройти исторические викторины." /></div>
+      <div class="form-group"><label class="label">Ссылка (по умолчанию — главная страница)</label><input class="input" id="qrsUrl" value="https://gorod-arhiv.github.io/" /></div>
+      <div id="qrsPreviewBox" style="padding:18px; border:2px double #2c5e3b; border-radius:12px; background:#fffdf8; text-align:center; margin:10px 0; color:#1e2420;"></div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary btn-sm" id="qrsPrintBtn">Распечатать лист А4 / Сохранить PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GPS Quest Modal -->
+  <div class="modal-backdrop hidden" id="gpsQuestModal" role="dialog" aria-modal="true" style="z-index:2700;" onclick="if(event.target===this)this.classList.add('hidden')">
+    <div class="modal-card" style="max-width:560px; max-height:92vh; overflow-y:auto;">
+      <button class="modal-close" type="button" onclick="document.getElementById('gpsQuestModal').classList.add('hidden')">×</button>
+      <h3 style="font-family:var(--font-serif); margin-bottom:6px;">📍 GPS-квест «Я здесь!» по Мичуринску</h3>
+      <p style="font-size:0.84rem; color:var(--ink-muted); margin-bottom:10px;">Подойдите к исторической точке (в радиусе 150 метров) и нажмите «Отметиться». Пройдите все точки, чтобы получить значок <strong>🧭 Пешеходный краевед</strong>.</p>
+      <div id="gpsQuestProgress" style="font-weight:700; font-size:0.86rem; margin-bottom:10px; color:var(--accent);"></div>
+      <div id="gpsQuestList"></div>
+    </div>
+  </div>
+
+  <!-- Timeline Modal -->
+  <div class="modal-backdrop hidden" id="timelineModal" role="dialog" aria-modal="true" style="z-index:2705;" onclick="if(event.target===this)this.classList.add('hidden')">
+    <div class="modal-card" style="max-width:640px; max-height:92vh; overflow-y:auto;">
+      <button class="modal-close" type="button" onclick="document.getElementById('timelineModal').classList.add('hidden')">×</button>
+      <h3 style="font-family:var(--font-serif); margin-bottom:8px;">📜 Интерактивная хронология (1635–2045)</h3>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;" id="tlFilterBar">
+        <button type="button" class="btn btn-primary btn-sm" data-era="all">Все эпохи</button>
+        <button type="button" class="btn btn-outline btn-sm" data-era="kozlov">Козлов (1635–1932)</button>
+        <button type="button" class="btn btn-outline btn-sm" data-era="mich">Мичуринск (1932–2025)</button>
+        <button type="button" class="btn btn-outline btn-sm" data-era="future">Будущее (2026–2045)</button>
+      </div>
+      <div id="timelineListWrap"></div>
+    </div>
+  </div>
+
+  <!-- Old Kozlov Streets Dictionary Modal -->
+  <div class="modal-backdrop hidden" id="streetsModal" role="dialog" aria-modal="true" style="z-index:2710;" onclick="if(event.target===this)this.classList.add('hidden')">
+    <div class="modal-card" style="max-width:620px; max-height:92vh; overflow-y:auto;">
+      <button class="modal-close" type="button" onclick="document.getElementById('streetsModal').classList.add('hidden')">×</button>
+      <h3 style="font-family:var(--font-serif); margin-bottom:6px;">📖 Словарь старых названий улиц Козлова</h3>
+      <input class="input" id="streetsSearchInput" type="search" placeholder="Поиск по старому или новому названию..." style="margin-bottom:10px;" />
+      <div id="streetsListWrap"></div>
+    </div>
+  </div>
+
+  <!-- Family Archive Modal -->
+  <div class="modal-backdrop hidden" id="familyArchiveModal" role="dialog" aria-modal="true" style="z-index:2715;" onclick="if(event.target===this)this.classList.add('hidden')">
+    <div class="modal-card" style="max-width:640px; max-height:92vh; overflow-y:auto;">
+      <button class="modal-close" type="button" onclick="document.getElementById('familyArchiveModal').classList.add('hidden')">×</button>
+      <h3 style="font-family:var(--font-serif); margin-bottom:6px;">👨‍👩‍👧 Семейный архив (поиск предков и однофамильцев)</h3>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+        <input class="input" id="famSearchInput" type="search" placeholder="Поиск по фамилии, имени или району..." style="flex:1; min-width:180px;" />
+        <button type="button" class="btn btn-primary btn-sm" id="famToggleFormBtn">+ Добавить запись</button>
+      </div>
+      <form id="famAddForm" class="hidden" style="padding:12px; border:1px solid var(--border); border-radius:12px; margin-bottom:12px;">
+        <div class="form-group"><label class="label">Фамилия (для поиска)</label><input class="input" id="famSurname" required placeholder="Например: Ивановы" /></div>
+        <div class="form-group"><label class="label">Имя / кем приходится</label><input class="input" id="famFullName" required placeholder="Иванов Пётр Сергеевич (прадед)" /></div>
+        <div class="form-group"><label class="label">Годы жизни / район или улица</label><input class="input" id="famYearsArea" placeholder="1905–1982, р-н Кочетовка / ул. Советская" /></div>
+        <div class="form-group"><label class="label">Короткая история</label><textarea class="textarea" id="famStory" rows="3" required placeholder="Чем занимался, где работал или учился..."></textarea></div>
+        <div class="form-group"><label class="label">Фотография (по желанию, сожмётся автоматически)</label><input type="file" id="famPhotoInput" accept="image/*" /></div>
+        <button type="submit" class="btn btn-primary btn-sm">Сохранить в архив</button>
+      </form>
+      <div id="famListWrap"></div>
+    </div>
+  </div>
+
+  <!-- Events & Actions Modal -->
+  <div class="modal-backdrop hidden" id="eventsModal" role="dialog" aria-modal="true" style="z-index:2720;" onclick="if(event.target===this)this.classList.add('hidden')">
+    <div class="modal-card" style="max-width:600px; max-height:92vh; overflow-y:auto;">
+      <button class="modal-close" type="button" onclick="document.getElementById('eventsModal').classList.add('hidden')">×</button>
+      <h3 style="font-family:var(--font-serif); margin-bottom:6px;">📅 Афиша встреч, экскурсий и акций</h3>
+      <p style="font-size:0.83rem; color:var(--ink-muted); margin-bottom:10px;">Нажмите «Пойду», чтобы отметиться, или скачайте файл `.ics` для календаря на телефоне.</p>
+      <div id="eventsListWrap"></div>
+    </div>
+  </div>
+
+  <!-- Mini Archive Photo Editor Modal -->
+  <div class="modal-backdrop hidden" id="photoEditorModal" role="dialog" aria-modal="true" style="z-index:2725;" onclick="if(event.target===this)this.classList.add('hidden')">
+    <div class="modal-card" style="max-width:580px; max-height:92vh; overflow-y:auto;">
+      <button class="modal-close" type="button" onclick="document.getElementById('photoEditorModal').classList.add('hidden')">×</button>
+      <h3 style="font-family:var(--font-serif); margin-bottom:6px;">🖼️ Мини-редактор архивных фото</h3>
+      <p style="font-size:0.83rem; color:var(--ink-muted); margin-bottom:10px;">Подготовьте старый снимок прямо в браузере перед публикацией на карте или в семейном архиве.</p>
+      <input type="file" id="peFileInput" accept="image/*" style="margin-bottom:10px;" />
+      <canvas id="peCanvas" width="480" height="320" style="width:100%; max-height:300px; object-fit:contain; border-radius:10px; border:1px solid var(--border); background:#111; display:block; margin-bottom:10px;"></canvas>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; font-size:0.8rem; margin-bottom:10px;">
+        <label>Яркость: <span id="peBrightVal">100</span>%<input type="range" id="peBright" min="50" max="160" value="100" style="width:100%;" /></label>
+        <label>Контраст: <span id="peContrastVal">100</span>%<input type="range" id="peContrast" min="50" max="180" value="100" style="width:100%;" /></label>
+        <label>Ретро-тон (сепия): <span id="peSepiaVal">0</span>%<input type="range" id="peSepia" min="0" max="100" value="0" style="width:100%;" /></label>
+        <div style="display:flex; align-items:flex-end;"><button type="button" class="btn btn-outline btn-sm" id="peRotateBtn" style="width:100%;">↻ Повернуть на 90°</button></div>
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
+        <button type="button" class="btn btn-outline btn-sm" id="peResetBtn">Сбросить</button>
+        <button type="button" class="btn btn-primary btn-sm" id="peDownloadBtn">Скачать готовое фото (PNG)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Jury / Classroom Fullscreen Slideshow -->
+  <div class="jury-slide-overlay hidden" id="jurySlideModal" role="dialog" aria-modal="true">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <span style="font-size:0.85rem; letter-spacing:1px; text-transform:uppercase; opacity:0.8;">Города-архивы: Козлов — Мичуринск</span>
+      <button type="button" class="btn btn-outline btn-sm" style="color:#fff; border-color:rgba(255,255,255,0.4);" onclick="window._closeJurySlideshow()">✕ Закрыть (Esc)</button>
+    </div>
+    <div class="jury-slide-body" id="jurySlideBody"></div>
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+      <button type="button" class="btn btn-outline btn-sm" style="color:#fff; border-color:rgba(255,255,255,0.4);" id="juryPrevBtn">◀ Назад</button>
+      <div id="jurySlideDots" style="display:flex; gap:6px;"></div>
+      <button type="button" class="btn btn-primary btn-sm" id="juryNextBtn">Далее ▶</button>
+    </div>
+  </div>
+
   <!-- Verify Certificate Modal -->
   <div class="modal-backdrop hidden" id="verifyCertModal" role="dialog" aria-modal="true" aria-labelledby="verifyCertTitle" style="z-index:2680;" onclick="if(event.target===this)this.classList.add('hidden')">
     <div class="modal-card" style="max-width:560px; max-height:92vh; overflow-y:auto;">
@@ -4981,7 +5295,10 @@
                   <div style="font-weight:800; font-size:0.86rem;">${ico} ${escapeHtml(c.tierLabel || 'СЕРТИФИКАТ')}</div>
                 </div>
               </div>
-              <button type="button" class="btn btn-primary btn-sm" style="padding:4px 10px; font-size:0.75rem;" onclick="window._reopenCert(${idx})">Открыть / PDF</button>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm" style="padding:4px 9px; font-size:0.73rem;" onclick="window._reopenCert(${idx})">PDF</button>
+                <button type="button" class="btn btn-outline btn-sm" style="padding:4px 9px; font-size:0.73rem;" onclick="window._downloadProfileCertPng(${idx})">PNG</button>
+              </div>
             </div>
             <div style="font-size:0.8rem;"><strong>${escapeHtml(c.recipient || (u && u.fio) || 'Участник')}</strong> — «${escapeHtml(c.quizTitle || '')}» ${c.total ? `(${c.score}/${c.total}, ${c.pct}%)` : ''}</div>
             <div class="mini-cert-sig-row">
@@ -5205,6 +5522,7 @@
               <div>
                 <div><strong>Дата выдачи:</strong> ${d.dateStr}</div>
                 <div><strong>№ документа:</strong> ${d.docNo}</div>
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=76x76&data=${encodeURIComponent('https://gorod-arhiv.github.io/?verify=' + (d.docNo || ''))}" alt="QR проверки" style="width:52px;height:52px;border:1px solid #d4cfc3;border-radius:4px;margin-top:4px;background:#fff;padding:2px;" />
               </div>
               <div class="cert-sign-col">
                 ${getCertSignatureSvg()}
@@ -5382,7 +5700,8 @@
             </div>
             <div id="certPreviewWrap">${buildCertInnerHtml(_lastCertData)}</div>
             <div style="display:flex; gap:8px; justify-content:center; margin-top:10px; flex-wrap:wrap;">
-              <button type="button" class="btn btn-primary" onclick="window._printCurrentCert()">Скачать / Распечатать (PDF)</button>
+              <button type="button" class="btn btn-primary" onclick="window._printCurrentCert()">Скачать PDF</button>
+              <button type="button" class="btn btn-outline" onclick="window._downloadCurrentCertPng()">Скачать картинкой (PNG)</button>
               <button type="button" class="btn btn-outline" onclick="window._openQuizModal('${_activeQuizKey}')">Пройти заново</button>
               <button type="button" class="btn btn-outline" onclick="document.getElementById('quizModal').classList.add('hidden')">Закрыть</button>
             </div>`;
@@ -5834,5 +6153,640 @@
       else initOverviewBA();
     })();
   </script>
+
+  <script>
+    (function () {
+      const STORE_KEY = 'kozlov_michurinsk_archive_v1';
+      function getSt() { try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch (_) { return {}; } }
+      function putSt(st) {
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(st)); } catch (_) {}
+        if (window._forcePushCloud) window._forcePushCloud(st);
+      }
+      function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+      // === 1. Dark Theme Toggle ===
+      const themeKey = 'km_theme_v1';
+      const themeBtn = document.getElementById('a11yThemeBtn');
+      function applyTheme(dark) {
+        document.body.classList.toggle('dark-theme', dark);
+        if (themeBtn) themeBtn.textContent = dark ? '☀️' : '🌙';
+      }
+      const savedTheme = localStorage.getItem(themeKey);
+      applyTheme(savedTheme === 'dark');
+      themeBtn?.addEventListener('click', () => {
+        const next = !document.body.classList.contains('dark-theme');
+        applyTheme(next);
+        try { localStorage.setItem(themeKey, next ? 'dark' : 'light'); } catch (_) {}
+      });
+
+      // === 2. Auto-open ?verify=ГА-... from QR scan ===
+      try {
+        const vCode = new URLSearchParams(window.location.search).get('verify');
+        if (vCode && window._openVerifyCertModal) {
+          setTimeout(() => {
+            window._openVerifyCertModal();
+            const inp = document.getElementById('verifyCertInput');
+            if (inp) inp.value = vCode;
+            document.getElementById('verifyCertBtn')?.click();
+          }, 500);
+        }
+      } catch (_) {}
+
+      // === 3. Download Certificate as PNG (Canvas) ===
+      function renderCertObjToPng(c) {
+        const cv = document.createElement('canvas');
+        cv.width = 1200; cv.height = 840;
+        const ctx = cv.getContext('2d');
+        ctx.fillStyle = '#fffdf8';
+        ctx.fillRect(0, 0, cv.width, cv.height);
+        const col = c.tierKey === 'winner' ? '#c8a23a' : c.tierKey === 'prize' ? '#6c87a6' : '#586960';
+        ctx.strokeStyle = col; ctx.lineWidth = 10; ctx.strokeRect(28, 28, 1144, 784);
+        ctx.lineWidth = 2; ctx.strokeRect(46, 46, 1108, 748);
+
+        ctx.fillStyle = '#4b5650'; ctx.font = 'bold 20px Arial'; ctx.textAlign = 'center';
+        ctx.fillText('ЦИФРОВОЙ ПРОЕКТ «ГОРОДА-АРХИВЫ: КОЗЛОВ — МИЧУРИНСК»', 600, 170);
+
+        ctx.fillStyle = '#1f2a24'; ctx.font = 'bold 54px Georgia';
+        ctx.fillText(String(c.tierLabel || 'СЕРТИФИКАТ УЧАСТНИКА'), 600, 260);
+
+        ctx.fillStyle = '#555f58'; ctx.font = '22px Arial';
+        ctx.fillText('Настоящим документом награждается', 600, 325);
+
+        ctx.fillStyle = '#1a3570'; ctx.font = 'bold 42px Georgia';
+        ctx.fillText(String(c.recipient || 'Участник проекта'), 600, 395);
+
+        ctx.strokeStyle = col; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(310, 415); ctx.lineTo(890, 415); ctx.stroke();
+
+        ctx.fillStyle = '#2f3a34'; ctx.font = '23px Arial';
+        const reason = c.reason || (c.tierKey === 'winner' ? 'за блестящие знания и победу в исторической викторине' : c.tierKey === 'prize' ? 'за высокие результаты и знание истории родного края' : 'за активное участие и интерес к истории родного края');
+        ctx.fillText(reason, 600, 470);
+        ctx.font = 'bold 26px Arial';
+        ctx.fillText(`«${c.quizTitle || ''}»`, 600, 515);
+        if (c.total) {
+          ctx.font = '22px Arial';
+          ctx.fillText(`Результат: ${c.score} из ${c.total} (${c.pct}%)`, 600, 558);
+        }
+
+        ctx.strokeStyle = '#d4cfc3'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(100, 625); ctx.lineTo(1100, 625); ctx.stroke();
+
+        ctx.textAlign = 'left'; ctx.fillStyle = '#3d4842'; ctx.font = '20px Arial';
+        ctx.fillText(`Дата выдачи: ${c.dateStr || '—'}`, 105, 675);
+        ctx.fillText(`№ документа: ${c.docNo || '—'}`, 105, 708);
+
+        ctx.textAlign = 'right'; ctx.fillStyle = '#1f2a24'; ctx.font = 'bold 22px Arial';
+        ctx.fillText('В. М. Сухарев', 1095, 712);
+        ctx.font = '16px Arial'; ctx.fillStyle = '#5b665f';
+        ctx.fillText('Автор проекта · Сухарев Владислав Михайлович', 1095, 738);
+
+        const downloadNow = () => {
+          const a = document.createElement('a');
+          a.download = `diplom_${(c.docNo || 'GA').replace(/[^A-Za-z0-9_-]/g, '')}.png`;
+          a.href = cv.toDataURL('image/png');
+          a.click();
+        };
+
+        const logoSrc = document.querySelector('link[rel="icon"]')?.href || '';
+        const sigImgEl = document.querySelector('.mini-cert-sig-row img, .cert-sheet img[alt*="подпись"], img[alt*="Подпись"]');
+        const sigSrc = sigImgEl ? sigImgEl.src : '';
+        const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=110x110&data=${encodeURIComponent('https://gorod-arhiv.github.io/?verify=' + (c.docNo || ''))}`;
+
+        const loadImg = (src) => new Promise(res => {
+          if (!src) return res(null);
+          const im = new Image(); im.crossOrigin = 'anonymous';
+          im.onload = () => res(im); im.onerror = () => res(null);
+          im.src = src;
+        });
+
+        Promise.all([loadImg(logoSrc), loadImg(sigSrc), loadImg(qrSrc)]).then(([logo, sig, qr]) => {
+          if (logo) ctx.drawImage(logo, 560, 62, 80, 80);
+          if (sig) ctx.drawImage(sig, 975, 610, 110, 100);
+          if (qr) ctx.drawImage(qr, 295, 645, 92, 92);
+          downloadNow();
+        }).catch(downloadNow);
+      }
+
+      window._downloadCurrentCertPng = function () {
+        const docNoText = document.querySelector('.cert-sheet')?.innerText?.match(/ГА-[\w-]+/)?.[0] || 'GA';
+        const recText = document.getElementById('certRecipientName')?.textContent || 'Участник проекта';
+        const titleText = document.querySelector('.cert-sheet .cert-title')?.textContent || 'СЕРТИФИКАТ УЧАСТНИКА';
+        const quizText = document.querySelector('.cert-sheet .cert-reason strong')?.textContent?.replace(/[«»]/g, '') || '';
+        const isWin = titleText.includes('ПОБЕДИТЕЛЯ');
+        const isPrz = titleText.includes('ПРИЗЁРА');
+        renderCertObjToPng({
+          tierKey: isWin ? 'winner' : isPrz ? 'prize' : 'participant',
+          tierLabel: titleText, recipient: recText, quizTitle: quizText,
+          docNo: docNoText, dateStr: new Date().toLocaleDateString('ru-RU')
+        });
+      };
+      window._downloadProfileCertPng = function (idx) {
+        try {
+          const st = getSt();
+          const curPhone = localStorage.getItem('km_current_user_phone') || '';
+          const u = (st.users || []).find(x => (x.phone && x.phone === curPhone)) || (st.users || [])[0];
+          const c = u && Array.isArray(u.certificates) ? u.certificates[idx] : null;
+          if (c) renderCertObjToPng(c);
+        } catch (_) {}
+      };
+
+      // === 4. Daily Historical Fact ===
+      const DAILY_FACTS = [
+        { t: '1635 год — основание Козлова', d: 'По указу царя Михаила Фёдоровича воеводы Иван Биркин и Михаил Спешнев заложили крепость Козлов на Белгородской черте с 10 башнями и стенами длиной 788 метров.' },
+        { t: '1779 год — статус уездного города', d: 'Козлов получил официальный статус уездного города Тамбовского наместничества и регулярный план застройки.' },
+        { t: '1866 год — приход железной дороги', d: 'Открытие Рязано-Козловской железной дороги превратило город в один из крупнейших торговых и хлебных узлов Центральной России.' },
+        { t: '1888 год — «Антоновка шестисотграммовая»', d: 'Иван Владимирович Мичурин вывел знаменитый крупноплодный сорт яблок, ставший одним из символов садоводства.' },
+        { t: '1881 год — рождение А. М. Герасимова', d: 'В Козлове родился будущий народный художник СССР и первый президент Академии художеств СССР Александр Михайлович Герасимов.' },
+        { t: '1915 год — рождение В. М. Зельдина', d: 'В Козлове появился на свет легендарный актёр Владимир Михайлович Зельдин, попавший в Книгу рекордов Гиннесса как старейший действующий актёр.' },
+        { t: '1932 год — переименование в Мичуринск', d: 'Ещё при жизни великого учёного город Козлов был переименован в Мичуринск в честь заслуг И. В. Мичурина.' },
+        { t: '2003 год — статус наукограда РФ', d: 'Мичуринску присвоен почётный статус наукограда Российской Федерации как центру аграрной науки и садоводства.' }
+      ];
+      let factIdx = new Date().getDate() % DAILY_FACTS.length;
+      function showFact(i) {
+        const f = DAILY_FACTS[i % DAILY_FACTS.length];
+        const t = document.getElementById('dailyFactTitle');
+        const d = document.getElementById('dailyFactText');
+        if (t) t.textContent = f.t;
+        if (d) d.textContent = f.d;
+      }
+      showFact(factIdx);
+      document.getElementById('nextDailyFactBtn')?.addEventListener('click', () => { factIdx = (factIdx + 1) % DAILY_FACTS.length; showFact(factIdx); });
+
+      // === 5. City Poll ("Пульс города") ===
+      const DEFAULT_POLL = {
+        id: 'poll_main_2026',
+        question: 'Какой маршрут добавить на карту памяти следующим?',
+        options: ['Купеческий Козлов и старинные особняки', 'Сады и лаборатории Мичурина', 'Театральный и кинематографический маршрут', 'Железнодорожная история Кочетовки'],
+        votes: [14, 19, 11, 8]
+      };
+      function getPoll() {
+        const st = getSt();
+        if (Array.isArray(st.polls) && st.polls.length) return st.polls[0];
+        return DEFAULT_POLL;
+      }
+      function renderPoll() {
+        const p = getPoll();
+        const qEl = document.getElementById('cityPollQuestion');
+        const oEl = document.getElementById('cityPollOptions');
+        const mEl = document.getElementById('cityPollMeta');
+        if (!qEl || !oEl) return;
+        qEl.textContent = p.question;
+        const votedMap = JSON.parse(localStorage.getItem('km_voted_polls_v1') || '{}');
+        const voted = votedMap[p.id] !== undefined;
+        const total = (p.votes || []).reduce((a, b) => a + Number(b || 0), 0);
+        if (!voted) {
+          oEl.innerHTML = p.options.map((opt, idx) => `<button type="button" class="poll-opt-btn" data-pidx="${idx}">${esc(opt)}</button>`).join('');
+          oEl.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.pidx);
+            const st = getSt();
+            if (!Array.isArray(st.polls) || !st.polls.length) st.polls = [JSON.parse(JSON.stringify(DEFAULT_POLL))];
+            st.polls[0].votes[idx] = Number(st.polls[0].votes[idx] || 0) + 1;
+            putSt(st);
+            votedMap[p.id] = idx;
+            localStorage.setItem('km_voted_polls_v1', JSON.stringify(votedMap));
+            renderPoll();
+          }));
+        } else {
+          oEl.innerHTML = p.options.map((opt, idx) => {
+            const v = Number((p.votes || [])[idx] || 0);
+            const pct = total ? Math.round((v / total) * 100) : 0;
+            const mark = votedMap[p.id] === idx ? '✓ ' : '';
+            return `<div style="margin-bottom:8px;font-size:0.84rem;"><div style="display:flex;justify-content:space-between;"><span><strong>${mark}${esc(opt)}</strong></span><span>${pct}% (${v})</span></div><div class="poll-bar-bg"><div class="poll-bar-fill" style="width:${pct}%"></div></div></div>`;
+          }).join('');
+        }
+        if (mEl) mEl.textContent = voted ? `Спасибо за голос! Всего ответов: ${total}` : `Всего ответов: ${total}`;
+      }
+      renderPoll();
+
+      // === 6. GPS Check-in Quest ("Я здесь!") ===
+      const GPS_POINTS = [
+        { id: 'gp1', title: 'МичГАУ (учебный корпус)', lat: 52.885536, lng: 40.515283, desc: 'Научно-образовательный центр города-наукограда.' },
+        { id: 'gp2', title: 'Боголюбский кафедральный собор', lat: 52.8939, lng: 40.4967, desc: 'Один из главных архитектурных символов Козлова — Мичуринска.' },
+        { id: 'gp3', title: 'Мичуринский драматический театр', lat: 52.8972, lng: 40.5063, desc: 'Основан в 1913 году, связан с именами А. Герасимова и В. Зельдина.' },
+        { id: 'gp4', title: 'Дом-музей И. В. Мичурина', lat: 52.8989, lng: 40.4847, desc: 'Исторический питомник и усадьба великого селекционера.' },
+        { id: 'gp5', title: 'Памятник И. В. Мичурину', lat: 52.8952, lng: 40.5048, desc: 'Центральная площадь города Мичуринска.' }
+      ];
+      function haversineMeters(lat1, lon1, lat2, lon2) {
+        const R = 6371000, dLat = (lat2-lat1)*Math.PI/180, dLon = (lon2-lon1)*Math.PI/180;
+        const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
+        return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)));
+      }
+      function renderGpsQuest() {
+        const done = JSON.parse(localStorage.getItem('km_gps_done_v1') || '[]');
+        const pr = document.getElementById('gpsQuestProgress');
+        const lw = document.getElementById('gpsQuestList');
+        if (pr) pr.textContent = `Пройдено точек: ${done.length} из ${GPS_POINTS.length}` + (done.length >= GPS_POINTS.length ? ' — 🏆 Вы получили значок «Пешеходный краевед»!' : '');
+        if (!lw) return;
+        lw.innerHTML = GPS_POINTS.map(pt => {
+          const ok = done.includes(pt.id);
+          return `<div class="gps-row" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div><strong>${ok ? '✅' : '📍'} ${esc(pt.title)}</strong><div style="font-size:0.78rem;color:var(--ink-muted);">${esc(pt.desc)}</div></div>
+            ${ok ? '<span style="font-size:0.78rem;color:var(--accent);font-weight:700;">Отмечено</span>' : `<button type="button" class="btn btn-primary btn-sm" data-gpid="${pt.id}">Я здесь!</button>`}
+          </div>`;
+        }).join('');
+        lw.querySelectorAll('button[data-gpid]').forEach(btn => btn.addEventListener('click', () => {
+          const pt = GPS_POINTS.find(x => x.id === btn.dataset.gpid);
+          if (!pt) return;
+          if (!navigator.geolocation) { alert('Геолокация не поддерживается браузером.'); return; }
+          btn.disabled = true; btn.textContent = 'Проверка...';
+          navigator.geolocation.getCurrentPosition(pos => {
+            const dist = haversineMeters(pos.coords.latitude, pos.coords.longitude, pt.lat, pt.lng);
+            if (dist <= 200) {
+              if (!done.includes(pt.id)) done.push(pt.id);
+              localStorage.setItem('km_gps_done_v1', JSON.stringify(done));
+              alert(`Отлично! Вы на месте (${dist} м). Точка засчитана!`);
+              renderGpsQuest();
+            } else {
+              alert(`Сейчас вы в ${dist} м от точки «${pt.title}». Подойдите ближе (до 200 м), чтобы отметиться!`);
+              btn.disabled = false; btn.textContent = 'Я здесь!';
+            }
+          }, () => { alert('Не удалось получить GPS-координаты. Разрешите доступ к геолокации.'); btn.disabled = false; btn.textContent = 'Я здесь!'; });
+        }));
+      }
+      window._openGpsQuestModal = function () { renderGpsQuest(); document.getElementById('gpsQuestModal')?.classList.remove('hidden'); };
+
+      // === 7. Timeline (1635–2045) ===
+      const TL_EVENTS = [
+        { y: '1635', era: 'kozlov', t: 'Основание крепости Козлов', d: 'Заложена воеводами И. Биркиным и М. Спешневым на Ногайском шляхе.' },
+        { y: '1779', era: 'kozlov', t: 'Статус уездного города', d: 'Козлов включён в состав Тамбовского наместничества, утверждён регулярный план.' },
+        { y: '1866', era: 'kozlov', t: 'Рязано-Козловская железная дорога', d: 'Строительство магистрали дало мощный толчок торговле и купечеству.' },
+        { y: '1881', era: 'kozlov', t: 'Рождение А. М. Герасимова', d: 'В Козлове родился выдающийся русский и советский живописец.' },
+        { y: '1915', era: 'kozlov', t: 'Рождение В. М. Зельдина', d: 'В городе родился легендарный актёр театра и кино, рекордсмен Гиннесса.' },
+        { y: '1932', era: 'mich', t: 'Город назван Мичуринском', d: 'Переименование в честь великого учёного-селекционера И. В. Мичурина.' },
+        { y: '1935', era: 'mich', t: 'Картина «После дождя (Мокрая терраса)»', d: 'Шедевр А. М. Герасимова, созданный в Мичуринске (Третьяковская галерея).' },
+        { y: '2003', era: 'mich', t: 'Присвоение статуса наукограда РФ', d: 'Признание Мичуринска научным центром российского садоводства.' },
+        { y: '2026', era: 'future', t: 'Запуск платформы «Города-архивы»', d: 'Создание живой интерактивной карты памяти, тестов и семейного архива.' },
+        { y: '2045', era: 'future', t: 'Цифровая капсула времени', d: 'Сохранение историй, фото и голосов жителей Козлова — Мичуринска для будущих поколений.' }
+      ];
+      function renderTimeline(era) {
+        const w = document.getElementById('timelineListWrap');
+        if (!w) return;
+        const list = era === 'all' ? TL_EVENTS : TL_EVENTS.filter(x => x.era === era);
+        w.innerHTML = list.map(ev => `<div class="tl-card"><strong style="color:var(--accent);font-size:1rem;">${esc(ev.y)}</strong> — <strong>${esc(ev.t)}</strong><div style="font-size:0.83rem;color:var(--ink-muted);margin-top:3px;">${esc(ev.d)}</div></div>`).join('');
+      }
+      document.querySelectorAll('#tlFilterBar button').forEach(b => b.addEventListener('click', () => {
+        document.querySelectorAll('#tlFilterBar button').forEach(x => { x.classList.remove('btn-primary'); x.classList.add('btn-outline'); });
+        b.classList.remove('btn-outline'); b.classList.add('btn-primary');
+        renderTimeline(b.dataset.era);
+      }));
+      window._openTimelineModal = function () { renderTimeline('all'); document.getElementById('timelineModal')?.classList.remove('hidden'); };
+
+      // === 8. Old Kozlov Streets Dictionary ===
+      const STREETS = [
+        { old: 'Московская улица', now: 'Советская улица', note: 'Главная торговая и историческая ось старого Козлова.' },
+        { old: 'Тамбовская улица', now: 'Интернациональная улица', note: 'Исторический выезд в сторону Тамбова и научный центр.' },
+        { old: 'Монастырская улица', now: 'Коммунистическая улица', note: 'Вела к старым монастырским постройкам и собору.' },
+        { old: 'Покровская площадь', now: 'Площадь им. И. В. Мичурина', note: 'Место Покровской церкви (1635) и главный общественный центр.' },
+        { old: 'Дворянская улица', now: 'Украинская улица', note: 'Улица старинных купеческих и дворянских особняков.' },
+        { old: 'Пятницкая улица', now: 'Революционная улица', note: 'Один из древних жилых районов Козлова.' },
+        { old: 'Базарная площадь', now: 'Центральный рынок / ул. Советская', note: 'Место крупных ярмарок и хлебной торговли XIX века.' },
+        { old: 'Набережная реки Лесной Воронеж', now: 'Набережная и городской парк', note: 'Любимое место прогулок горожан всех поколений.' }
+      ];
+      function renderStreets() {
+        const w = document.getElementById('streetsListWrap');
+        const q = (document.getElementById('streetsSearchInput')?.value || '').trim().toLowerCase();
+        if (!w) return;
+        const list = q ? STREETS.filter(s => `${s.old} ${s.now} ${s.note}`.toLowerCase().includes(q)) : STREETS;
+        w.innerHTML = list.length ? list.map(s => `<div class="street-row"><div><strong>${esc(s.old)}</strong> → <strong style="color:var(--accent);">${esc(s.now)}</strong></div><div style="font-size:0.8rem;color:var(--ink-muted);margin-top:3px;">${esc(s.note)}</div></div>`).join('') : '<div style="color:var(--ink-muted);">Ничего не найдено.</div>';
+      }
+      document.getElementById('streetsSearchInput')?.addEventListener('input', renderStreets);
+      window._openStreetsModal = function () { renderStreets(); document.getElementById('streetsModal')?.classList.remove('hidden'); };
+
+      // === 9. Family Archive ===
+      function renderFamilyArchive() {
+        const w = document.getElementById('famListWrap');
+        const q = (document.getElementById('famSearchInput')?.value || '').trim().toLowerCase();
+        if (!w) return;
+        const st = getSt();
+        const list = Array.isArray(st.familyArchive) ? st.familyArchive : [];
+        const filtered = q ? list.filter(x => `${x.surname} ${x.fullName} ${x.yearsArea} ${x.story}`.toLowerCase().includes(q)) : list;
+        w.innerHTML = filtered.length ? filtered.map(x => `<div class="fam-card">${x.photo ? `<img src="${x.photo}" alt="" style="width:84px;height:84px;object-fit:cover;border-radius:10px;float:left;margin:0 12px 6px 0;border:1px solid var(--border);" />` : ''}<strong>${esc(x.surname)}</strong> · ${esc(x.fullName)}<div style="font-size:0.78rem;color:var(--accent);">${esc(x.yearsArea || '')}</div><div style="font-size:0.83rem;margin-top:4px;">${esc(x.story)}</div><div style="clear:both;"></div></div>`).join('') : '<div style="color:var(--ink-muted);font-size:0.85rem;">Пока записей нет. Нажмите «+ Добавить запись», чтобы первым сохранить память о своей семье!</div>';
+      }
+      document.getElementById('famSearchInput')?.addEventListener('input', renderFamilyArchive);
+      document.getElementById('famToggleFormBtn')?.addEventListener('click', () => document.getElementById('famAddForm')?.classList.toggle('hidden'));
+      document.getElementById('famAddForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const st = getSt();
+        if (!Array.isArray(st.familyArchive)) st.familyArchive = [];
+        const rec = {
+          id: 'fam_' + Date.now(),
+          surname: document.getElementById('famSurname').value.trim(),
+          fullName: document.getElementById('famFullName').value.trim(),
+          yearsArea: document.getElementById('famYearsArea').value.trim(),
+          story: document.getElementById('famStory').value.trim(),
+          createdAt: new Date().toISOString(),
+          photo: ''
+        };
+        const file = document.getElementById('famPhotoInput')?.files?.[0];
+        const finishSave = () => {
+          st.familyArchive.unshift(rec);
+          putSt(st);
+          e.target.reset(); e.target.classList.add('hidden');
+          renderFamilyArchive();
+        };
+        if (file) {
+          const im = new Image();
+          im.onload = () => {
+            const cv = document.createElement('canvas');
+            const maxW = 560, sc = Math.min(1, maxW / im.width);
+            cv.width = Math.round(im.width * sc);
+            cv.height = Math.round(im.height * sc);
+            cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+            rec.photo = cv.toDataURL('image/jpeg', 0.72);
+            finishSave();
+          };
+          im.onerror = finishSave;
+          im.src = URL.createObjectURL(file);
+        } else {
+          finishSave();
+        }
+      });
+      window._openFamilyArchiveModal = function () { renderFamilyArchive(); document.getElementById('familyArchiveModal')?.classList.remove('hidden'); };
+
+      // === 10. Events & Actions ===
+      const DEFAULT_EVENTS = [
+        { id: 'ev1', title: 'Пешеходная экскурсия «Тайны старого Козлова»', date: '2027-01-16', place: 'Площадь им. И. В. Мичурина', desc: 'Прогулка по историческим улицам с разбором архивных фотографий.' },
+        { id: 'ev2', title: 'Вечер краеведения и встреча с хранителями архивов', date: '2027-01-24', place: 'Центральная библиотека', desc: 'Обмен семейными снимками и историями для карты памяти.' },
+        { id: 'ev3', title: 'Открытый школьный турнир по викторинам проекта', date: '2027-02-10', place: 'Онлайн на платформе «Города-архивы»', desc: 'Командное и личное прохождение исторических тестов с дипломами.' }
+      ];
+      function renderEvents() {
+        const w = document.getElementById('eventsListWrap');
+        if (!w) return;
+        const st = getSt();
+        const list = (Array.isArray(st.events) && st.events.length) ? st.events : DEFAULT_EVENTS;
+        const going = JSON.parse(localStorage.getItem('km_events_going_v1') || '{}');
+        w.innerHTML = list.map(ev => {
+          const isGoing = !!going[ev.id];
+          const cnt = Number(ev.goingCount || 0) + (isGoing ? 1 : 0);
+          return `<div class="event-card">
+            <div style="font-weight:700;font-size:0.95rem;">${esc(ev.title)}</div>
+            <div style="font-size:0.78rem;color:var(--accent);margin:2px 0;">📅 ${esc(ev.date)} · 📍 ${esc(ev.place)}</div>
+            <div style="font-size:0.83rem;color:var(--ink-muted);margin-bottom:8px;">${esc(ev.desc)}</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <button type="button" class="btn ${isGoing ? 'btn-primary' : 'btn-outline'} btn-sm" data-evid="${esc(ev.id)}">${isGoing ? '✓ Я пойду' : 'Пойду'} (${cnt})</button>
+              <button type="button" class="btn btn-outline btn-sm" data-ics="${esc(ev.id)}">Добавить в календарь (.ics)</button>
+            </div>
+          </div>`;
+        }).join('');
+        w.querySelectorAll('button[data-evid]').forEach(btn => btn.addEventListener('click', () => {
+          const id = btn.dataset.evid;
+          going[id] = !going[id];
+          localStorage.setItem('km_events_going_v1', JSON.stringify(going));
+          renderEvents();
+        }));
+        w.querySelectorAll('button[data-ics]').forEach(btn => btn.addEventListener('click', () => {
+          const ev = list.find(x => x.id === btn.dataset.ics);
+          if (!ev) return;
+          const d = (ev.date || '2027-01-16').replace(/-/g, '');
+          const ics = `BEGIN:VCALENDAR
+VERSION:2.0
+BEGIN:VEVENT
+DTSTART:${d}T100000Z
+DTEND:${d}T120000Z
+SUMMARY:${ev.title}
+LOCATION:${ev.place}
+DESCRIPTION:${ev.desc}
+END:VEVENT
+END:VCALENDAR`;
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+          a.download = `${ev.id}.ics`; a.click();
+        }));
+      }
+      window._openEventsModal = function () { renderEvents(); document.getElementById('eventsModal')?.classList.remove('hidden'); };
+
+      // === 11. Mini Archive Photo Editor ===
+      let peImg = null, peRot = 0;
+      function drawPe() {
+        const cv = document.getElementById('peCanvas');
+        if (!cv || !peImg) return;
+        const ctx = cv.getContext('2d');
+        const br = document.getElementById('peBright').value;
+        const ct = document.getElementById('peContrast').value;
+        const sp = document.getElementById('peSepia').value;
+        document.getElementById('peBrightVal').textContent = br;
+        document.getElementById('peContrastVal').textContent = ct;
+        document.getElementById('peSepiaVal').textContent = sp;
+        const w = peImg.naturalWidth, h = peImg.naturalHeight;
+        const rotated = (peRot % 180) !== 0;
+        const maxS = 900;
+        const sc = Math.min(1, maxS / Math.max(w, h));
+        cv.width = Math.round((rotated ? h : w) * sc);
+        cv.height = Math.round((rotated ? w : h) * sc);
+        ctx.save();
+        ctx.filter = `brightness(${br}%) contrast(${ct}%) sepia(${sp}%)`;
+        ctx.translate(cv.width / 2, cv.height / 2);
+        ctx.rotate(peRot * Math.PI / 180);
+        ctx.drawImage(peImg, -w * sc / 2, -h * sc / 2, w * sc, h * sc);
+        ctx.restore();
+      }
+      document.getElementById('peFileInput')?.addEventListener('change', (e) => {
+        const f = e.target.files?.[0]; if (!f) return;
+        const im = new Image(); im.onload = () => { peImg = im; peRot = 0; drawPe(); };
+        im.src = URL.createObjectURL(f);
+      });
+      ['peBright', 'peContrast', 'peSepia'].forEach(id => document.getElementById(id)?.addEventListener('input', drawPe));
+      document.getElementById('peRotateBtn')?.addEventListener('click', () => { peRot = (peRot + 90) % 360; drawPe(); });
+      document.getElementById('peResetBtn')?.addEventListener('click', () => {
+        document.getElementById('peBright').value = 100;
+        document.getElementById('peContrast').value = 100;
+        document.getElementById('peSepia').value = 0;
+        peRot = 0; drawPe();
+      });
+      document.getElementById('peDownloadBtn')?.addEventListener('click', () => {
+        if (!peImg) { alert('Сначала выберите фотографию.'); return; }
+        const a = document.createElement('a');
+        a.download = 'arhiv_foto_restored.png';
+        a.href = document.getElementById('peCanvas').toDataURL('image/png');
+        a.click();
+      });
+      window._openPhotoEditorModal = function () { document.getElementById('photoEditorModal')?.classList.remove('hidden'); };
+
+      // === 12. Quiz Leaders Rating ===
+      function renderQuizLeaders() {
+        const w = document.getElementById('quizLeadersList');
+        if (!w) return;
+        const st = getSt();
+        const users = (st.users || []).map(u => {
+          const res = Array.isArray(u.quizResults) ? u.quizResults : [];
+          if (!res.length) return null;
+          const wins = res.filter(r => r.tierKey === 'winner').length;
+          const avg = Math.round(res.reduce((s, r) => s + Number(r.pct || 0), 0) / res.length);
+          const topics = new Set(res.map(r => r.quizKey || r.quizTitle)).size;
+          return { name: u.fio || u.name || 'Участник', wins, avg, topics, total: res.length };
+        }).filter(Boolean).sort((a, b) => (b.wins - a.wins) || (b.avg - a.avg) || (b.total - a.total));
+        if (!users.length) {
+          w.innerHTML = '<div style="font-size:0.84rem;color:var(--ink-muted);">Пройдите любой тест, чтобы занять первое место в рейтинге знатоков истории!</div>';
+          return;
+        }
+        w.innerHTML = users.slice(0, 10).map((u, i) => `<div class="leader-row"><span><strong>${i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1)+'.'} ${esc(u.name)}</strong><div style="font-size:0.74rem;color:var(--ink-muted);">Тем пройдено: ${u.topics} · Попыток: ${u.total}</div></span><span style="text-align:right;font-weight:700;color:var(--accent);">Средн. ${u.avg}%<div style="font-size:0.72rem;color:#9a6b00;">Побед: ${u.wins}</div></span></div>`).join('');
+      }
+      renderQuizLeaders();
+
+      // === 13. Global Site Search ===
+      document.getElementById('globalSearchInput')?.addEventListener('input', (e) => {
+        const q = e.target.value.trim().toLowerCase();
+        const box = document.getElementById('globalSearchResults');
+        if (!box) return;
+        if (q.length < 2) { box.innerHTML = ''; return; }
+        const st = getSt();
+        const hits = [];
+        (st.memories || []).forEach(m => { if (`${m.title} ${m.desc} ${m.address}`.toLowerCase().includes(q)) hits.push({ cat: 'Карта памяти', txt: m.title }); });
+        (st.ideas || []).forEach(m => { if (`${m.title} ${m.desc}`.toLowerCase().includes(q)) hits.push({ cat: 'Идея', txt: m.title }); });
+        (st.crafts || []).forEach(m => { if (`${m.title} ${m.desc}`.toLowerCase().includes(q)) hits.push({ cat: 'Ремесло', txt: m.title }); });
+        (st.familyArchive || []).forEach(m => { if (`${m.surname} ${m.fullName} ${m.story}`.toLowerCase().includes(q)) hits.push({ cat: 'Семейный архив', txt: `${m.surname} — ${m.fullName}` }); });
+        STREETS.forEach(s => { if (`${s.old} ${s.now} ${s.note}`.toLowerCase().includes(q)) hits.push({ cat: 'Улица Козлова', txt: `${s.old} → ${s.now}` }); });
+        TL_EVENTS.forEach(ev => { if (`${ev.y} ${ev.t} ${ev.d}`.toLowerCase().includes(q)) hits.push({ cat: 'Хронология', txt: `${ev.y}: ${ev.t}` }); });
+        box.innerHTML = hits.length ? hits.slice(0, 12).map(h => `<div class="gsearch-item"><span><strong>${esc(h.txt)}</strong></span><span style="font-size:0.72rem;color:var(--ink-muted);white-space:nowrap;">${esc(h.cat)}</span></div>`).join('') : '<div style="font-size:0.83rem;color:var(--ink-muted);">Ничего не найдено по запросу.</div>';
+      });
+
+      // === 14. Fullscreen Jury / Classroom Slideshow ===
+      let juryIdx = 0;
+      function buildJurySlides() {
+        const st = getSt();
+        const memN = (st.memories || []).length;
+        const usrN = (st.users || []).length;
+        const certN = (st.users || []).reduce((s, u) => s + ((u.certificates || []).length), 0);
+        const resN = (st.users || []).reduce((s, u) => s + ((u.quizResults || []).length), 0);
+        return [
+          `<div style="font-size:0.9rem;letter-spacing:2px;text-transform:uppercase;opacity:0.75;margin-bottom:10px;">Цифровой краеведческий проект</div>
+           <h1 style="font-family:Georgia,serif;font-size:clamp(2rem,4vw,3.3rem);margin:0 0 14px;">Города-архивы: Козлов — Мичуринск</h1>
+           <p style="font-size:1.15rem;opacity:0.9;max-width:700px;margin:0 auto;">Интерактивная платформа сохранения памяти, истории и будущего города на 2026–2045 годы.</p>`,
+          `<h2 style="font-family:Georgia,serif;font-size:2rem;margin-bottom:8px;">Живая статистика платформы</h2>
+           <div class="jury-kpi-row">
+             <div class="jury-kpi-box"><div style="font-size:2.4rem;font-weight:800;">${memN}</div><div>точек памяти на карте</div></div>
+             <div class="jury-kpi-box"><div style="font-size:2.4rem;font-weight:800;">88</div><div>вопросов в 6 викторинах</div></div>
+             <div class="jury-kpi-box"><div style="font-size:2.4rem;font-weight:800;">${usrN}</div><div>участников зарегистрировано</div></div>
+             <div class="jury-kpi-box"><div style="font-size:2.4rem;font-weight:800;">${certN}</div><div>дипломов и сертификатов</div></div>
+           </div>
+           <div style="opacity:0.8;">Пройдено тестов: ${resN} · Работает на ПК, смартфонах и как Android-приложение</div>`,
+          `<h2 style="font-family:Georgia,serif;font-size:2rem;margin-bottom:12px;">Интерактивная карта и «Было — Стало»</h2>
+           <p style="font-size:1.05rem;opacity:0.9;max-width:760px;margin:0 auto 18px;">Чистая векторная схема с номерами домов, спутниковые снимки без сдвига, 3 пешеходных маршрута, GPS-квест «Я здесь!» и лента времени 1635–2045.</p>
+           <div style="display:flex;justify-content:center;gap:14px;flex-wrap:wrap;"><img src="m1.jpg" style="width:260px;height:165px;object-fit:cover;border-radius:12px;border:2px solid rgba(255,255,255,0.3);" /><img src="m2.jpg" style="width:260px;height:165px;object-fit:cover;border-radius:12px;border:2px solid rgba(255,255,255,0.3);" /></div>`,
+          `<h2 style="font-family:Georgia,serif;font-size:2rem;margin-bottom:12px;">Викторины, значки и именные дипломы</h2>
+           <p style="font-size:1.05rem;opacity:0.9;max-width:760px;margin:0 auto;">ФИО подставляются автоматически из профиля без права подмены. На каждом дипломе — реальная подпись автора проекта, уникальный номер <code>ГА-2026-...</code>, QR-код проверки подлинности и экспорт в PDF / PNG.</p>`,
+          `<h2 style="font-family:Georgia,serif;font-size:2.1rem;margin-bottom:12px;">Спасибо за внимание!</h2>
+           <p style="font-size:1.1rem;opacity:0.9;">Открытая платформа: <strong>gorod-arhiv.github.io</strong></p>
+           <p style="font-size:0.95rem;opacity:0.75;margin-top:8px;">Автор проекта: Сухарев Владислав Михайлович</p>`
+        ];
+      }
+      function renderJurySlide() {
+        const slides = buildJurySlides();
+        document.getElementById('jurySlideBody').innerHTML = slides[juryIdx];
+        document.getElementById('jurySlideDots').innerHTML = slides.map((_, i) => `<span style="width:10px;height:10px;border-radius:50%;background:${i===juryIdx?'#fff':'rgba(255,255,255,0.3)'};display:inline-block;"></span>`).join('');
+      }
+      window._openJurySlideshow = function () { juryIdx = 0; renderJurySlide(); document.getElementById('jurySlideModal')?.classList.remove('hidden'); };
+      window._closeJurySlideshow = function () { document.getElementById('jurySlideModal')?.classList.add('hidden'); };
+      document.getElementById('juryPrevBtn')?.addEventListener('click', () => { juryIdx = (juryIdx + 4) % 5; renderJurySlide(); });
+      document.getElementById('juryNextBtn')?.addEventListener('click', () => { juryIdx = (juryIdx + 1) % 5; renderJurySlide(); });
+      document.addEventListener('keydown', (e) => {
+        const m = document.getElementById('jurySlideModal');
+        if (!m || m.classList.contains('hidden')) return;
+        if (e.key === 'Escape') window._closeJurySlideshow();
+        if (e.key === 'ArrowRight') { juryIdx = (juryIdx + 1) % 5; renderJurySlide(); }
+        if (e.key === 'ArrowLeft') { juryIdx = (juryIdx + 4) % 5; renderJurySlide(); }
+      });
+    })();
+  </script>
+
+
+  <script>
+    (function () {
+      const STORE_KEY = 'kozlov_michurinsk_archive_v1';
+      function getSt() { try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch (_) { return {}; } }
+      function putSt(st) {
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(st)); } catch (_) {}
+        if (window._forcePushCloud) window._forcePushCloud(st);
+      }
+      function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+      // === Time Capsule 2045 ===
+      function renderCapsule() {
+        const cd = document.getElementById('capsuleCountdown');
+        const lw = document.getElementById('capsuleListWrap');
+        const target = new Date('2045-01-01T00:00:00').getTime();
+        const days = Math.max(0, Math.ceil((target - Date.now()) / 86400000));
+        if (cd) cd.innerHTML = `До открытия капсулы (1 января 2045): <span style="font-size:1.15rem;color:var(--accent);">${days.toLocaleString('ru-RU')} дн.</span>`;
+        if (!lw) return;
+        const list = Array.isArray(getSt().timeCapsule) ? getSt().timeCapsule : [];
+        lw.innerHTML = list.length ? list.map(c => `
+          <div class="fam-card">
+            <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <strong>🔒 ${esc(c.author)}</strong>
+              <span style="font-size:0.74rem;color:var(--ink-muted);">Запечатано: ${esc(c.dateStr || '')}</span>
+            </div>
+            <div style="font-size:0.84rem;margin-top:4px;font-style:italic;color:var(--ink-muted);">«${esc(c.message)}»</div>
+          </div>
+        `).join('') : '<div style="font-size:0.84rem;color:var(--ink-muted);">Пока капсула пуста. Напишите первое послание городу 2045 года!</div>';
+      }
+      window._openCapsuleModal = function () { renderCapsule(); document.getElementById('capsuleModal')?.classList.remove('hidden'); };
+      document.getElementById('capsuleForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const st = getSt();
+        if (!Array.isArray(st.timeCapsule)) st.timeCapsule = [];
+        st.timeCapsule.unshift({
+          id: 'cap_' + Date.now(),
+          author: document.getElementById('capAuthor').value.trim(),
+          message: document.getElementById('capMessage').value.trim(),
+          dateStr: new Date().toLocaleDateString('ru-RU'),
+          createdAt: new Date().toISOString()
+        });
+        putSt(st);
+        e.target.reset();
+        renderCapsule();
+        if (window.showToast) window.showToast('Ваше послание запечатано в капсулу времени 2045!');
+      });
+
+      // === Printable A4 QR Stand ===
+      function renderQrStandPreview() {
+        const box = document.getElementById('qrsPreviewBox');
+        if (!box) return;
+        const t = document.getElementById('qrsTitle')?.value.trim() || 'Города-архивы: Козлов — Мичуринск';
+        const sub = document.getElementById('qrsSubtitle')?.value.trim() || '';
+        const url = document.getElementById('qrsUrl')?.value.trim() || 'https://gorod-arhiv.github.io/';
+        const logoSrc = document.querySelector('link[rel="icon"]')?.href || '';
+        const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(url)}`;
+        box.innerHTML = `
+          ${logoSrc ? `<img src="${logoSrc}" alt="" style="width:48px;height:48px;object-fit:contain;margin-bottom:6px;" />` : ''}
+          <div style="font-size:0.74rem;letter-spacing:1.2px;text-transform:uppercase;color:#556059;">Цифровой проект</div>
+          <div style="font-family:Georgia,serif;font-size:1.35rem;font-weight:700;margin:4px 0 10px;">${esc(t)}</div>
+          <img src="${qrSrc}" alt="QR-код" style="width:168px;height:168px;padding:8px;background:#fff;border:1px solid #d4cfc3;border-radius:10px;display:block;margin:0 auto 10px;" />
+          <div style="font-size:0.84rem;color:#3d4842;max-width:400px;margin:0 auto 6px;">${esc(sub)}</div>
+          <div style="font-size:0.76rem;color:#2c5e3b;font-weight:700;">${esc(url)}</div>
+        `;
+      }
+      ['qrsTitle', 'qrsSubtitle', 'qrsUrl'].forEach(id => document.getElementById(id)?.addEventListener('input', renderQrStandPreview));
+      window._openQrStandModal = function () { renderQrStandPreview(); document.getElementById('qrStandModal')?.classList.remove('hidden'); };
+      document.getElementById('qrsPrintBtn')?.addEventListener('click', () => {
+        const t = document.getElementById('qrsTitle')?.value.trim() || 'Города-архивы: Козлов — Мичуринск';
+        const sub = document.getElementById('qrsSubtitle')?.value.trim() || '';
+        const url = document.getElementById('qrsUrl')?.value.trim() || 'https://gorod-arhiv.github.io/';
+        const logoSrc = document.querySelector('link[rel="icon"]')?.href || '';
+        const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=420x420&data=${encodeURIComponent(url)}`;
+        const w = window.open('', '_blank', 'width=800,height=950');
+        if (!w) { alert('Разрешите всплывающие окна для печати.'); return; }
+        w.document.write(`<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><title>QR-стенд А4 — ${esc(t)}</title>
+          <style>
+            @page { size: A4 portrait; margin: 14mm; }
+            body { margin:0; font-family: Arial, sans-serif; background:#fff; display:flex; align-items:center; justify-content:center; min-height:95vh; text-align:center; }
+            .poster { width:100%; max-width:680px; border:6px double #2c5e3b; border-radius:18px; padding:42px 36px; background:#fffdf8; box-sizing:border-box; }
+            .no-print { position:fixed; top:12px; right:16px; }
+            .no-print button { padding:10px 18px; background:#2c5e3b; color:#fff; border:none; border-radius:8px; font-weight:700; cursor:pointer; }
+            @media print { .no-print { display:none; } }
+          </style></head><body>
+          <div class="no-print"><button onclick="window.print()">Печать А4 / PDF</button></div>
+          <div class="poster">
+            ${logoSrc ? `<img src="${logoSrc}" alt="Герб Мичуринска" style="width:96px;height:96px;object-fit:contain;margin-bottom:14px;" />` : ''}
+            <div style="font-size:15px;letter-spacing:2px;text-transform:uppercase;color:#4f5d55;margin-bottom:10px;">Цифровой краеведческий проект</div>
+            <h1 style="font-family:Georgia,serif;font-size:34px;color:#1e2420;margin:0 0 24px;">${esc(t)}</h1>
+            <img src="${qrSrc}" alt="QR-код" style="width:300px;height:300px;padding:14px;background:#fff;border:2px solid #2c5e3b;border-radius:16px;display:block;margin:0 auto 24px;" />
+            <p style="font-size:20px;line-height:1.5;color:#2f3a34;max-width:520px;margin:0 auto 18px;">${esc(sub)}</p>
+            <div style="font-size:18px;color:#2c5e3b;font-weight:700;">${esc(url)}</div>
+          </div></body></html>`);
+        w.document.close();
+      });
+    })();
+  </script>
+
 </body>
 </html>
