@@ -1944,6 +1944,20 @@
       }
     }
 
+  
+    .hdr-mini-av {
+      width: 24px; height: 24px; border-radius: 50%; object-fit: cover;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: #2c5e3b; color: #fff; font-size: 0.72rem; font-weight: 800;
+      vertical-align: middle; margin-right: 6px; border: 1.5px solid rgba(255,255,255,0.85);
+      flex-shrink: 0;
+    }
+    .comment-reply-btn {
+      background: none; border: none; color: var(--accent); font-size: 0.76rem;
+      font-weight: 700; cursor: pointer; padding: 2px 6px; margin-left: 6px;
+    }
+    .comment-reply-btn:hover { text-decoration: underline; }
+
   </style>
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -3616,6 +3630,15 @@
         renderCommentsList();
         document.getElementById('commentsModal').classList.remove('hidden');
       }
+
+      
+      window._replyToComment = function(authorName) {
+        const inp = document.getElementById('commentTextInput') || document.querySelector('#commentsModal input[type="text"], #commentsModal textarea');
+        if (!inp) return;
+        const prefix = '@' + String(authorName || 'Участник').trim() + ', ';
+        if (!inp.value.startsWith(prefix)) inp.value = prefix + inp.value;
+        inp.focus();
+      };
 
       function renderCommentsList() {
         const wrap = document.getElementById('commentsListWrap');
@@ -6360,7 +6383,15 @@
   <script>
     (function () {
       const STORE_KEY = 'kozlov_michurinsk_archive_v1';
-      function getSt() { try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch (_) { return {}; } }
+      function getSt() {
+        try {
+          if (typeof window._getArchiveState === 'function') {
+            const live = window._getArchiveState();
+            if (live && typeof live === 'object') return live;
+          }
+        } catch (_) {}
+        try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch (_) { return {}; }
+      }
       function putSt(st) {
         try { localStorage.setItem(STORE_KEY, JSON.stringify(st)); } catch (_) {}
         if (window._forcePushCloud) window._forcePushCloud(st);
@@ -6918,7 +6949,15 @@ END:VCALENDAR`;
   <script>
     (function () {
       const STORE_KEY = 'kozlov_michurinsk_archive_v1';
-      function getSt() { try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch (_) { return {}; } }
+      function getSt() {
+        try {
+          if (typeof window._getArchiveState === 'function') {
+            const live = window._getArchiveState();
+            if (live && typeof live === 'object') return live;
+          }
+        } catch (_) {}
+        try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch (_) { return {}; }
+      }
       function putSt(st) {
         try { localStorage.setItem(STORE_KEY, JSON.stringify(st)); } catch (_) {}
         if (window._forcePushCloud) window._forcePushCloud(st);
@@ -7017,7 +7056,15 @@ END:VCALENDAR`;
   <script>
     (function () {
       const STORE_KEY = 'kozlov_michurinsk_archive_v1';
-      function getSt() { try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch (_) { return {}; } }
+      function getSt() {
+        try {
+          if (typeof window._getArchiveState === 'function') {
+            const live = window._getArchiveState();
+            if (live && typeof live === 'object') return live;
+          }
+        } catch (_) {}
+        try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch (_) { return {}; }
+      }
       function putSt(st) {
         try { localStorage.setItem(STORE_KEY, JSON.stringify(st)); } catch (_) {}
         if (window._forcePushCloud) window._forcePushCloud(st);
@@ -7098,6 +7145,7 @@ END:VCALENDAR`;
           u.avatar = cv.toDataURL('image/jpeg', 0.8);
           putSt(st);
           refreshEnhancedProfile();
+          if (window._syncHeaderAvatar) window._syncHeaderAvatar();
           if (window.showToast) window.showToast('Аватарка обновлена!');
         };
         im.src = URL.createObjectURL(f);
@@ -7240,5 +7288,29 @@ END:VCALENDAR`;
     })();
   </script>
 
+<script>
+      window._syncHeaderAvatar = function () {
+        try {
+          const btn = document.querySelector('#authOpenBtn, .auth-menu-btn, .header-controls .btn-outline, .header-controls button');
+          const st = getSt();
+          const u = getActiveUser(st);
+          if (!btn) return;
+          btn.querySelectorAll('.hdr-mini-av').forEach(el => el.remove());
+          if (!u) return;
+          const ini = ((u.fio || u.name || 'У').trim()[0] || 'У').toUpperCase();
+          if (u.avatar) {
+            const img = document.createElement('img');
+            img.src = u.avatar; img.className = 'hdr-mini-av'; img.alt = '';
+            btn.prepend(img);
+          } else {
+            const sp = document.createElement('span');
+            sp.className = 'hdr-mini-av'; sp.textContent = ini;
+            btn.prepend(sp);
+          }
+        } catch (_) {}
+      };
+      setTimeout(window._syncHeaderAvatar, 500);
+      setInterval(window._syncHeaderAvatar, 4000);
+</script>
 </body>
 </html>
