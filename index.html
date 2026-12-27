@@ -1796,6 +1796,85 @@
       padding: 8px 10px; border-bottom: 1px solid rgba(44,94,59,0.14); font-size: 0.84rem;
     }
 
+  
+    /* === V7: Enhanced Profile (Avatar + ID + Settings) + MAX-style Messenger === */
+    .prof-hero {
+      display: flex; align-items: center; gap: 14px; padding: 12px;
+      border-radius: 14px; background: rgba(44,94,59,0.06); border: 1px solid var(--border);
+      margin-bottom: 12px; flex-wrap: wrap;
+    }
+    .prof-avatar {
+      width: 72px; height: 72px; border-radius: 50%; object-fit: cover;
+      background: linear-gradient(135deg, #2c5e3b, #4c9a64); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 1.5rem; flex-shrink: 0; border: 2px solid #fff;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.14);
+    }
+    .prof-id-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px;
+      border-radius: 999px; background: rgba(44,94,59,0.12); color: var(--accent);
+      font-size: 0.76rem; font-weight: 700; margin-top: 4px; cursor: pointer;
+    }
+    .prof-settings-box {
+      padding: 12px; border-radius: 12px; border: 1px solid var(--border);
+      margin-bottom: 14px; font-size: 0.84rem;
+    }
+    .prof-switch-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 6px 0; border-bottom: 1px solid rgba(44,94,59,0.12);
+    }
+    .prof-switch-row:last-child { border-bottom: none; }
+
+    /* MAX-style Messenger */
+    .msg-shell {
+      display: grid; grid-template-columns: 260px 1fr; height: 520px; max-height: 76vh;
+      border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: var(--surface-solid, #fff);
+    }
+    @media (max-width: 680px) {
+      .msg-shell { grid-template-columns: 1fr; height: 580px; }
+      .msg-sidebar { max-height: 210px; border-right: none !important; border-bottom: 1px solid var(--border); }
+    }
+    .msg-sidebar {
+      border-right: 1px solid var(--border); display: flex; flex-direction: column; background: rgba(44,94,59,0.03);
+    }
+    .msg-list { flex: 1; overflow-y: auto; }
+    .msg-contact {
+      display: flex; align-items: center; gap: 10px; padding: 9px 11px; cursor: pointer;
+      border-bottom: 1px solid rgba(44,94,59,0.09); transition: background 0.12s;
+    }
+    .msg-contact:hover, .msg-contact.active { background: rgba(44,94,59,0.12); }
+    .msg-av-sm {
+      width: 38px; height: 38px; border-radius: 50%; object-fit: cover;
+      background: #2c5e3b; color: #fff; font-weight: 700; font-size: 0.9rem;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .msg-main { display: flex; flex-direction: column; height: 100%; overflow: hidden; }
+    .msg-header {
+      padding: 10px 14px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 10px; font-weight: 700;
+    }
+    .msg-feed {
+      flex: 1; overflow-y: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;
+      background: rgba(245,242,235,0.45);
+    }
+    body.dark-theme .msg-feed { background: #121a15; }
+    .msg-bubble {
+      max-width: 78%; padding: 8px 12px; border-radius: 14px; font-size: 0.87rem; line-height: 1.42;
+      position: relative; word-wrap: break-word;
+    }
+    .msg-bubble.me {
+      align-self: flex-end; background: #2c5e3b; color: #fff; border-bottom-right-radius: 4px;
+    }
+    .msg-bubble.them {
+      align-self: flex-start; background: #fff; color: #1e2420; border: 1px solid rgba(44,94,59,0.18); border-bottom-left-radius: 4px;
+    }
+    body.dark-theme .msg-bubble.them { background: #1f2c24; color: #eef3ef; }
+    .msg-time { font-size: 0.68rem; opacity: 0.72; margin-top: 3px; text-align: right; }
+    .msg-input-bar {
+      display: flex; gap: 8px; padding: 9px 12px; border-top: 1px solid var(--border); align-items: center;
+    }
+    body.dark-theme .msg-shell { background: #1a241e; }
+
   </style>
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -2066,20 +2145,15 @@
             <span class="hub-tile-title">Редактор старых фото</span>
             <span class="hub-tile-sub">Яркость, контраст, поворот и ретро-тон</span>
           </button>
-          <button type="button" class="hub-tile" onclick="window._openJurySlideshow()">
-            <span class="hub-tile-ico">🖥️</span>
-            <span class="hub-tile-title">Презентация для жюри</span>
-            <span class="hub-tile-sub">Полноэкранный показ слайдов без PowerPoint</span>
-          </button>
           <button type="button" class="hub-tile" onclick="window._openCapsuleModal()">
             <span class="hub-tile-ico">⏳</span>
             <span class="hub-tile-title">Капсула времени 2045</span>
             <span class="hub-tile-sub">Послание городу будущего и счётчик дней</span>
           </button>
-          <button type="button" class="hub-tile" onclick="window._openQrStandModal()">
-            <span class="hub-tile-ico">🖨️</span>
-            <span class="hub-tile-title">QR-стенд А4 для печати</span>
-            <span class="hub-tile-sub">Табличка для школ, библиотек и музеев</span>
+          <button type="button" class="hub-tile" onclick="window._openMessengerModal()">
+            <span class="hub-tile-ico">💬</span>
+            <span class="hub-tile-title">Мессенджер (чат)</span>
+            <span class="hub-tile-sub">Поиск пользователей по ID и личные сообщения</span>
           </button>
         </div>
       </div>
@@ -2510,12 +2584,62 @@
 
       <!-- Profile View -->
       <div id="authProfileView" class="hidden">
-        <h3 style="font-family:var(--font-serif); font-size:1.3rem; margin-bottom:10px;">Личный кабинет</h3>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+          <h3 style="font-family:var(--font-serif); font-size:1.3rem; margin:0;">Личный кабинет</h3>
+          <button type="button" class="btn btn-primary btn-sm" onclick="window._openMessengerModal()">💬 Мессенджер</button>
+        </div>
+
+        <div class="prof-hero">
+          <div id="profAvatarWrap">
+            <div class="prof-avatar" id="profAvatarFallback">У</div>
+          </div>
+          <div style="flex:1; min-width:170px;">
+            <div style="font-weight:800; font-size:1.05rem;" id="profFio"></div>
+            <div class="prof-id-pill" id="profIdCopyBtn" title="Нажмите, чтобы скопировать ваш ID">ID: <span id="profUserId">GA-10000</span> 📋</div>
+            <div style="font-size:0.78rem; color:var(--ink-muted); margin-top:4px;" id="profBioPreview">Участник проекта «Города-Архивы»</div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">
+              <label class="btn btn-outline btn-sm" style="cursor:pointer; margin:0;">
+                📷 Загрузить фото
+                <input type="file" id="profAvatarInput" accept="image/*" style="display:none;" />
+              </label>
+              <button type="button" class="btn btn-outline btn-sm" id="profAvatarDelBtn">Убрать</button>
+            </div>
+          </div>
+        </div>
+
         <div class="ba-box" style="margin-bottom:12px;">
-          <div><strong>ФИО:</strong> <span id="profFio"></span></div>
           <div><strong>Email:</strong> <span id="profEmail">—</span></div>
           <div><strong>Телефон:</strong> <span id="profPhone"></span></div>
           <div><strong>Дата рождения:</strong> <span id="profBirth"></span></div>
+        </div>
+
+        <div class="prof-settings-box">
+          <div style="font-weight:700; margin-bottom:8px;">⚙️ Настройки профиля и приватности</div>
+          <div class="form-group" style="margin-bottom:8px;">
+            <label class="label" for="profBioInput">Статус / о себе</label>
+            <input class="input" id="profBioInput" type="text" maxlength="100" placeholder="Например: Люблю историю Козлова, учусь в 10 классе" />
+          </div>
+          <div class="form-group" style="margin-bottom:8px;">
+            <label class="label" for="profCityInput">Город / район / школа</label>
+            <input class="input" id="profCityInput" type="text" maxlength="80" placeholder="Мичуринск, школа №..." />
+          </div>
+          <div class="prof-switch-row">
+            <span>Показывать меня в поиске мессенджера</span>
+            <input type="checkbox" id="profSetSearchable" checked />
+          </div>
+          <div class="prof-switch-row">
+            <span>Тёмная тема оформления</span>
+            <input type="checkbox" id="profSetDark" />
+          </div>
+          <div class="prof-switch-row">
+            <span>Крупный шрифт (A+)</span>
+            <input type="checkbox" id="profSetLargeFont" />
+          </div>
+          <div class="prof-switch-row">
+            <span>Звуковые уведомления в чате</span>
+            <input type="checkbox" id="profSetSound" checked />
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="profSaveSettingsBtn" style="margin-top:8px;">Сохранить настройки</button>
         </div>
 
         <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; margin-bottom:14px;">
@@ -2652,18 +2776,38 @@
     </div>
   </div>
 
-  <!-- Printable A4 QR Stand Modal -->
-  <div class="modal-backdrop hidden" id="qrStandModal" role="dialog" aria-modal="true" style="z-index:2735;" onclick="if(event.target===this)this.classList.add('hidden')">
-    <div class="modal-card" style="max-width:560px; max-height:92vh; overflow-y:auto;">
-      <button class="modal-close" type="button" onclick="document.getElementById('qrStandModal').classList.add('hidden')">×</button>
-      <h3 style="font-family:var(--font-serif); margin-bottom:6px;">🖨️ QR-стенд А4 для печати</h3>
-      <p style="font-size:0.83rem; color:var(--ink-muted); margin-bottom:10px;">Создайте готовую табличку «Отсканируй и узнай историю этого места» для школ, библиотек, музеев или городских стендов.</p>
-      <div class="form-group"><label class="label">Название места / заголовок таблички</label><input class="input" id="qrsTitle" value="Города-архивы: Козлов — Мичуринск" /></div>
-      <div class="form-group"><label class="label">Подпись под QR-кодом</label><input class="input" id="qrsSubtitle" value="Отсканируйте камерой телефона, чтобы открыть карту памяти, старые фото и пройти исторические викторины." /></div>
-      <div class="form-group"><label class="label">Ссылка (по умолчанию — главная страница)</label><input class="input" id="qrsUrl" value="https://gorod-arhiv.github.io/" /></div>
-      <div id="qrsPreviewBox" style="padding:18px; border:2px double #2c5e3b; border-radius:12px; background:#fffdf8; text-align:center; margin:10px 0; color:#1e2420;"></div>
-      <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
-        <button type="button" class="btn btn-primary btn-sm" id="qrsPrintBtn">Распечатать лист А4 / Сохранить PDF</button>
+
+  <!-- MAX-style Built-in Messenger Modal -->
+  <div class="modal-backdrop hidden" id="messengerModal" role="dialog" aria-modal="true" style="z-index:2740;" onclick="if(event.target===this)this.classList.add('hidden')">
+    <div class="modal-card" style="max-width:820px; width:96%; padding:14px; max-height:94vh; overflow-y:auto;">
+      <button class="modal-close" type="button" onclick="document.getElementById('messengerModal').classList.add('hidden')">×</button>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; padding-right:28px;">
+        <h3 style="font-family:var(--font-serif); margin:0; font-size:1.2rem;">💬 Мессенджер «Города-Архивы»</h3>
+        <span id="msgMyIdTag" style="font-size:0.78rem; color:var(--accent); font-weight:700;"></span>
+      </div>
+      <div id="msgGuestNotice" class="hidden" style="padding:18px; text-align:center; border:1px solid var(--border); border-radius:12px;">
+        Войдите в личный кабинет, чтобы получить свой уникальный ID и общаться с участниками проекта.
+        <div style="margin-top:10px;"><button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('messengerModal').classList.add('hidden'); document.getElementById('authOpenBtn')?.click();">Войти в профиль</button></div>
+      </div>
+      <div class="msg-shell" id="msgShell">
+        <div class="msg-sidebar">
+          <div style="padding:8px; border-bottom:1px solid var(--border);">
+            <input class="input" id="msgSearchInput" type="search" placeholder="Поиск по ID, ФИО, Email..." style="padding:6px 10px; font-size:0.82rem;" />
+          </div>
+          <div class="msg-list" id="msgContactsList"></div>
+        </div>
+        <div class="msg-main">
+          <div class="msg-header" id="msgChatHeader">
+            <span style="color:var(--ink-muted); font-weight:400;">Выберите пользователя слева или найдите по ID</span>
+          </div>
+          <div class="msg-feed" id="msgFeed">
+            <div style="margin:auto; text-align:center; color:var(--ink-muted); font-size:0.85rem;">Здесь появится ваша переписка.</div>
+          </div>
+          <form class="msg-input-bar" id="msgSendForm">
+            <input class="input" id="msgTextInput" type="text" placeholder="Написать сообщение..." disabled style="flex:1; padding:8px 11px;" />
+            <button type="submit" class="btn btn-primary btn-sm" id="msgSendBtn" disabled>Отправить</button>
+          </form>
+        </div>
       </div>
     </div>
   </div>
@@ -2753,20 +2897,6 @@
         <button type="button" class="btn btn-outline btn-sm" id="peResetBtn">Сбросить</button>
         <button type="button" class="btn btn-primary btn-sm" id="peDownloadBtn">Скачать готовое фото (PNG)</button>
       </div>
-    </div>
-  </div>
-
-  <!-- Jury / Classroom Fullscreen Slideshow -->
-  <div class="jury-slide-overlay hidden" id="jurySlideModal" role="dialog" aria-modal="true">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <span style="font-size:0.85rem; letter-spacing:1px; text-transform:uppercase; opacity:0.8;">Города-архивы: Козлов — Мичуринск</span>
-      <button type="button" class="btn btn-outline btn-sm" style="color:#fff; border-color:rgba(255,255,255,0.4);" onclick="window._closeJurySlideshow()">✕ Закрыть (Esc)</button>
-    </div>
-    <div class="jury-slide-body" id="jurySlideBody"></div>
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
-      <button type="button" class="btn btn-outline btn-sm" style="color:#fff; border-color:rgba(255,255,255,0.4);" id="juryPrevBtn">◀ Назад</button>
-      <div id="jurySlideDots" style="display:flex; gap:6px;"></div>
-      <button type="button" class="btn btn-primary btn-sm" id="juryNextBtn">Далее ▶</button>
     </div>
   </div>
 
@@ -6199,72 +6329,94 @@
         const ctx = cv.getContext('2d');
         ctx.fillStyle = '#fffdf8';
         ctx.fillRect(0, 0, cv.width, cv.height);
-        const col = c.tierKey === 'winner' ? '#c8a23a' : c.tierKey === 'prize' ? '#6c87a6' : '#586960';
-        ctx.strokeStyle = col; ctx.lineWidth = 10; ctx.strokeRect(28, 28, 1144, 784);
+        const col = c.tierKey === 'winner' ? '#c8a23a' : c.tierKey === 'prize' ? '#6c87a6' : '#2c5e3b';
+        ctx.strokeStyle = col; ctx.lineWidth = 12; ctx.strokeRect(26, 26, 1148, 788);
         ctx.lineWidth = 2; ctx.strokeRect(46, 46, 1108, 748);
 
-        ctx.fillStyle = '#4b5650'; ctx.font = 'bold 20px Arial'; ctx.textAlign = 'center';
-        ctx.fillText('ЦИФРОВОЙ ПРОЕКТ «ГОРОДА-АРХИВЫ: КОЗЛОВ — МИЧУРИНСК»', 600, 170);
+        ctx.fillStyle = '#4b5650'; ctx.font = 'bold 20px Arial, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('ЦИФРОВОЙ ПРОЕКТ «ГОРОДА-АРХИВЫ: КОЗЛОВ — МИЧУРИНСК»', 600, 178);
 
-        ctx.fillStyle = '#1f2a24'; ctx.font = 'bold 54px Georgia';
-        ctx.fillText(String(c.tierLabel || 'СЕРТИФИКАТ УЧАСТНИКА'), 600, 260);
+        ctx.fillStyle = '#1f2a24'; ctx.font = 'bold 54px Georgia, serif';
+        ctx.fillText(String(c.tierLabel || 'СЕРТИФИКАТ УЧАСТНИКА'), 600, 268);
 
-        ctx.fillStyle = '#555f58'; ctx.font = '22px Arial';
-        ctx.fillText('Настоящим документом награждается', 600, 325);
+        ctx.fillStyle = '#555f58'; ctx.font = '22px Arial, sans-serif';
+        ctx.fillText('Настоящим документом награждается', 600, 330);
 
-        ctx.fillStyle = '#1a3570'; ctx.font = 'bold 42px Georgia';
-        ctx.fillText(String(c.recipient || 'Участник проекта'), 600, 395);
+        ctx.fillStyle = '#1a3570'; ctx.font = 'bold 42px Georgia, serif';
+        ctx.fillText(String(c.recipient || 'Участник проекта'), 600, 398);
 
         ctx.strokeStyle = col; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.moveTo(310, 415); ctx.lineTo(890, 415); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(300, 418); ctx.lineTo(900, 418); ctx.stroke();
 
-        ctx.fillStyle = '#2f3a34'; ctx.font = '23px Arial';
+        ctx.fillStyle = '#2f3a34'; ctx.font = '23px Arial, sans-serif';
         const reason = c.reason || (c.tierKey === 'winner' ? 'за блестящие знания и победу в исторической викторине' : c.tierKey === 'prize' ? 'за высокие результаты и знание истории родного края' : 'за активное участие и интерес к истории родного края');
-        ctx.fillText(reason, 600, 470);
-        ctx.font = 'bold 26px Arial';
-        ctx.fillText(`«${c.quizTitle || ''}»`, 600, 515);
+        ctx.fillText(reason, 600, 472);
+        ctx.font = 'bold 26px Arial, sans-serif';
+        ctx.fillText(`«${c.quizTitle || ''}»`, 600, 518);
         if (c.total) {
-          ctx.font = '22px Arial';
-          ctx.fillText(`Результат: ${c.score} из ${c.total} (${c.pct}%)`, 600, 558);
+          ctx.font = '22px Arial, sans-serif';
+          ctx.fillText(`Результат: ${c.score} из ${c.total} (${c.pct}%)`, 600, 560);
         }
 
         ctx.strokeStyle = '#d4cfc3'; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.moveTo(100, 625); ctx.lineTo(1100, 625); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(100, 626); ctx.lineTo(1100, 626); ctx.stroke();
 
-        ctx.textAlign = 'left'; ctx.fillStyle = '#3d4842'; ctx.font = '20px Arial';
-        ctx.fillText(`Дата выдачи: ${c.dateStr || '—'}`, 105, 675);
-        ctx.fillText(`№ документа: ${c.docNo || '—'}`, 105, 708);
+        // Verification stamp box (offline-safe, zero CORS taint!)
+        ctx.strokeStyle = '#2c5e3b'; ctx.lineWidth = 2;
+        ctx.strokeRect(102, 650, 290, 92);
+        ctx.textAlign = 'left'; ctx.fillStyle = '#2c5e3b'; ctx.font = 'bold 16px Arial, sans-serif';
+        ctx.fillText('ПРОВЕРКА ПОДЛИННОСТИ', 118, 676);
+        ctx.fillStyle = '#3d4842'; ctx.font = '18px Arial, sans-serif';
+        ctx.fillText(`№ ${c.docNo || '—'} · ${c.dateStr || '—'}`, 118, 704);
+        ctx.font = '14px Arial, sans-serif'; ctx.fillStyle = '#556059';
+        ctx.fillText('gorod-arhiv.github.io', 118, 728);
 
-        ctx.textAlign = 'right'; ctx.fillStyle = '#1f2a24'; ctx.font = 'bold 22px Arial';
-        ctx.fillText('В. М. Сухарев', 1095, 712);
-        ctx.font = '16px Arial'; ctx.fillStyle = '#5b665f';
-        ctx.fillText('Автор проекта · Сухарев Владислав Михайлович', 1095, 738);
+        // Signature line & author
+        ctx.strokeStyle = '#8b9690'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(860, 694); ctx.lineTo(1095, 694); ctx.stroke();
+        ctx.textAlign = 'right'; ctx.fillStyle = '#1f2a24'; ctx.font = 'bold 22px Arial, sans-serif';
+        ctx.fillText('В. М. Сухарев', 1095, 722);
+        ctx.font = '15px Arial, sans-serif'; ctx.fillStyle = '#5b665f';
+        ctx.fillText('Автор проекта · Сухарев Владислав Михайлович', 1095, 745);
 
-        const downloadNow = () => {
-          const a = document.createElement('a');
-          a.download = `diplom_${(c.docNo || 'GA').replace(/[^A-Za-z0-9_-]/g, '')}.png`;
-          a.href = cv.toDataURL('image/png');
-          a.click();
+        const triggerDownload = () => {
+          try {
+            cv.toBlob((blob) => {
+              if (!blob) return;
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.download = `diplom_${(c.docNo || 'GA').replace(/[^A-Za-z0-9_-]/g, '')}.png`;
+              a.href = url;
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+              setTimeout(() => URL.revokeObjectURL(url), 1500);
+            }, 'image/png');
+          } catch (err) {
+            alert('Не удалось сохранить PNG: ' + err.message);
+          }
         };
 
+        // Load ONLY same-origin data: URIs (coat of arms + real signature) — NEVER taints canvas!
         const logoSrc = document.querySelector('link[rel="icon"]')?.href || '';
-        const sigImgEl = document.querySelector('.mini-cert-sig-row img, .cert-sheet img[alt*="подпись"], img[alt*="Подпись"]');
-        const sigSrc = sigImgEl ? sigImgEl.src : '';
-        const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=110x110&data=${encodeURIComponent('https://gorod-arhiv.github.io/?verify=' + (c.docNo || ''))}`;
-
-        const loadImg = (src) => new Promise(res => {
-          if (!src) return res(null);
-          const im = new Image(); im.crossOrigin = 'anonymous';
-          im.onload = () => res(im); im.onerror = () => res(null);
+        const sigEl = document.querySelector('.mini-cert-sig-row img, .cert-sheet img[alt*="подпись"], img[alt*="Подпись"]');
+        const sigSrc = (sigEl && sigEl.src && sigEl.src.startsWith('data:')) ? sigEl.src : '';
+        const loadDataImg = (src) => new Promise(res => {
+          if (!src || !src.startsWith('data:')) return res(null);
+          const im = new Image();
+          im.onload = () => res(im);
+          im.onerror = () => res(null);
           im.src = src;
         });
-
-        Promise.all([loadImg(logoSrc), loadImg(sigSrc), loadImg(qrSrc)]).then(([logo, sig, qr]) => {
-          if (logo) ctx.drawImage(logo, 560, 62, 80, 80);
-          if (sig) ctx.drawImage(sig, 975, 610, 110, 100);
-          if (qr) ctx.drawImage(qr, 295, 645, 92, 92);
-          downloadNow();
-        }).catch(downloadNow);
+        Promise.all([loadDataImg(logoSrc), loadDataImg(sigSrc)]).then(([logo, sig]) => {
+          if (logo) ctx.drawImage(logo, 560, 66, 80, 80);
+          if (sig) {
+            const aspect = (sig.naturalWidth || 1) / (sig.naturalHeight || 1);
+            const h = 76, w = Math.min(150, h * aspect);
+            ctx.drawImage(sig, 1090 - w, 616, w, h);
+          }
+          triggerDownload();
+        }).catch(triggerDownload);
       }
 
       window._downloadCurrentCertPng = function () {
@@ -6784,6 +6936,209 @@ END:VCALENDAR`;
             <div style="font-size:18px;color:#2c5e3b;font-weight:700;">${esc(url)}</div>
           </div></body></html>`);
         w.document.close();
+      });
+    })();
+  </script>
+
+
+  <script>
+    (function () {
+      const STORE_KEY = 'kozlov_michurinsk_archive_v1';
+      function getSt() { try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch (_) { return {}; } }
+      function putSt(st) {
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(st)); } catch (_) {}
+        if (window._forcePushCloud) window._forcePushCloud(st);
+      }
+      function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+      function ensureUserIds(st) {
+        let changed = false;
+        (st.users || []).forEach((u, i) => {
+          if (!u.userId) {
+            u.userId = 'GA-' + String(10001 + i);
+            changed = true;
+          }
+        });
+        return changed;
+      }
+      function getActiveUser(st) {
+        const phone = localStorage.getItem('km_current_user_phone') || '';
+        const email = localStorage.getItem('km_current_user_email') || '';
+        const users = st.users || [];
+        return users.find(u => (phone && u.phone === phone) || (email && u.email === email)) ||
+               users.find(u => u.isCurrent) ||
+               (document.getElementById('profFio')?.textContent?.trim()
+                  ? users.find(u => u.fio === document.getElementById('profFio').textContent.trim())
+                  : null);
+      }
+      function avatarHtml(u, cls) {
+        const ini = ((u?.fio || u?.name || 'У').trim()[0] || 'У').toUpperCase();
+        if (u && u.avatar) return `<img src="${u.avatar}" alt="" class="${cls}" />`;
+        return `<div class="${cls}">${esc(ini)}</div>`;
+      }
+
+      // === Hydrate Enhanced Profile whenever Auth Modal opens ===
+      function refreshEnhancedProfile() {
+        const st = getSt();
+        if (ensureUserIds(st)) putSt(st);
+        const u = getActiveUser(st);
+        if (!u) return;
+        const idEl = document.getElementById('profUserId');
+        if (idEl) idEl.textContent = u.userId || 'GA-10001';
+        const avWrap = document.getElementById('profAvatarWrap');
+        if (avWrap) avWrap.innerHTML = avatarHtml(u, 'prof-avatar');
+        const bioP = document.getElementById('profBioPreview');
+        if (bioP) bioP.textContent = [u.bio, u.city].filter(Boolean).join(' · ') || 'Участник проекта «Города-Архивы»';
+        const bi = document.getElementById('profBioInput'); if (bi) bi.value = u.bio || '';
+        const ci = document.getElementById('profCityInput'); if (ci) ci.value = u.city || '';
+        const sSearch = document.getElementById('profSetSearchable'); if (sSearch) sSearch.checked = u.searchable !== false;
+        const sDark = document.getElementById('profSetDark'); if (sDark) sDark.checked = document.body.classList.contains('dark-theme');
+        const sLarge = document.getElementById('profSetLargeFont'); if (sLarge) sLarge.checked = document.body.classList.contains('a11y-large');
+        const sSound = document.getElementById('profSetSound'); if (sSound) sSound.checked = localStorage.getItem('km_msg_sound_v1') !== '0';
+      }
+      document.getElementById('authOpenBtn')?.addEventListener('click', () => setTimeout(refreshEnhancedProfile, 120));
+      setTimeout(refreshEnhancedProfile, 400);
+
+      document.getElementById('profIdCopyBtn')?.addEventListener('click', () => {
+        const idTxt = document.getElementById('profUserId')?.textContent || '';
+        navigator.clipboard?.writeText(idTxt).catch(() => {});
+        if (window.showToast) window.showToast('Ваш ID скопирован: ' + idTxt);
+      });
+
+      document.getElementById('profAvatarInput')?.addEventListener('change', (e) => {
+        const f = e.target.files?.[0]; if (!f) return;
+        const st = getSt(); ensureUserIds(st);
+        const u = getActiveUser(st); if (!u) return;
+        const im = new Image();
+        im.onload = () => {
+          const cv = document.createElement('canvas');
+          cv.width = 180; cv.height = 180;
+          const s = Math.min(im.width, im.height);
+          const sx = (im.width - s) / 2, sy = (im.height - s) / 2;
+          cv.getContext('2d').drawImage(im, sx, sy, s, s, 0, 0, 180, 180);
+          u.avatar = cv.toDataURL('image/jpeg', 0.8);
+          putSt(st);
+          refreshEnhancedProfile();
+          if (window.showToast) window.showToast('Аватарка обновлена!');
+        };
+        im.src = URL.createObjectURL(f);
+      });
+      document.getElementById('profAvatarDelBtn')?.addEventListener('click', () => {
+        const st = getSt(); const u = getActiveUser(st); if (!u) return;
+        u.avatar = ''; putSt(st); refreshEnhancedProfile();
+      });
+
+      document.getElementById('profSaveSettingsBtn')?.addEventListener('click', () => {
+        const st = getSt(); ensureUserIds(st);
+        const u = getActiveUser(st);
+        if (u) {
+          u.bio = (document.getElementById('profBioInput')?.value || '').trim();
+          u.city = (document.getElementById('profCityInput')?.value || '').trim();
+          u.searchable = !!document.getElementById('profSetSearchable')?.checked;
+          putSt(st);
+        }
+        const dark = !!document.getElementById('profSetDark')?.checked;
+        document.body.classList.toggle('dark-theme', dark);
+        localStorage.setItem('km_theme_v1', dark ? 'dark' : 'light');
+        const tb = document.getElementById('a11yThemeBtn'); if (tb) tb.textContent = dark ? '☀️' : '🌙';
+
+        const lg = !!document.getElementById('profSetLargeFont')?.checked;
+        document.body.classList.toggle('a11y-large', lg);
+        localStorage.setItem('km_a11y_large_v1', lg ? '1' : '0');
+        document.getElementById('a11yFontBtn')?.classList.toggle('active', lg);
+
+        const snd = !!document.getElementById('profSetSound')?.checked;
+        localStorage.setItem('km_msg_sound_v1', snd ? '1' : '0');
+
+        refreshEnhancedProfile();
+        if (window.showToast) window.showToast('Настройки профиля сохранены!');
+      });
+
+      // === MAX-style Messenger ===
+      let activePeerId = null;
+      function renderMsgContacts() {
+        const st = getSt(); ensureUserIds(st);
+        const me = getActiveUser(st);
+        const q = (document.getElementById('msgSearchInput')?.value || '').trim().toLowerCase();
+        const lw = document.getElementById('msgContactsList');
+        if (!lw || !me) return;
+        const msgs = Array.isArray(st.messages) ? st.messages : [];
+        const peers = (st.users || []).filter(u => u.userId !== me.userId && (u.searchable !== false || q));
+        const filtered = q ? peers.filter(u => `${u.userId} ${u.fio} ${u.email} ${u.city}`.toLowerCase().includes(q)) : peers;
+        if (!filtered.length) {
+          lw.innerHTML = '<div style="padding:14px;font-size:0.82rem;color:var(--ink-muted);">Пользователи не найдены.</div>';
+          return;
+        }
+        lw.innerHTML = filtered.map(u => {
+          const dialog = msgs.filter(m => (m.fromId === me.userId && m.toId === u.userId) || (m.fromId === u.userId && m.toId === me.userId));
+          const last = dialog[dialog.length - 1];
+          return `<div class="msg-contact ${u.userId === activePeerId ? 'active' : ''}" data-pid="${esc(u.userId)}">
+            ${avatarHtml(u, 'msg-av-sm')}
+            <div style="overflow:hidden;flex:1;">
+              <div style="font-weight:700;font-size:0.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(u.fio || u.email || 'Участник')}</div>
+              <div style="font-size:0.72rem;color:var(--ink-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${last ? esc(last.text) : ('ID: ' + esc(u.userId))}</div>
+            </div>
+          </div>`;
+        }).join('');
+        lw.querySelectorAll('.msg-contact').forEach(el => el.addEventListener('click', () => {
+          activePeerId = el.dataset.pid;
+          renderMsgContacts();
+          renderMsgChat();
+        }));
+      }
+      function renderMsgChat() {
+        const st = getSt(); ensureUserIds(st);
+        const me = getActiveUser(st);
+        const hdr = document.getElementById('msgChatHeader');
+        const feed = document.getElementById('msgFeed');
+        const inp = document.getElementById('msgTextInput');
+        const btn = document.getElementById('msgSendBtn');
+        if (!me || !activePeerId) return;
+        const peer = (st.users || []).find(u => u.userId === activePeerId);
+        if (!peer) return;
+        inp.disabled = false; btn.disabled = false;
+        hdr.innerHTML = `${avatarHtml(peer, 'msg-av-sm')}<div><div>${esc(peer.fio || peer.email || 'Участник')}</div><div style="font-size:0.72rem;color:var(--accent);font-weight:600;">ID: ${esc(peer.userId)}${peer.city ? ' · ' + esc(peer.city) : ''}</div></div>`;
+        const dialog = (Array.isArray(st.messages) ? st.messages : []).filter(m => (m.fromId === me.userId && m.toId === peer.userId) || (m.fromId === peer.userId && m.toId === me.userId));
+        feed.innerHTML = dialog.length ? dialog.map(m => {
+          const isMe = m.fromId === me.userId;
+          const tm = m.ts ? new Date(m.ts).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) : '';
+          return `<div class="msg-bubble ${isMe ? 'me' : 'them'}">${esc(m.text)}<div class="msg-time">${tm}</div></div>`;
+        }).join('') : '<div style="margin:auto;text-align:center;color:var(--ink-muted);font-size:0.84rem;">Начните диалог — напишите первое сообщение!</div>';
+        feed.scrollTop = feed.scrollHeight;
+      }
+      window._openMessengerModal = function () {
+        const st = getSt();
+        if (ensureUserIds(st)) putSt(st);
+        const me = getActiveUser(st);
+        const gn = document.getElementById('msgGuestNotice');
+        const sh = document.getElementById('msgShell');
+        const tag = document.getElementById('msgMyIdTag');
+        if (!me) {
+          gn.classList.remove('hidden'); sh.classList.add('hidden');
+          if (tag) tag.textContent = '';
+        } else {
+          gn.classList.add('hidden'); sh.classList.remove('hidden');
+          if (tag) tag.textContent = 'Ваш ID: ' + me.userId;
+          renderMsgContacts();
+          if (activePeerId) renderMsgChat();
+        }
+        document.getElementById('messengerModal')?.classList.remove('hidden');
+      };
+      document.getElementById('msgSearchInput')?.addEventListener('input', renderMsgContacts);
+      document.getElementById('msgSendForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('msgTextInput');
+        const txt = (inp?.value || '').trim();
+        if (!txt || !activePeerId) return;
+        const st = getSt(); ensureUserIds(st);
+        const me = getActiveUser(st); if (!me) return;
+        if (!Array.isArray(st.messages)) st.messages = [];
+        st.messages.push({ id: 'm_' + Date.now(), fromId: me.userId, toId: activePeerId, text: txt, ts: Date.now() });
+        if (st.messages.length > 500) st.messages = st.messages.slice(-500);
+        putSt(st);
+        inp.value = '';
+        renderMsgContacts();
+        renderMsgChat();
       });
     })();
   </script>
