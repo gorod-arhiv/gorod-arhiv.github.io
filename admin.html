@@ -746,6 +746,7 @@
         <button class="nav-btn" data-section="database"><span>База данных</span></button>
         <button class="nav-btn" data-section="quizzes"><span>Тесты и дипломы</span></button>
         <button class="nav-btn" data-section="stand"><span>Стенд и жюри</span></button>
+        <button class="nav-btn" data-section="catalogs"><span>Каталоги и баллы</span></button>
         <button class="nav-btn" data-section="settings"><span>Настройки</span></button>
       </nav>
 
@@ -1301,6 +1302,68 @@
           <div class="form-group" style="margin-bottom:10px;"><label>Подпись под QR-кодом</label><input type="text" id="admQrsSubtitle" value="Отсканируйте камерой телефона, чтобы открыть карту памяти, старые фото и пройти исторические викторины." /></div>
           <div id="admQrsPreviewBox" style="padding:18px;border:2px double #2c5e3b;border-radius:12px;background:#fffdf8;text-align:center;margin:10px 0;color:#1e2420;"></div>
           <button type="button" class="btn btn-primary" id="admQrsPrintBtn">Распечатать лист А4 / Сохранить PDF</button>
+        </div>
+      </section>
+
+            <section id="sec-catalogs" class="hidden">
+        <div class="card" style="margin-bottom:16px;">
+          <h3>📚 Обновлённые каталоги проекта</h3>
+          <p class="muted" style="margin:6px 0 14px; font-size:0.88rem;">Сводка актуальных краеведческих разделов на сайте <strong>gorod-arhiv.github.io</strong> и быстрое управление баллами краеведа.</p>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px;">
+            <div class="kpi"><div class="kpi-label">GPS-квест</div><div class="kpi-value">22</div></div>
+            <div class="kpi"><div class="kpi-label">Хронология</div><div class="kpi-value">30</div></div>
+            <div class="kpi"><div class="kpi-label">Словарь улиц</div><div class="kpi-value">26</div></div>
+            <div class="kpi"><div class="kpi-label">Свой маршрут</div><div class="kpi-value">22</div></div>
+            <div class="kpi"><div class="kpi-label">Угадай улицу</div><div class="kpi-value">22</div></div>
+            <div class="kpi"><div class="kpi-label">Открытки Козлова</div><div class="kpi-value">16</div></div>
+            <div class="kpi"><div class="kpi-label">Тест «Города-архивы»</div><div class="kpi-value">18</div></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+            <div>
+              <h3 style="margin:0;">⭐ Управление баллами краеведа</h3>
+              <p class="muted" style="margin:4px 0 0; font-size:0.84rem;">Уровни: Новичок Козлова (0) → Любитель истории (50, изумрудная рамка) → Знаток Мичуринска (120, серебряная) → Хранитель архива (250, золотая) → Почётный краевед (400).</p>
+            </div>
+            <button type="button" class="btn btn-secondary" onclick="renderAdminCatalogs()">Обновить список</button>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="table" style="width:100%; border-collapse:collapse; font-size:0.85rem;">
+              <thead>
+                <tr>
+                  <th style="text-align:left; padding:8px; border-bottom:1px solid rgba(0,0,0,0.1);">Пользователь</th>
+                  <th style="text-align:left; padding:8px; border-bottom:1px solid rgba(0,0,0,0.1);">Уровень</th>
+                  <th style="text-align:right; padding:8px; border-bottom:1px solid rgba(0,0,0,0.1);">Итого б.</th>
+                  <th style="text-align:right; padding:8px; border-bottom:1px solid rgba(0,0,0,0.1);">Угадай / Бонус</th>
+                  <th style="text-align:left; padding:8px; border-bottom:1px solid rgba(0,0,0,0.1);">Корректировка</th>
+                </tr>
+              </thead>
+              <tbody id="admPointsTableBody">
+                <tr><td colspan="5" class="muted" style="padding:10px;">Откройте раздел для загрузки пользователей…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>🗺️ Состав каталогов</h3>
+          <details style="margin-top:8px;">
+            <summary style="cursor:pointer; font-weight:700; padding:6px 0;">Точки GPS-квеста (22)</summary>
+            <ol style="margin:6px 0 0 18px; line-height:1.5; font-size:0.86rem;"><li><strong>МичГАУ (учебный корпус)</strong> <span class="muted">(52.885536, 40.515283)</span></li><li><strong>Боголюбский кафедральный собор</strong> <span class="muted">(52.8939, 40.4967)</span></li><li><strong>Мичуринский драматический театр</strong> <span class="muted">(52.8972, 40.5063)</span></li><li><strong>Дом-музей И. В. Мичурина</strong> <span class="muted">(52.8989, 40.4847)</span></li><li><strong>Памятник И. В. Мичурину</strong> <span class="muted">(52.8952, 40.5048)</span></li><li><strong>Ильинская церковь</strong> <span class="muted">(52.8917, 40.4998)</span></li><li><strong>Дом-музей А. М. Герасимова</strong> <span class="muted">(52.8976, 40.5012)</span></li><li><strong>Вокзал «Мичуринск-Уральский»</strong> <span class="muted">(52.8878, 40.4963)</span></li><li><strong>Площадь Славы и Вечный огонь</strong> <span class="muted">(52.8925, 40.5042)</span></li><li><strong>Основной питомник (ЦГЛ)</strong> <span class="muted">(52.8998, 40.4795)</span></li><li><strong>Улица Советская (бывш. Московская)</strong> <span class="muted">(52.8958, 40.5008)</span></li><li><strong>Улица Интернациональная</strong> <span class="muted">(52.8968, 40.5091)</span></li><li><strong>Мичуринский краеведческий музей</strong> <span class="muted">(52.8963, 40.5044)</span></li><li><strong>Набережная Лесного Воронежа</strong> <span class="muted">(52.8901, 40.4918)</span></li><li><strong>Парк культуры и отдыха</strong> <span class="muted">(52.8942, 40.5089)</span></li><li><strong>Микрорайон Кочетовка (депо)</strong> <span class="muted">(52.9485, 40.4535)</span></li><li><strong>Скорбященская церковь (кладбищенская)</strong> <span class="muted">(52.8884, 40.5082)</span></li><li><strong>Литературно-музыкальный музей</strong> <span class="muted">(52.896, 40.5021)</span></li><li><strong>Место крепости Козлов (1635)</strong> <span class="muted">(52.892, 40.4955)</span></li><li><strong>Центральный рынок (Базарная пл.)</strong> <span class="muted">(52.8981, 40.5038)</span></li><li><strong>Здание бывшей мужской гимназии</strong> <span class="muted">(52.8966, 40.4986)</span></li><li><strong>Железнодорожный сквер и паровоз</strong> <span class="muted">(52.8871, 40.4979)</span></li></ol>
+          </details>
+          <details style="margin-top:8px;">
+            <summary style="cursor:pointer; font-weight:700; padding:6px 0;">Хронология Козлова — Мичуринска (30)</summary>
+            <ol style="margin:6px 0 0 18px; line-height:1.5; font-size:0.86rem;"><li><strong>1627</strong> — Пустынь отшельника Иосифа</li><li><strong>1635</strong> — Основание крепости Козлов</li><li><strong>1636</strong> — Строительство Козловского вала</li><li><strong>1647</strong> — Развитие слобод и посада</li><li><strong>1779</strong> — Статус уездного города</li><li><strong>1781</strong> — Герб города Козлова</li><li><strong>1781</strong> — Освящение Ильинской церкви</li><li><strong>1848</strong> — Начало строительства Боголюбского собора</li><li><strong>1866</strong> — Рязано-Козловская железная дорога</li><li><strong>1873</strong> — Освящение Боголюбского собора</li><li><strong>1875</strong> — Переезд И. В. Мичурина в Козлов</li><li><strong>1881</strong> — Рождение А. М. Герасимова</li><li><strong>1888</strong> — Покупка питомника на Лесном Воронеже</li><li><strong>1900</strong> — Расцвет купеческого Козлова</li><li><strong>1913</strong> — Открытие драматического театра</li><li><strong>1915</strong> — Рождение В. М. Зельдина</li><li><strong>1922</strong> — Государственное признание опытов Мичурина</li><li><strong>1931</strong> — Основание Плодоовощного института</li><li><strong>1932</strong> — Город назван Мичуринском</li><li><strong>1935</strong> — Картина «После дождя (Мокрая терраса)»</li><li><strong>1941–1945</strong> — Мичуринск в годы Великой Отечественной войны</li><li><strong>1950</strong> — Открытие памятника И. В. Мичурину</li><li><strong>1965</strong> — Развитие науки и садоводства</li><li><strong>1977</strong> — Открытие музея-усадьбы А. М. Герасимова</li><li><strong>1994</strong> — Преобразование института в МичГАУ</li><li><strong>2003</strong> — Присвоение статуса наукограда РФ</li><li><strong>2016</strong> — Создание ФНЦ имени И. В. Мичурина</li><li><strong>2026</strong> — Запуск платформы «Города-архивы»</li><li><strong>2035</strong> — Юбилей — 400 лет Козлову — Мичуринску</li><li><strong>2045</strong> — Цифровая капсула времени</li></ol>
+          </details>
+          <details style="margin-top:8px;">
+            <summary style="cursor:pointer; font-weight:700; padding:6px 0;">Словарь улиц (26)</summary>
+            <ol style="margin:6px 0 0 18px; line-height:1.5; font-size:0.86rem;"><li><strong>Московская улица</strong> → Советская улица</li><li><strong>Тамбовская улица</strong> → Интернациональная улица</li><li><strong>Монастырская улица</strong> → Коммунистическая улица</li><li><strong>Покровская площадь</strong> → Площадь им. И. В. Мичурина</li><li><strong>Дворянская улица</strong> → Украинская улица</li><li><strong>Пятницкая улица</strong> → Революционная улица</li><li><strong>Базарная площадь</strong> → Центральный рынок / ул. Советская</li><li><strong>Набережная реки Лесной Воронеж</strong> → Набережная и городской парк</li><li><strong>Мясная улица</strong> → Улица Карла Маркса</li><li><strong>Больничная улица</strong> → Улица Мичурина</li><li><strong>Сенная площадь</strong> → Сквер и кварталы у вокзала</li><li><strong>Никольская улица</strong> → Улица Гоголева</li><li><strong>Солдатская слобода</strong> → Район улицы Промышленной</li><li><strong>Донская слобода</strong> → Район Липецкого шоссе</li><li><strong>Поповская улица</strong> → Улица Лермонтова</li><li><strong>Казачья слобода</strong> → Прибрежные кварталы у реки</li><li><strong>Садовая улица</strong> → Улица Революционная (часть)</li><li><strong>Железнодорожная слобода</strong> → Привокзальный район</li><li><strong>Боголюбская площадь</strong> → Территория у Боголюбского собора</li><li><strong>Ильинская площадь</strong> → Площадь у Ильинской церкви</li><li><strong>Купеческая улица</strong> → Часть улицы Советской</li><li><strong>Старокладбищенская улица</strong> → Улица Скорбященская / Набережная</li><li><strong>Ямская слобода</strong> → Северо-западный выезд</li><li><strong>Гимназическая улица</strong> → Улица Филиппова</li><li><strong>Пушкарская слобода</strong> → Район старого вала</li><li><strong>Кочетовский посёлок</strong> → Микрорайон Кочетовка</li></ol>
+          </details>
+          <details style="margin-top:8px;">
+            <summary style="cursor:pointer; font-weight:700; padding:6px 0;">Открытки из Козлова с реальными объектами (16)</summary>
+            <ol style="margin:6px 0 0 18px; line-height:1.5; font-size:0.86rem;"><li><strong>БОГОЛЮБСКИЙ СОБОР</strong> <span class="muted">(1873)</span></li><li><strong>ИЛЬИНСКАЯ ЦЕРКОВЬ</strong> <span class="muted">(1781)</span></li><li><strong>УЛИЦА СОВЕТСКАЯ</strong> <span class="muted">(XIX век)</span></li><li><strong>САДЫ И ЦГЛ МИЧУРИНА</strong> <span class="muted">(1932)</span></li><li><strong>ДОМ-МУЗЕЙ МИЧУРИНА</strong> <span class="muted">(1900)</span></li><li><strong>МИЧГАУ · НАУКОГРАД</strong> <span class="muted">(1931)</span></li><li><strong>ДРАМАТИЧЕСКИЙ ТЕАТР</strong> <span class="muted">(1913)</span></li><li><strong>МУЗЕЙ А. ГЕРАСИМОВА</strong> <span class="muted">(1881)</span></li><li><strong>МИЧУРИНСК-УРАЛЬСКИЙ</strong> <span class="muted">(1866)</span></li><li><strong>ЛЕСНОЙ ВОРОНЕЖ</strong> <span class="muted">(Козлов — Мичуринск)</span></li><li><strong>ПЛОЩАДЬ СЛАВЫ</strong> <span class="muted">(1945)</span></li><li><strong>КРЕПОСТЬ КОЗЛОВ</strong> <span class="muted">(1635)</span></li><li><strong>КОЧЕТОВКА · ДЕПО</strong> <span class="muted">(XX век)</span></li><li><strong>УЛ. ИНТЕРНАЦИОНАЛЬНАЯ</strong> <span class="muted">(XIX век)</span></li><li><strong>КРАЕВЕДЧЕСКИЙ МУЗЕЙ</strong> <span class="muted">(1908)</span></li><li><strong>ГОРОДСКОЙ ПАРК</strong> <span class="muted">(Мичуринск)</span></li></ol>
+          </details>
         </div>
       </section>
 
@@ -2442,6 +2505,8 @@
         moderation: 'Модерация и жалобы',
         database: 'База данных и облако',
         quizzes: 'Тесты, ответы и выдача дипломов',
+        stand: 'Стенд и презентация для жюри',
+        catalogs: 'Каталоги и баллы краеведа',
         settings: 'Настройки панели'
       };
 
@@ -2451,6 +2516,7 @@
         document.getElementById('pageTitle').textContent = TITLES[name] || 'Панель управления';
         if (name === 'content') fillSiteContentForm();
         if (name === 'stand') renderAdmQrStand();
+        if (name === 'catalogs') renderAdminCatalogs();
         if (name === 'quizzes') { initAdminCertBuilder(); renderAdminQuizQuestions(); renderAdminQuizAnalytics(); renderAdminCertRegistry(); }
         if (name === 'settings') renderSnapshotsAndAudit();
         if (name === 'memories') {
@@ -3761,5 +3827,88 @@
   </script>
 
   </div>
+
+  <!-- GA_ADMIN_CATALOGS_V1 -->
+  <script>
+    (function () {
+      const GA_LEVELS = [
+        { min: 0, name: 'Новичок Козлова' },
+        { min: 50, name: 'Любитель истории' },
+        { min: 120, name: 'Знаток Мичуринска' },
+        { min: 250, name: 'Хранитель архива' },
+        { min: 400, name: 'Почётный краевед' }
+      ];
+
+      function esc(s) {
+        return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function calcPts(u, st) {
+        const fioLow = String(u.fio || '').trim().toLowerCase();
+        const uid = u.userId || '';
+        const mems = (st.memories || []).filter(x => (uid && x.userId === uid) || (fioLow && String(x.author || '').toLowerCase() === fioLow)).length;
+        const ideas = (st.ideas || []).filter(x => (uid && x.userId === uid) || (fioLow && String(x.author || '').toLowerCase() === fioLow)).length;
+        const fam = (st.familyArchive || []).filter(x => (uid && x.userId === uid) || (fioLow && String(x.author || '').toLowerCase() === fioLow)).length;
+        const qRes = Array.isArray(u.quizResults) ? u.quizResults : [];
+        const quizzes = qRes.length;
+        const wins = qRes.filter(r => (r.pct || 0) >= 83).length;
+        const gps = Array.isArray(u.gpsVisited) ? u.gpsVisited.length : 0;
+        const guessPts = Number(u.guessPoints || 0);
+        const bonusPts = Number(u.bonusPoints || 0);
+        const total = mems * 15 + ideas * 12 + fam * 20 + quizzes * 25 + wins * 30 + gps * 10 + guessPts + bonusPts;
+        let lvl = GA_LEVELS[0];
+        for (const l of GA_LEVELS) { if (total >= l.min) lvl = l; }
+        return { total, lvl: lvl.name, guessPts, bonusPts };
+      }
+
+      window.renderAdminCatalogs = function () {
+        const tbody = document.getElementById('admPointsTableBody');
+        if (!tbody || typeof state === 'undefined') return;
+        const users = Array.isArray(state.users) ? state.users : [];
+        if (!users.length) {
+          tbody.innerHTML = '<tr><td colspan="5" class="muted" style="padding:10px;">Пользователей пока нет.</td></tr>';
+          return;
+        }
+        const rows = users.map((u, idx) => {
+          const info = calcPts(u, state);
+          return { u, idx, ...info };
+        }).sort((a, b) => b.total - a.total);
+
+        tbody.innerHTML = rows.map(r => {
+          const name = esc(r.u.fio || r.u.email || ('Пользователь #' + (r.idx + 1)));
+          const idTag = r.u.userId ? `<div class="muted" style="font-size:0.74rem;">ID: ${esc(r.u.userId)}</div>` : '';
+          return `<tr>
+            <td style="padding:8px; border-bottom:1px solid rgba(0,0,0,0.06);"><strong>${name}</strong>${idTag}</td>
+            <td style="padding:8px; border-bottom:1px solid rgba(0,0,0,0.06);">${esc(r.lvl)}</td>
+            <td style="padding:8px; border-bottom:1px solid rgba(0,0,0,0.06); text-align:right; font-weight:800; color:#1f5e3b;">${r.total}</td>
+            <td style="padding:8px; border-bottom:1px solid rgba(0,0,0,0.06); text-align:right;">${r.guessPts} / ${r.bonusPts >= 0 ? '+' : ''}${r.bonusPts}</td>
+            <td style="padding:8px; border-bottom:1px solid rgba(0,0,0,0.06); white-space:nowrap;">
+              <button type="button" class="btn btn-secondary" style="padding:3px 7px; font-size:0.76rem;" onclick="adjustUserBonusPoints(${r.idx}, 10)">+10</button>
+              <button type="button" class="btn btn-secondary" style="padding:3px 7px; font-size:0.76rem;" onclick="adjustUserBonusPoints(${r.idx}, 25)">+25</button>
+              <button type="button" class="btn btn-secondary" style="padding:3px 7px; font-size:0.76rem;" onclick="adjustUserBonusPoints(${r.idx}, 50)">+50</button>
+              <button type="button" class="btn btn-secondary" style="padding:3px 7px; font-size:0.76rem;" onclick="adjustUserBonusPoints(${r.idx}, -10)">-10</button>
+            </td>
+          </tr>`;
+        }).join('');
+      };
+
+      window.adjustUserBonusPoints = function (userIndex, delta) {
+        if (typeof state === 'undefined' || !Array.isArray(state.users) || !state.users[userIndex]) return;
+        const u = state.users[userIndex];
+        u.bonusPoints = Number(u.bonusPoints || 0) + Number(delta || 0);
+        if (typeof pushAuditEntry === 'function') {
+          pushAuditEntry(`Баллы краеведа (${delta >= 0 ? '+' : ''}${delta}): ${u.fio || u.email || userIndex}`);
+        }
+        if (typeof saveState === 'function') saveState();
+        if (typeof isCloudConfigured === 'function' && isCloudConfigured() && typeof pushToCloud === 'function') {
+          pushToCloud(true);
+        }
+        if (typeof showToast === 'function') {
+          showToast(`Начислено ${delta >= 0 ? '+' : ''}${delta} б. пользователю ${u.fio || u.email || ''}`);
+        }
+        window.renderAdminCatalogs();
+      };
+    })();
+  </script>
 </body>
 </html>

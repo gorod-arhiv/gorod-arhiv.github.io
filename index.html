@@ -2851,12 +2851,101 @@
           <div style="font-weight:700; margin-bottom:6px;">📊 Мои пройденные тесты и результаты</div>
           <div id="profQuizResultsList"><div style="color:var(--ink-muted);">Вы ещё не проходили тесты и викторины. Выберите любую тему на вкладке «Обзор».</div></div>
         </div>
-        <div id="profCertsWrap" style="margin-bottom:14px; padding:12px; border-radius:12px; border:1px solid var(--border); font-size:0.84rem;">
+        
+        <!-- GA_PROFILE_SOCIAL_V1: Баллы краеведа -->
+        <div id="gaProfPointsWrap" style="margin-bottom:14px; padding:12px; border-radius:12px; border:1px solid #d4af37; background:linear-gradient(135deg, rgba(31,94,59,0.08), rgba(212,175,55,0.10)); font-size:0.84rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+            <div style="font-weight:800;">⭐ Баллы краеведа: <span id="gaProfPointsTotal" style="color:#1f5e3b; font-size:1.05rem;">0</span></div>
+            <span id="gaProfLevelBadge" style="background:#1f5e3b; color:#fff; padding:2px 10px; border-radius:999px; font-size:0.74rem; font-weight:700;">Новичок Козлова</span>
+          </div>
+          <div style="height:8px; background:rgba(0,0,0,0.09); border-radius:999px; overflow:hidden; margin-bottom:6px;">
+            <div id="gaProfLevelBar" style="height:100%; width:8%; background:linear-gradient(90deg,#1f5e3b,#d4af37); border-radius:999px; transition:width 0.3s;"></div>
+          </div>
+          <div id="gaProfLevelHint" style="font-size:0.75rem; color:var(--ink-muted); margin-bottom:8px;">До следующего уровня осталось 50 баллов</div>
+          <details style="font-size:0.78rem;">
+            <summary style="cursor:pointer; font-weight:700; color:#1f5e3b;">Зачем нужны баллы и история начислений?</summary>
+            <div style="margin-top:8px; line-height:1.45;">
+              <div><strong>Награды за баллы:</strong></div>
+              <div>• <strong>50 б.</strong> — Изумрудная рамка аватара</div>
+              <div>• <strong>120 б.</strong> — Серебряная рамка и статус «Знаток Мичуринска»</div>
+              <div>• <strong>250 б.</strong> — Золотая рамка и титул «Хранитель архива»</div>
+              <div>• <strong>400 б.</strong> — Титул «Почётный краевед» и приоритет в рейтинге</div>
+              <div id="gaProfPointsLog" style="margin-top:8px; padding-top:8px; border-top:1px dashed rgba(0,0,0,0.15); display:flex; flex-direction:column; gap:3px;"></div>
+            </div>
+          </details>
+        </div>
+
+        <!-- GA_PROFILE_SOCIAL_V1: Мои значки -->
+        <div id="gaProfBadgesWrap" style="margin-bottom:14px; padding:12px; border-radius:12px; border:1px solid var(--border); font-size:0.84rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <div style="font-weight:700;">🏅 Мои значки и достижения</div>
+            <span id="gaProfBadgesCount" style="font-size:0.75rem; color:var(--ink-muted);">0 / 12</span>
+          </div>
+          <div id="gaProfBadgesGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(120px, 1fr)); gap:7px;"></div>
+        </div>
+
+        <!-- GA_PROFILE_SOCIAL_V1: Поиск другого пользователя -->
+        <div style="margin-bottom:14px; padding:10px 12px; border-radius:12px; border:1px solid var(--border); display:flex; gap:8px; flex-wrap:wrap; align-items:center; font-size:0.82rem;">
+          <input class="input" id="gaFindUserByIdInput" placeholder="Открыть профиль по ID (напр. GA-10001) или ФИО" style="flex:1; min-width:170px; padding:6px 10px;" />
+          <button type="button" class="btn btn-outline btn-sm" onclick="window._findAndOpenPublicUser()">👤 Открыть профиль</button>
+        </div>
+
+<div id="profCertsWrap" style="margin-bottom:14px; padding:12px; border-radius:12px; border:1px solid var(--border); font-size:0.84rem;">
           <div style="font-weight:700; margin-bottom:6px;">🏆 Мои сертификаты и дипломы</div>
           <div id="profCertsList"><div style="color:var(--ink-muted);">Пройдите любую викторину на вкладке «Обзор», чтобы получить документ.</div></div>
         </div>
 
-        <form id="profPassForm" style="margin-bottom:14px; padding:12px; border-radius:12px; border:1px solid var(--border);">
+        
+        <!-- GA_PROFILE_SOCIAL_V1: Расширенные настройки ЛК -->
+        <details id="gaExtendedSettingsWrap" style="margin-bottom:14px; padding:12px; border-radius:12px; border:1px solid var(--border); font-size:0.84rem;">
+          <summary style="cursor:pointer; font-weight:700; font-size:0.92rem;">⚙️ Расширенные настройки профиля, приватности и интерфейса</summary>
+          <div style="margin-top:10px; display:flex; flex-direction:column; gap:10px;">
+            <div>
+              <div style="font-weight:700; font-size:0.8rem; color:#1f5e3b; margin-bottom:5px;">🔒 Приватность и публичная страница</div>
+              <label style="display:flex; align-items:center; gap:8px; margin-bottom:4px;"><input type="checkbox" id="gaSetPublicProfile" checked /> Разрешить другим пользователям открывать мою страницу</label>
+              <label style="display:flex; align-items:center; gap:8px; margin-bottom:4px;"><input type="checkbox" id="gaSetShowPoints" checked /> Показывать баллы и уровень краеведа</label>
+              <label style="display:flex; align-items:center; gap:8px; margin-bottom:4px;"><input type="checkbox" id="gaSetShowBadges" checked /> Показывать мои значки на странице</label>
+              <label style="display:flex; align-items:center; gap:8px; margin-bottom:4px;"><input type="checkbox" id="gaSetShowCerts" checked /> Показывать мои дипломы и сертификаты</label>
+              <label style="display:flex; align-items:center; gap:8px; margin-bottom:4px;"><input type="checkbox" id="gaSetShowCity" checked /> Показывать город в профиле</label>
+              <label style="display:flex; align-items:center; gap:8px; margin-top:6px;">
+                <span>Кто может писать мне:</span>
+                <select class="input" id="gaSetMsgPrivacy" style="width:auto; padding:3px 8px; font-size:0.8rem;">
+                  <option value="all">Все пользователи</option>
+                  <option value="id">Только по моему ID</option>
+                  <option value="none">Никто</option>
+                </select>
+              </label>
+            </div>
+            <div style="border-top:1px solid var(--border); padding-top:8px;">
+              <div style="font-weight:700; font-size:0.8rem; color:#1f5e3b; margin-bottom:5px;">🎨 Оформление и рамка аватара</div>
+              <label style="display:flex; align-items:center; gap:8px; margin-bottom:4px;"><input type="checkbox" id="gaSetCompact" /> Компактный вид карточек</label>
+              <label style="display:flex; align-items:center; gap:8px; margin-bottom:6px;"><input type="checkbox" id="gaSetReduceMotion" /> Уменьшить анимации</label>
+              <label style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span>Рамка аватара:</span>
+                <select class="input" id="gaSetAvatarFrame" style="width:auto; padding:3px 8px; font-size:0.8rem;">
+                  <option value="none">Обычная (0 б.)</option>
+                  <option value="emerald">Изумрудная (от 50 б.)</option>
+                  <option value="silver">Серебряная (от 120 б.)</option>
+                  <option value="gold">Золотая (от 250 б.)</option>
+                </select>
+              </label>
+            </div>
+            <div style="border-top:1px solid var(--border); padding-top:8px;">
+              <div style="font-weight:700; font-size:0.8rem; color:#1f5e3b; margin-bottom:5px;">🔔 Уведомления</div>
+              <label style="display:flex; align-items:center; gap:8px; margin-bottom:4px;"><input type="checkbox" id="gaSetNotifChat" checked /> Новые сообщения в чате</label>
+              <label style="display:flex; align-items:center; gap:8px; margin-bottom:4px;"><input type="checkbox" id="gaSetNotifCerts" checked /> Получение новых сертификатов и дипломов</label>
+              <label style="display:flex; align-items:center; gap:8px; margin-bottom:6px;"><input type="checkbox" id="gaSetNotifEvents" checked /> Напоминания из раздела «Афиша»</label>
+              <button type="button" class="btn btn-outline btn-sm" onclick="window._notifyTest && window._notifyTest()">🔔 Проверить уведомление</button>
+            </div>
+            <div style="border-top:1px solid var(--border); padding-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="window._saveExtendedSettings()">💾 Сохранить настройки</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="window._exportMyProfileJson()">⬇️ Экспорт данных (JSON)</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="window._resetGuessStreak()">🔄 Сбросить серию игры</button>
+            </div>
+          </div>
+        </details>
+
+<form id="profPassForm" style="margin-bottom:14px; padding:12px; border-radius:12px; border:1px solid var(--border);">
           <div style="font-weight:600; font-size:0.9rem; margin-bottom:8px;">Установить / сменить пароль</div>
           <div class="form-group" style="margin-bottom:8px;">
             <input class="input" id="profNewPass" type="password" minlength="6" required placeholder="Новый пароль (от 6 символов)" />
@@ -3208,6 +3297,15 @@
       <h3 style="font-family:var(--font-serif); margin:0 0 4px;">📊 Активность районов города</h3>
       <p style="font-size:0.83rem; color:var(--ink-muted); margin:0 0 12px;">Живой счётчик архивных историй, воспоминаний и предложений по районам Мичуринска. Помогите заполнить белые пятна!</p>
       <div id="gaDistrictsList" style="display:flex; flex-direction:column; gap:10px;"></div>
+    </div>
+  </div>
+
+
+  <!-- GA_PROFILE_SOCIAL_V1: Публичная страница пользователя -->
+  <div class="modal-backdrop hidden" id="publicUserModal" role="dialog" aria-modal="true" style="z-index:2770;" onclick="if(event.target===this)this.classList.add('hidden')">
+    <div class="modal-card" style="max-width:560px; max-height:92vh; overflow-y:auto;">
+      <button class="modal-close" type="button" onclick="document.getElementById('publicUserModal').classList.add('hidden')">×</button>
+      <div id="publicUserBody"></div>
     </div>
   </div>
 
@@ -8491,6 +8589,360 @@ END:VCALENDAR`;
           if (ya && !ya.value) ya.value = areaName;
         }, 80);
       };
+    })();
+  </script>
+
+
+  <!-- GA_PROFILE_SOCIAL_V1 SCRIPT -->
+  <script>
+    (function () {
+      const LEVELS = [
+        { min: 0, name: 'Новичок Козлова', frame: 'none' },
+        { min: 50, name: 'Любитель истории', frame: 'emerald' },
+        { min: 120, name: 'Знаток Мичуринска', frame: 'silver' },
+        { min: 250, name: 'Хранитель архива', frame: 'gold' },
+        { min: 400, name: 'Почётный краевед', frame: 'gold' }
+      ];
+
+      function computeUserStats(u, st) {
+        if (!u) return { pts: 0, level: LEVELS[0], next: LEVELS[1], log: [], badges: [], certs: [], mems: 0, ideas: 0, quizzes: 0, gps: 0 };
+        const fioLow = String(u.fio || '').trim().toLowerCase();
+        const emailLow = String(u.email || '').trim().toLowerCase();
+        const uid = u.userId || '';
+
+        const mems = (st.memories || []).filter(x => (uid && x.userId === uid) || (fioLow && String(x.author || '').toLowerCase() === fioLow)).length;
+        const ideas = (st.ideas || []).filter(x => (uid && x.userId === uid) || (fioLow && String(x.author || '').toLowerCase() === fioLow)).length;
+        const famCount = (st.familyArchive || []).filter(x => (uid && x.userId === uid) || (fioLow && String(x.author || '').toLowerCase() === fioLow)).length;
+        const qRes = Array.isArray(u.quizResults) ? u.quizResults : [];
+        const quizzes = qRes.length;
+        const wins = qRes.filter(r => (r.pct || 0) >= 83).length;
+        const gps = Array.isArray(u.gpsVisited) ? u.gpsVisited.length : 0;
+        const guessPts = Number(u.guessPoints || 0);
+        const bonusPts = Number(u.bonusPoints || 0);
+
+        // Merge user's own certificates + matching entries from global issuedCertificates
+        const certMap = new Map();
+        const addCert = (c) => {
+          if (!c) return;
+          const k = c.docNo || (c.quizTitle + '_' + c.dateStr + '_' + (c.name || c.fio || ''));
+          if (!certMap.has(k)) certMap.set(k, c);
+        };
+        (Array.isArray(u.certificates) ? u.certificates : []).forEach(addCert);
+        (Array.isArray(st.issuedCertificates) ? st.issuedCertificates : []).forEach(c => {
+          if (!c) return;
+          const cFio = String(c.userName || c.name || c.fio || '').trim().toLowerCase();
+          const cEmail = String(c.userEmail || '').trim().toLowerCase();
+          if ((uid && c.userId === uid) || (emailLow && cEmail === emailLow) || (fioLow && cFio === fioLow)) {
+            addCert(c);
+          }
+        });
+        const certs = Array.from(certMap.values());
+
+        const log = [];
+        let pts = 0;
+        if (mems) { const p = mems * 15; pts += p; log.push('🏛 Метки памяти (' + mems + '): +' + p + ' б.'); }
+        if (ideas) { const p = ideas * 12; pts += p; log.push('💡 Идеи будущего (' + ideas + '): +' + p + ' б.'); }
+        if (famCount) { const p = famCount * 20; pts += p; log.push('👨‍👩‍👧 Семейный архив (' + famCount + '): +' + p + ' б.'); }
+        if (quizzes) { const p = quizzes * 25; pts += p; log.push('📝 Пройденные викторины (' + quizzes + '): +' + p + ' б.'); }
+        if (wins) { const p = wins * 30; pts += p; log.push('🥇 Дипломы победителя (' + wins + '): +' + p + ' б.'); }
+        if (gps) { const p = gps * 10; pts += p; log.push('📍 Точки GPS-квеста (' + gps + '): +' + p + ' б.'); }
+        if (guessPts) { pts += guessPts; log.push('📸 Игра «Угадай улицу»: +' + guessPts + ' б.'); }
+        if (bonusPts) { pts += bonusPts; log.push('🎁 Бонус автора проекта: ' + (bonusPts > 0 ? '+' : '') + bonusPts + ' б.'); }
+
+        let level = LEVELS[0], next = LEVELS[1];
+        for (let i = 0; i < LEVELS.length; i++) {
+          if (pts >= LEVELS[i].min) {
+            level = LEVELS[i];
+            next = LEVELS[i + 1] || null;
+          }
+        }
+
+        const badges = [
+          { ico: '🏛', name: 'Хранитель памяти', cur: mems, need: 1 },
+          { ico: '📜', name: 'Летописец Козлова', cur: mems, need: 3 },
+          { ico: '💡', name: 'Новатор города', cur: ideas, need: 1 },
+          { ico: '🚀', name: 'Архитектор 2045', cur: ideas, need: 3 },
+          { ico: '🎓', name: 'Первый тест', cur: quizzes, need: 1 },
+          { ico: '🥇', name: 'Знаток истории', cur: wins, need: 1 },
+          { ico: '🏆', name: 'Мастер викторин', cur: quizzes, need: 3 },
+          { ico: '📄', name: 'Дипломированный', cur: certs.length, need: 1 },
+          { ico: '📍', name: 'Краевед-следопыт', cur: gps, need: 1 },
+          { ico: '📸', name: 'Острый глаз', cur: guessPts, need: 15 },
+          { ico: '👨‍👩‍👧', name: 'Родословная', cur: famCount, need: 1 },
+          { ico: '⭐', name: 'Легенда архива', cur: pts, need: 250 }
+        ];
+
+        return { pts, level, next, log, badges, certs, mems, ideas, quizzes, gps, qRes, wins };
+      }
+
+      function frameStyle(frame) {
+        if (frame === 'gold') return 'box-shadow:0 0 0 3px #d4af37, 0 0 10px rgba(212,175,55,0.55);';
+        if (frame === 'silver') return 'box-shadow:0 0 0 3px #94a3b8, 0 0 8px rgba(148,163,184,0.5);';
+        if (frame === 'emerald') return 'box-shadow:0 0 0 3px #1f5e3b, 0 0 8px rgba(31,94,59,0.45);';
+        return '';
+      }
+
+      function getSettings(u) {
+        const def = {
+          publicProfile: true, showPoints: true, showBadges: true, showCerts: true, showCity: true,
+          msgPrivacy: 'all', compact: false, reduceMotion: false, avatarFrame: 'none',
+          notifChat: true, notifCerts: true, notifEvents: true
+        };
+        return Object.assign(def, (u && u.extSettings) ? u.extSettings : {});
+      }
+
+      function applyVisualSettings(s) {
+        document.body.classList.toggle('ga-compact', !!s.compact);
+        document.body.classList.toggle('ga-reduce-motion', !!s.reduceMotion);
+      }
+
+      function renderMyProfileEnhancements() {
+        const st = typeof window._getArchiveState === 'function' ? window._getArchiveState() : null;
+        const u = typeof window._getCurrentUser === 'function' ? window._getCurrentUser() : null;
+        if (!st || !u) return;
+
+        const stats = computeUserStats(u, st);
+        const s = getSettings(u);
+        applyVisualSettings(s);
+
+        // Apply avatar frame on profile hero
+        const avWrap = document.getElementById('profAvatarWrap');
+        if (avWrap) {
+          const avEl = avWrap.querySelector('img, .prof-avatar');
+          if (avEl) {
+            avEl.style.boxShadow = '';
+            if (s.avatarFrame === 'gold' && stats.pts >= 250) avEl.style.boxShadow = '0 0 0 3px #d4af37, 0 0 12px rgba(212,175,55,0.55)';
+            else if (s.avatarFrame === 'silver' && stats.pts >= 120) avEl.style.boxShadow = '0 0 0 3px #94a3b8';
+            else if (s.avatarFrame === 'emerald' && stats.pts >= 50) avEl.style.boxShadow = '0 0 0 3px #1f5e3b';
+          }
+        }
+
+        // Points widget
+        const ptEl = document.getElementById('gaProfPointsTotal');
+        const lvEl = document.getElementById('gaProfLevelBadge');
+        const barEl = document.getElementById('gaProfLevelBar');
+        const hintEl = document.getElementById('gaProfLevelHint');
+        const logEl = document.getElementById('gaProfPointsLog');
+        if (ptEl) ptEl.textContent = stats.pts;
+        if (lvEl) lvEl.textContent = stats.level.name;
+        if (barEl) {
+          const pct = stats.next
+            ? Math.min(100, Math.round(((stats.pts - stats.level.min) / (stats.next.min - stats.level.min)) * 100))
+            : 100;
+          barEl.style.width = Math.max(6, pct) + '%';
+        }
+        if (hintEl) {
+          hintEl.textContent = stats.next
+            ? ('До уровня «' + stats.next.name + '» осталось ' + (stats.next.min - stats.pts) + ' б.')
+            : 'Максимальный уровень краеведа достигнут!';
+        }
+        if (logEl) {
+          logEl.innerHTML = stats.log.length
+            ? stats.log.map(line => `<div>${line}</div>`).join('')
+            : '<div style="color:var(--ink-muted);">Пока нет начислений — пройдите викторину, угадайте улицу или добавьте метку на карту.</div>';
+        }
+
+        // Badges widget (restored & dynamic!)
+        const bg = document.getElementById('gaProfBadgesGrid');
+        const bc = document.getElementById('gaProfBadgesCount');
+        if (bg) {
+          const unlocked = stats.badges.filter(b => b.cur >= b.need).length;
+          if (bc) bc.textContent = unlocked + ' / ' + stats.badges.length;
+          bg.innerHTML = stats.badges.map(b => {
+            const ok = b.cur >= b.need;
+            return `<div style="padding:8px 6px; border-radius:10px; text-align:center; border:1px solid ${ok ? '#1f5e3b' : 'var(--border,#d7d1c3)'}; background:${ok ? 'rgba(31,94,59,0.10)' : 'rgba(0,0,0,0.03)'}; opacity:${ok ? '1' : '0.58'};">
+              <div style="font-size:1.35rem; line-height:1.1;">${b.ico}</div>
+              <div style="font-size:0.72rem; font-weight:700; margin-top:3px; line-height:1.2;">${b.name}</div>
+              <div style="font-size:0.68rem; color:var(--ink-muted); margin-top:2px;">${ok ? 'Получен ✓' : (Math.min(b.cur, b.need) + ' / ' + b.need)}</div>
+            </div>`;
+          }).join('');
+        }
+
+        // Sync certificates fallback (merge issuedCertificates if profCertsList is empty or missing items!)
+        const cWrap = document.getElementById('profCertsList');
+        if (cWrap && stats.certs.length) {
+          const currentCards = cWrap.querySelectorAll('.mini-cert-card').length;
+          if (currentCards < stats.certs.length) {
+            cWrap.innerHTML = stats.certs.map(c => {
+              const title = c.quizTitle || c.title || c.topic || 'Сертификат участника';
+              const tier = c.tierLabel || (c.pct >= 83 ? 'ДИПЛОМ ПОБЕДИТЕЛЯ' : c.pct >= 60 ? 'ДИПЛОМ ПРИЗЁРА' : 'СЕРТИФИКАТ УЧАСТНИКА');
+              const ico = (c.tierKey === 'winner' || c.pct >= 83) ? '🥇' : (c.tierKey === 'prize' || c.pct >= 60) ? '🥈' : '📄';
+              return `<div class="mini-cert-card" style="padding:10px 12px; border:1px solid #d4af37; border-radius:10px; margin-bottom:8px; background:rgba(255,250,235,0.75);">
+                <div style="font-weight:800; font-size:0.86rem;">${ico} ${tier}</div>
+                <div style="font-size:0.8rem; margin-top:2px;">${title}</div>
+                <div style="font-size:0.74rem; color:var(--ink-muted); margin-top:3px;">${c.dateStr || ''}${c.docNo ? ' · № ' + c.docNo : ''}${c.score != null ? ' · ' + c.score + ' из ' + c.total : ''}</div>
+              </div>`;
+            }).join('');
+          }
+        }
+
+        // Sync extended settings checkboxes
+        const setChk = (id, v) => { const el = document.getElementById(id); if (el) el.checked = !!v; };
+        const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+        setChk('gaSetPublicProfile', s.publicProfile);
+        setChk('gaSetShowPoints', s.showPoints);
+        setChk('gaSetShowBadges', s.showBadges);
+        setChk('gaSetShowCerts', s.showCerts);
+        setChk('gaSetShowCity', s.showCity);
+        setVal('gaSetMsgPrivacy', s.msgPrivacy || 'all');
+        setChk('gaSetCompact', s.compact);
+        setChk('gaSetReduceMotion', s.reduceMotion);
+        setVal('gaSetAvatarFrame', s.avatarFrame || 'none');
+        setChk('gaSetNotifChat', s.notifChat);
+        setChk('gaSetNotifCerts', s.notifCerts);
+        setChk('gaSetNotifEvents', s.notifEvents);
+      }
+
+      window._saveExtendedSettings = function () {
+        const st = typeof window._getArchiveState === 'function' ? window._getArchiveState() : null;
+        const u = typeof window._getCurrentUser === 'function' ? window._getCurrentUser() : null;
+        if (!st || !u) return;
+        const gChk = (id) => !!(document.getElementById(id) && document.getElementById(id).checked);
+        const gVal = (id) => (document.getElementById(id) ? document.getElementById(id).value : '');
+        const reqFrame = gVal('gaSetAvatarFrame') || 'none';
+        const stats = computeUserStats(u, st);
+        const needPts = reqFrame === 'gold' ? 250 : reqFrame === 'silver' ? 120 : reqFrame === 'emerald' ? 50 : 0;
+        const finalFrame = stats.pts >= needPts ? reqFrame : 'none';
+
+        u.extSettings = {
+          publicProfile: gChk('gaSetPublicProfile'),
+          showPoints: gChk('gaSetShowPoints'),
+          showBadges: gChk('gaSetShowBadges'),
+          showCerts: gChk('gaSetShowCerts'),
+          showCity: gChk('gaSetShowCity'),
+          msgPrivacy: gVal('gaSetMsgPrivacy') || 'all',
+          compact: gChk('gaSetCompact'),
+          reduceMotion: gChk('gaSetReduceMotion'),
+          avatarFrame: finalFrame,
+          notifChat: gChk('gaSetNotifChat'),
+          notifCerts: gChk('gaSetNotifCerts'),
+          notifEvents: gChk('gaSetNotifEvents')
+        };
+        u.searchable = u.extSettings.publicProfile;
+        applyVisualSettings(u.extSettings);
+        if (typeof window._forcePushCloud === 'function') window._forcePushCloud(st);
+        renderMyProfileEnhancements();
+        if (window.showToast) {
+          window.showToast(finalFrame !== reqFrame ? 'Настройки сохранены (рамка пока закрыта — нужно ' + needPts + ' б.)' : 'Настройки профиля сохранены!');
+        }
+      };
+
+      window._exportMyProfileJson = function () {
+        const u = typeof window._getCurrentUser === 'function' ? window._getCurrentUser() : null;
+        if (!u) return;
+        const blob = new Blob([JSON.stringify(u, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'my-profile-' + (u.userId || 'goroda-arhivy') + '.json';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+      };
+
+      window._resetGuessStreak = function () {
+        try { localStorage.removeItem('ga_guess_streak_v1'); } catch (_) {}
+        if (window.showToast) window.showToast('Серия мини-игры сброшена');
+      };
+
+      // --- PUBLIC USER PROFILE VIEW ---
+      window._openPublicUserProfile = function (identifier) {
+        const st = typeof window._getArchiveState === 'function' ? window._getArchiveState() : null;
+        if (!st) return;
+        const q = String(identifier || '').trim().toLowerCase();
+        if (!q) return;
+        const users = Array.isArray(st.users) ? st.users : [];
+        let target = users.find(x => String(x.userId || '').toLowerCase() === q)
+          || users.find(x => String(x.fio || '').toLowerCase() === q)
+          || users.find(x => String(x.fio || '').toLowerCase().includes(q));
+        if (!target && q === 'ga-admin') {
+          target = users.find(x => String(x.fio || '').toLowerCase().includes('сухарев')) || {
+            userId: 'GA-ADMIN', fio: 'В. М. Сухарев (Автор проекта)', city: 'Мичуринск', bio: 'Автор цифрового проекта «Города-архивы»'
+          };
+        }
+        const body = document.getElementById('publicUserBody');
+        const modal = document.getElementById('publicUserModal');
+        if (!body || !modal) return;
+        if (!target) {
+          body.innerHTML = '<div style="text-align:center; padding:24px; color:var(--ink-muted);">Пользователь не найден. Попробуйте ввести точный ID (например, <code>GA-10001</code>) или ФИО.</div>';
+          modal.classList.remove('hidden');
+          return;
+        }
+        const s = getSettings(target);
+        const me = typeof window._getCurrentUser === 'function' ? window._getCurrentUser() : null;
+        const isSelf = me && me.userId && me.userId === target.userId;
+        if (!s.publicProfile && !isSelf) {
+          body.innerHTML = `<div style="text-align:center; padding:26px;">
+            <div style="font-size:2rem;">🔒</div>
+            <h3 style="margin:6px 0;">${target.fio || 'Участник'}</h3>
+            <div style="color:var(--ink-muted); font-size:0.86rem;">Пользователь скрыл свою публичную страницу в настройках приватности.</div>
+          </div>`;
+          modal.classList.remove('hidden');
+          return;
+        }
+        const stats = computeUserStats(target, st);
+        const fStyle = frameStyle(s.avatarFrame);
+        const avatarHtml = target.avatar
+          ? `<img src="${target.avatar}" alt="" style="width:72px; height:72px; border-radius:50%; object-fit:cover; ${fStyle}" />`
+          : `<div style="width:72px; height:72px; border-radius:50%; background:#1f5e3b; color:#fff; display:flex; align-items:center; justify-content:center; font-size:1.8rem; font-weight:800; ${fStyle}">${String(target.fio || 'У').charAt(0).toUpperCase()}</div>`;
+
+        const badgesHtml = s.showBadges
+          ? `<div style="margin-top:12px;">
+              <div style="font-weight:700; font-size:0.86rem; margin-bottom:6px;">🏅 Значки (${stats.badges.filter(b => b.cur >= b.need).length}/${stats.badges.length})</div>
+              <div style="display:flex; flex-wrap:wrap; gap:6px;">${
+                stats.badges.filter(b => b.cur >= b.need).map(b => `<span style="background:rgba(31,94,59,0.1); border:1px solid #1f5e3b; padding:3px 8px; border-radius:999px; font-size:0.75rem;">${b.ico} ${b.name}</span>`).join('')
+                || '<span style="color:var(--ink-muted); font-size:0.8rem;">Значков пока нет</span>'
+              }</div>
+            </div>` : '';
+
+        const certsHtml = s.showCerts
+          ? `<div style="margin-top:12px;">
+              <div style="font-weight:700; font-size:0.86rem; margin-bottom:6px;">🏆 Дипломы и сертификаты (${stats.certs.length})</div>
+              ${stats.certs.length
+                ? stats.certs.slice(0, 8).map(c => `<div style="font-size:0.8rem; padding:6px 10px; border-radius:8px; border:1px solid #d4af37; background:rgba(255,250,235,0.6); margin-bottom:5px;"><strong>${c.tierLabel || 'Сертификат'}</strong> · ${c.quizTitle || c.title || ''} ${c.docNo ? '<span style="color:var(--ink-muted);">(' + c.docNo + ')</span>' : ''}</div>`).join('')
+                : '<span style="color:var(--ink-muted); font-size:0.8rem;">Сертификатов пока нет</span>'}
+            </div>` : '';
+
+        body.innerHTML = `
+          <div style="display:flex; gap:14px; align-items:center; flex-wrap:wrap;">
+            ${avatarHtml}
+            <div style="flex:1; min-width:170px;">
+              <h3 style="margin:0; font-family:var(--font-serif);">${target.fio || 'Участник'}</h3>
+              <div style="font-size:0.78rem; color:var(--ink-muted); margin-top:2px;">ID: <strong>${target.userId || '—'}</strong>${s.showCity && target.city ? ' · 📍 ' + target.city : ''}</div>
+              ${s.showPoints ? `<div style="margin-top:5px; font-size:0.82rem;"><span style="background:#1f5e3b; color:#fff; padding:2px 9px; border-radius:999px; font-weight:700; font-size:0.74rem;">${stats.level.name}</span> <strong>${stats.pts} б.</strong></div>` : ''}
+            </div>
+          </div>
+          ${target.bio ? `<p style="font-size:0.85rem; margin:12px 0 0; padding:10px; background:var(--surface,#faf8f3); border-radius:10px; border:1px solid var(--border,#d7d1c3);">${target.bio}</p>` : ''}
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; text-align:center;">
+            <div style="padding:8px; border:1px solid var(--border,#d7d1c3); border-radius:10px;"><div style="font-weight:800; color:#1f5e3b;">${stats.mems}</div><div style="font-size:0.72rem; color:var(--ink-muted);">Меток</div></div>
+            <div style="padding:8px; border:1px solid var(--border,#d7d1c3); border-radius:10px;"><div style="font-weight:800; color:#1f5e3b;">${stats.quizzes}</div><div style="font-size:0.72rem; color:var(--ink-muted);">Тестов</div></div>
+            <div style="padding:8px; border:1px solid var(--border,#d7d1c3); border-radius:10px;"><div style="font-weight:800; color:#1f5e3b;">${stats.certs.length}</div><div style="font-size:0.72rem; color:var(--ink-muted);">Дипломов</div></div>
+          </div>
+          ${badgesHtml}
+          ${certsHtml}
+          ${(!isSelf && s.msgPrivacy !== 'none') ? `<div style="margin-top:14px; display:flex; gap:8px;"><button type="button" class="btn btn-primary" style="flex:1;" onclick="document.getElementById('publicUserModal').classList.add('hidden'); if(window._openMessengerModal) window._openMessengerModal('${target.userId}');">💬 Написать сообщение</button></div>` : ''}
+        `;
+        modal.classList.remove('hidden');
+      };
+
+      window._findAndOpenPublicUser = function () {
+        const inp = document.getElementById('gaFindUserByIdInput');
+        if (!inp || !inp.value.trim()) {
+          if (window.showToast) window.showToast('Введите ID или ФИО пользователя');
+          return;
+        }
+        window._openPublicUserProfile(inp.value.trim());
+      };
+
+      // Refresh profile enhancements whenever profile view is visible
+      setInterval(() => {
+        const pv = document.getElementById('authProfileView');
+        if (pv && !pv.classList.contains('hidden')) renderMyProfileEnhancements();
+      }, 1500);
+      document.addEventListener('click', (e) => {
+        if (e.target && e.target.closest && e.target.closest('#authBtn, #headerAccountBtn, .quiz-leader-row')) {
+          setTimeout(renderMyProfileEnhancements, 120);
+        }
+      });
     })();
   </script>
 
