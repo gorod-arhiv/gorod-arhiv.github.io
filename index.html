@@ -9385,10 +9385,7 @@ END:VCALENDAR`;
       };
 
       // Refresh profile enhancements whenever profile view is visible
-      setInterval(() => {
-        const pv = document.getElementById('authProfileView');
-        if (pv && !pv.classList.contains('hidden')) renderMyProfileEnhancements();
-      }, 1500);
+      setInterval(() => { if (document.hidden) return; const pv = document.getElementById('authProfileView'); if (pv && !pv.classList.contains('hidden') && !pv.dataset.gaProfEnhDone) { pv.dataset.gaProfEnhDone = '1'; renderMyProfileEnhancements(); } }, 2500);
       document.addEventListener('click', (e) => {
         if (e.target && e.target.closest && e.target.closest('#authBtn, #headerAccountBtn, .quiz-leader-row')) {
           setTimeout(renderMyProfileEnhancements, 120);
@@ -9668,10 +9665,7 @@ END:VCALENDAR`;
       }
 
       document.addEventListener('DOMContentLoaded', () => setTimeout(renderShop, 600));
-      setInterval(() => {
-        const view = document.getElementById('authProfileView');
-        if (view && !view.classList.contains('hidden')) renderShop();
-      }, 3000);
+      setInterval(() => { if (document.hidden) return; const view = document.getElementById('authProfileView'); if (!view || view.classList.contains('hidden')) { if (view) delete view.dataset.gaShopSig; return; } const u = (typeof window._getCurrentUser==='function'?window._getCurrentUser():null); const sig = u ? (String(u.spentPoints||0)+'|'+String(u.bonusPoints||0)+'|'+((u.extSettings&&u.extSettings.avatarFrame)||'')+'|'+(Array.isArray(u.ownedFrames)?u.ownedFrames.length:0)+'|'+(Array.isArray(u.certificates)?u.certificates.length:0)+'|'+(Array.isArray(u.quizResults)?u.quizResults.length:0)) : ''; if (view.dataset.gaShopSig !== sig) { view.dataset.gaShopSig = sig; renderShop(); } }, 2000);
       window._renderGaShop = renderShop;
     })();
   </script>
@@ -11094,8 +11088,9 @@ END:VCALENDAR`;
       }
 
       setInterval(() => {
+        if (document.hidden) return;
         const pv = document.getElementById('authProfileView');
-        if (pv && !pv.classList.contains('hidden')) syncMyProfile();
+        if (pv && !pv.classList.contains('hidden') && !pv.dataset.gaSyncProfSig) { pv.dataset.gaSyncProfSig = '1'; syncMyProfile(); }
         syncChatHeader();
       }, 600);
       document.addEventListener('DOMContentLoaded', () => setTimeout(syncMyProfile, 350));
@@ -11718,45 +11713,128 @@ END:VCALENDAR`;
   </script>
 
 
-<!-- GA_WALL_BLACKLIST_DEL_STABLE_V9 -->
-<style id="ga-v9-styles">
+<!-- GA_V10_STABLE_WALL_BL_SELFVIEW_VOICE -->
+<style id="ga-v10-styles">
   .ga-v9-wall { margin-top: 14px; border-top: 1px solid rgba(128,128,128,0.22); padding-top: 12px; }
-  .ga-v9-wall-title { font-weight: 800; font-size: 0.96rem; margin-bottom: 8px; display:flex; align-items:center; justify-content:space-between; }
-  .ga-v9-composer { background: rgba(128,128,128,0.06); border: 1px solid rgba(128,128,128,0.2); border-radius: 12px; padding: 10px; margin-bottom: 12px; }
+  .ga-v9-wall-title { font-weight: 800; font-size: 0.98rem; margin-bottom: 8px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+  .ga-v9-composer { background: rgba(128,128,128,0.06); border: 1px solid rgba(128,128,128,0.22); border-radius: 12px; padding: 10px; margin-bottom: 12px; }
   .ga-v9-composer textarea { width: 100%; min-height: 64px; resize: vertical; border-radius: 9px; border: 1px solid rgba(128,128,128,0.28); padding: 8px 10px; font-family: inherit; font-size: 0.86rem; box-sizing: border-box; background: var(--surface, #fff); color: inherit; }
-  .ga-v9-post { border: 1px solid rgba(128,128,128,0.2); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; background: var(--surface, #fff); }
+  .ga-v9-post { border: 1px solid rgba(128,128,128,0.22); border-radius: 12px; padding: 11px 12px; margin-bottom: 10px; background: var(--surface, #fff); }
   .ga-v9-post-hdr { display:flex; align-items:center; gap:8px; margin-bottom:6px; }
   .ga-v9-post-meta { flex:1; min-width:0; }
   .ga-v9-post-author { font-weight:700; font-size:0.86rem; line-height:1.2; }
   .ga-v9-post-date { font-size:0.72rem; opacity:0.65; }
-  .ga-v9-post-text { font-size:0.88rem; line-height:1.42; white-space:pre-wrap; word-break:break-word; margin:4px 0 6px; }
+  .ga-v9-post-text { font-size:0.88rem; line-height:1.45; white-space:pre-wrap; word-break:break-word; margin:4px 0 6px; }
   .ga-v9-post-img { max-width:100%; max-height:320px; border-radius:10px; object-fit:cover; cursor:pointer; display:block; margin:6px 0; border:1px solid rgba(128,128,128,0.16); }
   .ga-v9-file-link { display:inline-flex; align-items:center; gap:6px; padding:5px 10px; border-radius:8px; background:rgba(31,94,59,0.09); border:1px solid rgba(31,94,59,0.25); font-size:0.78rem; font-weight:600; text-decoration:none; color:inherit; margin:4px 0; }
-  .ga-v9-actions { display:flex; align-items:center; gap:10px; margin-top:6px; padding-top:6px; border-top:1px dashed rgba(128,128,128,0.2); }
-  .ga-v9-like-btn { border:1px solid rgba(128,128,128,0.25); background:transparent; color:inherit; border-radius:999px; padding:3px 10px; font-size:0.76rem; font-weight:700; cursor:pointer; }
-  .ga-v9-like-btn.liked { border-color:#dc2626; color:#dc2626; background:rgba(220,38,38,0.08); }
+  .ga-v9-actions { display:flex; align-items:center; gap:10px; margin-top:8px; padding-top:8px; border-top:1px dashed rgba(128,128,128,0.24); flex-wrap:wrap; }
+  .ga-v9-like-btn { border:1px solid rgba(128,128,128,0.3); background:transparent; color:inherit; border-radius:999px; padding:4px 12px; font-size:0.78rem; font-weight:700; cursor:pointer; transition:all 0.15s ease; }
+  .ga-v9-like-btn:hover { border-color:#dc2626; }
+  .ga-v9-like-btn.liked { border-color:#dc2626; color:#dc2626; background:rgba(220,38,38,0.1); }
   .ga-v9-comments { margin-top:8px; display:flex; flex-direction:column; gap:5px; }
-  .ga-v9-comment { font-size:0.79rem; padding:5px 8px; border-radius:8px; background:rgba(128,128,128,0.07); }
-  .ga-v9-cform { display:flex; gap:6px; margin-top:6px; }
-  .ga-v9-cform input { flex:1; border-radius:8px; border:1px solid rgba(128,128,128,0.28); padding:5px 8px; font-size:0.8rem; background:var(--surface,#fff); color:inherit; }
+  .ga-v9-comment { font-size:0.8rem; padding:6px 9px; border-radius:8px; background:rgba(128,128,128,0.08); }
+  .ga-v9-cform { display:flex; gap:6px; margin-top:8px; }
+  .ga-v9-cform input { flex:1; border-radius:8px; border:1px solid rgba(128,128,128,0.3); padding:6px 9px; font-size:0.82rem; background:var(--surface,#fff); color:inherit; }
   .ga-v9-chat-tools { display:inline-flex; gap:6px; align-items:center; margin-left:auto; flex-wrap:wrap; }
-  .ga-v9-mini-btn { padding:4px 9px; border-radius:8px; font-size:0.72rem; font-weight:700; border:1px solid rgba(128,128,128,0.3); background:var(--surface,#fff); color:inherit; cursor:pointer; }
-  .ga-v9-mini-btn.danger { border-color:rgba(220,38,38,0.45); color:#b91c1c; }
-  .ga-v9-mini-btn.danger:hover { background:rgba(220,38,38,0.08); }
-  .ga-v9-bl-card { margin-top:12px; padding:12px; border-radius:12px; border:1px solid rgba(128,128,128,0.22); background:rgba(128,128,128,0.04); }
-  .ga-v9-bl-item { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 8px; border-radius:8px; background:var(--surface,#fff); border:1px solid rgba(128,128,128,0.16); margin-top:6px; font-size:0.82rem; }
+  .ga-v9-mini-btn { padding:4px 10px; border-radius:8px; font-size:0.74rem; font-weight:700; border:1px solid rgba(128,128,128,0.32); background:var(--surface,#fff); color:inherit; cursor:pointer; }
+  .ga-v9-mini-btn.danger { border-color:rgba(220,38,38,0.5); color:#b91c1c; }
+  .ga-v9-mini-btn.danger:hover { background:rgba(220,38,38,0.09); }
+  .ga-v9-bl-card { margin-top:12px; padding:12px; border-radius:12px; border:1px solid rgba(128,128,128,0.24); background:rgba(128,128,128,0.05); }
+  .ga-v9-bl-item { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:7px 9px; border-radius:9px; background:var(--surface,#fff); border:1px solid rgba(128,128,128,0.18); margin-top:6px; font-size:0.82rem; }
   .ga-v9-blocked-banner { padding:10px 12px; border-radius:10px; background:rgba(220,38,38,0.09); border:1px solid rgba(220,38,38,0.35); color:#991b1b; font-size:0.82rem; font-weight:600; text-align:center; margin:6px 0; }
+  .ga-self-view-btn { display:inline-flex; align-items:center; gap:5px; padding:5px 11px; border-radius:999px; font-size:0.76rem; font-weight:700; border:1px solid rgba(31,94,59,0.45); background:rgba(31,94,59,0.08); color:#1f5e3b; cursor:pointer; margin-top:6px; }
+  .ga-self-view-btn:hover { background:rgba(31,94,59,0.16); }
+
+  /* Telegram-style Voice Message Bubble */
+  .ga-tg-voice {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #5b76e8;
+    color: #ffffff;
+    border-radius: 18px 18px 4px 18px;
+    padding: 9px 12px 7px 10px;
+    min-width: 240px;
+    max-width: 310px;
+    box-shadow: 0 2px 8px rgba(91, 118, 232, 0.25);
+    position: relative;
+    user-select: none;
+  }
+  .ga-tg-voice.incoming {
+    background: #2f3b52;
+    border-radius: 18px 18px 18px 4px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  }
+  .ga-tg-voice-play {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: none;
+    background: #ffffff;
+    color: #5b76e8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
+    transition: transform 0.12s ease;
+  }
+  .ga-tg-voice.incoming .ga-tg-voice-play { color: #2f3b52; }
+  .ga-tg-voice-play:active { transform: scale(0.93); }
+  .ga-tg-voice-mid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .ga-tg-voice-wave { display: flex; align-items: center; gap: 2px; height: 22px; cursor: pointer; }
+  .ga-tg-voice-bar {
+    width: 2.5px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.42);
+    transition: background 0.1s ease;
+  }
+  .ga-tg-voice-bar.played { background: #ffffff; }
+  .ga-tg-voice-meta { display: flex; align-items: center; justify-content: space-between; font-size: 0.72rem; color: rgba(255, 255, 255, 0.88); font-variant-numeric: tabular-nums; }
+  .ga-tg-voice-trbtn {
+    border: none;
+    background: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+    border-radius: 8px;
+    padding: 5px 7px;
+    font-size: 0.74rem;
+    font-weight: 800;
+    cursor: pointer;
+    flex-shrink: 0;
+    letter-spacing: -0.02em;
+  }
+  .ga-tg-voice-trbtn:hover { background: rgba(255, 255, 255, 0.32); }
 </style>
 <script>
 (function () {
+  const LS_KEY = 'kozlov_michurinsk_archive_v4';
   const getSt = () => (typeof window._getArchiveState === 'function' ? window._getArchiveState() : null);
-  const getMe = () => (typeof window._getCurrentUser === 'function' ? window._getCurrentUser() : null);
-  const saveSt = (st) => {
+  const getMeRaw = () => (typeof window._getCurrentUser === 'function' ? window._getCurrentUser() : null);
+  const uidOf = (u) => (!u ? '' : (u.userId || u.seqId || u.phone || u.email || ''));
+
+  function findRealUser(st, userOrKey) {
+    if (!st || !Array.isArray(st.users) || !userOrKey) return null;
+    const key = typeof userOrKey === 'string' ? userOrKey : uidOf(userOrKey);
+    const em = typeof userOrKey === 'object' && userOrKey.email ? String(userOrKey.email).toLowerCase() : '';
+    const ph = typeof userOrKey === 'object' && userOrKey.phone ? String(userOrKey.phone) : '';
+    return st.users.find(x => x && (
+      (key && (x.userId === key || x.seqId === key || x.phone === key || x.email === key))
+      || (em && x.email && String(x.email).toLowerCase() === em)
+      || (ph && x.phone && String(x.phone) === ph)
+    )) || null;
+  }
+
+  function persistState(st) {
+    try {
+      if (st) localStorage.setItem(LS_KEY, JSON.stringify(st));
+    } catch (_) {}
     try {
       if (st && typeof window._saveLocalArchive === 'function') window._saveLocalArchive(st);
       if (st && typeof window._forcePushCloud === 'function') window._forcePushCloud(st);
     } catch (_) {}
-  };
+  }
+
   const esc = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   const fmtMsk = (ts) => {
     try {
@@ -11766,67 +11844,77 @@ END:VCALENDAR`;
     } catch (_) { return ''; }
   };
 
-  const uidOf = (u) => (!u ? '' : (u.userId || u.seqId || u.phone || u.email || ''));
-
-  function getUserByKey(st, key) {
-    if (!st || !Array.isArray(st.users) || !key) return null;
-    return st.users.find(x => x && (x.userId === key || x.seqId === key || x.phone === key || x.email === key)) || null;
-  }
-
   function isStaffUser(u) {
     if (!u) return false;
     const role = String(u.verifyType || u.role || '').toLowerCase();
     if (role === 'admin' || role === 'teacher' || role === 'city_admin') return true;
     const fio = String(u.fio || u.name || '').toLowerCase();
-    if (fio.includes('владислав михайлович') && fio.includes('сухарев')) return true;
-    return false;
+    return fio.includes('владислав михайлович') && fio.includes('сухарев');
   }
 
-  function isBlockedPair(st, aKey, bKey) {
-    if (!st || !aKey || !bKey) return { blocked: false, byMe: false, byThem: false };
-    const a = getUserByKey(st, aKey);
-    const b = getUserByKey(st, bKey);
-    const aList = (a && Array.isArray(a.blockedUsers)) ? a.blockedUsers : [];
-    const bList = (b && Array.isArray(b.blockedUsers)) ? b.blockedUsers : [];
-    const byMe = aList.includes(bKey) || (b && (aList.includes(b.userId) || aList.includes(b.seqId)));
-    const byThem = bList.includes(aKey) || (a && (bList.includes(a.userId) || bList.includes(a.seqId)));
+  function isBlockedPair(st, aObjOrKey, bObjOrKey) {
+    if (!st) return { blocked: false, byMe: false, byThem: false };
+    const a = findRealUser(st, aObjOrKey);
+    const b = findRealUser(st, bObjOrKey);
+    if (!a || !b) return { blocked: false, byMe: false, byThem: false };
+    const aKeys = [a.userId, a.seqId, a.phone, a.email].filter(Boolean);
+    const bKeys = [b.userId, b.seqId, b.phone, b.email].filter(Boolean);
+    const aList = Array.isArray(a.blockedUsers) ? a.blockedUsers : [];
+    const bList = Array.isArray(b.blockedUsers) ? b.blockedUsers : [];
+    const byMe = bKeys.some(k => aList.includes(k));
+    const byThem = aKeys.some(k => bList.includes(k));
     return { blocked: !!(byMe || byThem), byMe, byThem };
   }
 
+  // ===== BLACKLIST (directly mutates st.users[] entry & saves immediately to localStorage + cloud) =====
   window._gaBlockUser = function (targetKey) {
-    const st = getSt(); const me = getMe();
-    if (!st || !me || !targetKey) return;
-    const target = getUserByKey(st, targetKey);
+    const st = getSt();
+    const meRaw = getMeRaw();
+    if (!st || !meRaw || !targetKey) return;
+    const me = findRealUser(st, meRaw) || meRaw;
+    const target = findRealUser(st, targetKey);
     if (isStaffUser(target)) {
       alert('Администраторов, администрацию города и преподавателей нельзя добавить в чёрный список.');
       return;
     }
+    const tKey = target ? (target.userId || target.seqId || target.phone || target.email) : targetKey;
     const myKey = uidOf(me);
-    const tKey = uidOf(target) || targetKey;
-    if (!myKey || myKey === tKey) return;
-    if (!confirm('Добавить пользователя ' + ((target && (target.fio || target.name)) || tKey) + ' в чёрный список? Вы не сможете писать друг другу, пока не уберёте его в настройках личного кабинета.')) return;
+    if (!tKey || tKey === myKey) return;
+    if (!confirm('Добавить пользователя ' + ((target && (target.fio || target.name)) || tKey) + ' в чёрный список? Переписка будет заблокирована, пока вы не уберёте его в настройках личного кабинета.')) return;
     if (!Array.isArray(me.blockedUsers)) me.blockedUsers = [];
     if (!me.blockedUsers.includes(tKey)) me.blockedUsers.push(tKey);
-    saveSt(st);
+    // Keep raw copy synced too
+    if (meRaw !== me) meRaw.blockedUsers = me.blockedUsers.slice();
+    persistState(st);
+    const blBox = document.getElementById('gaV9BlacklistBox');
+    if (blBox) blBox.dataset.sig = '';
     renderBlacklistSettings();
     updateChatHeaderTools();
-    alert('Пользователь добавлен в чёрный список. Убрать его можно в разделе «Настройки → Чёрный список» в личном кабинете.');
+    alert('Пользователь добавлен в чёрный список. Управлять списком можно в личном кабинете (блок «Чёрный список»).');
   };
 
   window._gaUnblockUser = function (targetKey) {
-    const st = getSt(); const me = getMe();
-    if (!st || !me || !Array.isArray(me.blockedUsers)) return;
+    const st = getSt();
+    const meRaw = getMeRaw();
+    if (!st || !meRaw) return;
+    const me = findRealUser(st, meRaw) || meRaw;
+    if (!Array.isArray(me.blockedUsers)) return;
     me.blockedUsers = me.blockedUsers.filter(k => k !== targetKey);
-    saveSt(st);
+    if (meRaw !== me) meRaw.blockedUsers = me.blockedUsers.slice();
+    persistState(st);
+    const blBox = document.getElementById('gaV9BlacklistBox');
+    if (blBox) blBox.dataset.sig = '';
     renderBlacklistSettings();
     updateChatHeaderTools();
   };
 
-  // === Delete dialogue for current user while keeping 100% in permanent state.chatArchive[] ===
   window._gaDeleteDialogForMe = function (peerKey) {
-    const st = getSt(); const me = getMe();
-    if (!st || !me || !peerKey) return;
+    const st = getSt();
+    const meRaw = getMeRaw();
+    if (!st || !meRaw || !peerKey) return;
     if (!confirm('Удалить переписку для вас? Диалог скроется только у вас — в архиве панели управления он сохранится.')) return;
+    const me = findRealUser(st, meRaw) || meRaw;
+    const peerObj = findRealUser(st, peerKey);
     if (!Array.isArray(st.chatArchive)) st.chatArchive = [];
     const seen = new Set(st.chatArchive.map(m => m && m.id));
     if (Array.isArray(st.messages)) {
@@ -11837,14 +11925,7 @@ END:VCALENDAR`;
         }
       });
     }
-    if (!me.hiddenDialogs || typeof me.hiddenDialogs !== 'object') me.hiddenDialogs = {};
     const myKey = uidOf(me);
-    const nowTs = Date.now();
-    me.hiddenDialogs[peerKey] = nowTs;
-    const peerObj = getUserByKey(st, peerKey);
-    if (peerObj && peerObj.userId) me.hiddenDialogs[peerObj.userId] = nowTs;
-    if (peerObj && peerObj.seqId) me.hiddenDialogs[peerObj.seqId] = nowTs;
-    // Mark matching messages hidden ONLY for this user ID
     if (Array.isArray(st.messages) && myKey) {
       st.messages.forEach(m => {
         if (!m) return;
@@ -11856,7 +11937,7 @@ END:VCALENDAR`;
         }
       });
     }
-    saveSt(st);
+    persistState(st);
     const msgList = document.getElementById('msgMessages');
     if (msgList) msgList.innerHTML = '<div style="padding:24px;text-align:center;opacity:0.65;font-size:0.88rem;">Диалог удалён для вас (сохранён в архиве панели управления).</div>';
     alert('Диалог удалён для вас.');
@@ -11867,20 +11948,20 @@ END:VCALENDAR`;
     if (!hdr) return null;
     const m = (hdr.textContent || '').match(/ID:\s*((?:GA|US)-[\w-]+)/);
     if (!m) return null;
-    const st = getSt();
-    return getUserByKey(st, m[1]);
+    return findRealUser(getSt(), m[1]);
   }
 
   function updateChatHeaderTools() {
     const hdr = document.getElementById('msgChatHeader');
-    const st = getSt(); const me = getMe();
-    if (!hdr || !st || !me) return;
+    const st = getSt(); const meRaw = getMeRaw();
+    if (!hdr || !st || !meRaw) return;
+    const me = findRealUser(st, meRaw) || meRaw;
     const peer = getActivePeerObj();
     let tools = hdr.querySelector('.ga-v9-chat-tools');
     if (!peer) { if (tools) tools.remove(); return; }
     const peerKey = uidOf(peer);
     if (!peerKey || peerKey === uidOf(me)) return;
-    const blk = isBlockedPair(st, uidOf(me), peerKey);
+    const blk = isBlockedPair(st, me, peer);
     const canBlock = !isStaffUser(peer) && !blk.byMe;
     const nextSig = peerKey + '|' + (blk.blocked ? 1 : 0) + '|' + (canBlock ? 1 : 0);
     if (tools && tools.dataset.sig === nextSig) {
@@ -11893,8 +11974,8 @@ END:VCALENDAR`;
       hdr.appendChild(tools);
     }
     tools.dataset.sig = nextSig;
-    tools.innerHTML = '<button type="button" class="ga-v9-mini-btn" onclick="window._gaDeleteDialogForMe(\'' + esc(peerKey) + '\')" title="Удалить переписку у себя (сохранится в архиве)">Удалить диалог</button>'
-      + (canBlock ? '<button type="button" class="ga-v9-mini-btn danger" onclick="window._gaBlockUser(\'' + esc(peerKey) + '\')" title="Добавить в чёрный список">В ЧС</button>' : '');
+    tools.innerHTML = '<button type="button" class="ga-v9-mini-btn" onclick="window._gaDeleteDialogForMe(\'' + esc(peerKey) + '\')" title="Удалить переписку у себя">Удалить диалог</button>'
+      + (canBlock ? '<button type="button" class="ga-v9-mini-btn danger" onclick="window._gaBlockUser(\'' + esc(peerKey) + '\')" title="Добавить в чёрный список">В ЧС</button>' : (blk.byMe ? '<span style="font-size:0.72rem;color:#b91c1c;font-weight:700;">В ЧС</span>' : ''));
     applyChatBlockBanner(blk);
   }
 
@@ -11915,7 +11996,7 @@ END:VCALENDAR`;
       }
       if (banner) {
         banner.textContent = blk.byMe
-          ? 'Вы добавили этого пользователя в чёрный список. Чтобы снова переписываться, уберите его в «Настройки → Чёрный список».'
+          ? 'Вы добавили этого пользователя в чёрный список. Чтобы снова переписываться, уберите его в личном кабинете (блок «Чёрный список»).'
           : 'Переписка недоступна: вы находитесь в чёрном списке у этого пользователя.';
       }
     } else {
@@ -11928,13 +12009,12 @@ END:VCALENDAR`;
     }
   }
 
-  // Intercept message sending if blocked
   document.addEventListener('submit', function (e) {
     const t = e.target;
     if (!t || (t.id !== 'msgForm' && !t.closest('#view-messenger'))) return;
-    const st = getSt(); const me = getMe(); const peer = getActivePeerObj();
-    if (!st || !me || !peer) return;
-    const blk = isBlockedPair(st, uidOf(me), uidOf(peer));
+    const st = getSt(); const meRaw = getMeRaw(); const peer = getActivePeerObj();
+    if (!st || !meRaw || !peer) return;
+    const blk = isBlockedPair(st, meRaw, peer);
     if (blk.blocked) {
       e.preventDefault();
       e.stopImmediatePropagation();
@@ -11942,11 +12022,34 @@ END:VCALENDAR`;
     }
   }, true);
 
-  // === Blacklist manager inside Личный кабинет (Настройки) ===
+  // ===== SELF-VIEW BUTTON ("Как видят другие") IN PROFILE =====
+  function ensureSelfViewButton() {
+    const pv = document.getElementById('authProfileView');
+    const meRaw = getMeRaw();
+    if (!pv || !meRaw) return;
+    if (document.getElementById('gaSelfViewProfileBtn')) return;
+    const anchor = document.getElementById('profUserId') || document.getElementById('profAvatarWrap');
+    if (!anchor || !anchor.parentNode) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'gaSelfViewProfileBtn';
+    btn.className = 'ga-self-view-btn';
+    btn.textContent = 'Как видят другие';
+    btn.onclick = function () {
+      const u = getMeRaw();
+      if (u && typeof window._openPublicUserProfile === 'function') {
+        window._openPublicUserProfile(u.userId || u.seqId || '');
+      }
+    };
+    anchor.parentNode.appendChild(btn);
+  }
+
+  // ===== BLACKLIST SETTINGS PANEL =====
   function renderBlacklistSettings() {
     const pv = document.getElementById('authProfileView');
-    const st = getSt(); const me = getMe();
-    if (!pv || !st || !me) return;
+    const st = getSt(); const meRaw = getMeRaw();
+    if (!pv || !st || !meRaw) return;
+    const me = findRealUser(st, meRaw) || meRaw;
     let box = document.getElementById('gaV9BlacklistBox');
     if (!box) {
       box = document.createElement('div');
@@ -11955,24 +12058,24 @@ END:VCALENDAR`;
       pv.appendChild(box);
     }
     const list = Array.isArray(me.blockedUsers) ? me.blockedUsers : [];
-    const sig = list.join(',');
+    const sig = list.join('|');
     if (box.dataset.sig === sig) return;
     box.dataset.sig = sig;
     if (!list.length) {
-      box.innerHTML = '<div style="font-weight:700;font-size:0.86rem;">Чёрный список</div><div style="font-size:0.78rem;opacity:0.68;margin-top:4px;">Список пуст. Администраторов, администрацию города и преподавателей нельзя добавить в ЧС.</div>';
+      box.innerHTML = '<div style="font-weight:700;font-size:0.88rem;">Чёрный список</div><div style="font-size:0.78rem;opacity:0.68;margin-top:4px;">Список пуст. Администраторов, администрацию города и преподавателей нельзя добавить в ЧС.</div>';
       return;
     }
     const rows = list.map(k => {
-      const u = getUserByKey(st, k);
+      const u = findRealUser(st, k);
       const label = u ? ((u.fio || u.name || k) + (u.seqId ? ' (' + u.seqId + ')' : '')) : k;
       return '<div class="ga-v9-bl-item"><span>' + esc(label) + '</span><button type="button" class="ga-v9-mini-btn" onclick="window._gaUnblockUser(\'' + esc(k) + '\')">Убрать из ЧС</button></div>';
     }).join('');
-    box.innerHTML = '<div style="font-weight:700;font-size:0.86rem;">Чёрный список (' + list.length + ')</div>'
+    box.innerHTML = '<div style="font-weight:700;font-size:0.88rem;">Чёрный список (' + list.length + ')</div>'
       + '<div style="font-size:0.75rem;opacity:0.68;margin-top:2px;">Чтобы снова переписываться с пользователем, уберите его отсюда.</div>'
       + rows;
   }
 
-  // === USER PROFILE WALL («Стена публикаций»: фото, файлы, лайки, комментарии) ===
+  // ===== WALL OF POSTS (with instant Likes & Comments) =====
   function compressPhoto(file) {
     return new Promise((resolve) => {
       if (!file) return resolve('');
@@ -12011,26 +12114,27 @@ END:VCALENDAR`;
   }
 
   function renderWallInto(containerId, ownerKey) {
-    const st = getSt(); const me = getMe();
+    const st = getSt(); const meRaw = getMeRaw();
     const container = document.getElementById(containerId);
     if (!container || !st || !ownerKey) return;
     if (!st.userWalls || typeof st.userWalls !== 'object') st.userWalls = {};
     const posts = Array.isArray(st.userWalls[ownerKey]) ? st.userWalls[ownerKey] : [];
+    const me = findRealUser(st, meRaw) || meRaw;
     const myKey = uidOf(me);
     const isOwner = !!myKey && myKey === ownerKey;
     const canDeleteAny = isStaffUser(me) && String((me && (me.verifyType || me.role)) || '').toLowerCase() === 'admin';
-    const ownerObj = getUserByKey(st, ownerKey);
+    const ownerObj = findRealUser(st, ownerKey);
     const canBlockOwner = !!me && !!ownerObj && !isOwner && !isStaffUser(ownerObj);
 
     const blockBtnHtml = canBlockOwner
-      ? (isBlockedPair(st, myKey, ownerKey).byMe
-        ? '<span style="font-size:0.72rem;color:#b91c1c;font-weight:700;">В вашем ЧС (убрать в настройках)</span>'
+      ? (isBlockedPair(st, me, ownerObj).byMe
+        ? '<span style="font-size:0.74rem;color:#b91c1c;font-weight:700;">В вашем ЧС</span>'
         : '<button type="button" class="ga-v9-mini-btn danger" onclick="window._gaBlockUser(\'' + esc(ownerKey) + '\')">В чёрный список</button>')
       : '';
 
     const composerHtml = isOwner
       ? '<div class="ga-v9-composer">'
-        + '<textarea id="gaWallTxt_' + esc(containerId) + '" placeholder="Поделитесь новостью, воспоминанием или фотографией на вашей стене..."></textarea>'
+        + '<textarea id="gaWallTxt_' + esc(containerId) + '" placeholder="Напишите запись, добавьте фото или файл на вашу стену..."></textarea>'
         + '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;">'
         + '<label class="ga-v9-mini-btn" style="cursor:pointer;">Фото <input type="file" accept="image/*" id="gaWallImg_' + esc(containerId) + '" style="display:none;" /></label>'
         + '<label class="ga-v9-mini-btn" style="cursor:pointer;">Файл <input type="file" id="gaWallFile_' + esc(containerId) + '" style="display:none;" /></label>'
@@ -12055,14 +12159,14 @@ END:VCALENDAR`;
             + (p.photo ? '<img class="ga-v9-post-img" src="' + p.photo + '" alt="" onclick="window._openPhotoLightbox ? window._openPhotoLightbox(this.src) : window.open(this.src,\'_blank\')" />' : '')
             + (p.file && p.file.dataUrl ? '<a class="ga-v9-file-link" href="' + p.file.dataUrl + '" download="' + esc(p.file.name || 'file') + '">Скачать: ' + esc(p.file.name || 'файл') + ' (' + Math.max(1, Math.round((p.file.size || 0)/1024)) + ' КБ)</a>' : '')
             + '<div class="ga-v9-actions">'
-            + '<button type="button" class="ga-v9-like-btn ' + (liked ? 'liked' : '') + '" onclick="window._gaToggleWallLike(\'' + esc(ownerKey) + '\',\'' + esc(p.id) + '\',\'' + esc(containerId) + '\')">♥ ' + likes.length + '</button>'
-            + '<span style="font-size:0.75rem;opacity:0.65;">Комментариев: ' + comments.length + '</span>'
+            + '<button type="button" class="ga-v9-like-btn ' + (liked ? 'liked' : '') + '" onclick="window._gaToggleWallLike(\'' + esc(ownerKey) + '\',\'' + esc(p.id) + '\',\'' + esc(containerId) + '\')">' + (liked ? '♥ Нравится' : '♡ Нравится') + ' (' + likes.length + ')</button>'
+            + '<span style="font-size:0.78rem;opacity:0.72;">Комментариев: ' + comments.length + '</span>'
             + '</div>'
-            + (comments.length ? '<div class="ga-v9-comments">' + comments.map(c => '<div class="ga-v9-comment"><strong>' + esc(c.authorName || 'Участник') + ':</strong> ' + esc(c.text) + '</div>').join('') + '</div>' : '')
-            + (me ? '<div class="ga-v9-cform"><input type="text" id="gaWallC_' + esc(p.id) + '" placeholder="Написать комментарий..." /><button type="button" class="ga-v9-mini-btn" onclick="window._gaAddWallComment(\'' + esc(ownerKey) + '\',\'' + esc(p.id) + '\',\'' + esc(containerId) + '\')">Отправить</button></div>' : '')
+            + (comments.length ? '<div class="ga-v9-comments">' + comments.map(c => '<div class="ga-v9-comment"><strong>' + esc(c.authorName || 'Участник') + ':</strong> ' + esc(c.text) + ' <span style="opacity:0.55;font-size:0.7rem;">' + fmtMsk(c.createdAt) + '</span></div>').join('') + '</div>' : '')
+            + '<div class="ga-v9-cform"><input type="text" id="gaWallC_' + esc(containerId) + '_' + esc(p.id) + '" placeholder="Написать комментарий..." /><button type="button" class="ga-v9-mini-btn" onclick="window._gaAddWallComment(\'' + esc(ownerKey) + '\',\'' + esc(p.id) + '\',\'' + esc(containerId) + '\')">Отправить</button></div>'
             + '</div>';
         }).join('')
-      : '<div style="font-size:0.82rem;opacity:0.65;padding:8px 0;">На стене пока нет публикаций.</div>';
+      : '<div style="font-size:0.84rem;opacity:0.65;padding:8px 0;">На стене пока нет публикаций.</div>';
 
     container.innerHTML = '<div class="ga-v9-wall-title"><span>Стена публикаций (' + posts.length + ')</span>' + blockBtnHtml + '</div>' + composerHtml + postsHtml;
 
@@ -12083,8 +12187,9 @@ END:VCALENDAR`;
   }
 
   window._gaPublishWallPost = async function (containerId, ownerKey) {
-    const st = getSt(); const me = getMe();
-    if (!st || !me) return;
+    const st = getSt(); const meRaw = getMeRaw();
+    if (!st || !meRaw) return;
+    const me = findRealUser(st, meRaw) || meRaw;
     const txtEl = document.getElementById('gaWallTxt_' + containerId);
     const imgEl = document.getElementById('gaWallImg_' + containerId);
     const fileEl = document.getElementById('gaWallFile_' + containerId);
@@ -12101,20 +12206,19 @@ END:VCALENDAR`;
       id: 'wp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
       authorId: uidOf(me),
       authorName: me.fio || me.name || 'Участник',
-      text,
-      photo,
-      file,
+      text, photo, file,
       createdAt: Date.now(),
       likes: [],
       comments: []
     });
-    saveSt(st);
+    persistState(st);
     renderWallInto(containerId, ownerKey);
   };
 
   window._gaToggleWallLike = function (ownerKey, postId, containerId) {
-    const st = getSt(); const me = getMe();
-    if (!st || !me) { alert('Войдите в аккаунт, чтобы ставить лайки.'); return; }
+    const st = getSt(); const meRaw = getMeRaw();
+    if (!st || !meRaw) { alert('Войдите в аккаунт, чтобы ставить лайки.'); return; }
+    const me = findRealUser(st, meRaw) || meRaw;
     const myKey = uidOf(me);
     const posts = (st.userWalls && st.userWalls[ownerKey]) || [];
     const p = posts.find(x => x && x.id === postId);
@@ -12122,14 +12226,15 @@ END:VCALENDAR`;
     if (!Array.isArray(p.likes)) p.likes = [];
     const idx = p.likes.indexOf(myKey);
     if (idx === -1) p.likes.push(myKey); else p.likes.splice(idx, 1);
-    saveSt(st);
+    persistState(st);
     renderWallInto(containerId, ownerKey);
   };
 
   window._gaAddWallComment = function (ownerKey, postId, containerId) {
-    const st = getSt(); const me = getMe();
-    if (!st || !me) return;
-    const inp = document.getElementById('gaWallC_' + postId);
+    const st = getSt(); const meRaw = getMeRaw();
+    if (!st || !meRaw) { alert('Войдите в аккаунт, чтобы оставить комментарий.'); return; }
+    const me = findRealUser(st, meRaw) || meRaw;
+    const inp = document.getElementById('gaWallC_' + containerId + '_' + postId);
     const txt = inp ? inp.value.trim() : '';
     if (!txt) return;
     const posts = (st.userWalls && st.userWalls[ownerKey]) || [];
@@ -12143,7 +12248,7 @@ END:VCALENDAR`;
       text: txt,
       createdAt: Date.now()
     });
-    saveSt(st);
+    persistState(st);
     renderWallInto(containerId, ownerKey);
   };
 
@@ -12152,14 +12257,16 @@ END:VCALENDAR`;
     if (!st || !st.userWalls || !Array.isArray(st.userWalls[ownerKey])) return;
     if (!confirm('Удалить эту публикацию со стены?')) return;
     st.userWalls[ownerKey] = st.userWalls[ownerKey].filter(x => x && x.id !== postId);
-    saveSt(st);
+    persistState(st);
     renderWallInto(containerId, ownerKey);
   };
 
   function ensureOwnWallMounted() {
     const pv = document.getElementById('authProfileView');
-    const me = getMe();
-    if (!pv || !me || pv.classList.contains('hidden')) return;
+    const meRaw = getMeRaw();
+    if (!pv || !meRaw || pv.classList.contains('hidden')) return;
+    const me = findRealUser(getSt(), meRaw) || meRaw;
+    const myKey = uidOf(me);
     let w = document.getElementById('gaOwnWallContainer');
     if (!w) {
       w = document.createElement('div');
@@ -12167,7 +12274,6 @@ END:VCALENDAR`;
       w.className = 'ga-v9-wall';
       pv.appendChild(w);
     }
-    const myKey = uidOf(me);
     if (w.dataset.owner !== myKey) {
       w.dataset.owner = myKey;
       renderWallInto('gaOwnWallContainer', myKey);
@@ -12181,8 +12287,7 @@ END:VCALENDAR`;
     if (!card) return;
     const m = (card.textContent || '').match(/ID:\s*((?:GA|US)-[\w-]+)/);
     if (!m) return;
-    const st = getSt();
-    const target = getUserByKey(st, m[1]);
+    const target = findRealUser(getSt(), m[1]);
     const ownerKey = target ? uidOf(target) : m[1];
     let w = document.getElementById('gaPublicWallContainer');
     if (!w) {
@@ -12197,13 +12302,114 @@ END:VCALENDAR`;
     }
   }
 
-  // Lightweight, flicker-free tick (no full DOM re-renders!)
+  // ===== TELEGRAM-STYLE VOICE MESSAGE BUBBLES =====
+  const WAVE_PATTERN = [4, 4, 6, 4, 9, 5, 13, 18, 14, 7, 4, 10, 19, 15, 21, 14, 8, 5, 12, 18, 11, 6, 15, 19, 10, 6, 8, 4];
+  function fmtSec(sec) {
+    if (!sec || isNaN(sec) || !isFinite(sec)) return '00:00';
+    const s = Math.max(0, Math.floor(sec));
+    return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  }
+
+  function upgradeVoiceBubbles() {
+    const list = document.getElementById('msgMessages');
+    if (!list) return;
+    list.querySelectorAll('audio').forEach(aud => {
+      if (aud.dataset.gaTgDone === '1') return;
+      aud.dataset.gaTgDone = '1';
+      const src = aud.getAttribute('src') || aud.currentSrc || '';
+      if (!src) return;
+      aud.style.display = 'none';
+      const bubbleParent = aud.closest('.msg-bubble, .msg-item, [class*="msg"]') || aud.parentNode;
+      const isIncoming = bubbleParent && (bubbleParent.classList.contains('in') || bubbleParent.classList.contains('incoming') || /them|other|in/.test(bubbleParent.className || ''));
+      const timeTxt = (bubbleParent && (bubbleParent.querySelector('.msg-time')?.textContent || '').trim()) || '';
+
+      const wrap = document.createElement('div');
+      wrap.className = 'ga-tg-voice' + (isIncoming ? ' incoming' : '');
+
+      const playBtn = document.createElement('button');
+      playBtn.type = 'button';
+      playBtn.className = 'ga-tg-voice-play';
+      playBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+
+      const mid = document.createElement('div');
+      mid.className = 'ga-tg-voice-mid';
+
+      const wave = document.createElement('div');
+      wave.className = 'ga-tg-voice-wave';
+      const bars = WAVE_PATTERN.map(h => {
+        const b = document.createElement('span');
+        b.className = 'ga-tg-voice-bar';
+        b.style.height = h + 'px';
+        wave.appendChild(b);
+        return b;
+      });
+
+      const meta = document.createElement('div');
+      meta.className = 'ga-tg-voice-meta';
+      const durSpan = document.createElement('span');
+      durSpan.textContent = '00:00';
+      const stampSpan = document.createElement('span');
+      stampSpan.textContent = timeTxt ? (timeTxt + (isIncoming ? '' : ' ✓✓')) : (isIncoming ? '' : '✓✓');
+      meta.appendChild(durSpan);
+      meta.appendChild(stampSpan);
+
+      mid.appendChild(wave);
+      mid.appendChild(meta);
+
+      const trBtn = document.createElement('button');
+      trBtn.type = 'button';
+      trBtn.className = 'ga-tg-voice-trbtn';
+      trBtn.title = 'Расшифровать голосовое сообщение';
+      trBtn.textContent = '→A';
+      trBtn.onclick = function () {
+        alert('Для этой записи текстовая расшифровка пока недоступна.');
+      };
+
+      wrap.appendChild(playBtn);
+      wrap.appendChild(mid);
+      wrap.appendChild(trBtn);
+      aud.parentNode.insertBefore(wrap, aud.nextSibling);
+
+      aud.addEventListener('loadedmetadata', () => { durSpan.textContent = fmtSec(aud.duration); });
+      aud.addEventListener('timeupdate', () => {
+        const pct = aud.duration ? (aud.currentTime / aud.duration) : 0;
+        const playedCount = Math.round(pct * bars.length);
+        bars.forEach((b, i) => b.classList.toggle('played', i < playedCount));
+        durSpan.textContent = fmtSec(aud.paused ? aud.duration : aud.currentTime);
+      });
+      aud.addEventListener('ended', () => {
+        playBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+        bars.forEach(b => b.classList.remove('played'));
+        durSpan.textContent = fmtSec(aud.duration);
+      });
+      playBtn.onclick = () => {
+        if (aud.paused) {
+          aud.play().catch(() => {});
+          playBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>';
+        } else {
+          aud.pause();
+          playBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+        }
+      };
+      wave.onclick = (ev) => {
+        if (!aud.duration) return;
+        const rect = wave.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width));
+        aud.currentTime = ratio * aud.duration;
+      };
+    });
+  }
+
   function lightTick() {
     if (document.hidden) return;
     const mView = document.getElementById('view-messenger');
-    if (mView && !mView.classList.contains('hidden')) updateChatHeaderTools();
+    if (mView && !mView.classList.contains('hidden')) {
+      updateChatHeaderTools();
+      upgradeVoiceBubbles();
+    }
     const pv = document.getElementById('authProfileView');
     if (pv && !pv.classList.contains('hidden')) {
+      ensureSelfViewButton();
       renderBlacklistSettings();
       ensureOwnWallMounted();
     }
@@ -12212,9 +12418,9 @@ END:VCALENDAR`;
   }
 
   document.addEventListener('DOMContentLoaded', function () {
-    setTimeout(lightTick, 350);
-    setInterval(lightTick, 1500);
-    document.addEventListener('click', function () { setTimeout(lightTick, 120); }, { passive: true });
+    setTimeout(lightTick, 300);
+    setInterval(lightTick, 1800);
+    document.addEventListener('click', function () { setTimeout(lightTick, 150); }, { passive: true });
   });
 })();
 </script>
