@@ -6060,7 +6060,7 @@
               <div>
                 <div><strong>Дата выдачи:</strong> ${d.dateStr}</div>
                 <div><strong>№ документа:</strong> ${d.docNo}</div>
-                <img src="https://api.qrserver.com/v1/create-qr-code/?size=76x76&data=${encodeURIComponent('https://gorod-arhiv.github.io/?verify=' + (d.docNo || ''))}" alt="QR проверки" style="width:52px;height:52px;border:1px solid #d4cfc3;border-radius:4px;margin-top:4px;background:#fff;padding:2px;" />
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=76x76&data=${encodeURIComponent('https://gorod-arhiv.github.io/?verify=' + (d.docNo || ''))}" alt="QR проверки" style="width:68px;height:68px;border:1.5px solid #2c5e3b;border-radius:6px;margin-top:6px;background:#fff;padding:3px;display:inline-block;" />
               </div>
               <div class="cert-sign-col">
                 ${getCertSignatureSvg()}
@@ -6824,12 +6824,41 @@
           im.onerror = () => res(null);
           im.src = src;
         });
-        Promise.all([loadDataImg(logoSrc), loadDataImg(sigSrc)]).then(([logo, sig]) => {
+        const qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=4&data=' + encodeURIComponent('https://gorod-arhiv.github.io/?verify=' + (c.docNo || ''));
+        const loadQrImg = () => fetch(qrUrl, { mode: 'cors' })
+          .then(r => r.ok ? r.blob() : null)
+          .then(b => b ? new Promise(res => {
+            const uo = URL.createObjectURL(b);
+            const im = new Image();
+            im.onload = () => { URL.revokeObjectURL(uo); res(im); };
+            im.onerror = () => { URL.revokeObjectURL(uo); res(null); };
+            im.src = uo;
+          }) : null)
+          .catch(() => null);
+
+        Promise.all([loadDataImg(logoSrc), loadDataImg(sigSrc), loadQrImg()]).then(([logo, sig, qr]) => {
           if (logo) ctx.drawImage(logo, 560, 66, 80, 80);
           if (sig) {
             const aspect = (sig.naturalWidth || 1) / (sig.naturalHeight || 1);
             const h = 76, w = Math.min(150, h * aspect);
             ctx.drawImage(sig, 1090 - w, 616, w, h);
+          }
+          // Crisp QR verification box in bottom-center-left footer (never overlaps text or signature)
+          if (qr) {
+            const qx = 468, qy = 638, qs = 104;
+            ctx.save();
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#2c5e3b';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect ? ctx.roundRect(qx - 6, qy - 6, qs + 12, qs + 12, 8) : ctx.rect(qx - 6, qy - 6, qs + 12, qs + 12);
+            ctx.fill(); ctx.stroke();
+            ctx.drawImage(qr, qx, qy, qs, qs);
+            ctx.font = '12px Arial, sans-serif';
+            ctx.fillStyle = '#5b665f';
+            ctx.textAlign = 'center';
+            ctx.fillText('Проверка подлинности', qx + qs / 2, qy + qs + 20);
+            ctx.restore();
           }
           triggerDownload();
         }).catch(triggerDownload);
@@ -7464,10 +7493,38 @@ END:VCALENDAR`;
         const users = st.users || [];
         return users.find(u => (phone && u.phone === phone) || (email && u.email === email)) || null;
       }
+      function _gaFrameCssForUser(u) {
+        const f = (u && u.extSettings && u.extSettings.avatarFrame) || 'none';
+        if (f === 'bronze') return 'box-shadow:0 0 0 2.5px #b45309,0 0 8px rgba(180,83,9,0.45);';
+        if (f === 'emerald') return 'box-shadow:0 0 0 2.5px #1f5e3b,0 0 8px rgba(31,94,59,0.45);';
+        if (f === 'silver') return 'box-shadow:0 0 0 2.5px #94a3b8,0 0 8px rgba(148,163,184,0.55);';
+        if (f === 'ruby') return 'box-shadow:0 0 0 2.5px #be123c,0 0 9px rgba(190,18,60,0.5);';
+        if (f === 'sapphire') return 'box-shadow:0 0 0 2.5px #1d4ed8,0 0 9px rgba(29,78,216,0.5);';
+        if (f === 'gold') return 'box-shadow:0 0 0 2.5px #d4af37,0 0 10px rgba(212,175,55,0.6);';
+        if (f === 'michurin') return 'box-shadow:0 0 0 2.5px #15803d,0 0 0 5px #d4af37,0 0 12px rgba(21,128,61,0.5);';
+        return '';
+      }
+      function _gaGetAvatarWithBackup(u) {
+        if (u && u.avatar) return u.avatar;
+        try {
+          if (u && u.userId) {
+            const bk = localStorage.getItem('ga_av_bk_' + u.userId);
+            if (bk && bk.startsWith('data:image/')) { u.avatar = bk; return bk; }
+          }
+          if (u && u.email) {
+            const bk2 = localStorage.getItem('ga_av_bk_em_' + String(u.email).toLowerCase());
+            if (bk2 && bk2.startsWith('data:image/')) { u.avatar = bk2; return bk2; }
+          }
+        } catch (_) {}
+        return '';
+      }
       function avatarHtml(u, cls) {
         const ini = ((u?.fio || u?.name || 'У').trim()[0] || 'У').toUpperCase();
-        if (u && u.avatar) return `<img src="${u.avatar}" alt="" class="${cls}" />`;
-        return `<div class="${cls}">${esc(ini)}</div>`;
+        const fCss = _gaFrameCssForUser(u);
+        const stAttr = fCss ? ` style="${fCss}"` : '';
+        const av = _gaGetAvatarWithBackup(u);
+        if (av) return `<img src="${av}" alt="" class="${cls}"${stAttr} />`;
+        return `<div class="${cls}"${stAttr}>${esc(ini)}</div>`;
       }
 
       // === Hydrate Enhanced Profile whenever Auth Modal opens ===
@@ -7519,7 +7576,12 @@ END:VCALENDAR`;
               if (target) { target.avatar = dataUrl; target.showAvatar = true; }
             }
           } catch (_) {}
+          try {
+            if (u.userId) localStorage.setItem('ga_av_bk_' + u.userId, dataUrl);
+            if (u.email) localStorage.setItem('ga_av_bk_em_' + String(u.email).toLowerCase(), dataUrl);
+          } catch (_) {}
           putSt(st);
+          if (typeof window._forcePushCloud === 'function') window._forcePushCloud(st);
           refreshEnhancedProfile();
           if (window._syncHeaderAvatar) window._syncHeaderAvatar();
           if (window.showToast) window.showToast('Аватарка обновлена!');
