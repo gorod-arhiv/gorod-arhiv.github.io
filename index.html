@@ -12805,8 +12805,7 @@ END:VCALENDAR`;
   // Hook form submit in messenger for zero-delay push + broadcast
   document.addEventListener('submit', function (e) {
     if (e.target && e.target.closest && e.target.closest('#view-messenger')) {
-      setTimeout(() => { window._gaPushChatInstant(); }, 25);
-      setTimeout(() => { window._gaPushChatInstant(); }, 180);
+      setTimeout(() => { if (typeof window._gaPushChatSingleFlight === 'function') window._gaPushChatSingleFlight(); else if (typeof window._gaPushChatInstant === 'function') window._gaPushChatInstant(); }, 15);
     }
   }, false);
 
@@ -12846,13 +12845,13 @@ END:VCALENDAR`;
       const mView = document.getElementById('view-messenger');
       const isOpen = mView && !mView.classList.contains('hidden');
       if (isOpen) pollMessagesFast();
-    }, 2500);
+    }, 4000);
     setInterval(() => {
       if (document.hidden) return;
       const mView = document.getElementById('view-messenger');
       const isOpen = mView && !mView.classList.contains('hidden');
       if (!isOpen) pollMessagesFast();
-    }, 6000);
+    }, 12000);
   });
 })();
 </script>
@@ -13043,6 +13042,245 @@ END:VCALENDAR`;
     setTimeout(tickV15, 250);
     setInterval(tickV15, 1600);
     document.addEventListener('click', () => setTimeout(tickV15, 120), { passive: true });
+  });
+})();
+</script>
+
+<!-- GA_VK_PAGES_AND_FAST_CHAT_V16 -->
+<style id="ga-v16-styles">
+  /* Clean VK-style Personal Account: ONLY the header + 8 working icon tiles shown by default! */
+  #authProfileView.ga-vk-menu-mode > :not(.ga-vk-keep):not(#gaVkMenuGrid):not(#gaVkBackBar) {
+    display: none !important;
+  }
+  #authProfileView.ga-vk-subpage-mode > :not(.ga-vk-keep):not(#gaVkBackBar):not(.ga-vk-active-section) {
+    display: none !important;
+  }
+  #authProfileView.ga-vk-subpage-mode #gaVkMenuGrid {
+    display: none !important;
+  }
+  #gaVkBackBar {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    margin: 10px 0 12px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: rgba(31, 94, 59, 0.08);
+    border: 1px solid rgba(31, 94, 59, 0.25);
+  }
+  #authProfileView.ga-vk-subpage-mode #gaVkBackBar {
+    display: flex;
+  }
+  .ga-vk-back-btn {
+    border: none;
+    background: #1f5e3b;
+    color: #fff;
+    border-radius: 9px;
+    padding: 5px 12px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .ga-vk-back-btn:hover { background: #15432a; }
+  #gaVkSubTitle {
+    font-weight: 800;
+    font-size: 0.94rem;
+    color: inherit;
+  }
+  #gaVkSubContainer {
+    margin-top: 4px;
+  }
+  /* Crisp messenger GPU smoothness */
+  #msgMessages {
+    scroll-behavior: auto;
+    will-change: scroll-position;
+    contain: layout style;
+  }
+</style>
+<script>
+(function () {
+  const LS_KEY = 'kozlov_michurinsk_archive_v4';
+  let _pushing = false;
+  let _pushPending = false;
+  let _activePage = null;
+
+  // Single-flight atomic cloud push queue (eliminates double-upload races & lag!)
+  window._gaPushChatSingleFlight = async function () {
+    const st = (typeof window._getArchiveState === 'function') ? window._getArchiveState() : null;
+    if (!st) return;
+    try { localStorage.setItem(LS_KEY, JSON.stringify(st)); } catch (_) {}
+    if (_pushing) {
+      _pushPending = true;
+      return;
+    }
+    _pushing = true;
+    try {
+      if (typeof window._forcePushCloud === 'function') {
+        await window._forcePushCloud(st);
+      }
+    } catch (_) {
+    } finally {
+      _pushing = false;
+      if (_pushPending) {
+        _pushPending = false;
+        setTimeout(() => window._gaPushChatSingleFlight(), 60);
+      }
+    }
+  };
+
+  function markProfileHeaderKeep(pv) {
+    if (!pv) return;
+    // Keep top avatar/name/ID/logout header visible on menu mode
+    const avWrap = document.getElementById('profAvatarWrap');
+    if (avWrap) {
+      let node = avWrap;
+      while (node && node.parentNode !== pv) node = node.parentNode;
+      if (node && node.parentNode === pv) node.classList.add('ga-vk-keep');
+    }
+    const grid = document.getElementById('gaVkMenuGrid');
+    if (grid) grid.classList.add('ga-vk-keep');
+    // Also keep explicit logout/close buttons if direct children
+    Array.from(pv.children).forEach(ch => {
+      if (ch.id === 'gaVkMenuGrid' || ch.id === 'gaVkBackBar') return;
+      if (ch.querySelector && ch.querySelector('#profAvatarWrap')) ch.classList.add('ga-vk-keep');
+    });
+  }
+
+  function ensureBackBar(pv) {
+    let bar = document.getElementById('gaVkBackBar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'gaVkBackBar';
+      bar.innerHTML = '<button type="button" class="ga-vk-back-btn" id="gaVkBackBtn">← Назад к меню</button><span id="gaVkSubTitle"></span>';
+      const grid = document.getElementById('gaVkMenuGrid');
+      if (grid && grid.parentNode === pv) {
+        pv.insertBefore(bar, grid.nextSibling);
+      } else {
+        pv.insertBefore(bar, pv.firstChild);
+      }
+      document.getElementById('gaVkBackBtn').onclick = () => showVkMenu();
+    }
+    return bar;
+  }
+
+  function clearActiveMarkers(pv) {
+    pv.querySelectorAll('.ga-vk-active-section').forEach(el => el.classList.remove('ga-vk-active-section'));
+    const sub = document.getElementById('gaVkSubContainer');
+    if (sub) sub.remove();
+  }
+
+  function showVkMenu() {
+    const pv = document.getElementById('authProfileView');
+    if (!pv) return;
+    _activePage = null;
+    clearActiveMarkers(pv);
+    pv.classList.add('ga-vk-menu-mode');
+    pv.classList.remove('ga-vk-subpage-mode');
+  }
+
+  function openVkSection(title, targetSelector) {
+    const pv = document.getElementById('authProfileView');
+    if (!pv) return;
+    _activePage = title;
+    markProfileHeaderKeep(pv);
+    ensureBackBar(pv);
+    clearActiveMarkers(pv);
+    const titleEl = document.getElementById('gaVkSubTitle');
+    if (titleEl) titleEl.textContent = title;
+    pv.classList.remove('ga-vk-menu-mode');
+    pv.classList.add('ga-vk-subpage-mode');
+
+    // Find target node inside pv and mark its top-level child wrapper as active!
+    const target = pv.querySelector(targetSelector) || document.querySelector(targetSelector);
+    if (target && pv.contains(target)) {
+      // Un-hide its direct parent chain inside pv cleanly by cloning into dedicated subpage container if nested deeply
+      let direct = target;
+      while (direct && direct.parentNode !== pv) direct = direct.parentNode;
+      if (direct && direct.parentNode === pv) {
+        direct.classList.add('ga-vk-active-section');
+        direct.style.display = '';
+      }
+      // Make sure target itself is visible
+      target.style.display = '';
+    }
+  }
+
+  function rewireVkTiles() {
+    const grid = document.getElementById('gaVkMenuGrid');
+    const pv = document.getElementById('authProfileView');
+    if (!grid || !pv) return;
+    if (grid.dataset.v16Wired === '1') return;
+    grid.dataset.v16Wired = '1';
+
+    markProfileHeaderKeep(pv);
+    ensureBackBar(pv);
+    if (!_activePage) {
+      pv.classList.add('ga-vk-menu-mode');
+      pv.classList.remove('ga-vk-subpage-mode');
+    }
+
+    grid.querySelectorAll('.ga-vk-tile').forEach(btn => {
+      const lbl = (btn.textContent || '').trim();
+      btn.onclick = function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (lbl.includes('Со стороны')) {
+          const u = window._getCurrentUser && window._getCurrentUser();
+          if (u && window._openPublicUserProfile) window._openPublicUserProfile(u.userId || u.seqId || '');
+        } else if (lbl.includes('Значки')) {
+          if (typeof window._renderGaShop === 'function') window._renderGaShop();
+          openVkSection('Все 20 значков и условия получения', '#gaShopBadgesGrid');
+        } else if (lbl.includes('Рамки')) {
+          if (typeof window._renderGaShop === 'function') window._renderGaShop();
+          openVkSection('Магазин рамок аватара', '#gaShopFramesGrid');
+        } else if (lbl.includes('Стена')) {
+          openVkSection('Стена публикаций', '#gaOwnWallContainer');
+        } else if (lbl.includes('Чат')) {
+          const m = document.getElementById('authModal');
+          if (m) m.classList.add('hidden');
+          const nav = document.querySelector('.nav-btn[data-tab="messenger"]');
+          if (nav) nav.click();
+        } else if (lbl.includes('Викторины')) {
+          const m = document.getElementById('authModal');
+          if (m) m.classList.add('hidden');
+          const nav = document.querySelector('.nav-btn[data-tab="overview"]');
+          if (nav) nav.click();
+          setTimeout(() => {
+            const q = document.querySelector('.quiz-topic-card');
+            if (q) q.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }, 180);
+        } else if (lbl.includes('Дипломы')) {
+          openVkSection('Мои дипломы и сертификаты', '#gaProfCertsCard, [id*="Cert"], [id*="cert"]');
+        } else if (lbl.includes('Чёрный список')) {
+          openVkSection('Чёрный список', '#gaV9BlacklistBox');
+        }
+      };
+    });
+  }
+
+  // Always reset to clean 8-tile menu when opening #authModal
+  document.addEventListener('click', function (e) {
+    const t = e.target;
+    if (t && t.closest && t.closest('#btnAuthOpen')) {
+      setTimeout(() => {
+        showVkMenu();
+        rewireVkTiles();
+      }, 120);
+    }
+  }, true);
+
+  function tickV16() {
+    if (document.hidden) return;
+    const pv = document.getElementById('authProfileView');
+    if (pv && !pv.classList.contains('hidden')) {
+      markProfileHeaderKeep(pv);
+      rewireVkTiles();
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    setTimeout(tickV16, 300);
+    setInterval(tickV16, 1200);
   });
 })();
 </script>
