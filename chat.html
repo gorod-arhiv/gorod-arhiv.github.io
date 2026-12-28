@@ -144,7 +144,7 @@
     .contact.is-online .online-dot { display: block; }
     .c-meta { flex: 1; min-width: 0; }
     .c-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .c-name {
+    .c-name { display: inline-flex; align-items: center; gap: 2px; 
       font-weight: 700; font-size: 0.9rem;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
@@ -425,7 +425,7 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
       <div class="sb-search">
         <input id="searchInput" type="search" placeholder="Поиск по имени или ID..." autocomplete="off" />
       </div>
-      <div class="status-strip">
+      <div class="status-strip" style="display:none;">
         <span class="pill"><span class="dot wait" id="connDot"></span><span id="connText">Подключение…</span></span>
         <span id="meLabel">—</span>
       </div>
@@ -435,8 +435,8 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
     <main class="chat">
       <header class="chat-hdr" id="chatHeader">
         <button class="icon-btn mob-back" id="mobBackBtn" type="button" title="Назад к списку">←</button>
-        <div class="avatar" id="hdrAvatar" style="display:none;"></div>
-        <div class="chat-hdr-info">
+        <div class="avatar" id="hdrAvatar" style="display:none;cursor:pointer;" title="Открыть меню профиля"></div>
+        <div class="chat-hdr-info" style="cursor:pointer;" title="Открыть меню профиля">
           <div class="chat-hdr-name" id="hdrName">Выберите собеседника</div>
           <div class="chat-hdr-sub" id="hdrSub">Выбирай тех, с кем хочется вести историю</div>
         </div>
@@ -454,7 +454,7 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
         </div>
       </div>
 
-      <form class="composer" id="composerForm" style="display:none;">
+      <form class="composer" id="composerForm" style="display:none;align-items:center;gap:8px;">
         <label class="icon-btn" id="attachBtn" title="Прикрепить фото или файл" style="cursor:pointer;">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
           <input id="fileInput" type="file" accept="image/*,audio/*,.pdf,.doc,.docx,.txt,.zip,.xlsx,.pptx" hidden disabled />
@@ -520,6 +520,16 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
   let myId = '';
   let activePeer = null;
   let activeDialogId = '';
+  window._kmChatState = {
+    getPeer: () => activePeer,
+    getMyId: () => myId,
+    getUsers: () => users,
+    getCache: () => msgCache,
+    dialogIdOf: (a, b) => dialogIdOf(a, b),
+    displayNameOf: (u) => displayNameOf(u),
+    getAvatarOf: (u) => getAvatarOf(u),
+    checkIconSvg: (u) => checkIconSvg(u)
+  };
   let onlineSet = new Set();
   let unreadByPeer = {};
   let msgCache = loadJson(CACHE_KEY, {});
@@ -579,28 +589,29 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
     const s = sec % 60;
     return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
   }
-  function cornerCheckHtml(u) {
+  function kmApprovedRole(u) {
     if (!u) return '';
-    const vt = String(u.verifyType || '').toLowerCase();
-    const r = String(u.role || '').toLowerCase();
-    let color = '';
-    if (vt === 'admin' || (!vt && r === 'admin')) color = '#2563eb';
-    else if (vt === 'city_admin' || (!vt && r === 'city_admin')) color = '#dc2626';
-    else if (vt === 'teacher' || (!vt && r === 'teacher')) color = '#16a34a';
-    else if (vt === 'user' || u.verifiedUser === true || u.adminVerified === true) color = '#6b7280';
-    if (!color) return '';
-    return `<span class="chat-ava-check" style="background:${color};"><svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7.5"/></svg></span>`;
+    const vt = String(u.verifyType || '').toLowerCase().trim();
+    const approved = u.adminVerified === true || u.verifiedUser === true || String(u.userId || '') === 'GA-ADMIN';
+    if (['admin', 'city_admin', 'teacher', 'user'].includes(vt)) return vt;
+    if (approved) {
+      const r = String(u.role || '').toLowerCase().trim();
+      if (['admin', 'city_admin', 'teacher'].includes(r)) return r;
+      return 'user';
+    }
+    return '';
+  }
+  function cornerCheckHtml(u) {
+    const vr = kmApprovedRole(u);
+    const cols = { admin: '#2563eb', city_admin: '#dc2626', teacher: '#16a34a', user: '#6b7280' };
+    if (!vr || !cols[vr]) return '';
+    return `<span class="chat-ava-check" style="background:${cols[vr]};"><svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7.5"/></svg></span>`;
   }
   function checkIconSvg(u) {
-    if (!u) return '';
-    const r = String(u.verifyType || u.role || '').toLowerCase();
-    let color = '';
-    if (r === 'admin') color = '#2563eb';
-    else if (r === 'teacher') color = '#16a34a';
-    else if (r === 'city_admin') color = '#dc2626';
-    else if (u.verifiedUser === true || u.adminVerified === true) color = '#6b7280';
-    if (!color) return '';
-    return `<svg class="badge-role" viewBox="0 0 24 24" fill="${color}"><path d="M12 2l2.4 2.1 3.1-.3 1.1 2.9 2.7 1.6-.9 3 1.1 2.9-2.4 2.1.1 3.1-3 .7-1.9 2.5-2.8-1.3-2.8 1.3-1.9-2.5-3-.7.1-3.1-2.4-2.1 1.1-2.9-.9-3 2.7-1.6 1.1-2.9 3.1.3L12 2zm-1.1 13.7l5.3-5.3-1.4-1.4-3.9 3.9-1.9-1.9-1.4 1.4 3.3 3.3z"/></svg>`;
+    const vr = kmApprovedRole(u);
+    const cols = { admin: '#2563eb', city_admin: '#dc2626', teacher: '#16a34a', user: '#6b7280' };
+    if (!vr || !cols[vr]) return '';
+    return `<svg class="badge-role" style="width:14px;height:14px;flex-shrink:0;vertical-align:middle;margin-left:4px;" viewBox="0 0 24 24" fill="${cols[vr]}"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.7 2.7L16.5 9.5" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   }
   function setConn(kind, txt) {
     connDot.className = 'dot ' + (kind === 'rt' ? 'rt' : (kind === 'off' ? 'off' : 'wait'));
@@ -696,7 +707,15 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
     const list = users.filter(u => {
       const id = uidOf(u);
       if (!id || id === myId) return false;
-      if (!q) return true;
+      if (!q) {
+        const pins = (() => { try { return new Set(JSON.parse(localStorage.getItem('km_chat_pins_v1') || '[]')); } catch(_) { return new Set(); } })();
+        const hides = (() => { try { return new Set(JSON.parse(localStorage.getItem('km_chat_hidden_v1') || '[]')); } catch(_) { return new Set(); } })();
+        const isAct = activePeer && uidOf(activePeer) === id;
+        if (hides.has(id) && !isAct) return false;
+        const didCheck = dialogIdOf(myId, id);
+        const hasMsgs = Array.isArray(msgCache[didCheck]) && msgCache[didCheck].length > 0;
+        return hasMsgs || pins.has(id) || isAct;
+      }
       return displayNameOf(u).toLowerCase().includes(q) ||
         String(u.seqId || '').toLowerCase().includes(q) ||
         id.toLowerCase().includes(q);
@@ -727,7 +746,7 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
         <div class="c-meta">
           <div class="c-row">
             <span class="c-name">${esc(displayNameOf(u))}${checkIconSvg(u)}</span>
-            <span class="c-id"><a href="./profile.html?u=${encodeURIComponent(u.seqId || u.userId || id)}" onclick="event.stopPropagation();" style="color:inherit;text-decoration:none;border-bottom:1px dotted currentColor;" title="Открыть профиль">Профиль</a></span>
+            <span class="c-id"><a href="./profile.html?u=${encodeURIComponent(u.seqId || u.userId || id)}" data-pid="${esc(id)}" onclick="event.preventDefault();event.stopPropagation();if(window._kmOpenPeerById)window._kmOpenPeerById(this.dataset.pid);" style="color:inherit;text-decoration:none;border-bottom:1px dotted currentColor;" title="Открыть профиль">Профиль</a></span>
           </div>
           <div class="c-row">
             <span class="c-prev">${esc(prevTxt)}</span>
@@ -1545,8 +1564,8 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
   function syncComposerVisibility() {
     const cf = document.getElementById('composerForm');
     const sb = document.getElementById('chatSearchToggleBtn');
-    const hasPeer = typeof activePeer !== 'undefined' && Boolean(activePeer);
-    if (cf) cf.style.display = hasPeer ? '' : 'none';
+    const stRef = window._kmChatState; const hasPeer = Boolean(stRef && stRef.getPeer());
+    if (cf) cf.style.display = hasPeer ? 'flex' : 'none';
     if (sb) sb.style.display = hasPeer ? '' : 'none';
     // Enhance audio tags with compact volume slider
     document.querySelectorAll('#feed audio').forEach(aud => {
@@ -1613,7 +1632,7 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
       return;
     }
     const msg = e.target.closest('#feed .msg, #feed .msg-row, #feed .bubble');
-    if (msg && typeof activePeer !== 'undefined' && activePeer) {
+    if (msg && window._kmChatState && window._kmChatState.getPeer()) {
       e.preventDefault();
       ctxMsgEl = msg;
       const hasMedia = Boolean(msg.querySelector('img, video, audio, a[href]'));
@@ -1686,12 +1705,13 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
   });
 
   // 4. Clickable Peer Header -> Telegram-style Peer Info Modal with 5 tabs
-  function renderPeerModalTab(tab) {
+  function renderPeerModalTab(tab, explicitUser) {
     activePTab = tab;
     document.querySelectorAll('#kmPeerTabs .km-peer-tab').forEach(b => b.classList.toggle('active', b.dataset.ptab === tab));
     const box = document.getElementById('kmPeerTabContent');
-    if (!activePeer) return;
-    const did = dialogIdOf(myId, uidOf(activePeer));
+    const _ap2 = explicitUser || window._kmModalTargetUser || (window._kmChatState && window._kmChatState.getPeer()); if (!_ap2) return;
+    const _my = window._kmChatState.getMyId(); const did = window._kmChatState.dialogIdOf(_my, String(_ap2.id || _ap2.userId || _ap2.seqId || _ap2.email || ''));
+    const msgCache = window._kmChatState.getCache();
     const msgs = Array.isArray(msgCache[did]) ? msgCache[did] : [];
     const imgExts = /\.(png|jpe?g|gif|webp|bmp|svg)$/i;
     const vidExts = /\.(mp4|webm|mov|mkv|avi|m4v)$/i;
@@ -1715,7 +1735,7 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
       box.innerHTML = links.length ? links.map(u => `<div class="km-file-row"><a href="${esc(u)}" target="_blank" rel="noopener" style="color:var(--accent,#2f5d50);word-break:break-all;">${esc(u)}</a></div>`).join('') : '<div style="opacity:.65;">Ссылок пока нет</div>';
     } else if (tab === 'voice') {
       const items = msgs.filter(m => m.msg_type === 'voice');
-      box.innerHTML = items.length ? items.map((m, i) => `<div class="km-file-row"><span>Голосовое сообщение #${i+1}</span><button type="button" data-find-voice="${esc(m.text || m.media_url || '')}" style="border:0;background:var(--accent,#2f5d50);color:#fff;padding:5px 10px;border-radius:8px;cursor:pointer;font-size:12px;">Найти в чате</button></div>`).join('') : '<div style="opacity:.65;">Голосовых сообщений пока нет</div>';
+      box.innerHTML = items.length ? items.map((m, i) => `<div class="km-file-row"><span>Голосовое сообщение #${i+1}</span><button type="button" data-find-voice="1" data-voice-idx="${i}" style="border:0;background:var(--accent,#2f5d50);color:#fff;padding:5px 10px;border-radius:8px;cursor:pointer;font-size:12px;">Найти в чате</button></div>`).join('') : '<div style="opacity:.65;">Голосовых сообщений пока нет</div>';
     }
   }
 
@@ -1727,18 +1747,49 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
     const b = e.target.closest('[data-find-voice]');
     if (!b) return;
     peerBd.classList.remove('open');
-    const aud = document.querySelector('#feed audio');
-    if (aud) { aud.scrollIntoView({ behavior: 'smooth', block: 'center' }); aud.parentElement?.classList.add('km-msg-hl'); }
+    const idx = Number(b.dataset.voiceIdx || 0);
+    const auds = document.querySelectorAll('#feed audio');
+    const aud = auds[idx] || auds[0];
+    if (aud) {
+      aud.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const row = aud.closest('.msg, .msg-row, .bubble') || aud.parentElement;
+      if (row) {
+        row.classList.add('km-msg-hl');
+        setTimeout(() => row.classList.remove('km-msg-hl'), 2200);
+      }
+    }
   });
+  function openPeerModalForUser(uObj) {
+    if (!uObj) return;
+    const pid = String(uObj.id || uObj.userId || uObj.seqId || uObj.email || '');
+    window._kmModalTargetUser = uObj;
+    const stR = window._kmChatState;
+    const dnm = stR ? stR.displayNameOf(uObj) : (uObj.fio || uObj.name || 'Участник');
+    document.getElementById('kmPeerModalName').innerHTML = esc(dnm) + (stR ? stR.checkIconSvg(uObj) : '');
+    document.getElementById('kmPeerModalId').textContent = uObj.seqId || pid;
+    const av = stR ? stR.getAvatarOf(uObj) : '';
+    document.getElementById('kmPeerModalAva').innerHTML = av ? `<img src="${av}" alt="" />` : esc((dnm[0] || 'У').toUpperCase());
+    document.getElementById('kmPeerGoProfile').href = './profile.html?u=' + encodeURIComponent(uObj.seqId || uObj.userId || pid);
+    const mutes = loadSet(MUTES_KEY);
+    document.getElementById('kmPeerMuteToggle').textContent = mutes.has(pid) ? 'Звук: Выкл' : 'Звук: Вкл';
+    renderPeerModalTab(activePTab, uObj);
+    peerBd.classList.add('open');
+  }
+  window._kmOpenPeerById = function(pid) {
+    const usersList = (window._kmChatState && window._kmChatState.getUsers()) || [];
+    const found = usersList.find(x => String(x.id || x.userId || x.seqId || x.email || '') === String(pid));
+    if (found) openPeerModalForUser(found);
+  };
+
 
   function openPeerModal() {
-    if (typeof activePeer === 'undefined' || !activePeer) return;
-    const pid = uidOf(activePeer);
-    document.getElementById('kmPeerModalName').innerHTML = esc(displayNameOf(activePeer)) + (typeof checkIconSvg === 'function' ? checkIconSvg(activePeer) : '');
-    document.getElementById('kmPeerModalId').textContent = activePeer.seqId || pid;
-    const av = typeof getAvatarOf === 'function' ? getAvatarOf(activePeer) : '';
-    document.getElementById('kmPeerModalAva').innerHTML = av ? `<img src="${av}" alt="" />` : esc((displayNameOf(activePeer)[0] || 'У').toUpperCase());
-    document.getElementById('kmPeerGoProfile').href = './profile.html?u=' + encodeURIComponent(activePeer.seqId || activePeer.userId || pid);
+    const _ap = window._kmChatState && window._kmChatState.getPeer(); if (!_ap) return;
+    const pid = String(_ap.id || _ap.userId || _ap.seqId || _ap.email || '');
+    document.getElementById('kmPeerModalName').innerHTML = esc(window._kmChatState.displayNameOf(_ap)) + window._kmChatState.checkIconSvg(_ap);
+    document.getElementById('kmPeerModalId').textContent = _ap.seqId || pid;
+    const av = typeof getAvatarOf === 'function' ? window._kmChatState.getAvatarOf(_ap) : '';
+    document.getElementById('kmPeerModalAva').innerHTML = av ? `<img src="${av}" alt="" />` : esc((window._kmChatState.displayNameOf(_ap)[0] || 'У').toUpperCase());
+    document.getElementById('kmPeerGoProfile').href = './profile.html?u=' + encodeURIComponent(_ap.seqId || _ap.userId || pid);
     const mutes = loadSet(MUTES_KEY);
     document.getElementById('kmPeerMuteToggle').textContent = mutes.has(pid) ? 'Звук: Выкл' : 'Звук: Вкл';
     renderPeerModalTab(activePTab);
@@ -1747,12 +1798,13 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
 
   document.querySelector('.chat-hdr-info, .chat-hdr-title')?.addEventListener('click', openPeerModal);
   document.getElementById('hdrName')?.addEventListener('click', openPeerModal);
+  document.getElementById('hdrAvatar')?.addEventListener('click', openPeerModal);
   if (document.getElementById('hdrName')) document.getElementById('hdrName').style.cursor = 'pointer';
   document.getElementById('kmPeerModalClose').addEventListener('click', () => peerBd.classList.remove('open'));
   peerBd.addEventListener('click', (e) => { if (e.target === peerBd) peerBd.classList.remove('open'); });
   document.getElementById('kmPeerMuteToggle').addEventListener('click', () => {
-    if (!activePeer) return;
-    const pid = uidOf(activePeer);
+    const _ap3 = window._kmChatState && window._kmChatState.getPeer(); if (!_ap3) return;
+    const pid = String(_ap3.id || _ap3.userId || _ap3.seqId || _ap3.email || '');
     const mutes = loadSet(MUTES_KEY);
     mutes.has(pid) ? mutes.delete(pid) : mutes.add(pid);
     saveSet(MUTES_KEY, mutes);
@@ -1774,14 +1826,16 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
   document.getElementById('kmExportJsonBtn').addEventListener('click', () => {
-    if (!activePeer) return;
-    const did = dialogIdOf(myId, uidOf(activePeer));
+    const _ap2 = explicitUser || window._kmModalTargetUser || (window._kmChatState && window._kmChatState.getPeer()); if (!_ap2) return;
+    const _my = window._kmChatState.getMyId(); const did = window._kmChatState.dialogIdOf(_my, String(_ap2.id || _ap2.userId || _ap2.seqId || _ap2.email || ''));
+    const msgCache = window._kmChatState.getCache();
     downloadBlob('chat-' + did + '.json', JSON.stringify(msgCache[did] || [], null, 2), 'application/json;charset=utf-8');
     peerMore.classList.remove('open');
   });
   document.getElementById('kmExportCsvBtn').addEventListener('click', () => {
-    if (!activePeer) return;
-    const did = dialogIdOf(myId, uidOf(activePeer));
+    const _ap2 = explicitUser || window._kmModalTargetUser || (window._kmChatState && window._kmChatState.getPeer()); if (!_ap2) return;
+    const _my = window._kmChatState.getMyId(); const did = window._kmChatState.dialogIdOf(_my, String(_ap2.id || _ap2.userId || _ap2.seqId || _ap2.email || ''));
+    const msgCache = window._kmChatState.getCache();
     const rows = (msgCache[did] || []).map(m => [m.created_at || '', m.sender_id || '', '"' + String(m.text || m.media_name || '').replace(/"/g,'""') + '"'].join(';'));
     downloadBlob('chat-' + did + '.csv', '\uFEFFДата;Отправитель;Сообщение\n' + rows.join('\n'), 'text/csv;charset=utf-8');
     peerMore.classList.remove('open');
