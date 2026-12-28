@@ -319,7 +319,7 @@
     @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
     .rec-timer { font-size: 0.8rem; font-weight: 800; color: var(--danger); white-space: nowrap; font-variant-numeric: tabular-nums; }
 
-    /* Auth / Empty Overlay */
+    /* Toast */
     .toast {
       position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%);
       background: #17211b; color: #fff; padding: 8px 16px;
@@ -449,6 +449,7 @@
   let unreadByPeer = {};
   let msgCache = loadJson(CACHE_KEY, {});
   let renderedIds = new Set();
+  let notifiedIds = new Set();
   let oldestIso = null;
   let typingTimer = null;
   let lastTypingEmit = 0;
@@ -457,6 +458,7 @@
   let recChunks = [];
   let recInterval = null;
   let recStart = 0;
+  let notifRequested = false;
 
   function loadJson(k, fallback) {
     try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? fallback : v; } catch (_) { return fallback; }
@@ -490,6 +492,127 @@
     const s = sec % 60;
     return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
   }
+
+  // --- Fix 3: Day separators ---
+  function dayKeyFromIso(iso) {
+    const d = new Date(iso || Date.now());
+    return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+  }
+  function formatDayLabel(iso) {
+    const d = new Date(iso || Date.now());
+    const now = new Date();
+    const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const startMsg = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    const diffDays = Math.round((startToday - startMsg) / 86400000);
+    if (diffDays === 0) return 'Сегодня';
+    if (diffDays === 1) return 'Вчера';
+    return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+  }
+  function createDaySepEl(iso) {
+    const sep = document.createElement('div');
+    sep.className = 'day-sep';
+    sep.dataset.dayKey = dayKeyFromIso(iso);
+    sep.textContent = formatDayLabel(iso);
+    return sep;
+  }
+  function ensureSeparatorBeforeAppend(iso) {
+    const currKey = dayKeyFromIso(iso);
+    const lastMsg = feed.querySelector('.msg[data-created-at]:last-of-type');
+    const prevKey = lastMsg ? dayKeyFromIso(lastMsg.dataset.createdAt) : null;
+    if (!prevKey || prevKey !== currKey) {
+      const existingLast = feed.lastElementChild;
+      if (!(existingLast && existingLast.classList && existingLast.classList.contains('day-sep') && existingLast.dataset.dayKey === currKey)) {
+        feed.appendChild(createDaySepEl(iso));
+      }
+    }
+  }
+  function syncSeparatorsInFeed() {
+    feed.querySelectorAll('.day-sep').forEach(n => n.remove());
+    const msgs = Array.from(feed.querySelectorAll('.msg[data-created-at]'));
+    let prevKey = null;
+    msgs.forEach(m => {
+      const key = dayKeyFromIso(m.dataset.createdAt);
+      if (key !== prevKey) {
+        feed.insertBefore(createDaySepEl(m.dataset.createdAt), m);
+        prevKey = key;
+      }
+    });
+  }
+
+  // --- Fix 2: Background notifications ---
+  async function ensureNotificationPermission() {
+    if (notifRequested) return;
+    notifRequested = true;
+    if (!('Notification' in window)) return;
+    if (Notification.permission === 'default') {
+      try { await Notification.requestPermission(); } catch (_) {}
+    }
+  }
+  async function notifyIncomingMessage(msg) {
+    if (!msg || String(msg.from_id) === myId) return;
+    if (!document.hidden) return;
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    if (msg.id && notifiedIds.has(msg.id)) return;
+    if (msg.id) notifiedIds.add(msg.id);
+
+    const sender = users.find(u => uidOf(u) === String(msg.from_id));
+    const title = (sender && sender.name) || 'Новое сообщение';
+    const body = msg.text
+      || (msg.msg_type === 'voice' ? 'Голосовое сообщение' : (msg.msg_type === 'image' ? 'Фотография' : (msg.media_name || 'Вложение')));
+    const did = msg.dialog_id || dialogIdOf(msg.from_id, msg.to_id);
+    const targetUrl = `./chat.html?dialog=${encodeURIComponent(did)}`;
+
+    try {
+      const reg = await navigator.serviceWorker?.getRegistration?.();
+      if (reg && typeof reg.showNotification === 'function') {
+        await reg.showNotification(title, {
+          body,
+          tag: `dialog-${did}`,
+          renotify: true,
+          data: { url: targetUrl }
+        });
+        return;
+      }
+    } catch (_) {}
+
+    try {
+      const n = new Notification(title, { body, tag: `dialog-${did}` });
+      n.onclick = () => {
+        window.focus();
+        location.href = targetUrl;
+      };
+    } catch (_) {}
+  }
+
+  // --- Fix 1: Media cache sync after upload ---
+  function syncMediaAfterUpload(msgObj, mediaUrl) {
+    msgObj.media_url = mediaUrl;
+    delete msgObj._localUrl;
+    const did = msgObj.dialog_id || dialogIdOf(msgObj.from_id, msgObj.to_id);
+    cacheMsg(did, msgObj);
+
+    const el = feed.querySelector(`[data-msg-id="${CSS.escape(String(msgObj.id))}"]`);
+    if (!el) return;
+
+    const playBtn = el.querySelector('.voice-play');
+    if (playBtn && mediaUrl) {
+      playBtn.setAttribute('data-src', mediaUrl);
+    }
+    const img = el.querySelector('img.msg-img');
+    if (img && mediaUrl) {
+      const oldSrc = img.getAttribute('src') || '';
+      img.src = mediaUrl;
+      img.onclick = () => window.open(mediaUrl, '_blank', 'noopener');
+      if (oldSrc.startsWith('blob:')) {
+        setTimeout(() => { try { URL.revokeObjectURL(oldSrc); } catch (_) {} }, 1500);
+      }
+    }
+    const fileLink = el.querySelector('a.msg-file');
+    if (fileLink && mediaUrl) {
+      fileLink.href = mediaUrl;
+    }
+  }
+
   function checkIconSvg(u) {
     if (!u) return '';
     const r = String(u.verifyType || u.role || '').toLowerCase();
@@ -528,7 +651,10 @@
   };
   document.getElementById('mobBackBtn').onclick = () => appRoot.classList.remove('chat-open');
 
-  // Load users & current user cleanly (read-only from archive state)
+  // Request notification permission on first composer interaction
+  msgInput.addEventListener('pointerdown', ensureNotificationPermission, { once: true });
+  sendBtn.addEventListener('pointerdown', ensureNotificationPermission, { once: true });
+
   async function loadUsersAndMe() {
     let st = loadJson(ARCHIVE_LS_KEY, null);
     if (!st || !Array.isArray(st.users) || !st.users.length) {
@@ -651,6 +777,7 @@
     const el = document.createElement('div');
     el.className = 'msg ' + (isOut ? 'out' : 'in') + (msg.msg_type === 'voice' ? ' is-voice' : '');
     el.setAttribute('data-msg-id', msg.id);
+    el.setAttribute('data-created-at', msg.created_at || new Date().toISOString());
 
     let body = '';
     if (msg.msg_type === 'voice') {
@@ -666,7 +793,7 @@
       </div>`;
     } else if (msg.msg_type === 'image') {
       const url = msg.media_url || msg._localUrl || '';
-      if (url) body += `<img class="msg-img" src="${esc(url)}" alt="Фото" loading="lazy" onclick="window.open('${esc(url)}','_blank')" />`;
+      if (url) body += `<img class="msg-img" src="${esc(url)}" alt="Фото" loading="lazy" onclick="window.open('${esc(url)}','_blank','noopener')" />`;
       if (msg.text) body += `<div class="msg-text">${esc(msg.text)}</div>`;
     } else if (msg.msg_type === 'file') {
       const url = msg.media_url || msg._localUrl || '#';
@@ -765,11 +892,20 @@
 
   function appendMsgIfNew(msg, fromRealtime) {
     const did = msg.dialog_id || dialogIdOf(msg.from_id, msg.to_id);
+    const prevCached = Array.isArray(msgCache[did]) ? msgCache[did].find(x => x.id === msg.id) : null;
+    if (!msg.media_url && prevCached && prevCached.media_url) {
+      msg.media_url = prevCached.media_url;
+    }
     cacheMsg(did, msg);
     const isIncoming = String(msg.to_id) === myId && String(msg.from_id) !== myId;
 
+    if (isIncoming && fromRealtime) {
+      notifyIncomingMessage(msg);
+    }
+
     if (did === activeDialogId) {
       if (renderedIds.has(msg.id)) {
+        if (msg.media_url) syncMediaAfterUpload(msg, msg.media_url);
         if (msg.read) updateMsgStatusDom(msg.id, 'read');
         else if (!msg._pending) updateMsgStatusDom(msg.id, 'sent');
         return;
@@ -777,6 +913,7 @@
       const empty = feed.querySelector('.empty-state');
       if (empty) empty.remove();
       renderedIds.add(msg.id);
+      ensureSeparatorBeforeAppend(msg.created_at);
       feed.appendChild(createMsgEl(msg));
       scrollToBottom(String(msg.from_id) === myId || fromRealtime);
       if (isIncoming && !msg.read && sb) {
@@ -811,7 +948,7 @@
     sendBtn.disabled = blocked;
     msgInput.placeholder = blocked ? 'Переписка заблокирована (ЧС)' : 'Написать сообщение…';
 
-    // 1. Instant render from local cache (~10ms)
+    // 1. Instant render from local cache (~10ms) with day separators
     feed.innerHTML = '';
     renderedIds.clear();
     oldestIso = null;
@@ -819,6 +956,7 @@
     if (cached.length) {
       cached.forEach(m => {
         renderedIds.add(m.id);
+        ensureSeparatorBeforeAppend(m.created_at);
         feed.appendChild(createMsgEl(m));
       });
       oldestIso = cached[0].created_at || null;
@@ -860,6 +998,7 @@
       const oldBtn = feed.querySelector('.load-older');
       if (oldBtn) oldBtn.remove();
       feed.insertBefore(frag, feed.firstChild);
+      syncSeparatorsInFeed();
       feed.scrollTop = Math.max(0, feed.scrollHeight - prevScroll);
     } else {
       const empty = feed.querySelector('.empty-state');
@@ -899,10 +1038,8 @@
   }
 
   async function sendMessage(msgObj, mediaBlob, mediaExt) {
-    // 0 ms optimistic render
     appendMsgIfNew(msgObj, false);
 
-    // Instant Broadcast (~50-120 ms) for text messages
     if (liveChan && msgObj.msg_type === 'text') {
       liveChan.send({
         type: 'broadcast',
@@ -924,6 +1061,10 @@
           mediaUrl = pub && pub.data && pub.data.publicUrl ? pub.data.publicUrl : null;
         }
       } catch (_) {}
+    }
+
+    if (mediaUrl) {
+      syncMediaAfterUpload(msgObj, mediaUrl);
     }
 
     const dbRow = {
@@ -967,6 +1108,7 @@
 
   composerForm.addEventListener('submit', (e) => {
     e.preventDefault();
+    ensureNotificationPermission();
     if (!activePeer || isBlocked(activePeer)) return;
     const text = (msgInput.value || '').trim();
     if (!text) return;
@@ -1000,6 +1142,7 @@
 
   // File / photo upload
   fileInput.addEventListener('change', () => {
+    ensureNotificationPermission();
     const f = fileInput.files && fileInput.files[0];
     fileInput.value = '';
     if (!f || !activePeer || isBlocked(activePeer)) return;
@@ -1026,6 +1169,7 @@
 
   // Voice recorder (up to 5 minutes)
   recBtn.addEventListener('click', async () => {
+    ensureNotificationPermission();
     if (!activePeer || isBlocked(activePeer)) return;
     if (mediaRecorder && mediaRecorder.state === 'recording') {
       mediaRecorder.stop();
