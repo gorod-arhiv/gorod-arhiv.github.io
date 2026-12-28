@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Преподавателям — Города-архивы: Козлов — Мичуринск</title>
+  <link rel="icon" href="./icon-192.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+  :root {
+    --bg: #f5f3ee;
+    --surface: #ffffff;
+    --surface-alt: #f0ece3;
+    --ink: #1e2420;
+    --ink-muted: #5b665f;
+    --accent: #1f5c41;
+    --accent-hover: #174732;
+    --border: rgba(30, 36, 32, 0.14);
+    --font-serif: Georgia, 'Times New Roman', serif;
+    --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+    --shadow: 0 6px 24px rgba(0, 0, 0, 0.06);
+  }
+  body.dark {
+    --bg: #0f1512;
+    --surface: #17201b;
+    --surface-alt: #1f2b24;
+    --ink: #ecf2ee;
+    --ink-muted: #9eb0a5;
+    --accent: #2ea16f;
+    --accent-hover: #25875c;
+    --border: rgba(236, 242, 238, 0.14);
+    --shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  a { color: inherit; }
+  .site-header {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+  }
+  .header-inner {
+    max-width: 1220px; margin: 0 auto;
+    padding: 10px 16px;
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+    text-decoration: none; color: var(--ink); flex-shrink: 0;
+  }
+  .brand img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
+  .brand-title { font-family: var(--font-serif); font-weight: 700; font-size: 1.02rem; line-height: 1.15; }
+  .brand-sub { font-size: 0.72rem; color: var(--ink-muted); }
+  .nav-tabs {
+    display: flex; flex-wrap: wrap; gap: 4px; align-items: center; flex: 1; min-width: 240px;
+  }
+  .nav-btn {
+    display: inline-block;
+    padding: 7px 11px;
+    border-radius: 99px;
+    font-size: 0.85rem; font-weight: 600;
+    text-decoration: none;
+    color: var(--ink);
+    background: transparent;
+    border: 1px solid transparent;
+    transition: background .15s, color .15s, border-color .15s;
+    white-space: nowrap;
+  }
+  .nav-btn:hover { background: var(--surface-alt); }
+  .nav-btn.active {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+  }
+  .header-controls { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .theme-btn {
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 1px solid var(--border); background: var(--surface-alt);
+    color: var(--ink); cursor: pointer; display: inline-flex;
+    align-items: center; justify-content: center;
+  }
+  .theme-btn:hover { border-color: var(--accent); }
+  .container { max-width: 1120px; margin: 0 auto; padding: 22px 16px 48px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+  }
+  .grid { display: grid; gap: 14px; }
+  .grid-2 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+  .grid-3 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .grid-4 { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+  h1, h2, h3 { font-family: var(--font-serif); margin-top: 0; }
+  .muted { color: var(--ink-muted); }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 14px; border-radius: 9px; font-size: 0.86rem; font-weight: 700;
+    border: 1px solid transparent; cursor: pointer; text-decoration: none;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-outline { background: transparent; color: var(--ink); border-color: var(--border); }
+  .btn-outline:hover { border-color: var(--accent); }
+  .btn-sm { padding: 6px 11px; font-size: 0.82rem; }
+  .input, textarea {
+    width: 100%; padding: 9px 11px; border-radius: 9px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+    font-family: inherit; font-size: 0.9rem;
+  }
+  .pill {
+    display: inline-block; padding: 3px 10px; border-radius: 99px;
+    font-size: 0.74rem; font-weight: 700;
+    background: var(--surface-alt); border: 1px solid var(--border); color: var(--ink-muted);
+  }
+  .hidden { display: none !important; }
+  .site-footer {
+    max-width: 1120px; margin: 0 auto; padding: 18px 16px 32px;
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    font-size: 0.82rem; color: var(--ink-muted);
+  }
+  @media (max-width: 720px) {
+    .nav-btn { padding: 6px 9px; font-size: 0.8rem; }
+    .container { padding: 16px 12px 36px; }
+  }
+</style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./index.html">
+        <img src="./icon-192.png" alt="Герб" />
+        <div>
+          <div class="brand-title">Козлов — Мичуринск</div>
+          <div class="brand-sub">Города-архивы · 2026–2045</div>
+        </div>
+      </a>
+      <nav class="nav-tabs" aria-label="Разделы платформы">
+        <a class="nav-btn" href="./index.html">Обзор</a>
+        <a class="nav-btn" href="./memory.html">Карта памяти</a>
+        <a class="nav-btn" href="./crafts.html">Ремёсла и смыслы</a>
+        <a class="nav-btn" href="./future.html">Конструктор будущего</a>
+        <a class="nav-btn" href="./dialogue.html">Диалог поколений</a>
+        <a class="nav-btn" href="./chat.html">Чат</a>
+        <a class="nav-btn" href="./students.html">Ученикам</a>
+        <a class="nav-btn active" href="./teachers.html">Преподавателям</a>
+        <a class="nav-btn" href="./podvig.html">Подвиг народа</a>
+      </nav>
+      <div class="header-controls">
+        <button class="theme-btn" id="themeToggleBtn" title="Переключить тему" aria-label="Переключить тему"></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    
+    <div class="card hidden" id="tchLocked" style="max-width:680px; margin:20px auto; text-align:center; padding:34px 24px;">
+      <h1 style="margin:0 0 10px;">Доступ ограничен</h1>
+      <p class="muted" style="max-width:520px; margin:0 auto 18px; line-height:1.55;">
+        Раздел <strong>«Преподавателям»</strong> открыт только пользователям со статусом <strong>Преподаватель</strong>, <strong>Администратор города</strong> или <strong>Администратор</strong> (ID начинается с <code>GA-</code>).
+      </p>
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <a href="./index.html" class="btn btn-primary">Войти / пройти верификацию</a>
+      </div>
+    </div>
+
+    <div id="tchCab" class="hidden">
+      <div class="card" style="margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+        <div>
+          <h1 style="margin:0 0 4px; font-size:1.6rem;">Кабинет преподавателя</h1>
+          <div class="muted" id="tchRoleLine" style="font-size:0.88rem;">Статус подтверждён</div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <a href="./admin.html" class="btn btn-primary btn-sm hidden" id="tchAdminLink">Панель управления</a>
+          <a href="./chat.html" class="btn btn-outline btn-sm">Открыть чат</a>
+        </div>
+      </div>
+
+      <div class="grid grid-4" style="margin-bottom:16px;">
+        <div class="card"><div class="muted" style="font-size:0.78rem;">Участников</div><div id="tchU" style="font-size:1.5rem; font-weight:800;">0</div></div>
+        <div class="card"><div class="muted" style="font-size:0.78rem;">Воспоминаний</div><div id="tchM" style="font-size:1.5rem; font-weight:800;">0</div></div>
+        <div class="card"><div class="muted" style="font-size:0.78rem;">Идей города</div><div id="tchI" style="font-size:1.5rem; font-weight:800;">0</div></div>
+        <div class="card"><div class="muted" style="font-size:0.78rem;">Диалогов</div><div id="tchD" style="font-size:1.5rem; font-weight:800;">0</div></div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <h3 style="margin-bottom:8px;">Методические материалы</h3>
+          <ul style="margin:0; padding-left:18px; line-height:1.65; font-size:0.9rem;">
+            <li><strong>Урок 1.</strong> Крепость Козлов (1635): Белгородская засечная черта.</li>
+            <li><strong>Урок 2.</strong> Наследие И. В. Мичурина: от питомника до наукограда.</li>
+            <li><strong>Урок 3.</strong> Искусство и культура: А. М. Герасимов, В. М. Зельдин.</li>
+            <li><strong>Практикум.</strong> Проекты на «Карте памяти» и в «Конструкторе будущего».</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 style="margin-bottom:8px;">Конструктор задания для класса</h3>
+          <input class="input" id="tchTaskTitle" placeholder="Тема задания" style="margin-bottom:8px;" />
+          <textarea class="input" id="tchTaskDesc" rows="3" placeholder="Описание и источники..." style="margin-bottom:8px;"></textarea>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" id="tchSaveBtn">Опубликовать ученикам</button>
+            <button type="button" class="btn btn-outline btn-sm" id="tchCopyBtn">Скопировать текст</button>
+          </div>
+          <div id="tchTaskList" class="grid" style="gap:8px; margin-top:12px;"></div>
+        </div>
+      </div>
+    </div>
+    
+  </main>
+
+  <footer class="site-footer">
+    <div>Цифровой проект «Города-Архивы: Козлов — Мичуринск» · В. М. Сухарев</div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <a href="mailto:vladlovely0501@gmail.com" class="btn btn-outline btn-sm">Поддержка</a>
+      <a href="./index.html" class="btn btn-outline btn-sm">На главную</a>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      
+  const KM_STORAGE_KEY = 'kozlov_michurinsk_archive_v4';
+  const KM_SESSION_KEY = 'km_current_user_id_v1';
+  const KM_SB_URL = 'https://aafhxlhfbvqtxkmbbwyu.supabase.co';
+  const KM_SB_KEY = 'sb_publishable_MWxbACBMtHvZqOHCTazbbw_3UkJugnx';
+  const KM_STAFF_ROLES = ['admin', 'city_admin', 'teacher'];
+
+  function kmEsc(s) {
+    return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function kmGetLocalState() {
+    try { return JSON.parse(localStorage.getItem(KM_STORAGE_KEY) || '{}'); } catch (e) { return {}; }
+  }
+  function kmSaveLocalState(st) {
+    try { localStorage.setItem(KM_STORAGE_KEY, JSON.stringify(st)); } catch (e) {}
+  }
+  async function kmPullCloudState() {
+    try {
+      const res = await fetch(`${KM_SB_URL}/rest/v1/archive_store?id=eq.main&select=data`, {
+        headers: { 'apikey': KM_SB_KEY, 'Authorization': 'Bearer ' + KM_SB_KEY }
+      });
+      if (res.ok) {
+        const rows = await res.json();
+        if (rows && rows[0] && rows[0].data) {
+          kmSaveLocalState(rows[0].data);
+          return rows[0].data;
+        }
+      }
+    } catch (e) {}
+    return kmGetLocalState();
+  }
+  async function kmPushCloudState(st) {
+    kmSaveLocalState(st);
+    try {
+      await fetch(`${KM_SB_URL}/rest/v1/archive_store?id=eq.main`, {
+        method: 'PATCH',
+        headers: {
+          'apikey': KM_SB_KEY, 'Authorization': 'Bearer ' + KM_SB_KEY,
+          'Content-Type': 'application/json', 'Prefer': 'return=minimal'
+        },
+        body: JSON.stringify({ data: st, updated_at: new Date().toISOString() })
+      });
+    } catch (e) {}
+  }
+  function kmIsStaff(u) {
+    if (!u) return false;
+    return KM_STAFF_ROLES.includes(String(u.role || '')) || KM_STAFF_ROLES.includes(String(u.verifyType || ''));
+  }
+  function kmUserCode(u) {
+    if (!u) return 'US-10000';
+    const raw = String(u.userId || u.userCode || u.id || '10001');
+    if (raw === 'GA-ADMIN') return raw;
+    return (kmIsStaff(u) ? 'GA-' : 'US-') + raw.replace(/^(GA|US)-/i, '');
+  }
+  function kmCurrentUser(st) {
+    const users = Array.isArray(st.users) ? st.users : [];
+    const uid = localStorage.getItem(KM_SESSION_KEY) || '';
+    if (!uid) return null;
+    return users.find(u => String(u.id) === String(uid) || String(u.userId) === String(uid) || String(u.userCode) === String(uid)) || null;
+  }
+
+  // Single top theme toggle (synced with index.html & chat.html)
+  (function initTheme() {
+    const SUN = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>';
+    const MOON = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+    const btn = document.getElementById('themeToggleBtn');
+    const apply = (dark) => {
+      document.body.classList.toggle('dark', dark);
+      if (btn) btn.innerHTML = dark ? SUN : MOON;
+    };
+    apply(localStorage.getItem('kozlov_theme') === 'dark');
+    if (btn) {
+      btn.addEventListener('click', () => {
+        const next = !document.body.classList.contains('dark');
+        localStorage.setItem('kozlov_theme', next ? 'dark' : 'light');
+        apply(next);
+      });
+    }
+  })();
+
+      
+      const ROLES = { admin: 'Администратор', city_admin: 'Администратор города', teacher: 'Преподаватель' };
+      let curSt = kmGetLocalState();
+
+      function renderTasks() {
+        const box = document.getElementById('tchTaskList');
+        const tasks = Array.isArray(curSt.teacherTasks) ? curSt.teacherTasks : [];
+        if (!tasks.length) { box.innerHTML = '<div class="muted" style="font-size:0.84rem;">Заданий пока нет.</div>'; return; }
+        box.innerHTML = tasks.map((t, i) => `
+          <div style="padding:9px 11px; border-radius:9px; border:1px solid var(--border); font-size:0.86rem;">
+            <div style="display:flex; justify-content:space-between; gap:6px;">
+              <strong>${kmEsc(t.title)}</strong>
+              <button type="button" data-del="${i}" style="border:none; background:none; color:#dc2626; cursor:pointer; font-weight:700;">✕</button>
+            </div>
+            ${t.desc ? `<div class="muted" style="margin-top:3px;">${kmEsc(t.desc)}</div>` : ''}
+          </div>
+        `).join('');
+        box.querySelectorAll('[data-del]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            curSt.teacherTasks.splice(Number(btn.dataset.del), 1);
+            renderTasks();
+            await kmPushCloudState(curSt);
+          });
+        });
+      }
+
+      function render(st) {
+        curSt = st;
+        const u = kmCurrentUser(st);
+        const locked = document.getElementById('tchLocked');
+        const cab = document.getElementById('tchCab');
+        if (!kmIsStaff(u)) {
+          locked.classList.remove('hidden');
+          cab.classList.add('hidden');
+          return;
+        }
+        locked.classList.add('hidden');
+        cab.classList.remove('hidden');
+        const rk = KM_STAFF_ROLES.includes(u.verifyType) ? u.verifyType : u.role;
+        document.getElementById('tchRoleLine').textContent = `Вы вошли как: ${ROLES[rk] || rk} · ID: ${kmUserCode(u)}`;
+        document.getElementById('tchAdminLink').classList.toggle('hidden', !(rk === 'admin' || rk === 'city_admin'));
+        document.getElementById('tchU').textContent = (st.users || []).length;
+        document.getElementById('tchM').textContent = (st.memories || []).length;
+        document.getElementById('tchI').textContent = (st.ideas || []).length;
+        document.getElementById('tchD').textContent = (st.dialogues || []).length;
+        renderTasks();
+      }
+
+      document.getElementById('tchSaveBtn').addEventListener('click', async () => {
+        const title = (document.getElementById('tchTaskTitle').value || '').trim();
+        const desc = (document.getElementById('tchTaskDesc').value || '').trim();
+        if (!title) return;
+        if (!Array.isArray(curSt.teacherTasks)) curSt.teacherTasks = [];
+        curSt.teacherTasks.unshift({ title, desc, createdAt: Date.now() });
+        document.getElementById('tchTaskTitle').value = '';
+        document.getElementById('tchTaskDesc').value = '';
+        renderTasks();
+        await kmPushCloudState(curSt);
+      });
+      document.getElementById('tchCopyBtn').addEventListener('click', () => {
+        const txt = [document.getElementById('tchTaskTitle').value, document.getElementById('tchTaskDesc').value].map(x => x.trim()).filter(Boolean).join('\n');
+        if (txt && navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+      });
+
+      render(curSt);
+      kmPullCloudState().then(st => render(st));
+    
+    })();
+  </script>
+</body>
+</html>

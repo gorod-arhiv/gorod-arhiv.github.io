@@ -8334,5 +8334,30 @@ END:VCALENDAR`;
     })();
   </script>
 
+
+  <script id="kmMultiPageNav">
+    (function () {
+      const ROUTES = {
+        memory: './memory.html',
+        crafts: './crafts.html',
+        future: './future.html',
+        dialogue: './dialogue.html',
+        messenger: './chat.html',
+        students: './students.html',
+        teachers: './teachers.html',
+        podvig: './podvig.html'
+      };
+      document.querySelectorAll('.nav-tabs .nav-btn[data-tab]').forEach(btn => {
+        const tab = btn.dataset.tab;
+        if (!ROUTES[tab]) return;
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          window.location.href = ROUTES[tab];
+        }, true);
+      });
+    })();
+  </script>
+
 </body>
 </html>
