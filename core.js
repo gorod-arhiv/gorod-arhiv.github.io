@@ -5975,3 +5975,47 @@ window._syncHeaderAvatar = function () {
     return kmBlockGuest(e, 'Отправка форм доступна только зарегистрированным пользователям.');
   }, true);
 })();
+
+
+/* === KM_GLOBAL_MODAL_SCROLL_LOCK_V68 === */
+(function() {
+  function kmAnyModalVisible() {
+    const nodes = document.querySelectorAll('.modal-backdrop, #authModal, #legalModal, #messengerModal');
+    for (let i = 0; i < nodes.length; i++) {
+      const el = nodes[i];
+      if (!el.classList.contains('hidden')) {
+        const st = window.getComputedStyle(el);
+        if (st.display !== 'none' && st.visibility !== 'hidden' && Number(st.opacity || 1) > 0) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  function kmSyncModalScrollLock() {
+    const open = kmAnyModalVisible();
+    document.documentElement.classList.toggle('km-modal-open', open);
+    if (document.body) document.body.classList.toggle('km-modal-open', open);
+  }
+
+  const init = () => {
+    if (!document.body) return;
+    const mo = new MutationObserver(kmSyncModalScrollLock);
+    mo.observe(document.body, { attributes: true, subtree: true, attributeFilter: ['class', 'style'] });
+    kmSyncModalScrollLock();
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+
+  // Prevent wheel/touch scrolling on dark backdrop outside modal card from scrolling page underneath
+  const trap = function(e) {
+    if (!kmAnyModalVisible()) return;
+    const card = e.target && e.target.closest && e.target.closest('.modal-card, .modal');
+    if (!card) {
+      e.preventDefault();
+    }
+  };
+  document.addEventListener('wheel', trap, { passive: false });
+  document.addEventListener('touchmove', trap, { passive: false });
+})();

@@ -250,6 +250,11 @@
       display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
       font-size: 0.82rem; color: var(--muted);
     }
+  
+html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll-behavior: none !important; }
+.modal-backdrop { overscroll-behavior: contain; }
+.modal { overscroll-behavior: contain; }
+
   </style>
 </head>
 <body>
@@ -668,7 +673,7 @@
         if (ava) { avaImg.src = ava; avaBox.classList.add('has-img'); }
         else { avaImg.removeAttribute('src'); avaBox.classList.remove('has-img'); }
 
-        // Badges (automatic by real user actions + admin-granted only; no manual self-grant)
+        // Badges: ALL 20 badges (auto-earned by real actions + manual/quiz/award admin-granted)
         const DEFAULT_BADGES = [
           { id: 'keeper', name: 'Хранитель памяти', metric: 'mems', threshold: 3, icon: '🏛' },
           { id: 'archivist', name: 'Летописец Козлова', metric: 'mems', threshold: 5, icon: '📜' },
@@ -678,21 +683,44 @@
           { id: 'voice', name: 'Голос города', metric: 'votes', threshold: 5, icon: '🗳' },
           { id: 'elector', name: 'Эксперт голосования', metric: 'votes', threshold: 10, icon: '⭐' },
           { id: 'speaker', name: 'Собеседник', metric: 'comments', threshold: 3, icon: '💬' },
-          { id: 'activist', name: 'Активист', metric: 'posts', threshold: 3, icon: '🌿' }
+          { id: 'activist', name: 'Активист', metric: 'posts', threshold: 3, icon: '🌿' },
+          { id: 'ambassador', name: 'Амбассадор проекта', metric: 'manual', threshold: 0, icon: '🏆' },
+          { id: 'quiz_master', name: 'Знаток истории', metric: 'manual', threshold: 0, icon: '🎓' },
+          { id: 'quiz_general', name: 'Знаток Козлова — Мичуринска', metric: 'manual', threshold: 0, icon: '🏛' },
+          { id: 'quiz_kozlov', name: 'Летописец крепости Козлов', metric: 'manual', threshold: 0, icon: '🏰' },
+          { id: 'quiz_michurin', name: 'Ученик Мичурина', metric: 'manual', threshold: 0, icon: '🍎' },
+          { id: 'quiz_gerasimov', name: 'Ценитель живописи', metric: 'manual', threshold: 0, icon: '🎨' },
+          { id: 'quiz_zeldin', name: 'Почитатель театра', metric: 'manual', threshold: 0, icon: '🎭' },
+          { id: 'quiz_project', name: 'Проводник «Города-архивы»', metric: 'manual', threshold: 0, icon: '🧭' },
+          { id: 'award_participant', name: 'Сертификат участника', metric: 'manual', threshold: 0, icon: '📄' },
+          { id: 'award_prize', name: 'Диплом призёра', metric: 'manual', threshold: 0, icon: '🥈' },
+          { id: 'award_winner', name: 'Диплом победителя', metric: 'manual', threshold: 0, icon: '🥇' }
         ];
-        const cfg = (curSt.siteContent && Array.isArray(curSt.siteContent.badgeConfig) && curSt.siteContent.badgeConfig.length)
-          ? curSt.siteContent.badgeConfig : DEFAULT_BADGES;
-        const myPhone = String(me.phone || '').replace(/\D+/g, '');
+        const scCfg = (curSt.siteContent && Array.isArray(curSt.siteContent.badgeConfig) && curSt.siteContent.badgeConfig.length)
+          ? curSt.siteContent.badgeConfig : [];
+        // Merge admin config over defaults so ALL 20 badges are always present
+        const cfgMap = new Map();
+        DEFAULT_BADGES.forEach(b => cfgMap.set(b.id, { ...b }));
+        scCfg.forEach(b => { if (b && b.id) cfgMap.set(b.id, { ...(cfgMap.get(b.id) || {}), ...b }); });
+        const cfg = Array.from(cfgMap.values());
+
+        const normPhoneB = (p) => {
+          const d = String(p || '').replace(/\D+/g, '');
+          return d.length === 11 && (d[0] === '8' || d[0] === '7') ? '7' + d.slice(1) : d;
+        };
+        const myPhone = normPhoneB(me.phone);
         const myEmail = String(me.email || '').trim().toLowerCase();
-        const myIdStr = String(me.id || me.userId || '').trim().toLowerCase();
-        const myFioLow = displayNameOf(me).trim().toLowerCase();
+        const myIdStr = String(me.id || me.userId || me.seqId || '').trim().toLowerCase();
+        const myFioLow = realName(me).trim().toLowerCase();
+
         const matchMe = (it) => {
           if (!it) return false;
           const cb = String(it.createdBy || it.authorId || it.authorEmail || '').trim().toLowerCase();
-          const ap = String(it.authorPhone || '').replace(/\D+/g, '');
+          const cbPhone = normPhoneB(cb);
+          const ap = normPhoneB(it.authorPhone);
           const an = String(it.author || it.authorName || '').trim().toLowerCase();
-          return (cb && (cb === myIdStr || cb === myEmail || (myPhone && cb === myPhone)))
-            || (myPhone && ap === myPhone)
+          return (cb && (cb === myIdStr || cb === myEmail || (myPhone && cbPhone === myPhone)))
+            || (myPhone && ap && ap === myPhone)
             || (myFioLow && an && an === myFioLow);
         };
         const memsCnt = (Array.isArray(curSt.memories) ? curSt.memories : []).filter(matchMe).length;
@@ -700,29 +728,68 @@
         const craftsCnt = (Array.isArray(curSt.crafts) ? curSt.crafts : []).filter(matchMe).length;
         const dlgsCnt = (Array.isArray(curSt.dialogues) ? curSt.dialogues : []).filter(matchMe).length;
         const commentsCnt = (Array.isArray(curSt.comments) ? curSt.comments : []).filter(matchMe).length;
-        const votesCnt = Object.keys(curSt.votedByUser || {}).reduce((acc, k) => {
-          const arr = Array.isArray(curSt.votedByUser[k]) ? curSt.votedByUser[k] : [];
-          return acc + (arr.some(v => String(v).toLowerCase() === myIdStr || String(v).toLowerCase() === myEmail || (myPhone && String(v).replace(/\D+/g,'') === myPhone)) ? 1 : 0);
-        }, 0);
+
+        // Count votes from both userVotes (core.js format) and votedByUser (legacy)
+        let votesCnt = 0;
+        const uv = curSt.userVotes || {};
+        Object.keys(uv).forEach(k => {
+          const kd = normPhoneB(k);
+          const kl = String(k).trim().toLowerCase();
+          if ((myPhone && kd === myPhone) || (myEmail && kl === myEmail) || (myIdStr && kl === myIdStr)) {
+            const val = uv[k];
+            if (Array.isArray(val)) votesCnt += val.length;
+            else if (val && typeof val === 'object') votesCnt += Object.keys(val).filter(x => val[x]).length;
+          }
+        });
+        const vbu = curSt.votedByUser || {};
+        Object.keys(vbu).forEach(k => {
+          const arr = Array.isArray(vbu[k]) ? vbu[k] : [];
+          if (arr.some(v => {
+            const vl = String(v || '').trim().toLowerCase();
+            return (myIdStr && vl === myIdStr) || (myEmail && vl === myEmail) || (myPhone && normPhoneB(vl) === myPhone);
+          })) votesCnt += 1;
+        });
+
         const postsCnt = memsCnt + ideasCnt + craftsCnt + dlgsCnt;
         const metrics = { mems: memsCnt, ideas: ideasCnt, craftsDlgs: craftsCnt + dlgsCnt, votes: votesCnt, comments: commentsCnt, posts: postsCnt };
-        const manualIds = Array.isArray(me.manualBadges) ? me.manualBadges.map(b => typeof b === 'string' ? b : b.id) : [];
+
+        // Collect all manually granted / stored badges from me.manualBadges AND me.badges
+        const rawManual = []
+          .concat(Array.isArray(me.manualBadges) ? me.manualBadges : [])
+          .concat(Array.isArray(me.badges) ? me.badges : []);
+        const manualIdSet = new Set();
+        const extraCustomBadges = [];
+        rawManual.forEach(b => {
+          if (!b) return;
+          if (typeof b === 'string') {
+            manualIdSet.add(b);
+            if (!cfgMap.has(b)) extraCustomBadges.push({ id: b, name: b, icon: '★', got: true, isManual: true });
+          } else if (typeof b === 'object') {
+            const id = String(b.id || b.name || '');
+            if (id) manualIdSet.add(id);
+            if (id && !cfgMap.has(id)) extraCustomBadges.push({ id, name: b.name || id, icon: b.icon || '★', got: true, isManual: true });
+          }
+        });
+
         const earned = [];
         const locked = [];
         cfg.forEach(b => {
           const isAuto = b.metric && b.metric !== 'manual';
           const curVal = isAuto ? (metrics[b.metric] || 0) : 0;
           const th = Number(b.threshold || 1);
-          const got = (isAuto && curVal >= th) || manualIds.includes(b.id);
-          if (got) earned.push({ ...b, curVal, th, got: true });
-          else if (isAuto) locked.push({ ...b, curVal, th, got: false });
+          const got = (isAuto && curVal >= th) || manualIdSet.has(b.id);
+          if (got) earned.push({ ...b, curVal, th, got: true, isManual: !isAuto });
+          else locked.push({ ...b, curVal, th, got: false, isManual: !isAuto });
         });
-        document.getElementById('badgesCount').textContent = earned.length;
-        const allBadgesToShow = earned.concat(locked.slice(0, Math.max(0, 9 - earned.length)));
+        extraCustomBadges.forEach(b => earned.push(b));
+
+        const totalPossible = earned.length + locked.length;
+        document.getElementById('badgesCount').textContent = `${earned.length} / ${totalPossible}`;
+        const allBadgesToShow = earned.concat(locked);
         document.getElementById('badgesGrid').innerHTML = allBadgesToShow.length
           ? allBadgesToShow.map(b => b.got
-              ? `<div class="badge-item" title="Получено автоматически"><div style="font-size:24px;">${esc(b.icon || '★')}</div><div class="badge-name">${esc(b.name || b.id)}</div></div>`
-              : `<div class="badge-item" style="opacity:.45;filter:grayscale(1);" title="Нужно: ${b.curVal}/${b.th}"><div style="font-size:22px;">${esc(b.icon || '★')}</div><div class="badge-name">${esc(b.name || b.id)}<br/><span>${b.curVal}/${b.th}</span></div></div>`
+              ? `<div class="badge-item" title="${b.isManual ? 'Получен за достижения / награда' : 'Получен автоматически (' + b.curVal + '/' + b.th + ')'}"><div style="font-size:24px;">${esc(b.icon || '★')}</div><div class="badge-name" style="color:var(--ink,#18201d);font-weight:600;">${esc(b.name || b.id)}</div></div>`
+              : `<div class="badge-item" style="opacity:.42;filter:grayscale(1);" title="${b.isManual ? 'За достижения / викторины / награды' : 'Прогресс: ' + b.curVal + ' из ' + b.th}"><div style="font-size:22px;">${esc(b.icon || '★')}</div><div class="badge-name">${esc(b.name || b.id)}${b.isManual ? '' : `<br/><span>${b.curVal}/${b.th}</span>`}</div></div>`
             ).join('')
           : '<div style="grid-column:1/-1;font-size:12.5px;color:var(--muted);">Пока нет полученных значков.</div>';
 
@@ -859,7 +926,6 @@
         document.getElementById('detailsContent').innerHTML = `
           <div><strong>ФИО:</strong> ${esc(realName(me))}</div>
           <div><strong>ID:</strong> ${esc(userCode(me))}</div>
-          <div><strong>Email:</strong> ${esc(me.email || '—')}</div>
           <div><strong>Город:</strong> ${esc(me.city || 'Козлов / Мичуринск')}</div>
           <div><strong>О себе:</strong> ${esc(me.bio || '—')}</div>
         `;
@@ -1059,6 +1125,28 @@ document.addEventListener('click', function(e) {
     }
   } catch(_) {}
 }, true);
+</script>
+
+
+<script id="kmProfileScrollLock">
+(function() {
+  function syncLock() {
+    const anyOpen = !!document.querySelector('.modal-backdrop.open, .modal-backdrop.show, .modal-backdrop[style*="flex"], .modal-backdrop[style*="block"]');
+    document.documentElement.classList.toggle('km-modal-open', anyOpen);
+    document.body.classList.toggle('km-modal-open', anyOpen);
+  }
+  const mo = new MutationObserver(syncLock);
+  mo.observe(document.body, { attributes: true, subtree: true, attributeFilter: ['class', 'style'] });
+  document.addEventListener('wheel', function(e) {
+    const bd = e.target && e.target.closest && e.target.closest('.modal-backdrop');
+    if (bd && !e.target.closest('.modal')) e.preventDefault();
+  }, { passive: false });
+  document.addEventListener('touchmove', function(e) {
+    const bd = e.target && e.target.closest && e.target.closest('.modal-backdrop');
+    if (bd && !e.target.closest('.modal')) e.preventDefault();
+  }, { passive: false });
+  syncLock();
+})();
 </script>
 
 </body>

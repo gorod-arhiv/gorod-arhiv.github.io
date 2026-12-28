@@ -2056,3 +2056,28 @@
       outline-offset: 2px;
       transition: outline .2s ease;
     }
+
+
+/* === KM_V68_SCROLL_LOCK_AND_COMPACT_MODAL === */
+html.km-modal-open,
+body.km-modal-open {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+}
+.modal-backdrop {
+  overscroll-behavior: contain !important;
+}
+.modal-card {
+  overscroll-behavior: contain !important;
+}
+/* Declutter quick 'Личный кабинет' modal: everything moved to profile.html */
+#authProfileView #profSettingsJumpBtn,
+#authProfileView .prof-settings-box,
+#authProfileView #profMyItems,
+#authProfileView #profFavoritesWrap,
+#authProfileView #profQuizResultsWrap,
+#authProfileView #profCertsWrap,
+#authProfileView #profPassForm,
+#authProfileView .prof-stats-moved-hide {
+  display: none !important;
+}
