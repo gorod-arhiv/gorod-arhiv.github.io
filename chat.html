@@ -881,6 +881,38 @@
     }
   }
 
+
+  async function dbInsertMessage(row) {
+    // 1. Try Supabase JS SDK insert first (avoids upsert RLS UPDATE requirement)
+    if (sb) {
+      try {
+        const res = await sb.from(MSG_TABLE).insert(row);
+        if (!res.error || res.error.code === '23505') return { ok: true };
+        console.warn('SDK insert error:', res.error);
+      } catch (e) {
+        console.warn('SDK insert threw:', e);
+      }
+    }
+    // 2. Fallback: direct Supabase PostgREST fetch
+    try {
+      const resp = await fetch(`${SB_URL}/rest/v1/${MSG_TABLE}`, {
+        method: 'POST',
+        headers: {
+          'apikey': SB_KEY,
+          'Authorization': 'Bearer ' + SB_KEY,
+          'Content-Type': 'application/json',
+          'Prefer': 'return=minimal'
+        },
+        body: JSON.stringify(row)
+      });
+      if (resp.ok || resp.status === 409) return { ok: true };
+      const errTxt = await resp.text().catch(() => '');
+      return { ok: false, reason: `HTTP ${resp.status}: ${errTxt.slice(0, 90)}` };
+    } catch (e) {
+      return { ok: false, reason: e && e.message ? e.message : 'Нет связи с сервером' };
+    }
+  }
+
   function queueOutbox(payload) {
     const q = loadJson(OUTBOX_KEY, []);
     if (!q.some(x => x.id === payload.id)) { q.push(payload); saveJson(OUTBOX_KEY, q.slice(-100)); }
@@ -891,8 +923,8 @@
     if (!q.length) return;
     const left = [];
     for (const item of q) {
-      const { error } = await sb.from(MSG_TABLE).upsert(item, { onConflict: 'id' });
-      if (error) left.push(item);
+      const insRes = await dbInsertMessage(item);
+      if (!insRes.ok) left.push(item);
       else updateMsgStatusDom(item.id, 'sent');
     }
     saveJson(OUTBOX_KEY, left);
@@ -953,10 +985,10 @@
       return;
     }
 
-    const { error } = await sb.from(MSG_TABLE).upsert(dbRow, { onConflict: 'id' });
-    if (error) {
+    const insRes = await dbInsertMessage(dbRow);
+    if (!insRes.ok) {
       queueOutbox(dbRow);
-      toast('Ошибка сети — добавлено в очередь');
+      toast('Не отправлено: ' + (insRes.reason || 'ошибка сети'));
       return;
     }
     msgObj._pending = false;
