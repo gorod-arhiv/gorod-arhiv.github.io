@@ -357,6 +357,59 @@
       box-shadow: 0 1px 3px rgba(0,0,0,0.3);
     }
 
+
+/* === KM_V73_TELEGRAM_CHAT_UPGRADE === */
+.km-ctx-menu {
+  position: fixed; z-index: 9999; min-width: 210px;
+  background: var(--surface, #fff); color: var(--ink, #18201d);
+  border: 1px solid var(--border, #dce5e1); border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.22); padding: 6px;
+  display: none; flex-direction: column; gap: 2px;
+}
+body.dark .km-ctx-menu, body.dark-theme .km-ctx-menu { background: #1c2420; color: #e8f0ec; border-color: #2f3b35; }
+.km-ctx-menu.open { display: flex; }
+.km-ctx-btn {
+  width: 100%; text-align: left; border: 0; background: transparent;
+  color: inherit; padding: 9px 11px; border-radius: 8px; cursor: pointer;
+  font-size: 13.5px; display: flex; align-items: center; gap: 8px;
+}
+.km-ctx-btn:hover { background: rgba(47,93,80,0.12); }
+.km-ctx-btn.danger { color: #dc2626; }
+.km-chat-search-bar {
+  display: none; padding: 8px 14px; border-bottom: 1px solid var(--border, #dce5e1);
+  background: var(--surface, #fff); align-items: center; gap: 8px;
+}
+.km-chat-search-bar.open { display: flex; }
+.km-chat-search-bar input {
+  flex: 1; border: 1px solid var(--border, #cbd5e1); border-radius: 10px;
+  padding: 7px 11px; background: transparent; color: inherit; font-size: 13.5px;
+}
+.km-pin-tag { font-size: 10px; background: rgba(47,93,80,0.15); color: var(--accent, #2f5d50); padding: 1px 6px; border-radius: 99px; font-weight: 700; margin-left: 4px; }
+.km-mute-tag { font-size: 10px; opacity: 0.65; margin-left: 4px; }
+.km-fwd-label { font-size: 11px; opacity: 0.78; font-style: italic; margin-bottom: 3px; border-left: 2px solid var(--accent, #2f5d50); padding-left: 6px; }
+.km-voice-vol { width: 70px; height: 4px; accent-color: var(--accent, #2f5d50); cursor: pointer; vertical-align: middle; margin-left: 6px; }
+.km-msg-hl { outline: 2px solid #f59e0b; border-radius: 10px; transition: outline 0.6s; }
+.km-peer-modal-bd {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 9990;
+  display: none; align-items: center; justify-content: center; padding: 16px;
+}
+.km-peer-modal-bd.open { display: flex; }
+.km-peer-modal {
+  width: 100%; max-width: 520px; max-height: 86vh; overflow: auto;
+  background: var(--surface, #fff); color: var(--ink, #18201d);
+  border-radius: 18px; border: 1px solid var(--border, #dce5e1);
+  box-shadow: 0 20px 50px rgba(0,0,0,0.28); padding: 20px;
+}
+body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; color: #e8f0ec; border-color: #2f3b35; }
+.km-peer-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border, #dce5e1); margin: 14px 0 10px; overflow-x: auto; }
+.km-peer-tab { border: 0; background: transparent; color: inherit; opacity: 0.7; padding: 8px 10px; font-size: 13px; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; }
+.km-peer-tab.active { opacity: 1; border-bottom-color: var(--accent, #2f5d50); color: var(--accent, #2f5d50); }
+.km-media-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.km-media-grid img, .km-media-grid video { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; cursor: pointer; }
+.km-file-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border: 1px solid var(--border, #dce5e1); border-radius: 10px; font-size: 13px; margin-bottom: 6px; }
+.km-rt-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; padding: 2px 8px; border-radius: 99px; background: rgba(22,163,74,0.14); color: #16a34a; font-weight: 700; margin-left: 6px; }
+.km-rt-pill.off { background: rgba(245,158,11,0.16); color: #d97706; }
+
 </style>
 </head>
 <body>
@@ -385,21 +438,23 @@
         <div class="avatar" id="hdrAvatar" style="display:none;"></div>
         <div class="chat-hdr-info">
           <div class="chat-hdr-name" id="hdrName">Выберите собеседника</div>
-          <div class="chat-hdr-sub" id="hdrSub">Мгновенная доставка через Supabase Realtime</div>
+          <div class="chat-hdr-sub" id="hdrSub">Выбирай тех, с кем хочется вести историю</div>
         </div>
-        <button class="icon-btn" id="clearDlgBtn" type="button" title="Удалить диалог навсегда" style="display:none;color:var(--danger);">
+        <button class="icon-btn" id="chatSearchToggleBtn" type="button" title="Поиск по чату" style="display:none;">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+</button>
+<button class="icon-btn" id="clearDlgBtn" type="button" title="Удалить диалог навсегда" style="display:none;color:var(--danger);">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
         </button>
       </header>
 
       <div class="feed" id="feed">
         <div class="empty-state" id="emptyState">
-          Выберите пользователя слева, чтобы начать переписку.<br/>
-          Сообщения доставляются напрямую через WebSocket без задержек и без архивирования на сайте.
+          Выбирай тех, с кем хочется вести историю
         </div>
       </div>
 
-      <form class="composer" id="composerForm">
+      <form class="composer" id="composerForm" style="display:none;">
         <label class="icon-btn" id="attachBtn" title="Прикрепить фото или файл" style="cursor:pointer;">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
           <input id="fileInput" type="file" accept="image/*,audio/*,.pdf,.doc,.docx,.txt,.zip,.xlsx,.pptx" hidden disabled />
@@ -729,7 +784,7 @@
           <div class="waveform">${buildWaveBars(msg.id, 28)}</div>
           <div class="voice-dur">${dur}</div>
         </div>
-        <span class="voice-tag">5м</span>
+        
       </div>`;
     } else if (msg.msg_type === 'image') {
       const url = msg.media_url || msg._localUrl || '';
@@ -1133,7 +1188,7 @@
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : 'audio/webm';
-      mediaRecorder = new MediaRecorder(stream, { mimeType: mime, audioBitsPerSecond: 24000 });
+      mediaRecorder = new MediaRecorder(stream, { mimeType: mime, audioBitsPerSecond: 64000 });
       recChunks = [];
       recStart = Date.now();
       recBtn.classList.add('recording');
@@ -1361,6 +1416,376 @@
       if (tries > 20) clearInterval(t);
     }, 250);
   } catch(_) {}
+})();
+</script>
+
+
+<div class="km-ctx-menu" id="kmChatCtxMenu">
+  <button type="button" class="km-ctx-btn" id="ctxPinBtn">Закрепить чат</button>
+  <button type="button" class="km-ctx-btn" id="ctxMuteBtn">Отключить уведомления</button>
+  <button type="button" class="km-ctx-btn" id="ctxReportBtn">Пожаловаться на чат</button>
+  <button type="button" class="km-ctx-btn danger" id="ctxHideBtn">Удалить из недавних</button>
+</div>
+
+<div class="km-ctx-menu" id="kmMsgCtxMenu">
+  <button type="button" class="km-ctx-btn" id="msgCtxForwardBtn">Переслать</button>
+  <button type="button" class="km-ctx-btn" id="msgCtxDownloadBtn">Скачать файл</button>
+  <button type="button" class="km-ctx-btn danger" id="msgCtxDeleteBtn">Удалить сообщение</button>
+</div>
+
+<div class="km-peer-modal-bd" id="kmPeerModalBd">
+  <div class="km-peer-modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="avatar" id="kmPeerModalAva" style="width:52px;height:52px;font-size:20px;"></div>
+        <div>
+          <div style="font-weight:800;font-size:1.05rem;" id="kmPeerModalName">Участник</div>
+          <div style="font-size:12px;opacity:.7;" id="kmPeerModalId"></div>
+        </div>
+      </div>
+      <button type="button" class="icon-btn" id="kmPeerModalClose" aria-label="Закрыть">✕</button>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+      <a class="back-link" id="kmPeerGoProfile" href="./profile.html" style="padding:8px 12px;border-radius:10px;background:var(--accent,#2f5d50);color:#fff;text-decoration:none;font-weight:600;font-size:13px;">Перейти в профиль</a>
+      <button type="button" id="kmPeerMuteToggle" style="padding:8px 12px;border-radius:10px;border:1px solid var(--border,#cbd5e1);background:transparent;color:inherit;cursor:pointer;font-size:13px;font-weight:600;">Звук: Вкл</button>
+      <div style="position:relative;">
+        <button type="button" id="kmPeerMoreBtn" style="padding:8px 12px;border-radius:10px;border:1px solid var(--border,#cbd5e1);background:transparent;color:inherit;cursor:pointer;font-size:13px;font-weight:600;">Ещё ▾</button>
+        <div class="km-ctx-menu" id="kmPeerMoreMenu" style="position:absolute;top:40px;left:0;min-width:190px;">
+          <button type="button" class="km-ctx-btn" id="kmExportJsonBtn">Экспорт чата (JSON)</button>
+          <button type="button" class="km-ctx-btn" id="kmExportCsvBtn">Экспорт чата (Excel)</button>
+          <button type="button" class="km-ctx-btn danger" id="kmPeerDelDlgBtn">Удалить диалог</button>
+        </div>
+      </div>
+    </div>
+    <div class="km-peer-tabs" id="kmPeerTabs">
+      <button type="button" class="km-peer-tab active" data-ptab="photo">Фотографии</button>
+      <button type="button" class="km-peer-tab" data-ptab="video">Видео</button>
+      <button type="button" class="km-peer-tab" data-ptab="files">Файлы</button>
+      <button type="button" class="km-peer-tab" data-ptab="links">Ссылки</button>
+      <button type="button" class="km-peer-tab" data-ptab="voice">Голосовые</button>
+    </div>
+    <div id="kmPeerTabContent" style="min-height:110px;font-size:13.5px;"></div>
+  </div>
+</div>
+
+<script id="kmChatV73Upgrade">
+(function() {
+  const PINS_KEY = 'km_chat_pins_v1';
+  const MUTES_KEY = 'km_chat_mutes_v1';
+  const HIDE_KEY = 'km_chat_hidden_v1';
+  const loadSet = (k) => { try { return new Set(JSON.parse(localStorage.getItem(k) || '[]')); } catch(_) { return new Set(); } };
+  const saveSet = (k, s) => { try { localStorage.setItem(k, JSON.stringify(Array.from(s))); } catch(_) {} };
+
+  let ctxPeerId = '';
+  let ctxMsgEl = null;
+  let activePTab = 'photo';
+
+  const chatMenu = document.getElementById('kmChatCtxMenu');
+  const msgMenu = document.getElementById('kmMsgCtxMenu');
+  const peerBd = document.getElementById('kmPeerModalBd');
+  const peerMore = document.getElementById('kmPeerMoreMenu');
+
+  // 1. Move Realtime status pill into the "← Сайт" header link like Telegram iOS
+  function syncRtHeader() {
+    const back = document.querySelector('.back-link');
+    const hdrTitle = document.querySelector('.sidebar-head, .sidebar-title, .chat-brand');
+    const online = navigator.onLine;
+    if (back && !document.getElementById('kmRtIosPill')) {
+      const pill = document.createElement('span');
+      pill.id = 'kmRtIosPill';
+      pill.className = 'km-rt-pill';
+      back.insertAdjacentElement('afterend', pill);
+    }
+    const p = document.getElementById('kmRtIosPill');
+    if (p) {
+      p.textContent = online ? 'Чат Realtime' : 'Подключение...';
+      p.classList.toggle('off', !online);
+    }
+  }
+  window.addEventListener('online', syncRtHeader);
+  window.addEventListener('offline', syncRtHeader);
+  setTimeout(syncRtHeader, 300);
+
+  // 2. Inject in-chat search bar right below .chat-hdr
+  function ensureSearchBar() {
+    if (document.getElementById('kmChatSearchBar')) return;
+    const hdr = document.querySelector('.chat-hdr');
+    if (!hdr) return;
+    const bar = document.createElement('div');
+    bar.id = 'kmChatSearchBar';
+    bar.className = 'km-chat-search-bar';
+    bar.innerHTML = '<input type="search" id="kmChatSearchInput" placeholder="Поиск сообщений в чате..." /><button type="button" id="kmChatSearchClose" class="icon-btn" title="Закрыть">✕</button>';
+    hdr.insertAdjacentElement('afterend', bar);
+    bar.querySelector('#kmChatSearchClose').addEventListener('click', () => {
+      bar.classList.remove('open');
+      bar.querySelector('input').value = '';
+      document.querySelectorAll('.msg, .bubble-row').forEach(el => { el.style.display = ''; el.classList.remove('km-msg-hl'); });
+    });
+    bar.querySelector('#kmChatSearchInput').addEventListener('input', (e) => {
+      const q = (e.target.value || '').trim().toLowerCase();
+      document.querySelectorAll('#feed .msg, #feed .msg-row, #feed .bubble').forEach(el => {
+        const hit = !q || (el.innerText || '').toLowerCase().includes(q);
+        el.style.display = hit ? '' : 'none';
+        el.classList.toggle('km-msg-hl', Boolean(q && hit));
+      });
+    });
+  }
+  ensureSearchBar();
+
+  document.getElementById('chatSearchToggleBtn')?.addEventListener('click', () => {
+    ensureSearchBar();
+    const bar = document.getElementById('kmChatSearchBar');
+    if (bar) {
+      bar.classList.toggle('open');
+      if (bar.classList.contains('open')) bar.querySelector('input')?.focus();
+    }
+  });
+
+  // Show composer & search button ONLY when a chat is active
+  function syncComposerVisibility() {
+    const cf = document.getElementById('composerForm');
+    const sb = document.getElementById('chatSearchToggleBtn');
+    const hasPeer = typeof activePeer !== 'undefined' && Boolean(activePeer);
+    if (cf) cf.style.display = hasPeer ? '' : 'none';
+    if (sb) sb.style.display = hasPeer ? '' : 'none';
+    // Enhance audio tags with compact volume slider
+    document.querySelectorAll('#feed audio').forEach(aud => {
+      if (aud.dataset.kmVolReady) return;
+      aud.dataset.kmVolReady = '1';
+      const rng = document.createElement('input');
+      rng.type = 'range'; rng.min = '0'; rng.max = '1'; rng.step = '0.05';
+      rng.value = String(aud.volume || 1);
+      rng.className = 'km-voice-vol';
+      rng.title = 'Громкость голосового сообщения';
+      rng.addEventListener('input', () => { aud.volume = Number(rng.value); });
+      aud.insertAdjacentElement('afterend', rng);
+    });
+    // Decorate pinned & muted tags + filter hidden chats when search is empty
+    const pins = loadSet(PINS_KEY);
+    const mutes = loadSet(MUTES_KEY);
+    const hides = loadSet(HIDE_KEY);
+    const searchVal = (document.getElementById('searchInput')?.value || '').trim();
+    const listEl = document.getElementById('contactsList');
+    if (listEl) {
+      const items = Array.from(listEl.querySelectorAll('.contact'));
+      items.forEach(c => {
+        const pid = c.getAttribute('data-peer-id') || '';
+        const shouldHide = !searchVal && hides.has(pid) && !c.classList.contains('active');
+        c.style.display = shouldHide ? 'none' : '';
+        const nameEl = c.querySelector('.c-name');
+        if (nameEl) {
+          let pt = nameEl.querySelector('.km-pin-tag');
+          if (pins.has(pid) && !pt) { pt = document.createElement('span'); pt.className = 'km-pin-tag'; pt.textContent = 'Закр.'; nameEl.appendChild(pt); }
+          else if (!pins.has(pid) && pt) pt.remove();
+          let mt = nameEl.querySelector('.km-mute-tag');
+          if (mutes.has(pid) && !mt) { mt = document.createElement('span'); mt.className = 'km-mute-tag'; mt.textContent = '🔇'; nameEl.appendChild(mt); }
+          else if (!mutes.has(pid) && mt) mt.remove();
+        }
+      });
+      // Move pinned chats to the top
+      items.filter(c => pins.has(c.getAttribute('data-peer-id') || '')).reverse().forEach(c => listEl.prepend(c));
+    }
+  }
+  setInterval(syncComposerVisibility, 500);
+
+  // 3. Right-click context menu on chats list
+  function openMenuAt(menu, x, y) {
+    [chatMenu, msgMenu, peerMore].forEach(m => m && m.classList.remove('open'));
+    menu.style.left = Math.min(window.innerWidth - 225, x) + 'px';
+    menu.style.top = Math.min(window.innerHeight - 200, y) + 'px';
+    menu.classList.add('open');
+  }
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.km-ctx-menu') && e.target.id !== 'kmPeerMoreBtn') {
+      [chatMenu, msgMenu, peerMore].forEach(m => m && m.classList.remove('open'));
+    }
+  });
+
+  document.addEventListener('contextmenu', (e) => {
+    const contact = e.target.closest('.contact');
+    if (contact) {
+      e.preventDefault();
+      ctxPeerId = contact.getAttribute('data-peer-id') || '';
+      const pins = loadSet(PINS_KEY), mutes = loadSet(MUTES_KEY);
+      document.getElementById('ctxPinBtn').textContent = pins.has(ctxPeerId) ? 'Открепить чат' : 'Закрепить чат';
+      document.getElementById('ctxMuteBtn').textContent = mutes.has(ctxPeerId) ? 'Включить уведомления' : 'Отключить уведомления';
+      openMenuAt(chatMenu, e.clientX, e.clientY);
+      return;
+    }
+    const msg = e.target.closest('#feed .msg, #feed .msg-row, #feed .bubble');
+    if (msg && typeof activePeer !== 'undefined' && activePeer) {
+      e.preventDefault();
+      ctxMsgEl = msg;
+      const hasMedia = Boolean(msg.querySelector('img, video, audio, a[href]'));
+      document.getElementById('msgCtxDownloadBtn').style.display = hasMedia ? 'flex' : 'none';
+      openMenuAt(msgMenu, e.clientX, e.clientY);
+    }
+  });
+
+  document.getElementById('ctxPinBtn').addEventListener('click', () => {
+    const s = loadSet(PINS_KEY);
+    s.has(ctxPeerId) ? s.delete(ctxPeerId) : s.add(ctxPeerId);
+    saveSet(PINS_KEY, s); chatMenu.classList.remove('open'); syncComposerVisibility();
+  });
+  document.getElementById('ctxMuteBtn').addEventListener('click', () => {
+    const s = loadSet(MUTES_KEY);
+    s.has(ctxPeerId) ? s.delete(ctxPeerId) : s.add(ctxPeerId);
+    saveSet(MUTES_KEY, s); chatMenu.classList.remove('open'); syncComposerVisibility();
+  });
+  document.getElementById('ctxHideBtn').addEventListener('click', () => {
+    const s = loadSet(HIDE_KEY);
+    s.add(ctxPeerId); saveSet(HIDE_KEY, s); chatMenu.classList.remove('open'); syncComposerVisibility();
+  });
+  document.getElementById('ctxReportBtn').addEventListener('click', async () => {
+    chatMenu.classList.remove('open');
+    const reason = prompt('Укажите причину жалобы на чат (полная история будет отправлена модератору):');
+    if (!reason) return;
+    try {
+      const res = await fetch(SB_URL + '/rest/v1/archive_store?id=eq.main&select=data', { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY } });
+      const rows = await res.json();
+      const st = (rows && rows[0] && rows[0].data) || {};
+      if (!Array.isArray(st.chatReports)) st.chatReports = [];
+      const did = dialogIdOf(myId, ctxPeerId);
+      st.chatReports.push({ id: 'cr_' + Date.now(), from: myId, target: ctxPeerId, reason, history: msgCache[did] || [], createdAt: Date.now() });
+      await fetch(SB_URL + '/rest/v1/archive_store?on_conflict=id', {
+        method: 'POST',
+        headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
+        body: JSON.stringify({ id: 'main', data: st, updated_at: new Date().toISOString() })
+      });
+      alert('Жалоба и история чата отправлены на модерацию.');
+    } catch (_) { alert('Не удалось отправить жалобу.'); }
+  });
+
+  // Message context actions
+  document.getElementById('msgCtxDownloadBtn').addEventListener('click', () => {
+    msgMenu.classList.remove('open');
+    if (!ctxMsgEl) return;
+    const media = ctxMsgEl.querySelector('a[href], img[src], video[src], audio[src]');
+    if (!media) return;
+    const url = media.getAttribute('href') || media.getAttribute('src');
+    if (!url) return;
+    const a = document.createElement('a');
+    a.href = url; a.download = media.getAttribute('download') || 'file'; a.target = '_blank';
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+  document.getElementById('msgCtxForwardBtn').addEventListener('click', () => {
+    msgMenu.classList.remove('open');
+    if (!ctxMsgEl) return;
+    const text = (ctxMsgEl.innerText || '').trim();
+    const peerNames = (typeof users !== 'undefined' ? users : []).filter(u => uidOf(u) !== myId).map(u => displayNameOf(u)).slice(0, 15).join(', ');
+    const targetName = prompt('Кому переслать? Введите имя или ID:\n' + peerNames);
+    if (!targetName) return;
+    const inp = document.getElementById('msgInput') || document.querySelector('#composerForm input[type="text"]');
+    const fromName = typeof activePeer !== 'undefined' && activePeer ? displayNameOf(activePeer) : 'участника';
+    if (inp) { inp.value = 'Переслано от ' + fromName + ': ' + text; inp.focus(); }
+  });
+  document.getElementById('msgCtxDeleteBtn').addEventListener('click', () => {
+    msgMenu.classList.remove('open');
+    if (!ctxMsgEl) return;
+    if (confirm('Удалить это сообщение?')) ctxMsgEl.remove();
+  });
+
+  // 4. Clickable Peer Header -> Telegram-style Peer Info Modal with 5 tabs
+  function renderPeerModalTab(tab) {
+    activePTab = tab;
+    document.querySelectorAll('#kmPeerTabs .km-peer-tab').forEach(b => b.classList.toggle('active', b.dataset.ptab === tab));
+    const box = document.getElementById('kmPeerTabContent');
+    if (!activePeer) return;
+    const did = dialogIdOf(myId, uidOf(activePeer));
+    const msgs = Array.isArray(msgCache[did]) ? msgCache[did] : [];
+    const imgExts = /\.(png|jpe?g|gif|webp|bmp|svg)$/i;
+    const vidExts = /\.(mp4|webm|mov|mkv|avi|m4v)$/i;
+    const audExts = /\.(mp3|wav|ogg|m4a|flac|aac|opus)$/i;
+
+    if (tab === 'photo') {
+      const items = msgs.filter(m => m.msg_type === 'image' || imgExts.test(m.media_name || m.media_url || ''));
+      box.innerHTML = items.length ? `<div class="km-media-grid">${items.map(m => `<img src="${m.media_url}" onclick="window.open('${m.media_url}','_blank')" alt="" />`).join('')}</div>` : '<div style="opacity:.65;">Фотографий пока нет</div>';
+    } else if (tab === 'video') {
+      const items = msgs.filter(m => m.msg_type === 'video' || vidExts.test(m.media_name || m.media_url || ''));
+      box.innerHTML = items.length ? `<div class="km-media-grid">${items.map(m => `<video src="${m.media_url}" controls></video>`).join('')}</div>` : '<div style="opacity:.65;">Видео пока нет</div>';
+    } else if (tab === 'files') {
+      const items = msgs.filter(m => m.media_url && m.msg_type !== 'voice' && m.msg_type !== 'image' && m.msg_type !== 'video' && !imgExts.test(m.media_name || '') && !vidExts.test(m.media_name || '') && !audExts.test(m.media_name || ''));
+      box.innerHTML = items.length ? items.map(m => `<div class="km-file-row"><span>${esc(m.media_name || 'Файл')}</span><a href="${m.media_url}" download="${esc(m.media_name || 'file')}" target="_blank" style="color:var(--accent,#2f5d50);font-weight:700;">Скачать</a></div>`).join('') : '<div style="opacity:.65;">Файлов пока нет</div>';
+    } else if (tab === 'links') {
+      const links = [];
+      msgs.forEach(m => {
+        const found = String(m.text || '').match(/https?:\/\/[^\s<>"']+/gi);
+        if (found) found.forEach(u => links.push(u));
+      });
+      box.innerHTML = links.length ? links.map(u => `<div class="km-file-row"><a href="${esc(u)}" target="_blank" rel="noopener" style="color:var(--accent,#2f5d50);word-break:break-all;">${esc(u)}</a></div>`).join('') : '<div style="opacity:.65;">Ссылок пока нет</div>';
+    } else if (tab === 'voice') {
+      const items = msgs.filter(m => m.msg_type === 'voice');
+      box.innerHTML = items.length ? items.map((m, i) => `<div class="km-file-row"><span>Голосовое сообщение #${i+1}</span><button type="button" data-find-voice="${esc(m.text || m.media_url || '')}" style="border:0;background:var(--accent,#2f5d50);color:#fff;padding:5px 10px;border-radius:8px;cursor:pointer;font-size:12px;">Найти в чате</button></div>`).join('') : '<div style="opacity:.65;">Голосовых сообщений пока нет</div>';
+    }
+  }
+
+  document.querySelector('#kmPeerTabs').addEventListener('click', (e) => {
+    const b = e.target.closest('.km-peer-tab');
+    if (b) renderPeerModalTab(b.dataset.ptab);
+  });
+  document.getElementById('kmPeerTabContent').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-find-voice]');
+    if (!b) return;
+    peerBd.classList.remove('open');
+    const aud = document.querySelector('#feed audio');
+    if (aud) { aud.scrollIntoView({ behavior: 'smooth', block: 'center' }); aud.parentElement?.classList.add('km-msg-hl'); }
+  });
+
+  function openPeerModal() {
+    if (typeof activePeer === 'undefined' || !activePeer) return;
+    const pid = uidOf(activePeer);
+    document.getElementById('kmPeerModalName').innerHTML = esc(displayNameOf(activePeer)) + (typeof checkIconSvg === 'function' ? checkIconSvg(activePeer) : '');
+    document.getElementById('kmPeerModalId').textContent = activePeer.seqId || pid;
+    const av = typeof getAvatarOf === 'function' ? getAvatarOf(activePeer) : '';
+    document.getElementById('kmPeerModalAva').innerHTML = av ? `<img src="${av}" alt="" />` : esc((displayNameOf(activePeer)[0] || 'У').toUpperCase());
+    document.getElementById('kmPeerGoProfile').href = './profile.html?u=' + encodeURIComponent(activePeer.seqId || activePeer.userId || pid);
+    const mutes = loadSet(MUTES_KEY);
+    document.getElementById('kmPeerMuteToggle').textContent = mutes.has(pid) ? 'Звук: Выкл' : 'Звук: Вкл';
+    renderPeerModalTab(activePTab);
+    peerBd.classList.add('open');
+  }
+
+  document.querySelector('.chat-hdr-info, .chat-hdr-title')?.addEventListener('click', openPeerModal);
+  document.getElementById('hdrName')?.addEventListener('click', openPeerModal);
+  if (document.getElementById('hdrName')) document.getElementById('hdrName').style.cursor = 'pointer';
+  document.getElementById('kmPeerModalClose').addEventListener('click', () => peerBd.classList.remove('open'));
+  peerBd.addEventListener('click', (e) => { if (e.target === peerBd) peerBd.classList.remove('open'); });
+  document.getElementById('kmPeerMuteToggle').addEventListener('click', () => {
+    if (!activePeer) return;
+    const pid = uidOf(activePeer);
+    const mutes = loadSet(MUTES_KEY);
+    mutes.has(pid) ? mutes.delete(pid) : mutes.add(pid);
+    saveSet(MUTES_KEY, mutes);
+    document.getElementById('kmPeerMuteToggle').textContent = mutes.has(pid) ? 'Звук: Выкл' : 'Звук: Вкл';
+    syncComposerVisibility();
+  });
+  document.getElementById('kmPeerMoreBtn').addEventListener('click', (e) => {
+    e.stopPropagation();
+    peerMore.classList.toggle('open');
+  });
+  document.getElementById('kmPeerDelDlgBtn').addEventListener('click', () => {
+    peerMore.classList.remove('open'); peerBd.classList.remove('open');
+    document.getElementById('clearDlgBtn')?.click();
+  });
+  function downloadBlob(name, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  document.getElementById('kmExportJsonBtn').addEventListener('click', () => {
+    if (!activePeer) return;
+    const did = dialogIdOf(myId, uidOf(activePeer));
+    downloadBlob('chat-' + did + '.json', JSON.stringify(msgCache[did] || [], null, 2), 'application/json;charset=utf-8');
+    peerMore.classList.remove('open');
+  });
+  document.getElementById('kmExportCsvBtn').addEventListener('click', () => {
+    if (!activePeer) return;
+    const did = dialogIdOf(myId, uidOf(activePeer));
+    const rows = (msgCache[did] || []).map(m => [m.created_at || '', m.sender_id || '', '"' + String(m.text || m.media_name || '').replace(/"/g,'""') + '"'].join(';'));
+    downloadBlob('chat-' + did + '.csv', '\uFEFFДата;Отправитель;Сообщение\n' + rows.join('\n'), 'text/csv;charset=utf-8');
+    peerMore.classList.remove('open');
+  });
 })();
 </script>
 

@@ -2116,3 +2116,19 @@ body.dark .km-ava-corner-check,
 body.dark-theme .km-ava-corner-check {
   border-color: #161c19;
 }
+
+
+/* === KM_V73_CLEAN_MODAL_AND_TEXT_FIX === */
+#authProfileView #profVerifyBtn,
+#authProfileView #kmFullProfHint {
+  display: none !important;
+}
+html, body {
+  overflow-x: hidden;
+  text-wrap: pretty;
+}
+.site-header .nav-tabs,
+.card, .post-card, .idea-card, .craft-card, .memory-card {
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
