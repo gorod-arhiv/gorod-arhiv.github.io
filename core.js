@@ -797,6 +797,12 @@
 
       let _deepLinkDone = false;
       function handleDeepLink() {
+        try {
+          const sp = new URLSearchParams(window.location.search);
+          if (sp.get('openProfile') === '1' && typeof openAuthModal === 'function' && getCurrentUser()) {
+            openAuthModal('profile');
+          }
+        } catch (_) {}
         if (_deepLinkDone) return;
         let params;
         try { params = new URLSearchParams(window.location.search); } catch (e) { return; }
@@ -4583,7 +4589,7 @@ window._syncHeaderAvatar = function () {
         const myReqs = reqs.filter(r => String(r.userId) === String(u.id)).sort((a,b) => (b.createdAt||0)-(a.createdAt||0));
         const latest = myReqs[0];
 
-        if (u.verifyType || u.verifiedUser || ['admin','city_admin','teacher'].includes(u.role)) {
+        if ((u.verifyType && ['admin','city_admin','teacher','user'].includes(u.verifyType)) || u.verifiedUser === true || u.adminVerified === true || ['admin','city_admin','teacher'].includes(u.role)) {
           const vt = u.verifyType || (['admin','city_admin','teacher'].includes(u.role) ? u.role : 'user');
           const lbl = ROLE_LABELS[vt] || 'Подтверждён';
           banner.className = '';
@@ -5688,7 +5694,7 @@ window._syncHeaderAvatar = function () {
     const r = String(u.role || '').trim();
     if (['admin', 'city_admin', 'teacher', 'user'].includes(vt)) return vt;
     if (['admin', 'city_admin', 'teacher'].includes(r)) return r;
-    if (u.verifiedUser === true || u.verified === true) return 'user';
+    if (u.verifiedUser === true || u.adminVerified === true) return 'user';
     return '';
   }
 

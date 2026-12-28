@@ -3939,26 +3939,56 @@
               req.status = 'approved';
               req.reviewedAt = Date.now();
               if (!Array.isArray(st.users)) st.users = [];
-              const u = st.users.find(x => String(x.id) === String(req.userId) || (req.userEmail && String(x.email || '').toLowerCase() === req.userEmail.toLowerCase()));
+              const normAdmPhone = (p) => {
+                const d = String(p || '').replace(/\D+/g, '');
+                return d.length === 11 && (d[0] === '8' || d[0] === '7') ? '7' + d.slice(1) : d;
+              };
+              const reqIdStr = String(req.userId || '').trim().toLowerCase();
+              const reqEmail = String(req.userEmail || '').trim().toLowerCase();
+              const reqPhone = normAdmPhone(req.userPhone || '');
+              const reqName = String(req.userName || '').trim().toLowerCase();
+              const u = st.users.find(x => {
+                if (!x) return false;
+                const ids = [x.id, x.userId, x.userCode, x.seqId].filter(Boolean).map(v => String(v).trim().toLowerCase());
+                if (reqIdStr && ids.includes(reqIdStr)) return true;
+                if (reqEmail && String(x.email || '').trim().toLowerCase() === reqEmail) return true;
+                if (reqPhone && x.phone && normAdmPhone(x.phone) === reqPhone) return true;
+                if (reqName && String(x.fio || x.name || '').trim().toLowerCase() === reqName) return true;
+                return false;
+              });
               if (u) {
-                const vRole = req.requestedRole || 'user';
+                const rawRole = String(req.requestedRole || 'user').toLowerCase().trim();
+                const vRole = ['admin', 'city_admin', 'teacher', 'user'].includes(rawRole) ? rawRole : 'user';
                 u.verifyType = vRole;
                 u.verifiedUser = true;
+                u.adminVerified = true;
                 const isStaff = (vRole === 'admin' || vRole === 'city_admin' || vRole === 'teacher');
                 if (isStaff) {
                   u.role = vRole;
                 }
-                const curCode = String(u.userId || u.userCode || u.id || '10001');
+                const curCode = String(u.userId || u.userCode || u.seqId || u.id || '10001');
                 if (curCode !== 'GA-ADMIN') {
-                  const numPart = curCode.replace(/^(GA|US)-/i, '');
-                  const nextCode = (isStaff ? 'GA-' : 'US-') + numPart;
+                  const digitsOnly = curCode.replace(/^(GA|US)-/i, '').replace(/\D+/g, '') || '10001';
+                  const nextCode = (isStaff ? 'GA-' : 'US-') + digitsOnly;
                   u.userId = nextCode;
                   u.userCode = nextCode;
+                  u.seqId = nextCode;
                 }
+                if (typeof showToast === 'function') showToast(`Подтверждено: ${u.fio || u.email || 'участник'} → ${vRole} (${u.userId})`);
+              } else {
+                alert('Не удалось найти пользователя в базе для этой заявки. Проверьте ФИО/Email.');
               }
             } else if (act === 'reject') {
               req.status = 'rejected';
               req.reviewedAt = Date.now();
+              if (Array.isArray(st.users)) {
+                const ru = st.users.find(x => x && (String(x.id) === String(req.userId) || (req.userEmail && String(x.email || '').toLowerCase() === String(req.userEmail).toLowerCase())));
+                if (ru && !['admin','city_admin','teacher'].includes(ru.role)) {
+                  ru.verifiedUser = false;
+                  ru.adminVerified = false;
+                  delete ru.verifyType;
+                }
+              }
             } else if (act === 'delete') {
               reqs.splice(idx, 1);
             }

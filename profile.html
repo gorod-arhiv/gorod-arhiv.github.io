@@ -315,6 +315,7 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
         </div>
 
         <div class="profile-actions">
+          <a class="btn" href="./index.html?openProfile=1" style="text-decoration:none;">← Личный кабинет</a>
           <button type="button" class="btn btn-primary" id="editProfileBtn">Редактировать профиль</button>
           <button type="button" class="btn" id="verifyOpenBtn">Верификация</button>
           <button type="button" class="btn" id="moreBtn" aria-expanded="false">Ещё ▾</button>
@@ -575,7 +576,7 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
         const vt = String(u.verifyType || ''), r = String(u.role || '');
         if (['admin','city_admin','teacher','user'].includes(vt)) return vt;
         if (['admin','city_admin','teacher'].includes(r)) return r;
-        if (u.verifiedUser === true || u.verified === true) return 'user';
+        if (u.verifiedUser === true || u.adminVerified === true) return 'user';
         return '';
       }
       function checkSvg(u) {
@@ -1094,7 +1095,7 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
         curSt.verificationRequests.unshift({
           id: 'vr_' + Date.now(),
           userId: String(me.id), userCode: userCode(me),
-          userName: realName(me), userEmail: String(me.email || ''),
+          userName: realName(me), userEmail: String(me.email || ''), userPhone: String(me.phone || ''),
           requestedRole: vRole, note: document.getElementById('verifyNoteInput').value.trim(),
           photoDataUrl: snapUrl, isVirtualCam: isVirt, camLabel,
           status: 'pending', createdAt: Date.now()
