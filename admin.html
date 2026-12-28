@@ -4035,8 +4035,8 @@
         }
         box.innerHTML = all.map(({ cat, id, item }) => {
           const title = item.title || item.name || item.question || 'Без названия';
-          const text = item.text || item.desc || item.description || item.story || item.answer || '';
-          const photo = item.photo || item.image || item.photoDataUrl || '';
+          const text = item.text || item.desc || item.description || item.story || item.answer || ((item.before || item.after) ? [item.before ? 'Было: ' + item.before : '', item.after ? 'Станет: ' + item.after : ''].filter(Boolean).join('\n') : '');
+          const photo = item.photo || item.image || item.photoDataUrl || item.imgAfter || item.imgBefore || '';
           const author = item.author || item.authorName || 'Участник';
           return `
             <div style="display:flex; gap:12px; align-items:flex-start; flex-wrap:wrap; padding:11px 12px; border:1px solid var(--border,#e2e8f0); border-radius:10px; background:var(--surface,#fff);">
@@ -4047,13 +4047,38 @@
                   <span style="font-size:0.76rem; color:#64748b;">Автор: ${esc(author)}</span>
                 </div>
                 <div style="font-size:0.85rem; margin-top:4px; white-space:pre-wrap; line-height:1.45;">${esc(text)}</div>
-                <div style="margin-top:8px;">
+                <div style="font-size:0.74rem; margin-top:5px; font-weight:700; ${item.adminApproved === true || item.modStatus === 'approved' ? 'color:#15803d;' : 'color:#b45309;'}">
+                  ${item.adminApproved === true || item.modStatus === 'approved' ? '✓ Пост подтверждён администрацией' : '⏳ Не подтверждено администрацией'}
+                </div>
+                <div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;">
+                  ${item.adminApproved === true || item.modStatus === 'approved'
+                    ? `<button type="button" class="btn btn-outline btn-sm" data-adm-app-act="unapprove" data-adm-app-cat="${cat}" data-adm-app-id="${esc(id)}">Снять подтверждение</button>`
+                    : `<button type="button" class="btn btn-primary btn-sm" data-adm-app-act="approve" data-adm-app-cat="${cat}" data-adm-app-id="${esc(id)}">✓ Подтвердить пост</button>`
+                  }
                   <button type="button" class="btn btn-outline btn-sm" data-adm-del-cat="${cat}" data-adm-del-id="${esc(id)}" style="color:#dc2626; border-color:#dc2626;">🗑 Удалить пост</button>
                 </div>
               </div>
             </div>
           `;
         }).join('');
+
+        box.querySelectorAll('[data-adm-app-id]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const act = btn.dataset.admAppAct;
+            const cat = btn.dataset.admAppCat;
+            const id = btn.dataset.admAppId;
+            const st2 = getSt();
+            const arr = Array.isArray(st2[cat]) ? st2[cat] : [];
+            const i = arr.findIndex((x, idx) => String((x && x.id) || `${cat}_${idx}`) === id);
+            if (i === -1) return;
+            arr[i].adminApproved = (act === 'approve');
+            arr[i].modStatus = (act === 'approve') ? 'approved' : 'pending';
+            st2[cat] = arr;
+            btn.disabled = true;
+            await pushSt(st2);
+            renderPosts();
+          });
+        });
 
         box.querySelectorAll('[data-adm-del-id]').forEach(btn => {
           btn.addEventListener('click', async () => {

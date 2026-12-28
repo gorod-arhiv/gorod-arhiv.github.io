@@ -1218,5 +1218,62 @@
   init();
 })();
 </script>
+
+  <script id="kmChatUsersSync">
+    (function () {
+      const ARCHIVE_KEY = 'kozlov_michurinsk_archive_v4';
+      const SB_URL = 'https://aafhxlhfbvqtxkmbbwyu.supabase.co';
+      const SB_KEY = 'sb_publishable_MWxbACBMtHvZqOHCTazbbw_3UkJugnx';
+      const COLORS = { admin:'#2563eb', city_admin:'#dc2626', teacher:'#16a34a', user:'#6b7280' };
+
+      function checkSvg(u) {
+        const vt = String((u && u.verifyType) || '');
+        const r = String((u && u.role) || '');
+        const k = ['admin','city_admin','teacher','user'].includes(vt) ? vt : (['admin','city_admin','teacher'].includes(r) ? r : (u && u.verifiedUser ? 'user' : ''));
+        if (!k) return '';
+        return `<span class="km-chat-vcheck" style="display:inline-flex;align-items:center;vertical-align:middle;margin-left:4px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="${COLORS[k]}"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.7 2.7L16.5 9.5" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
+      }
+
+      async function syncFreshUsers() {
+        try {
+          const res = await fetch(`${SB_URL}/rest/v1/archive_store?id=eq.main&select=data`, {
+            headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY }
+          });
+          if (!res.ok) return;
+          const rows = await res.json();
+          if (rows && rows[0] && rows[0].data) {
+            localStorage.setItem(ARCHIVE_KEY, JSON.stringify(rows[0].data));
+            applyChatBadges(rows[0].data.users || []);
+          }
+        } catch (_) {}
+      }
+
+      function applyChatBadges(users) {
+        if (!Array.isArray(users) || !users.length) return;
+        const findUser = (txt) => {
+          const t = String(txt || '').trim().toLowerCase();
+          return users.find(u => {
+            const keys = [u.userId, u.userCode, u.id, u.email, u.fio, u.name].filter(Boolean).map(x => String(x).trim().toLowerCase());
+            return keys.includes(t);
+          });
+        };
+        // Enhance peer items & chat header if they display user IDs/names
+        document.querySelectorAll('.peer-item, .chat-peer-name, #activePeerName, #chatHeaderName').forEach(el => {
+          if (el.dataset.kmBadged) return;
+          const u = findUser(el.textContent);
+          if (!u) return;
+          const nm = String(u.fio || u.fullName || u.name || u.displayName || '').trim();
+          const b = checkSvg(u);
+          if (nm && (el.id === 'activePeerName' || el.id === 'chatHeaderName' || el.classList.contains('chat-peer-name'))) {
+            el.innerHTML = nm.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])) + b;
+            el.dataset.kmBadged = '1';
+          }
+        });
+      }
+
+      setTimeout(syncFreshUsers, 250);
+    })();
+  </script>
+
 </body>
 </html>

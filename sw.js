@@ -1193,18 +1193,26 @@
             <article class="card" data-post-id="${escapeHtml(i.id)}">
               <div class="tag-row"><span class="tag-burgundy">Проект 2035–2045</span><span class="tag-muted">${escapeHtml(i.place)}</span></div>
               <h3>${escapeHtml(i.title)}</h3>
-              ${(i.imgBefore && i.imgAfter) ? `
-                <div class="ba-slider">
-                  <img src="${i.imgBefore}" alt="Было" />
-                  <img src="${i.imgAfter}" class="ba-img-after" alt="Станет" />
+              ${(() => {
+                const _iB = i.imgBefore || i.photo || i.image || i.img || '';
+                const _iA = i.imgAfter || '';
+                if (_iB && _iA) {
+                  return `<div class="ba-slider">
+                  <img src="${_iB}" alt="Было" />
+                  <img src="${_iA}" class="ba-img-after" alt="Станет" />
                   <div class="ba-divider"></div>
                   <div class="ba-handle">⇄</div>
                   <span class="ba-pill left">Было</span>
                   <span class="ba-pill right">Станет</span>
                   <input type="range" min="0" max="100" value="50" data-ba-range aria-label="Сравнение было и станет" />
-                </div>` : (i.imgAfter || i.imgBefore ? `<img src="${i.imgAfter || i.imgBefore}" alt="" style="width:100%;height:170px;object-fit:cover;border-radius:10px;margin:6px 0;" />` : '')}
-              <div class="ba-box"><div class="ba-label ba-before">Было (2026)</div>${escapeHtml(i.before)}</div>
-              <div class="ba-box"><div class="ba-label ba-after">Станет (2035–2045)</div>${escapeHtml(i.after)}</div>
+                </div>`;
+                }
+                const _single = _iA || _iB;
+                return _single ? `<img src="${_single}" alt="" style="width:100%;max-height:240px;object-fit:cover;border-radius:10px;margin:6px 0;cursor:pointer;" onclick="window.open(this.src,'_blank')" />` : '';
+              })()}
+              ${(i.before || i.text || i.desc) ? `<div class="ba-box"><div class="ba-label ba-before">Было (2026)</div><div style="white-space:pre-wrap;">${escapeHtml(i.before || i.text || i.desc || '')}</div></div>` : ''}
+              ${(i.after || i.text || i.desc) ? `<div class="ba-box"><div class="ba-label ba-after">Станет (2035–2045)</div><div style="white-space:pre-wrap;">${escapeHtml(i.after || i.text || i.desc || '')}</div></div>` : ''}
+              <div style="font-size:0.72rem; margin:2px 0 6px; ${i.adminApproved === true || i.modStatus === 'approved' ? 'color:#15803d;font-weight:600;' : 'color:#b45309;'}">${i.adminApproved === true || i.modStatus === 'approved' ? 'Пост подтверждён администрацией' : 'Не подтверждено администрацией'}</div>
               <div class="vote-row">
                 <span class="vote-count">Голосов: ${i.votes}</span>
                 <button class="btn ${voted ? 'btn-outline' : 'btn-primary'}" data-vote="${i.id}">${voted ? 'Голос учтён ✓' : 'Поддержать'}</button>
@@ -2115,14 +2123,22 @@
           state.ideas.unshift({
             id: 'i' + Date.now(),
             createdBy: _owner ? getUserKey(_owner) : '',
+            authorId: _owner ? String(_owner.id || _owner.userId || _owner.userCode || '') : '',
+            authorEmail: _owner ? String(_owner.email || '') : '',
+            author: _owner ? String(_owner.fio || _owner.name || _owner.userCode || 'Участник') : 'Участник',
             modStatus: getNewItemModStatus(),
             title: _iTitle,
             place: _iPlace,
             before: _iBefore,
             after: _iAfter,
+            text: _iAfter || _iBefore,
+            desc: _iAfter || _iBefore,
             imgBefore: '',
             imgAfter: '',
-            votes: 1
+            photo: '',
+            image: '',
+            votes: 1,
+            createdAt: Date.now()
           });
           const _fBefore = document.getElementById('ideaImgBefore')?.files[0] || null;
           const _fAfter = document.getElementById('ideaImgAfter')?.files[0] || null;
@@ -2131,8 +2147,8 @@
             _fBefore ? compressImageFile(_fBefore, 900, 0.72) : Promise.resolve(''),
             _fAfter ? compressImageFile(_fAfter, 900, 0.72) : Promise.resolve('')
           ]).then(([bData, aData]) => {
-            if (bData) _newIdea.imgBefore = bData;
-            if (aData) _newIdea.imgAfter = aData;
+            if (bData) { _newIdea.imgBefore = bData; if (!_newIdea.photo) _newIdea.photo = bData; _newIdea.image = _newIdea.photo; }
+            if (aData) { _newIdea.imgAfter = aData; _newIdea.photo = aData; _newIdea.image = aData; }
             saveState(true);
             pushStateToCloud();
             notifyAdminTg(`Новая идея будущего: «${_iTitle}» (${_iPlace})`);
@@ -5155,17 +5171,19 @@ window._syncHeaderAvatar = function () {
   }
 
   function getPostText(item) {
-    return String(item.text || item.desc || item.description || item.story || item.answer || item.content || '');
+    return String(item.text || item.desc || item.description || item.story || item.answer || item.content || ((item.before || item.after) ? [item.before ? 'Было: ' + item.before : '', item.after ? 'Станет: ' + item.after : ''].filter(Boolean).join('\n') : ''));
   }
   function getPostTitle(item) {
     return String(item.title || item.name || item.question || item.place || 'Публикация');
   }
   function getPostPhoto(item) {
-    return String(item.photo || item.image || item.photoDataUrl || item.img || '');
+    return String(item.photo || item.image || item.photoDataUrl || item.imgAfter || item.imgBefore || item.img || '');
   }
   function setPostPhoto(item, dataUrl) {
     item.photo = dataUrl;
     item.image = dataUrl;
+    item.imgBefore = dataUrl;
+    item.imgAfter = dataUrl;
   }
 
   // Inject clean CSS for Public Community Feed + Owner Action Buttons
@@ -5328,7 +5346,16 @@ window._syncHeaderAvatar = function () {
       const title = getPostTitle(item);
       const text = getPostText(item);
       const photo = getPostPhoto(item);
-      const author = String(item.author || item.authorName || item.ownerName || 'Участник');
+      const authorUser = (typeof window._kmFindUserForPost === 'function') ? window._kmFindUserForPost(item, st.users) : null;
+      const author = authorUser && typeof window._kmRealUserName === 'function'
+        ? window._kmRealUserName(authorUser)
+        : String(item.author || item.authorName || item.ownerName || 'Участник');
+      const authorAva = authorUser && typeof window._kmGetUserAvatar === 'function' ? window._kmGetUserAvatar(authorUser) : '';
+      const authorCheck = authorUser && typeof window._kmCheckBadgeHtml === 'function' ? window._kmCheckBadgeHtml(authorUser) : '';
+      const isApproved = item.adminApproved === true || item.modStatus === 'approved';
+      const approvalLine = isApproved
+        ? '<div style="font-size:0.72rem; color:#15803d; font-weight:600; margin-top:4px;">Пост подтверждён администрацией</div>'
+        : '<div style="font-size:0.72rem; color:#b45309; opacity:0.9; margin-top:4px;">Не подтверждено администрацией</div>';
       const canManage = isOwner(item, me) || admin;
       const color = CAT_COLORS[cat] || '#1f5c41';
       return `
@@ -5339,10 +5366,14 @@ window._syncHeaderAvatar = function () {
           </div>
           ${photo ? `<img class="km-post-photo" src="${esc(photo)}" alt="${esc(title)}" onclick="window.open(this.src,'_blank')" />` : ''}
           <div class="km-post-text">${esc(text || 'Текст отсутствует.')}</div>
-          <div class="km-post-meta">
-            <span>Автор: ${esc(author)}</span>
+          <div class="km-post-meta" style="align-items:center;">
+            <span style="display:inline-flex;align-items:center;gap:6px;">
+              ${authorAva ? `<img src="${esc(authorAva)}" alt="" style="width:20px;height:20px;border-radius:50%;object-fit:cover;flex-shrink:0;" />` : ''}
+              <span>${esc(author)}${authorCheck}</span>
+            </span>
             ${item.year ? `<span>${esc(item.year)}</span>` : ''}
           </div>
+          ${approvalLine}
           ${canManage ? `
             <div class="km-post-actions">
               <button type="button" class="btn btn-outline btn-sm" data-km-act="edit" data-km-cat="${cat}" data-km-id="${esc(id)}">Редактировать / фото</button>
@@ -5469,6 +5500,9 @@ window._syncHeaderAvatar = function () {
       target.name = title;
       target.text = text;
       target.desc = text;
+      if (cat === 'ideas') { target.before = text; target.after = text; }
+      if (cat === 'memories') { target.story = text; }
+      if (cat === 'dialogues') { target.answer = text; }
       setPostPhoto(target, tempPhoto);
       target.updatedAt = Date.now();
     } else {
@@ -5476,11 +5510,19 @@ window._syncHeaderAvatar = function () {
       const obj = {
         id: `${cat}_${Date.now()}_${Math.random().toString(36).slice(2,6)}`,
         title, name: title, text, desc: text,
+        before: cat === 'ideas' ? text : undefined,
+        after: cat === 'ideas' ? text : undefined,
+        story: cat === 'memories' ? text : undefined,
+        answer: cat === 'dialogues' ? text : undefined,
         votes: cat === 'ideas' ? 1 : undefined,
         photo: tempPhoto, image: tempPhoto,
+        imgBefore: cat === 'ideas' ? tempPhoto : undefined,
+        imgAfter: cat === 'ideas' ? tempPhoto : undefined,
         author: String(me.fio || me.name || me.userCode || 'Участник'),
         authorId: uid,
         authorEmail: String(me.email || ''),
+        adminApproved: false,
+        modStatus: 'pending',
         createdAt: Date.now()
       };
       st[cat].unshift(obj);
@@ -5500,4 +5542,217 @@ window._syncHeaderAvatar = function () {
   renderPublicFeed();
   pullCloud().then(() => renderPublicFeed());
   window._kmRenderPublicFeed = renderPublicFeed;
+})();
+;
+/* --- KM AVATARS + CHECKMARKS + POST APPROVAL --- */
+(function () {
+  const STORAGE_KEY = 'kozlov_michurinsk_archive_v4';
+  const AVA_CACHE_KEY = 'km_user_avatars_v1';
+  const SESSION_KEY = 'km_current_user_id_v1';
+  const SB_URL = 'https://aafhxlhfbvqtxkmbbwyu.supabase.co';
+  const SB_KEY = 'sb_publishable_MWxbACBMtHvZqOHCTazbbw_3UkJugnx';
+
+  const CHECK_COLORS = {
+    admin: '#2563eb',      // синяя галочка
+    city_admin: '#dc2626', // красная галочка
+    teacher: '#16a34a',    // зелёная галочка
+    user: '#6b7280'        // серая галочка
+  };
+  const CHECK_TITLES = {
+    admin: 'Администратор (подтверждён)',
+    city_admin: 'Администратор города (подтверждён)',
+    teacher: 'Преподаватель (подтверждён)',
+    user: 'Подтверждённый пользователь'
+  };
+
+  function getSt() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (_) { return {}; } }
+  function saveSt(st) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch (_) {} }
+  function getAvaCache() { try { return JSON.parse(localStorage.getItem(AVA_CACHE_KEY) || '{}'); } catch (_) { return {}; } }
+  function saveAvaCache(c) { try { localStorage.setItem(AVA_CACHE_KEY, JSON.stringify(c)); } catch (_) {} }
+
+  function realUserName(u) {
+    if (!u) return 'Участник';
+    return String(u.fio || u.fullName || u.name || u.displayName || u.username || u.email || 'Участник').trim();
+  }
+  function getUserKeys(u) {
+    if (!u) return [];
+    return [u.id, u.userId, u.userCode, u.email].filter(Boolean).map(x => String(x).trim().toLowerCase());
+  }
+  function getUserAvatar(u) {
+    if (!u) return '';
+    const direct = u.avatar || u.avatarDataUrl || u.photo || u.photoUrl || '';
+    if (direct) return String(direct);
+    const cache = getAvaCache();
+    for (const k of getUserKeys(u)) {
+      if (cache[k]) return String(cache[k]);
+    }
+    return '';
+  }
+  function persistUserAvatar(u, dataUrl) {
+    if (!u) return;
+    u.avatar = dataUrl;
+    u.avatarDataUrl = dataUrl;
+    u.photo = dataUrl;
+    const cache = getAvaCache();
+    getUserKeys(u).forEach(k => {
+      if (dataUrl) cache[k] = dataUrl;
+      else delete cache[k];
+    });
+    saveAvaCache(cache);
+  }
+
+  function getVerifyRole(u) {
+    if (!u) return '';
+    const vt = String(u.verifyType || '').trim();
+    const r = String(u.role || '').trim();
+    if (['admin', 'city_admin', 'teacher', 'user'].includes(vt)) return vt;
+    if (['admin', 'city_admin', 'teacher'].includes(r)) return r;
+    if (u.verifiedUser === true || u.verified === true) return 'user';
+    return '';
+  }
+
+  function checkBadgeHtml(u) {
+    const vr = getVerifyRole(u);
+    if (!vr) return '';
+    const color = CHECK_COLORS[vr] || '#6b7280';
+    const title = CHECK_TITLES[vr] || 'Подтверждён';
+    return `<span class="km-vcheck" title="${title}" style="display:inline-flex;align-items:center;vertical-align:middle;margin-left:4px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="${color}" aria-label="${title}"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.7 2.7L16.5 9.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
+  }
+
+  function findUserForPost(item, users) {
+    if (!item || !Array.isArray(users)) return null;
+    const ids = [item.authorId, item.ownerId, item.userId, item.createdBy].filter(Boolean).map(x => String(x).trim().toLowerCase());
+    const email = String(item.authorEmail || '').trim().toLowerCase();
+    const name = String(item.author || item.authorName || '').trim().toLowerCase();
+    return users.find(u => {
+      const uKeys = getUserKeys(u);
+      if (ids.some(id => uKeys.includes(id))) return true;
+      if (email && String(u.email || '').trim().toLowerCase() === email) return true;
+      if (name && realUserName(u).toLowerCase() === name) return true;
+      return false;
+    }) || null;
+  }
+
+  function getMe(st) {
+    const users = Array.isArray(st.users) ? st.users : [];
+    const uid = localStorage.getItem(SESSION_KEY) || '';
+    if (uid) {
+      const byId = users.find(u => String(u.id) === String(uid) || String(u.userId) === String(uid) || String(u.userCode) === String(uid));
+      if (byId) return byId;
+    }
+    const em = (document.getElementById('profEmail')?.textContent || '').trim().toLowerCase();
+    if (em && em !== '—') return users.find(u => String(u.email || '').trim().toLowerCase() === em) || null;
+    return null;
+  }
+
+  async function pushCloud(st) {
+    saveSt(st);
+    try {
+      await fetch(`${SB_URL}/rest/v1/archive_store?id=eq.main`, {
+        method: 'PATCH',
+        headers: {
+          'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY,
+          'Content-Type': 'application/json', 'Prefer': 'return=minimal'
+        },
+        body: JSON.stringify({ data: st, updated_at: new Date().toISOString() })
+      });
+    } catch (_) {}
+  }
+
+  function compressAvatar(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxS = 256;
+          const scale = Math.min(1, maxS / Math.max(img.width, img.height));
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          c.getContext('2d').drawImage(img, 0, 0, w, h);
+          resolve(c.toDataURL('image/jpeg', 0.82));
+        };
+        img.onerror = reject;
+        img.src = reader.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function syncProfileAvatarAndBadge() {
+    const st = getSt();
+    const me = getMe(st);
+    if (!me) return;
+    const ava = getUserAvatar(me);
+    // Keep avatar persisted inside state.users if recovered from local cache
+    if (ava && !me.avatar) {
+      me.avatar = ava;
+      me.avatarDataUrl = ava;
+      me.photo = ava;
+      saveSt(st);
+    }
+    // Render avatar inside #profAvatarWrap
+    const wrap = document.getElementById('profAvatarWrap');
+    if (wrap && ava) {
+      wrap.innerHTML = `<img src="${ava}" alt="Фото профиля" style="width:74px;height:74px;border-radius:50%;object-fit:cover;border:2px solid var(--border,#ccc);" />`;
+    }
+    // Render real name + colored checkmark inside #profFio
+    const fioEl = document.getElementById('profFio');
+    if (fioEl) {
+      const nm = realUserName(me);
+      fioEl.innerHTML = nm.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])) + checkBadgeHtml(me);
+    }
+    if (typeof window._syncHeaderAvatar === 'function') {
+      try { window._syncHeaderAvatar(); } catch (_) {}
+    }
+  }
+
+  // Intercept avatar upload so it saves permanently across localStorage + Supabase + avatar cache
+  const avaInput = document.getElementById('profAvatarInput');
+  if (avaInput) {
+    avaInput.addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const dataUrl = await compressAvatar(file);
+        const st = getSt();
+        const me = getMe(st);
+        if (!me) return;
+        persistUserAvatar(me, dataUrl);
+        await pushCloud(st);
+        syncProfileAvatarAndBadge();
+        if (typeof window._kmRenderPublicFeed === 'function') window._kmRenderPublicFeed();
+      } catch (_) {}
+    });
+  }
+  const avaDel = document.getElementById('profAvatarDelBtn');
+  if (avaDel) {
+    avaDel.addEventListener('click', async () => {
+      const st = getSt();
+      const me = getMe(st);
+      if (!me) return;
+      persistUserAvatar(me, '');
+      await pushCloud(st);
+      syncProfileAvatarAndBadge();
+    });
+  }
+
+  // Expose helpers globally
+  window._kmRealUserName = realUserName;
+  window._kmGetUserAvatar = getUserAvatar;
+  window._kmCheckBadgeHtml = checkBadgeHtml;
+  window._kmFindUserForPost = findUserForPost;
+  window._kmSyncProfileVisuals = syncProfileAvatarAndBadge;
+
+  // Observe profile modal opening to refresh avatar & checkmark
+  const authModal = document.getElementById('authModal');
+  if (authModal) {
+    new MutationObserver(() => {
+      if (!authModal.classList.contains('hidden')) setTimeout(syncProfileAvatarAndBadge, 90);
+    }).observe(authModal, { attributes: true, attributeFilter: ['class'] });
+  }
+  setTimeout(syncProfileAvatarAndBadge, 300);
 })();
