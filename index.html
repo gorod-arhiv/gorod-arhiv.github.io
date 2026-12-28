@@ -12425,5 +12425,172 @@ END:VCALENDAR`;
 })();
 </script>
 
+<!-- GA_STRICT_AUTH_GATE_V11 -->
+<style id="ga-v11-gate-styles">
+  body.ga-guest-mode [data-action="delete"],
+  body.ga-guest-mode [data-action="edit"],
+  body.ga-guest-mode .btn-delete,
+  body.ga-guest-mode .btn-edit,
+  body.ga-guest-mode .card-del-btn,
+  body.ga-guest-mode .card-edit-btn,
+  body.ga-guest-mode .ba-edit-btn,
+  body.ga-guest-mode .ba-upload-btn,
+  body.ga-guest-mode .ga-v9-cform,
+  body.ga-guest-mode .ga-v9-composer,
+  body.ga-guest-mode button[onclick*="delete" i],
+  body.ga-guest-mode button[onclick*="remove" i],
+  body.ga-guest-mode button[onclick*="report" i],
+  body.ga-guest-mode button[onclick*="жалоб" i],
+  body.ga-guest-mode button[onclick*="upload" i],
+  body.ga-guest-mode button[onclick*="edit" i],
+  body.ga-guest-mode button[onclick*="changePhoto" i] {
+    display: none !important;
+  }
+  .ga-guest-banner {
+    position: fixed;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2600;
+    background: #1f5e3b;
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    display: none;
+    align-items: center;
+    gap: 10px;
+    max-width: 92vw;
+  }
+  body.ga-guest-mode .ga-guest-banner { display: inline-flex; }
+  .ga-guest-banner button {
+    border: none;
+    background: #fff;
+    color: #1f5e3b;
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 0.76rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+</style>
+<script>
+(function () {
+  function isAuthed() {
+    try {
+      return !!(typeof window._getCurrentUser === 'function' && window._getCurrentUser());
+    } catch (_) { return false; }
+  }
+
+  function promptAuth(msg) {
+    try {
+      const m = document.getElementById('authModal');
+      if (m) m.classList.remove('hidden');
+    } catch (_) {}
+    if (msg) alert(msg);
+  }
+
+  function syncGuestMode() {
+    if (!document.body) return;
+    const authed = isAuthed();
+    document.body.classList.toggle('ga-guest-mode', !authed);
+    // Keep public read-only viewing intact, hide/disable interactive photo uploads on forms for guests
+    document.querySelectorAll('input[type="file"]').forEach(inp => {
+      if (!authed && !inp.closest('#authModal')) {
+        inp.disabled = true;
+      } else if (authed && inp.disabled && !inp.closest('#gaVerifyPhotoBlock')) {
+        inp.disabled = false;
+      }
+    });
+  }
+
+  // Capture-phase guard: block guests from deleting, editing, uploading, pinning on map, voting, liking, commenting, reporting
+  document.addEventListener('click', function (e) {
+    if (isAuthed()) return;
+    const t = e.target;
+    if (!t || !t.closest) return;
+    // Allow auth modal, navigation, reading, lightbox, support button, quiz browsing
+    if (t.closest('#authModal, #gaFooterSupportModal, #gaPhotoLightbox, nav, .nav-btn, #btnAuthOpen, .modal-close, .ga-guest-banner')) return;
+    const btn = t.closest('button, [role="button"], label');
+    if (!btn) return;
+    const txt = (btn.textContent || '').toLowerCase();
+    const oc = (btn.getAttribute('onclick') || '').toLowerCase();
+    const title = (btn.getAttribute('title') || '').toLowerCase();
+    const isRestricted =
+      /(удалить|изменить|редактировать|пожаловаться|жалоба|заменить фото|загрузить фото|добавить фото|добавить метку|опубликовать|проголосовать|нравится|в чёрный список|в чс|удалить диалог)/.test(txt)
+      || /(удалить|изменить|пожаловаться|жалоба|загрузить|добавить)/.test(title)
+      || /(delete|remove|report|upload|edit|changephoto|vote|like|comment|block|publish|addpin|addmemory|addidea)/.test(oc);
+    if (isRestricted) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      promptAuth('Это действие доступно только зарегистрированным пользователям. Войдите или зарегистрируйтесь.');
+    }
+  }, true);
+
+  document.addEventListener('submit', function (e) {
+    if (isAuthed()) return;
+    const form = e.target;
+    if (!form) return;
+    if (form.closest('#authModal, #gaFooterSupportModal')) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    promptAuth('Отправка форм, комментариев и жалоб доступна только после входа в аккаунт.');
+  }, true);
+
+  // Sync Before/After showcase items updated from admin.html (state.beforeAfterItems)
+  function syncBeforeAfterFromState() {
+    try {
+      const st = typeof window._getArchiveState === 'function' ? window._getArchiveState() : null;
+      if (!st || !Array.isArray(st.beforeAfterItems) || !st.beforeAfterItems.length) return;
+      const host = document.getElementById('gaBeforeAfterDynamic');
+      if (!host) {
+        const anchor = document.querySelector('[id*="beforeAfter" i], [id*="bylo" i], .ba-grid, .ba-section');
+        if (!anchor) return;
+        const wrap = document.createElement('div');
+        wrap.id = 'gaBeforeAfterDynamic';
+        wrap.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;margin:14px 0;';
+        anchor.parentNode.insertBefore(wrap, anchor.nextSibling);
+      }
+      const target = document.getElementById('gaBeforeAfterDynamic');
+      if (!target) return;
+      const sig = st.beforeAfterItems.map(x => (x.id || '') + '|' + (x.updatedAt || '')).join(',');
+      if (target.dataset.sig === sig) return;
+      target.dataset.sig = sig;
+      const esc = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+      target.innerHTML = st.beforeAfterItems.map(item =>
+        '<div style="border:1px solid rgba(31,94,59,0.22);border-radius:14px;padding:12px;background:var(--surface,#fff);box-shadow:0 3px 12px rgba(0,0,0,0.06);">'
+        + '<div style="font-weight:800;font-size:0.95rem;margin-bottom:4px;">' + esc(item.title || 'Без названия') + '</div>'
+        + (item.years ? '<div style="font-size:0.75rem;color:#1f5e3b;font-weight:700;margin-bottom:6px;">' + esc(item.years) + '</div>' : '')
+        + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">'
+        + '<div><div style="font-size:0.68rem;font-weight:700;opacity:0.7;margin-bottom:2px;">БЫЛО</div>' + (item.beforeImg ? '<img src="' + item.beforeImg + '" alt="Было" style="width:100%;height:140px;object-fit:cover;border-radius:8px;cursor:pointer;" onclick="window._openPhotoLightbox?window._openPhotoLightbox(this.src):window.open(this.src,\'_blank\')" />' : '<div style="height:140px;border-radius:8px;background:rgba(128,128,128,0.12);display:flex;align-items:center;justify-content:center;font-size:0.75rem;opacity:0.6;">Нет фото</div>') + '</div>'
+        + '<div><div style="font-size:0.68rem;font-weight:700;color:#1f5e3b;margin-bottom:2px;">СТАЛО</div>' + (item.afterImg ? '<img src="' + item.afterImg + '" alt="Стало" style="width:100%;height:140px;object-fit:cover;border-radius:8px;cursor:pointer;" onclick="window._openPhotoLightbox?window._openPhotoLightbox(this.src):window.open(this.src,\'_blank\')" />' : '<div style="height:140px;border-radius:8px;background:rgba(128,128,128,0.12);display:flex;align-items:center;justify-content:center;font-size:0.75rem;opacity:0.6;">Нет фото</div>') + '</div>'
+        + '</div>'
+        + (item.desc ? '<div style="font-size:0.8rem;opacity:0.82;line-height:1.38;">' + esc(item.desc) + '</div>' : '')
+        + '</div>'
+      ).join('');
+    } catch (_) {}
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    if (!document.getElementById('gaGuestBanner')) {
+      const b = document.createElement('div');
+      b.id = 'gaGuestBanner';
+      b.className = 'ga-guest-banner';
+      b.innerHTML = '<span>Режим просмотра — войдите, чтобы участвовать</span><button type="button" onclick="const m=document.getElementById(\'authModal\');if(m)m.classList.remove(\'hidden\');">Войти</button>';
+      document.body.appendChild(b);
+    }
+    syncGuestMode();
+    syncBeforeAfterFromState();
+    setInterval(() => {
+      if (document.hidden) return;
+      syncGuestMode();
+      syncBeforeAfterFromState();
+    }, 2500);
+  });
+})();
+</script>
+
 </body>
 </html>

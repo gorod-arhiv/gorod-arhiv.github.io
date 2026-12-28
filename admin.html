@@ -5278,5 +5278,254 @@
 })();
 </script>
 
+<!-- GA_ADMIN_REDESIGN_BA_V11 -->
+<style id="ga-adm-v11-styles">
+  :root {
+    --ga-emerald: #1f5e3b;
+    --ga-emerald-dark: #15432a;
+    --ga-gold: #c9972c;
+  }
+  #gaAdmExecBar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin: 12px 0 18px;
+  }
+  .ga-adm-kpi {
+    background: linear-gradient(145deg, rgba(31,94,59,0.12), rgba(201,151,44,0.06));
+    border: 1px solid rgba(31,94,59,0.28);
+    border-radius: 14px;
+    padding: 12px 14px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+  }
+  .ga-adm-kpi-val {
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: #1f5e3b;
+    line-height: 1.1;
+  }
+  .ga-adm-kpi-lbl {
+    font-size: 0.74rem;
+    opacity: 0.78;
+    margin-top: 3px;
+    font-weight: 600;
+  }
+  #gaAdmBeforeAfterPanel {
+    margin: 18px 0;
+    padding: 18px;
+    border-radius: 16px;
+    border: 1px solid rgba(31,94,59,0.32);
+    background: linear-gradient(180deg, rgba(31,94,59,0.05), rgba(255,255,255,0.02));
+    box-shadow: 0 6px 22px rgba(0,0,0,0.07);
+  }
+  .ga-ba-form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+    margin: 10px 0 12px;
+  }
+  .ga-ba-input {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 9px;
+    border: 1px solid rgba(128,128,128,0.32);
+    background: var(--surface, #fff);
+    color: inherit;
+    font-family: inherit;
+    font-size: 0.85rem;
+    box-sizing: border-box;
+  }
+  .ga-ba-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .ga-ba-card {
+    border: 1px solid rgba(128,128,128,0.24);
+    border-radius: 12px;
+    padding: 10px;
+    background: var(--surface, #fff);
+  }
+  .ga-ba-btn {
+    padding: 7px 14px;
+    border-radius: 9px;
+    border: none;
+    background: #1f5e3b;
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.82rem;
+    cursor: pointer;
+  }
+  .ga-ba-btn:hover { background: #15432a; }
+  .ga-ba-btn.danger { background: #b91c1c; }
+  .ga-ba-btn.ghost { background: rgba(128,128,128,0.16); color: inherit; }
+</style>
+<script>
+(function () {
+  const LS_KEY = 'kozlov_michurinsk_archive_v4';
+  const getSt = () => {
+    try {
+      if (typeof window._admGetState === 'function') {
+        const s = window._admGetState();
+        if (s && typeof s === 'object') return s;
+      }
+      const raw = localStorage.getItem(LS_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch (_) { return {}; }
+  };
+  const saveSt = (st) => {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(st)); } catch (_) {}
+    try {
+      if (typeof window._admSaveAndSync === 'function') window._admSaveAndSync(st);
+      else if (typeof window._forcePushCloud === 'function') window._forcePushCloud(st);
+    } catch (_) {}
+  };
+  const esc = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+  function compressImg(file) {
+    return new Promise((resolve) => {
+      if (!file) return resolve('');
+      const r = new FileReader();
+      r.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 900;
+          const sc = img.width > maxW ? (maxW / img.width) : 1;
+          const c = document.createElement('canvas');
+          c.width = Math.round(img.width * sc);
+          c.height = Math.round(img.height * sc);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          resolve(c.toDataURL('image/jpeg', 0.8));
+        };
+        img.onerror = () => resolve('');
+        img.src = String(r.result || '');
+      };
+      r.onerror = () => resolve('');
+      r.readAsDataURL(file);
+    });
+  }
+
+  function renderExecBar() {
+    const st = getSt();
+    const users = Array.isArray(st.users) ? st.users : [];
+    const verified = users.filter(u => u && (u.verifiedUser === true || ['admin','teacher','city_admin'].includes(u.verifyType || u.role))).length;
+    const mems = Array.isArray(st.memories) ? st.memories.length : 0;
+    const ideas = Array.isArray(st.ideas) ? st.ideas.length : 0;
+    const reps = Array.isArray(st.reports) ? st.reports.length : 0;
+    const arch = Array.isArray(st.chatArchive) ? st.chatArchive.length : 0;
+    const ba = Array.isArray(st.beforeAfterItems) ? st.beforeAfterItems.length : 0;
+
+    let bar = document.getElementById('gaAdmExecBar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'gaAdmExecBar';
+      const anchor = document.querySelector('main, .container, .admin-wrap') || document.body;
+      anchor.insertBefore(bar, anchor.firstChild);
+    }
+    bar.innerHTML = [
+      [users.length, 'Всего пользователей'],
+      [verified, 'Подтверждённых'],
+      [mems + ideas, 'Воспоминаний и идей'],
+      [reps, 'Обращений / жалоб'],
+      [arch, 'Сообщений в архиве'],
+      [ba, 'Пар «Было / Стало»']
+    ].map(([v, l]) => '<div class="ga-adm-kpi"><div class="ga-adm-kpi-val">' + v + '</div><div class="ga-adm-kpi-lbl">' + l + '</div></div>').join('');
+  }
+
+  function renderBeforeAfterList() {
+    const st = getSt();
+    const list = Array.isArray(st.beforeAfterItems) ? st.beforeAfterItems : [];
+    const host = document.getElementById('gaBaList');
+    if (!host) return;
+    if (!list.length) {
+      host.innerHTML = '<div style="font-size:0.84rem;opacity:0.68;">Пока нет добавленных пар. Заполните форму выше и нажмите «Добавить на витрину».</div>';
+      return;
+    }
+    host.innerHTML = list.map(item =>
+      '<div class="ga-ba-card">'
+      + '<div style="font-weight:800;font-size:0.9rem;">' + esc(item.title || 'Без названия') + '</div>'
+      + (item.years ? '<div style="font-size:0.74rem;color:#1f5e3b;font-weight:700;margin-bottom:6px;">' + esc(item.years) + '</div>' : '')
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">'
+      + '<div><div style="font-size:0.66rem;font-weight:700;opacity:0.65;">БЫЛО</div>' + (item.beforeImg ? '<img src="' + item.beforeImg + '" style="width:100%;height:100px;object-fit:cover;border-radius:7px;" />' : '<div style="height:100px;background:rgba(128,128,128,0.12);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:0.7rem;">—</div>') + '</div>'
+      + '<div><div style="font-size:0.66rem;font-weight:700;color:#1f5e3b;">СТАЛО</div>' + (item.afterImg ? '<img src="' + item.afterImg + '" style="width:100%;height:100px;object-fit:cover;border-radius:7px;" />' : '<div style="height:100px;background:rgba(128,128,128,0.12);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:0.7rem;">—</div>') + '</div>'
+      + '</div>'
+      + (item.desc ? '<div style="font-size:0.78rem;opacity:0.78;margin-bottom:8px;">' + esc(item.desc) + '</div>' : '')
+      + '<button type="button" class="ga-ba-btn danger" onclick="window._gaAdmDeleteBA(\'' + esc(item.id) + '\')">Удалить</button>'
+      + '</div>'
+    ).join('');
+  }
+
+  window._gaAdmSaveBA = async function () {
+    const title = (document.getElementById('gaBaTitle')?.value || '').trim();
+    const years = (document.getElementById('gaBaYears')?.value || '').trim();
+    const desc = (document.getElementById('gaBaDesc')?.value || '').trim();
+    const bFile = document.getElementById('gaBaBeforeFile')?.files?.[0];
+    const aFile = document.getElementById('gaBaAfterFile')?.files?.[0];
+    if (!title) { alert('Укажите название объекта / места.'); return; }
+    const beforeImg = bFile ? await compressImg(bFile) : '';
+    const afterImg = aFile ? await compressImg(aFile) : '';
+    const st = getSt();
+    if (!Array.isArray(st.beforeAfterItems)) st.beforeAfterItems = [];
+    st.beforeAfterItems.unshift({
+      id: 'ba_' + Date.now(),
+      title, years, desc, beforeImg, afterImg,
+      updatedAt: Date.now()
+    });
+    saveSt(st);
+    document.getElementById('gaBaTitle').value = '';
+    document.getElementById('gaBaYears').value = '';
+    document.getElementById('gaBaDesc').value = '';
+    if (document.getElementById('gaBaBeforeFile')) document.getElementById('gaBaBeforeFile').value = '';
+    if (document.getElementById('gaBaAfterFile')) document.getElementById('gaBaAfterFile').value = '';
+    renderBeforeAfterList();
+    renderExecBar();
+    alert('Пара «Было / Стало» сохранена и синхронизирована с сайтом.');
+  };
+
+  window._gaAdmDeleteBA = function (id) {
+    if (!confirm('Удалить эту пару «Было / Стало» с витрины?')) return;
+    const st = getSt();
+    if (!Array.isArray(st.beforeAfterItems)) return;
+    st.beforeAfterItems = st.beforeAfterItems.filter(x => x && x.id !== id);
+    saveSt(st);
+    renderBeforeAfterList();
+    renderExecBar();
+  };
+
+  function mountBeforeAfterPanel() {
+    if (document.getElementById('gaAdmBeforeAfterPanel')) return;
+    const host = document.createElement('section');
+    host.id = 'gaAdmBeforeAfterPanel';
+    host.innerHTML = '<div style="font-weight:800;font-size:1.1rem;margin-bottom:4px;">Витрина «Было и Стало» (Козлов — Мичуринск)</div>'
+      + '<div style="font-size:0.82rem;opacity:0.78;margin-bottom:10px;">Добавляйте и меняйте исторические пары фотографий — они автоматически синхронизируются с основным сайтом.</div>'
+      + '<div class="ga-ba-form-grid">'
+      + '<input class="ga-ba-input" id="gaBaTitle" placeholder="Название объекта (напр., Советская площадь)" />'
+      + '<input class="ga-ba-input" id="gaBaYears" placeholder="Годы (напр., 1912 → 2026)" />'
+      + '</div>'
+      + '<textarea class="ga-ba-input" id="gaBaDesc" placeholder="Краткое описание изменений..." style="min-height:60px;margin-bottom:10px;"></textarea>'
+      + '<div class="ga-ba-form-grid">'
+      + '<label style="font-size:0.8rem;font-weight:700;">Фото «БЫЛО»:<input class="ga-ba-input" type="file" accept="image/*" id="gaBaBeforeFile" style="margin-top:4px;" /></label>'
+      + '<label style="font-size:0.8rem;font-weight:700;">Фото «СТАЛО»:<input class="ga-ba-input" type="file" accept="image/*" id="gaBaAfterFile" style="margin-top:4px;" /></label>'
+      + '</div>'
+      + '<button type="button" class="ga-ba-btn" onclick="window._gaAdmSaveBA()">Добавить на витрину</button>'
+      + '<div id="gaBaList" class="ga-ba-list"></div>';
+    const anchor = document.getElementById('admShopCard') || document.querySelector('main, .container') || document.body;
+    if (anchor && anchor.parentNode && anchor !== document.body) {
+      anchor.parentNode.insertBefore(host, anchor.nextSibling);
+    } else {
+      document.body.appendChild(host);
+    }
+    renderBeforeAfterList();
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    renderExecBar();
+    mountBeforeAfterPanel();
+    setTimeout(() => { renderExecBar(); renderBeforeAfterList(); }, 700);
+  });
+})();
+</script>
+
 </body>
 </html>
