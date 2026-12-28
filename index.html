@@ -4242,8 +4242,8 @@
       function readAudioFile(file) {
         return new Promise((resolve, reject) => {
           if (!file) { resolve(''); return; }
-          if (file.size > 1024 * 1024) {
-            reject(new Error('Аудиофайл слишком большой (максимум 1 МБ).'));
+          if (file.size > 5 * 1024 * 1024) {
+            reject(new Error('Аудиофайл слишком большой (максимум 5 МБ).'));
             return;
           }
           const reader = new FileReader();
@@ -11453,7 +11453,7 @@ END:VCALENDAR`;
             const durTxt = Math.floor(durSec / 60) + ':' + String(durSec % 60).padStart(2, '0');
             const blob = new Blob(_vChunks, { type: _vRecorder.mimeType || 'audio/webm' });
             stopVoiceUi();
-            if (blob.size > 1200000) {
+            if (blob.size > 5200000) {
               if (window.showToast) window.showToast('Голосовое слишком длинное (макс. ~60 сек.)');
               return;
             }
@@ -11495,7 +11495,7 @@ END:VCALENDAR`;
           _vTimerInt = setInterval(() => {
             _vSeconds += 1;
             if (tmr) tmr.textContent = Math.floor(_vSeconds / 60) + ':' + String(_vSeconds % 60).padStart(2, '0');
-            if (_vSeconds >= 60 && _vRecorder && _vRecorder.state === 'recording') _vRecorder.stop();
+            if (_vSeconds >= 300 && _vRecorder && _vRecorder.state === 'recording') _vRecorder.stop();
           }, 1000);
         } catch (err) {
           stopVoiceUi();
@@ -11981,7 +11981,7 @@ END:VCALENDAR`;
 
   function applyChatBlockBanner(blk) {
     const form = document.querySelector('#view-messenger form, #msgForm, #msgInputWrap');
-    const inp = document.getElementById('msgInput');
+    const inp = document.getElementById('msgTextInput') || document.getElementById('msgInput');
     const sendBtn = document.getElementById('msgSendBtn');
     let banner = document.getElementById('gaV9BlockedBanner');
     if (blk && blk.blocked) {
@@ -12003,15 +12003,15 @@ END:VCALENDAR`;
       if (banner) banner.remove();
       if (inp && inp.disabled && inp.placeholder === 'Переписка заблокирована') {
         inp.disabled = false;
-        inp.placeholder = 'Напишите сообщение...';
+        inp.placeholder = 'Написать сообщение...';
       }
-      if (sendBtn && sendBtn.disabled) sendBtn.disabled = false;
+      if (sendBtn && inp && !inp.disabled) sendBtn.disabled = false;
     }
   }
 
   document.addEventListener('submit', function (e) {
     const t = e.target;
-    if (!t || (t.id !== 'msgForm' && !t.closest('#view-messenger'))) return;
+    if (!t || !t.closest('#view-messenger')) return;
     const st = getSt(); const meRaw = getMeRaw(); const peer = getActivePeerObj();
     if (!st || !meRaw || !peer) return;
     const blk = isBlockedPair(st, meRaw, peer);
@@ -12480,8 +12480,11 @@ END:VCALENDAR`;
 (function () {
   function isAuthed() {
     try {
-      return !!(typeof window._getCurrentUser === 'function' && window._getCurrentUser());
-    } catch (_) { return false; }
+      if (typeof window._getCurrentUser === 'function' && window._getCurrentUser()) return true;
+      const st = (typeof window._getArchiveState === 'function' && window._getArchiveState()) || null;
+      if (st && (st.currentUserPhone || st.currentUserEmail)) return true;
+    } catch (_) {}
+    return false;
   }
 
   function promptAuth(msg) {
@@ -12639,23 +12642,39 @@ END:VCALENDAR`;
   window._playChatSound = window._gaPlayNotifySound;
 
   // Watch for incoming new messages & play sound automatically
-  let _lastMsgCount = -1;
+  let _lastMsgIds = null;
   let _lastRepCount = -1;
+  function collectMsgs(st) {
+    const out = [];
+    if (Array.isArray(st.messages)) out.push(...st.messages);
+    if (Array.isArray(st.directMessages)) out.push(...st.directMessages);
+    if (st.chats && typeof st.chats === 'object') {
+      Object.values(st.chats).forEach(arr => { if (Array.isArray(arr)) out.push(...arr); });
+    }
+    return out;
+  }
   function checkIncoming() {
     try {
       const st = (typeof window._getArchiveState === 'function' ? window._getArchiveState() : null)
         || (typeof window._admGetState === 'function' ? window._admGetState() : null);
       if (!st) return;
-      const msgs = Array.isArray(st.messages) ? st.messages : [];
+      const msgs = collectMsgs(st);
       const me = (typeof window._getCurrentUser === 'function' ? window._getCurrentUser() : null);
-      const myKey = me ? (me.userId || me.seqId || '') : '';
-      if (_lastMsgCount !== -1 && msgs.length > _lastMsgCount) {
-        const latest = msgs[msgs.length - 1];
-        if (latest && (!myKey || (latest.from !== myKey && (!latest.to || latest.to === myKey)))) {
-          window._gaPlayNotifySound();
-        }
+      const myKeys = me ? [me.userId, me.seqId, me.phone, me.email].filter(Boolean) : [];
+      const ids = new Set(msgs.map(m => m && (m.id || (m.createdAt + '_' + m.text))).filter(Boolean));
+      if (_lastMsgIds !== null) {
+        let gotNew = false;
+        msgs.forEach(m => {
+          if (!m) return;
+          const mid = m.id || (m.createdAt + '_' + m.text);
+          if (mid && !_lastMsgIds.has(mid)) {
+            const fromMe = myKeys.length && (myKeys.includes(m.from) || myKeys.includes(m.fromId) || myKeys.includes(m.senderId));
+            if (!fromMe) gotNew = true;
+          }
+        });
+        if (gotNew) window._gaPlayNotifySound();
       }
-      _lastMsgCount = msgs.length;
+      _lastMsgIds = ids;
 
       const reps = Array.isArray(st.reports) ? st.reports : [];
       if (_lastRepCount !== -1 && reps.length > _lastRepCount && typeof window._admGetState === 'function') {

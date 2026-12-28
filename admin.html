@@ -5574,23 +5574,39 @@
   window._playChatSound = window._gaPlayNotifySound;
 
   // Watch for incoming new messages & play sound automatically
-  let _lastMsgCount = -1;
+  let _lastMsgIds = null;
   let _lastRepCount = -1;
+  function collectMsgs(st) {
+    const out = [];
+    if (Array.isArray(st.messages)) out.push(...st.messages);
+    if (Array.isArray(st.directMessages)) out.push(...st.directMessages);
+    if (st.chats && typeof st.chats === 'object') {
+      Object.values(st.chats).forEach(arr => { if (Array.isArray(arr)) out.push(...arr); });
+    }
+    return out;
+  }
   function checkIncoming() {
     try {
       const st = (typeof window._getArchiveState === 'function' ? window._getArchiveState() : null)
         || (typeof window._admGetState === 'function' ? window._admGetState() : null);
       if (!st) return;
-      const msgs = Array.isArray(st.messages) ? st.messages : [];
+      const msgs = collectMsgs(st);
       const me = (typeof window._getCurrentUser === 'function' ? window._getCurrentUser() : null);
-      const myKey = me ? (me.userId || me.seqId || '') : '';
-      if (_lastMsgCount !== -1 && msgs.length > _lastMsgCount) {
-        const latest = msgs[msgs.length - 1];
-        if (latest && (!myKey || (latest.from !== myKey && (!latest.to || latest.to === myKey)))) {
-          window._gaPlayNotifySound();
-        }
+      const myKeys = me ? [me.userId, me.seqId, me.phone, me.email].filter(Boolean) : [];
+      const ids = new Set(msgs.map(m => m && (m.id || (m.createdAt + '_' + m.text))).filter(Boolean));
+      if (_lastMsgIds !== null) {
+        let gotNew = false;
+        msgs.forEach(m => {
+          if (!m) return;
+          const mid = m.id || (m.createdAt + '_' + m.text);
+          if (mid && !_lastMsgIds.has(mid)) {
+            const fromMe = myKeys.length && (myKeys.includes(m.from) || myKeys.includes(m.fromId) || myKeys.includes(m.senderId));
+            if (!fromMe) gotNew = true;
+          }
+        });
+        if (gotNew) window._gaPlayNotifySound();
       }
-      _lastMsgCount = msgs.length;
+      _lastMsgIds = ids;
 
       const reps = Array.isArray(st.reports) ? st.reports : [];
       if (_lastRepCount !== -1 && reps.length > _lastRepCount && typeof window._admGetState === 'function') {
