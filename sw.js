@@ -1,7 +1,8 @@
-const CACHE_NAME = 'kozlov-michurinsk-v43';
+const CACHE_NAME = 'kozlov-michurinsk-v52';
 const ASSETS = [
   './',
   './index.html',
+  './chat.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
@@ -47,13 +48,9 @@ self.addEventListener('notificationclick', (event) => {
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientsArr) => {
       for (const client of clientsArr) {
-        if ('focus' in client) {
-          client.focus();
-          client.postMessage({ type: 'GA_OPEN_CHAT', dialogId: (event.notification.data && event.notification.data.dialogId) || null });
-          return;
-        }
+        if ('focus' in client) { client.focus(); return; }
       }
-      if (self.clients.openWindow) return self.clients.openWindow('./index.html#messages');
+      if (self.clients.openWindow) return self.clients.openWindow('./chat.html');
     })
   );
 });
