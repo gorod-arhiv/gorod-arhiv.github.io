@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kozlov-michurinsk-v39';
+const CACHE_NAME = 'kozlov-michurinsk-v40';
 const ASSETS = [
   './',
   './index.html',
@@ -30,7 +30,7 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = event.request.url;
-  if (url.includes('supabase.co') || url.includes('admin.html')) return;
+  if (url.includes('supabase.co') || url.includes('admin.html') || url.includes('cdn.jsdelivr.net')) return;
   event.respondWith(
     fetch(event.request, { cache: 'no-cache' })
       .then((res) => {
@@ -39,5 +39,21 @@ self.addEventListener('fetch', (event) => {
         return res;
       })
       .catch(() => caches.match(event.request))
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientsArr) => {
+      for (const client of clientsArr) {
+        if ('focus' in client) {
+          client.focus();
+          client.postMessage({ type: 'GA_OPEN_CHAT', dialogId: (event.notification.data && event.notification.data.dialogId) || null });
+          return;
+        }
+      }
+      if (self.clients.openWindow) return self.clients.openWindow('./index.html#messages');
+    })
   );
 });
