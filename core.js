@@ -6025,3 +6025,44 @@ window._syncHeaderAvatar = function () {
   document.addEventListener('wheel', trap, { passive: false });
   document.addEventListener('touchmove', trap, { passive: false });
 })();
+
+
+/* === KM_V72_AVATAR_CORNER_OBSERVER === */
+(function() {
+  const COL = { admin: '#2563eb', city_admin: '#dc2626', teacher: '#16a34a', user: '#6b7280' };
+  function vrOf(u) {
+    if (!u) return '';
+    const vt = String(u.verifyType || '').trim();
+    const r = String(u.role || '').trim();
+    if (['admin', 'city_admin', 'teacher', 'user'].includes(vt)) return vt;
+    if (['admin', 'city_admin', 'teacher'].includes(r)) return r;
+    if (u.verifiedUser === true || u.adminVerified === true) return 'user';
+    return '';
+  }
+  function badgeEl(vr, isLg) {
+    const sp = document.createElement('span');
+    sp.className = 'km-ava-corner-check' + (isLg ? ' lg' : '');
+    sp.style.background = COL[vr] || '#6b7280';
+    const sz = isLg ? 13 : 9;
+    sp.innerHTML = `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7.5"/></svg>`;
+    return sp;
+  }
+  function syncHeroAvatarCheck() {
+    try {
+      const wrap = document.getElementById('profAvatarWrap');
+      if (!wrap || typeof getCurrentUser !== 'function') return;
+      const u = getCurrentUser();
+      const old = wrap.querySelector('.km-ava-corner-check');
+      if (old) old.remove();
+      wrap.classList.add('km-ava-badge-wrap');
+      const vr = vrOf(u);
+      if (vr) wrap.appendChild(badgeEl(vr, true));
+    } catch (_) {}
+  }
+  const run = () => {
+    syncHeroAvatarCheck();
+    setInterval(syncHeroAvatarCheck, 1200);
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
+  else run();
+})();

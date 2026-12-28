@@ -2081,3 +2081,38 @@ body.km-modal-open {
 #authProfileView .prof-stats-moved-hide {
   display: none !important;
 }
+
+
+/* === KM_V72_AVATAR_CORNER_CHECK === */
+.km-ava-badge-wrap {
+  position: relative;
+  display: inline-flex;
+  overflow: visible !important;
+  flex-shrink: 0;
+}
+.km-ava-corner-check {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--surface, #ffffff);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 4;
+  pointer-events: none;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.22);
+}
+.km-ava-corner-check.lg {
+  width: 24px;
+  height: 24px;
+  right: 1px;
+  bottom: 1px;
+  border-width: 2.5px;
+}
+body.dark .km-ava-corner-check,
+body.dark-theme .km-ava-corner-check {
+  border-color: #161c19;
+}

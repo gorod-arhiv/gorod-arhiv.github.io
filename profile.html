@@ -278,6 +278,30 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
     .btn-danger-outline { border: 1px solid #dc2626; color: #dc2626; background: transparent; }
     .sidebar-stack { display: flex; flex-direction: column; gap: 14px; }
 
+  
+    /* === V72 Avatar Corner Checkmark Badge === */
+    .ava-corner-badge {
+      position: absolute;
+      right: -2px;
+      bottom: -2px;
+      border-radius: 50%;
+      border: 2px solid var(--surface, #ffffff);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+      pointer-events: none;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+    }
+    .ava-corner-badge.sm { width: 16px; height: 16px; }
+    .ava-corner-badge.md { width: 18px; height: 18px; }
+    .ava-corner-badge.lg { width: 26px; height: 26px; right: 2px; bottom: 2px; border-width: 2.5px; }
+    .avatar-box { position: relative; overflow: visible !important; }
+    .avatar-box img { border-radius: 50%; overflow: hidden; }
+    .friend-mini-ava, .friends-row-ava, .post-avatar { position: relative; overflow: visible !important; }
+    .friend-mini-ava img, .friends-row-ava img, .post-avatar img { border-radius: 50%; width: 100%; height: 100%; object-fit: cover; }
+    body.dark .ava-corner-badge, body.dark-theme .ava-corner-badge { border-color: #161c19; }
+
   </style>
 </head>
 <body>
@@ -621,6 +645,14 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
         if (u.verifiedUser === true || u.adminVerified === true) return 'user';
         return '';
       }
+      function cornerCheckSvg(u, size) {
+        const vr = verifyRoleOf(u);
+        if (!vr) return '';
+        const col = CHECK_COLORS[vr] || '#6b7280';
+        const lbl = ROLE_NAMES[vr] || 'Подтверждён';
+        const sz = size === 'lg' ? 14 : (size === 'sm' ? 9 : 10);
+        return `<span class="ava-corner-badge ${size || 'sm'}" title="${lbl}" style="background:${col};"><svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7.5"/></svg></span>`;
+      }
       function checkSvg(u) {
         const vr = verifyRoleOf(u);
         if (!vr) return '';
@@ -747,7 +779,7 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
       function miniAvaHtml(u, cls) {
         const av = getAvatar(u);
         const ini = (realName(u).trim()[0] || 'У').toUpperCase();
-        return `<div class="${cls}">${av ? `<img src="${av}" alt="" />` : esc(ini)}</div>`;
+        return `<div class="${cls}">${av ? `<img src="${av}" alt="" />` : esc(ini)}${cornerCheckSvg(u, 'sm')}</div>`;
       }
 
       const urlProfileParam = (() => { try { return new URLSearchParams(window.location.search).get('u') || ''; } catch(_) { return ''; } })();
@@ -851,6 +883,10 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
         const avaImg = document.getElementById('avatarImg');
         if (ava) { avaImg.src = ava; avaBox.classList.add('has-img'); }
         else { avaImg.removeAttribute('src'); avaBox.classList.remove('has-img'); }
+        const oldHeroChk = avaBox.querySelector('.ava-corner-badge');
+        if (oldHeroChk) oldHeroChk.remove();
+        const heroChkHtml = cornerCheckSvg(profileUser, 'lg');
+        if (heroChkHtml) avaBox.insertAdjacentHTML('beforeend', heroChkHtml);
 
         // Badges: ALL 20 badges (auto-earned by real actions + manual/quiz/award admin-granted)
         const DEFAULT_BADGES = [
@@ -1015,7 +1051,7 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
             <article class="panel post-card">
               <div class="post-head">
                 <div class="post-author-wrap">
-                  <div class="post-avatar">${aAva ? `<img src="${esc(aAva)}" alt="" />` : esc(aName.slice(0,1).toUpperCase())}</div>
+                  <div class="post-avatar">${aAva ? `<img src="${esc(aAva)}" alt="" />` : esc(aName.slice(0,1).toUpperCase())}${au ? cornerCheckSvg(au, 'sm') : ''}</div>
                   <div>
                     <div class="post-author">${au ? `<a class="friend-link-name" href="./profile.html?u=${encodeURIComponent(fKey(au))}">${esc(aName)}${aChk}</a>` : esc(aName) + aChk}</div>
                     <div style="font-size:11.5px; color:var(--muted);">${esc(CAT_LABELS[cat] || cat)}</div>
