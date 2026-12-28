@@ -547,7 +547,7 @@
     let st = loadJson(ARCHIVE_LS_KEY, null);
     if (!st || !Array.isArray(st.users) || !st.users.length) {
       try {
-        const res = await fetch(SB_URL + '/rest/v1/archive_state?id=eq.main&select=data', {
+        const res = await fetch(SB_URL + '/rest/v1/archive_store?id=eq.main&select=data', {
           headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY },
           cache: 'no-store'
         });
@@ -559,7 +559,8 @@
     }
     if (!st) return false;
     users = Array.isArray(st.users) ? st.users.filter(u => u && uidOf(u)) : [];
-    const curKey = st.currentUserId || st.currentUserPhone || st.currentUserEmail || '';
+    const lsUid = (() => { try { return localStorage.getItem('km_current_user_id_v1') || ''; } catch(_) { return ''; } })();
+    const curKey = lsUid || st.currentUserId || st.currentUserPhone || st.currentUserEmail || '';
     me = users.find(u =>
       String(u.userId || '') === String(curKey) ||
       String(u.seqId || '') === String(curKey) ||
@@ -571,8 +572,19 @@
       meLabel.textContent = (me.name || 'Вы') + (me.seqId ? ' · ' + me.seqId : '');
       return true;
     }
-    meLabel.textContent = 'Войдите на сайте';
-    feed.innerHTML = '<div class="empty-state">Чтобы пользоваться чатом, сначала войдите в свой аккаунт на главной странице.<br/><br/><a class="back-link" href="./index.html">← Перейти на сайт</a></div>';
+    meLabel.textContent = 'Только для зарегистрированных';
+    const sb = document.querySelector('.sidebar, aside');
+    if (sb) sb.style.display = 'none';
+    const comp = document.querySelector('.composer, form.composer, .chat-input-bar');
+    if (comp) comp.style.display = 'none';
+    document.querySelectorAll('button, input, textarea').forEach(el => {
+      if (!el.closest('.back-link') && el.id !== 'themeToggleBtn') el.disabled = true;
+    });
+    feed.innerHTML = '<div class="empty-state" style="max-width:460px;margin:60px auto;padding:28px;border:1px solid var(--border,#cbd5e1);border-radius:16px;text-align:center;">'
+      + '<div style="font-size:1.15rem;font-weight:700;margin-bottom:8px;">Чат доступен только зарегистрированным пользователям</div>'
+      + '<div style="opacity:.8;margin-bottom:18px;font-size:.94rem;">Незарегистрированные посетители могут просматривать сайт, но переходить в чат и отправлять сообщения можно только после входа или регистрации.</div>'
+      + '<a class="back-link" href="./index.html" style="display:inline-block;padding:10px 18px;border-radius:10px;background:#2f5d50;color:#fff;text-decoration:none;font-weight:600;">Войти или зарегистрироваться</a>'
+      + '</div>';
     return false;
   }
 

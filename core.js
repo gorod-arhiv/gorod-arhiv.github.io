@@ -1193,18 +1193,26 @@
             <article class="card" data-post-id="${escapeHtml(i.id)}">
               <div class="tag-row"><span class="tag-burgundy">Проект 2035–2045</span><span class="tag-muted">${escapeHtml(i.place)}</span></div>
               <h3>${escapeHtml(i.title)}</h3>
-              ${(i.imgBefore && i.imgAfter) ? `
-                <div class="ba-slider">
-                  <img src="${i.imgBefore}" alt="Было" />
-                  <img src="${i.imgAfter}" class="ba-img-after" alt="Станет" />
+              ${(() => {
+                const _iB = i.imgBefore || i.photo || i.image || i.img || '';
+                const _iA = i.imgAfter || '';
+                if (_iB && _iA) {
+                  return `<div class="ba-slider">
+                  <img src="${_iB}" alt="Было" />
+                  <img src="${_iA}" class="ba-img-after" alt="Станет" />
                   <div class="ba-divider"></div>
                   <div class="ba-handle">⇄</div>
                   <span class="ba-pill left">Было</span>
                   <span class="ba-pill right">Станет</span>
                   <input type="range" min="0" max="100" value="50" data-ba-range aria-label="Сравнение было и станет" />
-                </div>` : (i.imgAfter || i.imgBefore ? `<img src="${i.imgAfter || i.imgBefore}" alt="" style="width:100%;height:170px;object-fit:cover;border-radius:10px;margin:6px 0;" />` : '')}
-              <div class="ba-box"><div class="ba-label ba-before">Было (2026)</div>${escapeHtml(i.before)}</div>
-              <div class="ba-box"><div class="ba-label ba-after">Станет (2035–2045)</div>${escapeHtml(i.after)}</div>
+                </div>`;
+                }
+                const _single = _iA || _iB;
+                return _single ? `<img src="${_single}" alt="" style="width:100%;max-height:240px;object-fit:cover;border-radius:10px;margin:6px 0;cursor:pointer;" onclick="window.open(this.src,'_blank')" />` : '';
+              })()}
+              ${(i.before || i.text || i.desc) ? `<div class="ba-box"><div class="ba-label ba-before">Было (2026)</div><div style="white-space:pre-wrap;">${escapeHtml(i.before || i.text || i.desc || '')}</div></div>` : ''}
+              ${(i.after || i.text || i.desc) ? `<div class="ba-box"><div class="ba-label ba-after">Станет (2035–2045)</div><div style="white-space:pre-wrap;">${escapeHtml(i.after || i.text || i.desc || '')}</div></div>` : ''}
+              <div style="font-size:0.72rem; margin:2px 0 6px; ${i.adminApproved === true || i.modStatus === 'approved' ? 'color:#15803d;font-weight:600;' : 'color:#b45309;'}">${i.adminApproved === true || i.modStatus === 'approved' ? 'Пост подтверждён администрацией' : 'Не подтверждено администрацией'}</div>
               <div class="vote-row">
                 <span class="vote-count">Голосов: ${i.votes}</span>
                 <button class="btn ${voted ? 'btn-outline' : 'btn-primary'}" data-vote="${i.id}">${voted ? 'Голос учтён ✓' : 'Поддержать'}</button>
@@ -2115,14 +2123,22 @@
           state.ideas.unshift({
             id: 'i' + Date.now(),
             createdBy: _owner ? getUserKey(_owner) : '',
+            authorId: _owner ? String(_owner.id || _owner.userId || _owner.userCode || '') : '',
+            authorEmail: _owner ? String(_owner.email || '') : '',
+            author: _owner ? String(_owner.fio || _owner.name || _owner.userCode || 'Участник') : 'Участник',
             modStatus: getNewItemModStatus(),
             title: _iTitle,
             place: _iPlace,
             before: _iBefore,
             after: _iAfter,
+            text: _iAfter || _iBefore,
+            desc: _iAfter || _iBefore,
             imgBefore: '',
             imgAfter: '',
-            votes: 1
+            photo: '',
+            image: '',
+            votes: 1,
+            createdAt: Date.now()
           });
           const _fBefore = document.getElementById('ideaImgBefore')?.files[0] || null;
           const _fAfter = document.getElementById('ideaImgAfter')?.files[0] || null;
@@ -2131,8 +2147,8 @@
             _fBefore ? compressImageFile(_fBefore, 900, 0.72) : Promise.resolve(''),
             _fAfter ? compressImageFile(_fAfter, 900, 0.72) : Promise.resolve('')
           ]).then(([bData, aData]) => {
-            if (bData) _newIdea.imgBefore = bData;
-            if (aData) _newIdea.imgAfter = aData;
+            if (bData) { _newIdea.imgBefore = bData; if (!_newIdea.photo) _newIdea.photo = bData; _newIdea.image = _newIdea.photo; }
+            if (aData) { _newIdea.imgAfter = aData; _newIdea.photo = aData; _newIdea.image = aData; }
             saveState(true);
             pushStateToCloud();
             notifyAdminTg(`Новая идея будущего: «${_iTitle}» (${_iPlace})`);
@@ -5016,4 +5032,865 @@ window._syncHeaderAvatar = function () {
   } else {
     setTimeout(activateInitial, 25);
   }
+})();
+;
+/* --- KM THEME + PUBLIC POSTS PATCH --- */
+(function () {
+  const STORAGE_KEY = 'kozlov_michurinsk_archive_v4';
+  const SESSION_KEY = 'km_current_user_id_v1';
+  const SB_URL = 'https://aafhxlhfbvqtxkmbbwyu.supabase.co';
+  const SB_KEY = 'sb_publishable_MWxbACBMtHvZqOHCTazbbw_3UkJugnx';
+  const SUN_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>';
+  const MOON_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+
+  // === 1. BULLETPROOF THEME TOGGLE (syncs BOTH body.dark and body.dark-theme) ===
+  function applyUnifiedTheme(isDark) {
+    document.body.classList.toggle('dark', isDark);
+    document.body.classList.toggle('dark-theme', isDark);
+    document.documentElement.classList.toggle('dark', isDark);
+    // Keep font zoom permanently off
+    document.body.classList.remove('a11y-large', 'large-font');
+    const btn = document.getElementById('themeToggleBtn');
+    if (btn) btn.innerHTML = isDark ? SUN_SVG : MOON_SVG;
+  }
+  const initialDark = (localStorage.getItem('kozlov_theme') === 'dark') || (localStorage.getItem('km_theme_v1') === 'dark');
+  applyUnifiedTheme(initialDark);
+
+  const themeBtn = document.getElementById('themeToggleBtn');
+  if (themeBtn) {
+    themeBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const nextDark = !(document.body.classList.contains('dark') || document.body.classList.contains('dark-theme'));
+      try {
+        localStorage.setItem('kozlov_theme', nextDark ? 'dark' : 'light');
+        localStorage.setItem('km_theme_v1', nextDark ? 'dark' : 'light');
+      } catch (_) {}
+      applyUnifiedTheme(nextDark);
+    }, true);
+  }
+
+  // === 2. PUBLIC USER POSTS (ideas, crafts/recipes, memories, dialogues) WITH STRICT OWNERSHIP ===
+  const CAT_LABELS = {
+    ideas:     'Идея для города',
+    crafts:    'Рецепт / ремесло',
+    memories:  'Воспоминание',
+    dialogues: 'Диалог поколений'
+  };
+  const CAT_COLORS = {
+    ideas:     '#2563eb',
+    crafts:    '#d97706',
+    memories:  '#16a34a',
+    dialogues: '#7c3aed'
+  };
+
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function getSt() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (_) { return {}; }
+  }
+  function saveSt(st) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch (_) {}
+  }
+  function getMe(st) {
+    const users = Array.isArray(st.users) ? st.users : [];
+    const uid = localStorage.getItem(SESSION_KEY) || '';
+    if (uid) {
+      const byId = users.find(u => String(u.id) === String(uid) || String(u.userId) === String(uid) || String(u.userCode) === String(uid));
+      if (byId) return byId;
+    }
+    const em = (document.getElementById('profEmail')?.textContent || '').trim().toLowerCase();
+    if (em && em !== '—') return users.find(u => String(u.email || '').toLowerCase() === em) || null;
+    return null;
+  }
+  function isAdmin(u) {
+    if (!u) return false;
+    return ['admin', 'city_admin'].includes(String(u.role || '')) || ['admin', 'city_admin'].includes(String(u.verifyType || ''));
+  }
+  function isOwner(item, me) {
+    if (!item || !me) return false;
+    const myIds = [me.id, me.userId, me.userCode].filter(Boolean).map(x => String(x).toLowerCase());
+    const itemIds = [item.authorId, item.ownerId, item.userId, item.createdById].filter(Boolean).map(x => String(x).toLowerCase());
+    if (itemIds.some(id => myIds.includes(id))) return true;
+    const myEmail = String(me.email || '').trim().toLowerCase();
+    const itemEmail = String(item.authorEmail || '').trim().toLowerCase();
+    if (myEmail && itemEmail && myEmail === itemEmail) return true;
+    return false;
+  }
+  async function pullCloud() {
+    try {
+      const res = await fetch(`${SB_URL}/rest/v1/archive_store?id=eq.main&select=data`, {
+        headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY }
+      });
+      if (res.ok) {
+        const rows = await res.json();
+        if (rows && rows[0] && rows[0].data) {
+          saveSt(rows[0].data);
+          return rows[0].data;
+        }
+      }
+    } catch (_) {}
+    return getSt();
+  }
+  async function pushCloud(st) {
+    saveSt(st);
+    try {
+      await fetch(`${SB_URL}/rest/v1/archive_store?id=eq.main`, {
+        method: 'PATCH',
+        headers: {
+          'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY,
+          'Content-Type': 'application/json', 'Prefer': 'return=minimal'
+        },
+        body: JSON.stringify({ data: st, updated_at: new Date().toISOString() })
+      });
+    } catch (_) {}
+  }
+
+  function compressImage(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 800;
+          const scale = Math.min(1, maxW / img.width);
+          const w = Math.round(img.width * scale);
+          const h = Math.round(img.height * scale);
+          const c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          c.getContext('2d').drawImage(img, 0, 0, w, h);
+          resolve(c.toDataURL('image/jpeg', 0.78));
+        };
+        img.onerror = reject;
+        img.src = reader.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function getPostText(item) {
+    return String(item.text || item.desc || item.description || item.story || item.answer || item.content || ((item.before || item.after) ? [item.before ? 'Было: ' + item.before : '', item.after ? 'Станет: ' + item.after : ''].filter(Boolean).join('\n') : ''));
+  }
+  function getPostTitle(item) {
+    return String(item.title || item.name || item.question || item.place || 'Публикация');
+  }
+  function getPostPhoto(item) {
+    return String(item.photo || item.image || item.photoDataUrl || item.imgAfter || item.imgBefore || item.img || '');
+  }
+  function setPostPhoto(item, dataUrl) {
+    item.photo = dataUrl;
+    item.image = dataUrl;
+    item.imgBefore = dataUrl;
+    item.imgAfter = dataUrl;
+  }
+
+  // Inject clean CSS for Public Community Feed + Owner Action Buttons
+  if (!document.getElementById('kmCommunityCss')) {
+    const stEl = document.createElement('style');
+    stEl.id = 'kmCommunityCss';
+    stEl.textContent = `
+      .km-pub-section { max-width: 1180px; margin: 22px auto 36px; padding: 0 16px; }
+      .km-pub-card {
+        background: var(--surface, #fff); color: var(--ink, #1e2420);
+        border: 1px solid var(--border, rgba(0,0,0,0.14)); border-radius: 16px;
+        padding: 18px 20px; box-shadow: 0 6px 24px rgba(0,0,0,0.06);
+      }
+      .km-pub-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; margin-top: 14px; }
+      .km-post-item {
+        border: 1px solid var(--border, rgba(0,0,0,0.14)); border-radius: 12px;
+        padding: 13px 14px; background: var(--surface, #fff); display: flex; flex-direction: column; gap: 8px;
+      }
+      .km-post-photo { width: 100%; max-height: 220px; object-fit: cover; border-radius: 9px; border: 1px solid var(--border, rgba(0,0,0,0.1)); cursor: pointer; }
+      .km-post-text { font-size: 0.9rem; line-height: 1.52; white-space: pre-wrap; word-break: break-word; }
+      .km-post-meta { font-size: 0.76rem; color: var(--ink-muted, #64748b); display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+      .km-post-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; padding-top: 8px; border-top: 1px dashed var(--border, rgba(0,0,0,0.12)); }
+      .km-cat-pill { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 99px; color: #fff; }
+      .km-filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+      .km-modal-bg { position: fixed; inset: 0; z-index: 9998; background: rgba(10,14,12,0.72); display: flex; align-items: center; justify-content: center; padding: 14px; }
+      .km-modal-bg.hidden { display: none !important; }
+      .km-modal-box { width: 100%; max-width: 480px; max-height: 92vh; overflow-y: auto; background: var(--surface, #fff); color: var(--ink, #1e2420); border-radius: 16px; padding: 20px; border: 1px solid var(--border, rgba(0,0,0,0.14)); }
+      body.dark .km-pub-card, body.dark .km-post-item, body.dark .km-modal-box,
+      body.dark-theme .km-pub-card, body.dark-theme .km-post-item, body.dark-theme .km-modal-box {
+        background: #17201b; color: #ecf2ee; border-color: rgba(236,242,238,0.16);
+      }
+    `;
+    document.head.appendChild(stEl);
+  }
+
+  // Mount public feed inside <main> so ALL visitors immediately see full text of all ideas, recipes, memories, dialogues!
+  const mainEl = document.querySelector('main');
+  if (mainEl && !document.getElementById('kmPublicFeedSection')) {
+    const sec = document.createElement('section');
+    sec.id = 'kmPublicFeedSection';
+    sec.className = 'km-pub-section';
+    sec.innerHTML = `
+      <div class="km-pub-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+          <div>
+            <h2 style="font-family:var(--font-serif,Georgia,serif); margin:0 0 3px; font-size:1.35rem;">Публикации пользователей</h2>
+            <div style="font-size:0.84rem; color:var(--ink-muted,#64748b);">Все идеи, рецепты, воспоминания и диалоги видны всем участникам. Менять фото и удалять пост может только его автор (или администратор).</div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="kmNewPostBtn">+ Предложить идею / рецепт</button>
+        </div>
+        <div class="km-filter-row" id="kmPubFilters">
+          <button type="button" class="btn btn-primary btn-sm" data-km-cat="all">Все</button>
+          <button type="button" class="btn btn-outline btn-sm" data-km-cat="ideas">Идеи</button>
+          <button type="button" class="btn btn-outline btn-sm" data-km-cat="crafts">Рецепты и ремёсла</button>
+          <button type="button" class="btn btn-outline btn-sm" data-km-cat="memories">Воспоминания</button>
+          <button type="button" class="btn btn-outline btn-sm" data-km-cat="dialogues">Диалоги</button>
+          <button type="button" class="btn btn-outline btn-sm" data-km-cat="mine">Мои публикации</button>
+        </div>
+        <div class="km-pub-grid" id="kmPubGrid"></div>
+      </div>
+    `;
+    mainEl.appendChild(sec);
+  }
+
+  // Modal for Create / Edit Post
+  if (!document.getElementById('kmPostModal')) {
+    const m = document.createElement('div');
+    m.id = 'kmPostModal';
+    m.className = 'km-modal-bg hidden';
+    m.innerHTML = `
+      <div class="km-modal-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h3 id="kmPostModalTitle" style="margin:0; font-family:var(--font-serif,Georgia,serif);">Новая публикация</h3>
+          <button type="button" class="btn btn-outline btn-sm" id="kmPostModalClose">✕</button>
+        </div>
+        <div style="display:grid; gap:9px;">
+          <div>
+            <label style="font-size:0.8rem; font-weight:700; display:block; margin-bottom:3px;">Категория</label>
+            <select id="kmPostCat" style="width:100%; padding:8px; border-radius:8px; border:1px solid var(--border,#ccc); background:var(--surface,#fff); color:var(--ink,#111);">
+              <option value="ideas">Идея для города</option>
+              <option value="crafts">Рецепт / ремесло</option>
+              <option value="memories">Воспоминание</option>
+              <option value="dialogues">Диалог поколений</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:0.8rem; font-weight:700; display:block; margin-bottom:3px;">Заголовок *</label>
+            <input type="text" id="kmPostTitleInput" placeholder="Например: Семейный рецепт яблочного пирога" style="width:100%; padding:8px; border-radius:8px; border:1px solid var(--border,#ccc); background:var(--surface,#fff); color:var(--ink,#111);" />
+          </div>
+          <div>
+            <label style="font-size:0.8rem; font-weight:700; display:block; margin-bottom:3px;">Полный текст публикации *</label>
+            <textarea id="kmPostTextInput" rows="5" placeholder="Опишите вашу идею, рецепт или историю подробно — этот текст увидят все..." style="width:100%; padding:8px; border-radius:8px; border:1px solid var(--border,#ccc); background:var(--surface,#fff); color:var(--ink,#111);"></textarea>
+          </div>
+          <div>
+            <label style="font-size:0.8rem; font-weight:700; display:block; margin-bottom:3px;">Фотография (необязательно)</label>
+            <input type="file" id="kmPostPhotoInput" accept="image/*" style="font-size:0.82rem;" />
+            <div id="kmPostPhotoPreviewWrap" class="hidden" style="margin-top:6px;">
+              <img id="kmPostPhotoPreview" src="" alt="Предпросмотр" style="max-height:140px; border-radius:8px; display:block; margin-bottom:4px;" />
+              <button type="button" class="btn btn-outline btn-sm" id="kmPostPhotoClearBtn">Убрать фото</button>
+            </div>
+          </div>
+          <div id="kmPostErr" style="color:#dc2626; font-size:0.82rem; display:none;"></div>
+          <button type="button" class="btn btn-primary" id="kmPostSaveBtn">Опубликовать</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(m);
+  }
+
+  let activeCat = 'all';
+  let editingRef = null; // { cat, id } or null
+  let tempPhoto = '';
+
+  const pageTab = window.KM_ACTIVE_TAB || 'overview';
+  if (pageTab === 'crafts') activeCat = 'crafts';
+  if (pageTab === 'future') activeCat = 'ideas';
+  if (pageTab === 'dialogue') activeCat = 'dialogues';
+  if (pageTab === 'memory') activeCat = 'memories';
+
+  function updateFilterButtons() {
+    document.querySelectorAll('#kmPubFilters [data-km-cat]').forEach(btn => {
+      const on = btn.dataset.kmCat === activeCat;
+      btn.classList.toggle('btn-primary', on);
+      btn.classList.toggle('btn-outline', !on);
+    });
+  }
+
+  function renderPublicFeed() {
+    const grid = document.getElementById('kmPubGrid');
+    if (!grid) return;
+    updateFilterButtons();
+    const st = getSt();
+    const me = getMe(st);
+    const admin = isAdmin(me);
+
+    const cats = ['ideas', 'crafts', 'memories', 'dialogues'];
+    let all = [];
+    cats.forEach(cat => {
+      const arr = Array.isArray(st[cat]) ? st[cat] : [];
+      arr.forEach((item, idx) => {
+        if (!item) return;
+        const id = String(item.id || `${cat}_${idx}`);
+        all.push({ cat, id, idx, item, ts: Number(item.createdAt || item.date || 0) });
+      });
+    });
+
+    all = all.filter(entry => {
+      if (activeCat === 'mine') return me && isOwner(entry.item, me);
+      if (activeCat !== 'all') return entry.cat === activeCat;
+      return true;
+    });
+    all.sort((a, b) => b.ts - a.ts);
+
+    if (!all.length) {
+      grid.innerHTML = `<div style="font-size:0.88rem; color:var(--ink-muted,#64748b); padding:8px 0;">${activeCat === 'mine' ? 'У вас пока нет опубликованных постов.' : 'В этой категории пока нет публикаций — будьте первым!'}</div>`;
+      return;
+    }
+
+    grid.innerHTML = all.map(({ cat, id, item }) => {
+      const title = getPostTitle(item);
+      const text = getPostText(item);
+      const photo = getPostPhoto(item);
+      const authorUser = (typeof window._kmFindUserForPost === 'function') ? window._kmFindUserForPost(item, st.users) : null;
+      const author = authorUser && typeof window._kmRealUserName === 'function'
+        ? window._kmRealUserName(authorUser)
+        : String(item.author || item.authorName || item.ownerName || 'Участник');
+      const authorAva = authorUser && typeof window._kmGetUserAvatar === 'function' ? window._kmGetUserAvatar(authorUser) : '';
+      const authorCheck = authorUser && typeof window._kmCheckBadgeHtml === 'function' ? window._kmCheckBadgeHtml(authorUser) : '';
+      const isApproved = item.adminApproved === true || item.modStatus === 'approved';
+      const approvalLine = isApproved
+        ? '<div style="font-size:0.72rem; color:#15803d; font-weight:600; margin-top:4px;">Пост подтверждён администрацией</div>'
+        : '<div style="font-size:0.72rem; color:#b45309; opacity:0.9; margin-top:4px;">Не подтверждено администрацией</div>';
+      const canManage = isOwner(item, me) || admin;
+      const color = CAT_COLORS[cat] || '#1f5c41';
+      return `
+        <article class="km-post-item">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+            <strong style="font-size:0.98rem;">${esc(title)}</strong>
+            <span class="km-cat-pill" style="background:${color};">${esc(CAT_LABELS[cat] || cat)}</span>
+          </div>
+          ${photo ? `<img class="km-post-photo" src="${esc(photo)}" alt="${esc(title)}" onclick="window.open(this.src,'_blank')" />` : ''}
+          <div class="km-post-text">${esc(text || 'Текст отсутствует.')}</div>
+          <div class="km-post-meta" style="align-items:center;">
+            <span style="display:inline-flex;align-items:center;gap:6px;">
+              ${authorAva ? `<img src="${esc(authorAva)}" alt="" style="width:20px;height:20px;border-radius:50%;object-fit:cover;flex-shrink:0;" />` : ''}
+              <span>${esc(author)}${authorCheck}</span>
+            </span>
+            ${item.year ? `<span>${esc(item.year)}</span>` : ''}
+          </div>
+          ${approvalLine}
+          ${canManage ? `
+            <div class="km-post-actions">
+              <button type="button" class="btn btn-outline btn-sm" data-km-act="edit" data-km-cat="${cat}" data-km-id="${esc(id)}">Редактировать / фото</button>
+              <button type="button" class="btn btn-outline btn-sm" data-km-act="del" data-km-cat="${cat}" data-km-id="${esc(id)}" style="color:#dc2626; border-color:#dc2626;">Удалить</button>
+            </div>
+          ` : ''}
+        </article>
+      `;
+    }).join('');
+
+    grid.querySelectorAll('[data-km-act]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const act = btn.dataset.kmAct;
+        const cat = btn.dataset.kmCat;
+        const id = btn.dataset.kmId;
+        const st2 = getSt();
+        const me2 = getMe(st2);
+        const arr = Array.isArray(st2[cat]) ? st2[cat] : [];
+        const i = arr.findIndex((x, idx) => String((x && x.id) || `${cat}_${idx}`) === id);
+        if (i === -1) return;
+        const target = arr[i];
+
+        // Strict ownership check (only author or admin!)
+        if (!isOwner(target, me2) && !isAdmin(me2)) {
+          alert('Изменять или удалять эту публикацию может только её автор или администратор.');
+          return;
+        }
+        if (act === 'del') {
+          if (!confirm('Удалить эту публикацию?')) return;
+          arr.splice(i, 1);
+          st2[cat] = arr;
+          await pushCloud(st2);
+          renderPublicFeed();
+        } else if (act === 'edit') {
+          openPostModal({ cat, id, item: target });
+        }
+      });
+    });
+  }
+
+  function openPostModal(editData) {
+    const modal = document.getElementById('kmPostModal');
+    const st = getSt();
+    const me = getMe(st);
+    if (!me) {
+      alert('Войдите в аккаунт (кнопка «Личный кабинет» вверху), чтобы публиковать или редактировать записи.');
+      return;
+    }
+    const catSel = document.getElementById('kmPostCat');
+    const titleIn = document.getElementById('kmPostTitleInput');
+    const textIn = document.getElementById('kmPostTextInput');
+    const prevWrap = document.getElementById('kmPostPhotoPreviewWrap');
+    const prevImg = document.getElementById('kmPostPhotoPreview');
+    const err = document.getElementById('kmPostErr');
+    err.style.display = 'none';
+    document.getElementById('kmPostPhotoInput').value = '';
+
+    if (editData) {
+      editingRef = { cat: editData.cat, id: editData.id };
+      document.getElementById('kmPostModalTitle').textContent = 'Редактировать публикацию';
+      catSel.value = editData.cat;
+      catSel.disabled = true;
+      titleIn.value = getPostTitle(editData.item);
+      textIn.value = getPostText(editData.item);
+      tempPhoto = getPostPhoto(editData.item);
+    } else {
+      editingRef = null;
+      document.getElementById('kmPostModalTitle').textContent = 'Новая публикация';
+      catSel.value = (activeCat !== 'all' && activeCat !== 'mine') ? activeCat : 'ideas';
+      catSel.disabled = false;
+      titleIn.value = '';
+      textIn.value = '';
+      tempPhoto = '';
+    }
+    if (tempPhoto) {
+      prevImg.src = tempPhoto;
+      prevWrap.classList.remove('hidden');
+    } else {
+      prevWrap.classList.add('hidden');
+    }
+    modal.classList.remove('hidden');
+  }
+
+  document.getElementById('kmNewPostBtn')?.addEventListener('click', () => openPostModal(null));
+  document.getElementById('kmPostModalClose')?.addEventListener('click', () => document.getElementById('kmPostModal').classList.add('hidden'));
+  document.getElementById('kmPostModal')?.addEventListener('click', (e) => {
+    if (e.target.id === 'kmPostModal') e.currentTarget.classList.add('hidden');
+  });
+  document.getElementById('kmPostPhotoClearBtn')?.addEventListener('click', () => {
+    tempPhoto = '';
+    document.getElementById('kmPostPhotoPreviewWrap').classList.add('hidden');
+    document.getElementById('kmPostPhotoInput').value = '';
+  });
+  document.getElementById('kmPostPhotoInput')?.addEventListener('change', async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    try {
+      tempPhoto = await compressImage(file);
+      document.getElementById('kmPostPhotoPreview').src = tempPhoto;
+      document.getElementById('kmPostPhotoPreviewWrap').classList.remove('hidden');
+    } catch (_) {}
+  });
+  document.getElementById('kmPostSaveBtn')?.addEventListener('click', async () => {
+    const st = getSt();
+    const me = getMe(st);
+    const err = document.getElementById('kmPostErr');
+    if (!me) { err.textContent = 'Сначала войдите в аккаунт.'; err.style.display = 'block'; return; }
+    const cat = document.getElementById('kmPostCat').value || 'ideas';
+    const title = document.getElementById('kmPostTitleInput').value.trim();
+    const text = document.getElementById('kmPostTextInput').value.trim();
+    if (!title || !text) { err.textContent = 'Заполните заголовок и текст.'; err.style.display = 'block'; return; }
+
+    if (!Array.isArray(st[cat])) st[cat] = [];
+    if (editingRef) {
+      const i = st[cat].findIndex((x, idx) => String((x && x.id) || `${cat}_${idx}`) === editingRef.id);
+      if (i === -1) return;
+      const target = st[cat][i];
+      if (!isOwner(target, me) && !isAdmin(me)) {
+        err.textContent = 'Нет прав на редактирование чужой публикации.';
+        err.style.display = 'block';
+        return;
+      }
+      target.title = title;
+      target.name = title;
+      target.text = text;
+      target.desc = text;
+      if (cat === 'ideas') { target.before = text; target.after = text; }
+      if (cat === 'memories') { target.story = text; }
+      if (cat === 'dialogues') { target.answer = text; }
+      setPostPhoto(target, tempPhoto);
+      target.updatedAt = Date.now();
+    } else {
+      const uid = String(me.id || me.userId || me.userCode || '');
+      const obj = {
+        id: `${cat}_${Date.now()}_${Math.random().toString(36).slice(2,6)}`,
+        title, name: title, text, desc: text,
+        before: cat === 'ideas' ? text : undefined,
+        after: cat === 'ideas' ? text : undefined,
+        story: cat === 'memories' ? text : undefined,
+        answer: cat === 'dialogues' ? text : undefined,
+        votes: cat === 'ideas' ? 1 : undefined,
+        photo: tempPhoto, image: tempPhoto,
+        imgBefore: cat === 'ideas' ? tempPhoto : undefined,
+        imgAfter: cat === 'ideas' ? tempPhoto : undefined,
+        author: String(me.fio || me.name || me.userCode || 'Участник'),
+        authorId: uid,
+        authorEmail: String(me.email || ''),
+        adminApproved: false,
+        modStatus: 'pending',
+        createdAt: Date.now()
+      };
+      st[cat].unshift(obj);
+    }
+    document.getElementById('kmPostModal').classList.add('hidden');
+    await pushCloud(st);
+    renderPublicFeed();
+  });
+
+  document.querySelectorAll('#kmPubFilters [data-km-cat]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeCat = btn.dataset.kmCat || 'all';
+      renderPublicFeed();
+    });
+  });
+
+  renderPublicFeed();
+  pullCloud().then(() => renderPublicFeed());
+  window._kmRenderPublicFeed = renderPublicFeed;
+})();
+;
+/* --- KM AVATARS + CHECKMARKS + POST APPROVAL --- */
+(function () {
+  const STORAGE_KEY = 'kozlov_michurinsk_archive_v4';
+  const AVA_CACHE_KEY = 'km_user_avatars_v1';
+  const SESSION_KEY = 'km_current_user_id_v1';
+  const SB_URL = 'https://aafhxlhfbvqtxkmbbwyu.supabase.co';
+  const SB_KEY = 'sb_publishable_MWxbACBMtHvZqOHCTazbbw_3UkJugnx';
+
+  const CHECK_COLORS = {
+    admin: '#2563eb',      // синяя галочка
+    city_admin: '#dc2626', // красная галочка
+    teacher: '#16a34a',    // зелёная галочка
+    user: '#6b7280'        // серая галочка
+  };
+  const CHECK_TITLES = {
+    admin: 'Администратор (подтверждён)',
+    city_admin: 'Администратор города (подтверждён)',
+    teacher: 'Преподаватель (подтверждён)',
+    user: 'Подтверждённый пользователь'
+  };
+
+  function getSt() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (_) { return {}; } }
+  function saveSt(st) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch (_) {} }
+  function getAvaCache() { try { return JSON.parse(localStorage.getItem(AVA_CACHE_KEY) || '{}'); } catch (_) { return {}; } }
+  function saveAvaCache(c) { try { localStorage.setItem(AVA_CACHE_KEY, JSON.stringify(c)); } catch (_) {} }
+
+  function realUserName(u) {
+    if (!u) return 'Участник';
+    return String(u.fio || u.fullName || u.name || u.displayName || u.username || u.email || 'Участник').trim();
+  }
+  function getUserKeys(u) {
+    if (!u) return [];
+    return [u.id, u.userId, u.userCode, u.email].filter(Boolean).map(x => String(x).trim().toLowerCase());
+  }
+  function getUserAvatar(u) {
+    if (!u) return '';
+    const direct = u.avatar || u.avatarDataUrl || u.photo || u.photoUrl || '';
+    if (direct) return String(direct);
+    const cache = getAvaCache();
+    for (const k of getUserKeys(u)) {
+      if (cache[k]) return String(cache[k]);
+    }
+    return '';
+  }
+  function persistUserAvatar(u, dataUrl) {
+    if (!u) return;
+    u.avatar = dataUrl;
+    u.avatarDataUrl = dataUrl;
+    u.photo = dataUrl;
+    const cache = getAvaCache();
+    getUserKeys(u).forEach(k => {
+      if (dataUrl) cache[k] = dataUrl;
+      else delete cache[k];
+    });
+    saveAvaCache(cache);
+  }
+
+  function getVerifyRole(u) {
+    if (!u) return '';
+    const vt = String(u.verifyType || '').trim();
+    const r = String(u.role || '').trim();
+    if (['admin', 'city_admin', 'teacher', 'user'].includes(vt)) return vt;
+    if (['admin', 'city_admin', 'teacher'].includes(r)) return r;
+    if (u.verifiedUser === true || u.verified === true) return 'user';
+    return '';
+  }
+
+  function checkBadgeHtml(u) {
+    const vr = getVerifyRole(u);
+    if (!vr) return '';
+    const color = CHECK_COLORS[vr] || '#6b7280';
+    const title = CHECK_TITLES[vr] || 'Подтверждён';
+    return `<span class="km-vcheck" title="${title}" style="display:inline-flex;align-items:center;vertical-align:middle;margin-left:4px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="${color}" aria-label="${title}"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.7 2.7L16.5 9.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
+  }
+
+  function findUserForPost(item, users) {
+    if (!item || !Array.isArray(users)) return null;
+    const ids = [item.authorId, item.ownerId, item.userId, item.createdBy].filter(Boolean).map(x => String(x).trim().toLowerCase());
+    const email = String(item.authorEmail || '').trim().toLowerCase();
+    const name = String(item.author || item.authorName || '').trim().toLowerCase();
+    return users.find(u => {
+      const uKeys = getUserKeys(u);
+      if (ids.some(id => uKeys.includes(id))) return true;
+      if (email && String(u.email || '').trim().toLowerCase() === email) return true;
+      if (name && realUserName(u).toLowerCase() === name) return true;
+      return false;
+    }) || null;
+  }
+
+  function getMe(st) {
+    const users = Array.isArray(st.users) ? st.users : [];
+    const uid = localStorage.getItem(SESSION_KEY) || '';
+    if (uid) {
+      const byId = users.find(u => String(u.id) === String(uid) || String(u.userId) === String(uid) || String(u.userCode) === String(uid));
+      if (byId) return byId;
+    }
+    const em = (document.getElementById('profEmail')?.textContent || '').trim().toLowerCase();
+    if (em && em !== '—') return users.find(u => String(u.email || '').trim().toLowerCase() === em) || null;
+    return null;
+  }
+
+  async function pushCloud(st) {
+    saveSt(st);
+    try {
+      await fetch(`${SB_URL}/rest/v1/archive_store?id=eq.main`, {
+        method: 'PATCH',
+        headers: {
+          'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY,
+          'Content-Type': 'application/json', 'Prefer': 'return=minimal'
+        },
+        body: JSON.stringify({ data: st, updated_at: new Date().toISOString() })
+      });
+    } catch (_) {}
+  }
+
+  function compressAvatar(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxS = 256;
+          const scale = Math.min(1, maxS / Math.max(img.width, img.height));
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          c.getContext('2d').drawImage(img, 0, 0, w, h);
+          resolve(c.toDataURL('image/jpeg', 0.82));
+        };
+        img.onerror = reject;
+        img.src = reader.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function syncProfileAvatarAndBadge() {
+    const st = getSt();
+    const me = getMe(st);
+    if (!me) return;
+    const ava = getUserAvatar(me);
+    // Keep avatar persisted inside state.users if recovered from local cache
+    if (ava && !me.avatar) {
+      me.avatar = ava;
+      me.avatarDataUrl = ava;
+      me.photo = ava;
+      saveSt(st);
+    }
+    // Render avatar inside #profAvatarWrap
+    const wrap = document.getElementById('profAvatarWrap');
+    if (wrap && ava) {
+      wrap.innerHTML = `<img src="${ava}" alt="Фото профиля" style="width:74px;height:74px;border-radius:50%;object-fit:cover;border:2px solid var(--border,#ccc);" />`;
+    }
+    // Render real name + colored checkmark inside #profFio
+    const fioEl = document.getElementById('profFio');
+    if (fioEl) {
+      const nm = realUserName(me);
+      fioEl.innerHTML = nm.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])) + checkBadgeHtml(me);
+    }
+    if (typeof window._syncHeaderAvatar === 'function') {
+      try { window._syncHeaderAvatar(); } catch (_) {}
+    }
+  }
+
+  // Intercept avatar upload so it saves permanently across localStorage + Supabase + avatar cache
+  const avaInput = document.getElementById('profAvatarInput');
+  if (avaInput) {
+    avaInput.addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const dataUrl = await compressAvatar(file);
+        const st = getSt();
+        const me = getMe(st);
+        if (!me) return;
+        persistUserAvatar(me, dataUrl);
+        await pushCloud(st);
+        syncProfileAvatarAndBadge();
+        if (typeof window._kmRenderPublicFeed === 'function') window._kmRenderPublicFeed();
+      } catch (_) {}
+    });
+  }
+  const avaDel = document.getElementById('profAvatarDelBtn');
+  if (avaDel) {
+    avaDel.addEventListener('click', async () => {
+      const st = getSt();
+      const me = getMe(st);
+      if (!me) return;
+      persistUserAvatar(me, '');
+      await pushCloud(st);
+      syncProfileAvatarAndBadge();
+    });
+  }
+
+  // Expose helpers globally
+  window._kmRealUserName = realUserName;
+  window._kmGetUserAvatar = getUserAvatar;
+  window._kmCheckBadgeHtml = checkBadgeHtml;
+  window._kmFindUserForPost = findUserForPost;
+  window._kmSyncProfileVisuals = syncProfileAvatarAndBadge;
+
+  // Observe profile modal opening to refresh avatar & checkmark
+  const authModal = document.getElementById('authModal');
+  if (authModal) {
+    new MutationObserver(() => {
+      if (!authModal.classList.contains('hidden')) setTimeout(syncProfileAvatarAndBadge, 90);
+    }).observe(authModal, { attributes: true, attributeFilter: ['class'] });
+  }
+  setTimeout(syncProfileAvatarAndBadge, 300);
+})();
+;
+(function () {
+  const target = document.getElementById('profSettingsJumpBtn');
+  if (target && target.parentElement && !document.getElementById('kmOpenFullProfileLink')) {
+    const a = document.createElement('a');
+    a.id = 'kmOpenFullProfileLink';
+    a.href = './profile.html';
+    a.className = 'btn btn-primary btn-sm';
+    a.textContent = 'Полный профиль';
+    target.parentElement.insertBefore(a, target);
+  }
+})();
+
+
+/* === KM_GUEST_READONLY_GUARD_V66 === */
+(function() {
+  function kmIsUserLoggedIn() {
+    try {
+      if (typeof getCurrentUser === 'function' && getCurrentUser()) return true;
+      const uid = localStorage.getItem('km_current_user_id_v1');
+      if (uid && uid.trim()) return true;
+      const raw = localStorage.getItem('kozlov_michurinsk_archive_v4');
+      if (raw) {
+        const st = JSON.parse(raw);
+        if (st && (st.currentUserPhone || st.currentUserId)) return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function kmBlockGuest(e, msg) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+    const text = msg || 'Это действие доступно только зарегистрированным пользователям. Войдите или создайте аккаунт.';
+    try {
+      if (typeof showToast === 'function') showToast(text);
+      else alert(text);
+      if (typeof openAuthModal === 'function') openAuthModal('register');
+    } catch (_) {
+      alert(text);
+    }
+    return false;
+  }
+
+  const RESTRICTED_IDS = new Set([
+    'navMessengerBtn',
+    'menuProfileBtn',
+    'kmOpenFullProfileLink',
+    'pickOnMapBtn',
+    'toggleDragMarkersBtn',
+    'famToggleFormBtn',
+    'msgSendBtn',
+    'tchTaskSaveBtn',
+    'profVerifyBtn',
+    'profAvatarDelBtn',
+    'profSaveSettingsBtn',
+    'profExportMyDataBtn',
+    'verifyCertBtn',
+    'commentSubmitBtn',
+    'ideaSubmitBtn',
+    'memSubmitBtn',
+    'craftSubmitBtn',
+    'dlgSubmitBtn'
+  ]);
+
+  const RESTRICTED_ATTRS = [
+    'data-vote',
+    'data-fav-id',
+    'data-report-id',
+    'data-del-comment',
+    'data-delete-craft',
+    'data-delete-dialogue',
+    'data-delete-post',
+    'data-del-post',
+    'data-edit-photo',
+    'data-edit-post'
+  ];
+
+  const ALLOWED_FORM_IDS = new Set([
+    'loginForm',
+    'registerForm',
+    'regOtpForm',
+    'loginOtpForm',
+    'mapAddrSearchForm',
+    'searchForm'
+  ]);
+
+  document.addEventListener('click', function(e) {
+    if (kmIsUserLoggedIn()) return;
+    const t = e.target;
+    if (!t || !t.closest) return;
+
+    // Never block interactions inside the login/register modal itself
+    if (t.closest('#authModal, .auth-modal, #legalModal, .legal-modal')) return;
+    // Never block theme toggle or login/register buttons or support mailto
+    if (t.closest('#themeToggleBtn, #accountMenuBtn, #menuLoginBtn, #menuRegisterBtn, #openQrBtn, #openDonateBtn, a[href^="mailto:"]')) return;
+
+    // Block going to chat.html
+    const chatLink = t.closest('a[href*="chat.html"], #navMessengerBtn, [data-href*="chat.html"]');
+    if (chatLink) {
+      return kmBlockGuest(e, 'Чат доступен только зарегистрированным пользователям. Войдите или зарегистрируйтесь.');
+    }
+
+    // Block going to profile.html
+    const profLink = t.closest('a[href*="profile.html"], #menuProfileBtn, #kmOpenFullProfileLink');
+    if (profLink) {
+      return kmBlockGuest(e, 'Личный кабинет доступен только зарегистрированным пользователям.');
+    }
+
+    // Block restricted buttons by ID
+    const btn = t.closest('button, a');
+    if (btn && btn.id && RESTRICTED_IDS.has(btn.id)) {
+      return kmBlockGuest(e);
+    }
+
+    // Block action data-* buttons
+    for (let i = 0; i < RESTRICTED_ATTRS.length; i++) {
+      if (t.closest('[' + RESTRICTED_ATTRS[i] + ']')) {
+        return kmBlockGuest(e);
+      }
+    }
+
+    // Block file inputs outside auth modal
+    if (t.closest('input[type="file"]')) {
+      return kmBlockGuest(e, 'Загрузка файлов доступна только зарегистрированным пользователям.');
+    }
+  }, true);
+
+  document.addEventListener('submit', function(e) {
+    if (kmIsUserLoggedIn()) return;
+    const form = e.target;
+    if (!form) return;
+    if (form.id && ALLOWED_FORM_IDS.has(form.id)) return;
+    if (form.closest && form.closest('#authModal, .auth-modal')) return;
+    return kmBlockGuest(e, 'Отправка форм доступна только зарегистрированным пользователям.');
+  }, true);
 })();

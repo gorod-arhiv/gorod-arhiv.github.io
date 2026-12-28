@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Личный кабинет — Города-архивы: Козлов — Мичуринск</title>
+  <link rel="icon" href="./icon-192.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    :root {
+      --bg: #f5f3ee;
+      --card: #ffffff;
+      --card-2: #f0ece3;
+      --border: rgba(30, 36, 32, 0.14);
+      --text: #1e2420;
+      --muted: #5b665f;
+      --accent: #1f5c41;
+      --accent-2: #174732;
+      --danger: #dc2626;
+      --radius: 16px;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+      --font-serif: Georgia, 'Times New Roman', serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+    }
+    body.dark, body.dark-theme {
+      --bg: #0b110d;
+      --card: #121a15;
+      --card-2: #17221b;
+      --border: rgba(134, 178, 152, 0.18);
+      --text: #e6efe9;
+      --muted: #8ea396;
+      --accent: #2e6b4e;
+      --accent-2: #24573f;
+      --danger: #f87171;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--text);
+      font-family: var(--font-sans);
+      min-height: 100vh; overflow-x: hidden;
+    }
+    a { color: inherit; }
+
+    /* Shared top header (no emojis, single theme toggle) */
+    .site-header {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--card); border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+    }
+    .header-inner {
+      max-width: 1220px; margin: 0 auto; padding: 10px 16px;
+      display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; flex-shrink: 0; }
+    .brand img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
+    .brand-title { font-family: var(--font-serif); font-weight: 700; font-size: 1.02rem; line-height: 1.15; }
+    .brand-sub { font-size: 0.72rem; color: var(--muted); }
+    .nav-tabs { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; flex: 1; min-width: 240px; }
+    .nav-btn {
+      display: inline-block; padding: 7px 11px; border-radius: 99px;
+      font-size: 0.85rem; font-weight: 600; text-decoration: none;
+      color: var(--text); background: transparent; border: 1px solid transparent;
+      white-space: nowrap; transition: background .15s, color .15s;
+    }
+    .nav-btn:hover { background: var(--card-2); }
+    .nav-btn.active { background: var(--accent); color: #fff; }
+    .theme-btn {
+      width: 36px; height: 36px; border-radius: 50%;
+      border: 1px solid var(--border); background: var(--card-2);
+      color: var(--text); cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .theme-btn:hover { border-color: var(--accent); }
+
+    .container { max-width: 1000px; margin: 20px auto 56px; padding: 0 16px; }
+
+    /* Hero profile card */
+    .profile-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 26px 28px;
+      display: flex; align-items: center; justify-content: space-between; gap: 20px;
+      box-shadow: var(--shadow);
+    }
+    .profile-left { display: flex; align-items: center; gap: 22px; min-width: 0; }
+    .avatar-box {
+      position: relative; width: 112px; height: 112px; border-radius: 50%;
+      background: var(--card-2); flex-shrink: 0; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+      border: 2px solid var(--border); cursor: pointer;
+    }
+    .avatar-box img { width: 100%; height: 100%; object-fit: cover; display: none; }
+    .avatar-box.has-img img { display: block; }
+    .avatar-box.has-img .avatar-placeholder { display: none; }
+    .avatar-placeholder { width: 66px; height: 66px; fill: var(--muted); opacity: 0.6; }
+
+    .fio-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .fio-title { margin: 0; font-family: var(--font-serif); font-size: 1.55rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+      background: var(--card-2); border: 1px solid var(--border); color: var(--text);
+    }
+    .pill.ok { background: rgba(22, 163, 74, 0.14); border-color: rgba(22, 163, 74, 0.4); color: #15803d; }
+    .pill.pend { background: rgba(217, 119, 6, 0.14); border-color: rgba(217, 119, 6, 0.4); color: #b45309; }
+    body.dark .pill.ok { color: #86efac; }
+    body.dark .pill.pend { color: #fcd34d; }
+    .details-btn {
+      margin-top: 8px; background: none; border: none; color: var(--muted);
+      font-size: 13.5px; padding: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .details-btn:hover { color: var(--text); }
+
+    .profile-actions { display: flex; align-items: center; gap: 8px; position: relative; flex-shrink: 0; flex-wrap: wrap; }
+    .btn {
+      background: var(--card-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px 14px; font-size: 13.5px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      text-decoration: none; transition: background .15s, border-color .15s;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-2); }
+    .btn-danger { color: var(--danger); border-color: var(--danger); background: transparent; }
+    .btn-sm { padding: 6px 11px; font-size: 12.5px; border-radius: 8px; }
+
+    .dropdown {
+      position: absolute; top: calc(100% + 8px); right: 0; width: 250px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 6px; display: none; flex-direction: column; gap: 2px; z-index: 40;
+      box-shadow: var(--shadow);
+    }
+    .dropdown.open { display: flex; }
+    .dropdown button, .dropdown a {
+      width: 100%; text-align: left; background: none; border: none; color: var(--text);
+      padding: 9px 12px; border-radius: 8px; font-size: 13px; cursor: pointer; text-decoration: none; display: block;
+    }
+    .dropdown button:hover, .dropdown a:hover { background: var(--card-2); }
+    .dropdown .danger { color: var(--danger); }
+
+    .grid {
+      margin-top: 16px; display: grid; grid-template-columns: 1.52fr 1fr; gap: 16px; align-items: start;
+    }
+    @media (max-width: 820px) {
+      .grid { grid-template-columns: 1fr; }
+      .profile-card { flex-direction: column; align-items: flex-start; padding: 20px; }
+    }
+    .col-stack { display: flex; flex-direction: column; gap: 14px; }
+    .panel {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow);
+    }
+    .create-post-bar { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; gap: 10px; }
+    .create-post-trigger {
+      flex: 1; background: var(--card-2); border: 1px solid var(--border); color: var(--text);
+      border-radius: 10px; font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; padding: 9px 14px;
+    }
+    .create-post-trigger:hover { border-color: var(--accent); }
+
+    .post-card { padding: 16px 18px; }
+    .post-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .post-author-wrap { display: flex; align-items: center; gap: 10px; }
+    .post-avatar {
+      width: 38px; height: 38px; border-radius: 50%; background: var(--accent); color: #fff;
+      display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; overflow: hidden; flex-shrink: 0;
+    }
+    .post-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .post-author { font-weight: 700; font-size: 14px; display: inline-flex; align-items: center; gap: 4px; }
+    .post-photo { width: 100%; max-height: 280px; object-fit: cover; border-radius: 10px; margin-top: 10px; border: 1px solid var(--border); cursor: pointer; }
+    .post-body { margin: 10px 0 8px; font-size: 14px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
+    .post-approval { font-size: 11.5px; margin-bottom: 8px; }
+    .post-foot {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      color: var(--muted); font-size: 12.5px; padding-top: 8px; border-top: 1px solid var(--border);
+    }
+    .post-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .badges-card { padding: 18px; }
+    .badges-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .badges-title { font-family: var(--font-serif); font-size: 1.08rem; font-weight: 700; }
+    .badges-count { color: var(--muted); margin-left: 4px; font-weight: 500; font-size: 0.9rem; }
+    .badges-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .badge-item {
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 11px; padding: 10px 6px; text-align: center;
+    }
+    .badge-name { margin-top: 4px; font-size: 11px; color: var(--muted); line-height: 1.25; }
+
+    .drawer { margin-top: 16px; padding: 18px 20px; }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tab-btn {
+      background: var(--card-2); color: var(--muted); border: 1px solid var(--border);
+      border-radius: 9px; padding: 7px 12px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tab-pane { display: none; font-size: 13.5px; }
+    .tab-pane.active { display: block; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
+    label.field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
+    input[type="text"], textarea, select {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      border-radius: 9px; padding: 9px 11px; font-size: 13.5px; font-family: inherit; width: 100%;
+    }
+    .check-row { display: flex; align-items: center; gap: 8px; font-size: 13.5px; margin-bottom: 8px; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(6, 10, 8, 0.75);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 200;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 500px; max-height: 92vh; overflow-y: auto;
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px;
+      box-shadow: var(--shadow);
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .modal-head h3 { margin: 0; font-family: var(--font-serif); font-size: 1.2rem; }
+    .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+
+    /* Live camera verification box */
+    .vrole-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 12px; }
+    .vrole-btn {
+      display: flex; align-items: center; gap: 7px; padding: 9px 10px; border-radius: 10px;
+      border: 1.5px solid var(--border); background: var(--card-2); color: var(--text);
+      font-size: 0.83rem; font-weight: 600; cursor: pointer;
+    }
+    .vrole-btn.selected { border-color: var(--accent); background: rgba(31, 92, 65, 0.14); }
+    .vdot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .cam-box {
+      width: 100%; aspect-ratio: 4/3; background: #111; border-radius: 12px; overflow: hidden;
+      border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; margin-bottom: 10px;
+    }
+    .cam-box video, .cam-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cam-box video { transform: scaleX(-1); }
+    .hidden { display: none !important; }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: var(--accent); color: #fff;
+      padding: 10px 16px; border-radius: 12px; font-size: 13.5px; font-weight: 600;
+      opacity: 0; transform: translateY(10px); transition: 0.2s; z-index: 300; pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .site-footer {
+      max-width: 1000px; margin: 0 auto; padding: 18px 16px 32px;
+      border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      font-size: 0.82rem; color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./index.html">
+        <img src="./icon-192.png" alt="Герб" />
+        <div>
+          <div class="brand-title">Козлов — Мичуринск</div>
+          <div class="brand-sub">Города-архивы · 2026–2045</div>
+        </div>
+      </a>
+      <nav class="nav-tabs" aria-label="Разделы платформы">
+        <a class="nav-btn" href="./index.html">Обзор</a>
+        <a class="nav-btn" href="./memory.html">Карта памяти</a>
+        <a class="nav-btn" href="./crafts.html">Ремёсла и смыслы</a>
+        <a class="nav-btn" href="./future.html">Конструктор будущего</a>
+        <a class="nav-btn" href="./dialogue.html">Диалог поколений</a>
+        <a class="nav-btn" href="./chat.html">Чат</a>
+        <a class="nav-btn" href="./students.html">Ученикам</a>
+        <a class="nav-btn" href="./teachers.html">Преподавателям</a>
+        <a class="nav-btn" href="./podvig.html">Подвиг народа</a>
+      </nav>
+      <button class="theme-btn" id="themeToggleBtn" title="Переключить тему" aria-label="Переключить тему"></button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Guest prompt when not signed in -->
+    <section class="panel hidden" id="guestNotice" style="padding:28px; text-align:center; margin-bottom:16px;">
+      <h2 style="font-family:var(--font-serif); margin:0 0 8px;">Вы не вошли в аккаунт</h2>
+      <p style="color:var(--muted); max-width:480px; margin:0 auto 16px;">
+        Войдите или зарегистрируйтесь на главной странице, чтобы управлять своим профилем, аватаркой, верификацией и публикациями.
+      </p>
+      <a href="./index.html" class="btn btn-primary">Войти на главной странице</a>
+    </section>
+
+    <div id="profileApp">
+      <!-- Profile Hero Card -->
+      <section class="profile-card" aria-label="Карточка профиля">
+        <div class="profile-left">
+          <div class="avatar-box" id="avatarBox" title="Нажмите, чтобы загрузить фото профиля">
+            <img id="avatarImg" alt="Аватар пользователя" />
+            <svg class="avatar-placeholder" viewBox="0 0 64 64">
+              <circle cx="32" cy="22" r="11"/>
+              <path d="M12 55c0-11 9-19 20-19s20 8 20 19v2H12v-2z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="fio-row">
+              <h1 class="fio-title" id="profFio">Участник</h1>
+              <span class="pill" id="userIdPill">ID: US-10000</span>
+              <span class="pill ok hidden" id="verifyChip">Верифицирован</span>
+              <span class="pill pend hidden" id="pendingChip">На модерации</span>
+            </div>
+            <button type="button" class="details-btn" id="detailsBtn">Подробнее об участнике</button>
+          </div>
+        </div>
+
+        <div class="profile-actions">
+          <button type="button" class="btn btn-primary" id="editProfileBtn">Редактировать профиль</button>
+          <button type="button" class="btn" id="verifyOpenBtn">Верификация</button>
+          <button type="button" class="btn" id="moreBtn" aria-expanded="false">Ещё ▾</button>
+          <div class="dropdown" id="moreMenu" role="menu">
+            <button type="button" id="copyIdMenuBtn">Скопировать ID</button>
+            <button type="button" id="settingsMenuBtn">Настройки профиля</button>
+            <a href="./admin.html" id="adminLinkMenu" class="hidden">Панель управления</a>
+            <button type="button" id="exportJsonMenuBtn">Скачать мои данные (JSON)</button>
+            <button type="button" class="danger" id="resetAvatarMenuBtn">Убрать фото профиля</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Two-column layout: Feed + Badges -->
+      <div class="grid">
+        <div class="col-stack">
+          <section class="panel create-post-bar">
+            <button type="button" class="create-post-trigger" id="openCreatePostBtn">+ Предложить идею, рецепт или историю...</button>
+          </section>
+          <div id="feedList" class="col-stack"></div>
+        </div>
+
+        <aside class="panel badges-card">
+          <div class="badges-head">
+            <div class="badges-title">Значки <span class="badges-count" id="badgesCount">0</span></div>
+          </div>
+          <div class="badges-grid" id="badgesGrid"></div>
+          <div style="font-size:11.5px; color:var(--muted); margin-top:10px; line-height:1.4;">
+            Значки выдаются автоматически за выполнение действий на сайте.
+          </div>
+        </aside>
+      </div>
+
+      <!-- Drawer: Favorites / Certs / Settings -->
+      <section class="panel drawer" id="settingsDrawer">
+        <div class="tabs">
+          <button type="button" class="tab-btn active" data-tab="favorites">Избранное</button>
+          <button type="button" class="tab-btn" data-tab="certs">Дипломы и викторины</button>
+          <button type="button" class="tab-btn" data-tab="settings">Настройки и фото</button>
+        </div>
+        <div class="tab-pane active" id="tab-favorites">
+          <ul id="favoritesList" style="margin:0; padding-left:18px; line-height:1.7;"></ul>
+        </div>
+        <div class="tab-pane" id="tab-certs">
+          <ul id="certsList" style="margin:0; padding-left:18px; line-height:1.7;"></ul>
+        </div>
+        <div class="tab-pane" id="tab-settings">
+          <label class="check-row"><input type="checkbox" id="profSetSound" /> Звуковые уведомления в чате</label>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+            <label class="btn btn-sm" style="cursor:pointer;">
+              Загрузить фото профиля
+              <input type="file" id="profAvatarInput" accept="image/*" hidden />
+            </label>
+            <button type="button" class="btn btn-sm btn-danger" id="profAvatarDelBtn">Убрать фото</button>
+            <button type="button" class="btn btn-sm btn-primary" id="profSaveSettingsBtn">Сохранить настройки</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Edit Profile Modal -->
+  <div class="modal-backdrop" id="editModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Редактировать профиль</h3>
+        <button type="button" class="btn btn-sm" data-close="editModal">✕</button>
+      </div>
+      <div class="form-grid">
+        <label class="field" style="grid-column:1/-1;">
+          ФИО пользователя
+          <input type="text" id="editFioInput" />
+        </label>
+        <label class="field" style="grid-column:1/-1;">
+          Город / район
+          <input type="text" id="editCityInput" />
+        </label>
+        <label class="field" style="grid-column:1/-1;">
+          О себе
+          <textarea id="editBioInput" rows="3"></textarea>
+        </label>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" data-close="editModal">Отмена</button>
+        <button type="button" class="btn btn-primary" id="saveProfileBtn">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create / Edit Post Modal -->
+  <div class="modal-backdrop" id="postModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="postModalTitle">Новая публикация</h3>
+        <button type="button" class="btn btn-sm" data-close="postModal">✕</button>
+      </div>
+      <div style="display:grid; gap:10px;">
+        <label class="field">
+          Категория
+          <select id="postCatSelect">
+            <option value="ideas">Идея для города</option>
+            <option value="crafts">Рецепт / ремесло</option>
+            <option value="memories">Воспоминание</option>
+            <option value="dialogues">Диалог поколений</option>
+          </select>
+        </label>
+        <label class="field">
+          Заголовок *
+          <input type="text" id="postTitleInput" placeholder="Название идеи, рецепта или истории" />
+        </label>
+        <label class="field">
+          Полный текст *
+          <textarea id="postTextInput" rows="4" placeholder="Этот текст увидят все пользователи..."></textarea>
+        </label>
+        <label class="field">
+          Фотография (необязательно)
+          <input type="file" id="postPhotoInput" accept="image/*" />
+        </label>
+        <div id="postPhotoWrap" class="hidden">
+          <img id="postPhotoPrev" src="" alt="" style="max-height:140px; border-radius:8px; display:block; margin-bottom:4px;" />
+          <button type="button" class="btn btn-sm btn-danger" id="postPhotoClearBtn">Убрать фото</button>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" data-close="postModal">Отмена</button>
+        <button type="button" class="btn btn-primary" id="publishPostBtn">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Details Modal -->
+  <div class="modal-backdrop" id="detailsModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Подробнее об участнике</h3>
+        <button type="button" class="btn btn-sm" data-close="detailsModal">✕</button>
+      </div>
+      <div id="detailsContent" style="font-size:14px; line-height:1.7;"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-primary" data-close="detailsModal">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live-Camera-Only Verification Modal -->
+  <div class="modal-backdrop" id="verifyModal">
+    <div class="modal" id="verifyModalCard">
+      <div class="modal-head">
+        <h3>Верификация статуса</h3>
+        <button type="button" class="btn btn-sm" id="verifyCloseBtn">✕</button>
+      </div>
+      <p style="font-size:13px; color:var(--muted); margin:0 0 8px;">
+        Выберите статус и сделайте <strong>живое фото с камеры</strong>. Загрузка файлов и вставка отключены.
+      </p>
+      <div class="vrole-grid" id="vroleGrid">
+        <button type="button" class="vrole-btn selected" data-vrole="admin"><span class="vdot" style="background:#2563eb;"></span>Администратор</button>
+        <button type="button" class="vrole-btn" data-vrole="city_admin"><span class="vdot" style="background:#dc2626;"></span>Админ города</button>
+        <button type="button" class="vrole-btn" data-vrole="teacher"><span class="vdot" style="background:#16a34a;"></span>Преподаватель</button>
+        <button type="button" class="vrole-btn" data-vrole="user"><span class="vdot" style="background:#6b7280;"></span>Подтв. пользователь</button>
+      </div>
+      <div class="cam-box">
+        <div id="camPlaceholder" style="color:#cbd5d0; font-size:13px; text-align:center; padding:14px;">Нажмите «Включить камеру»</div>
+        <video id="camVideo" autoplay playsinline muted class="hidden"></video>
+        <img id="camPreview" alt="" class="hidden" />
+        <canvas id="camCanvas" style="display:none;"></canvas>
+      </div>
+      <div id="camWarn" class="hidden" style="padding:8px 10px; border-radius:8px; background:rgba(217,119,6,0.14); color:#b45309; font-size:12px; margin-bottom:8px;"></div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+        <button type="button" class="btn btn-sm" id="camStartBtn">Включить камеру</button>
+        <button type="button" class="btn btn-sm btn-primary hidden" id="camSnapBtn">Сделать снимок</button>
+        <button type="button" class="btn btn-sm hidden" id="camRetakeBtn">Переснять</button>
+      </div>
+      <input type="text" id="verifyNoteInput" maxlength="180" placeholder="Комментарий для модератора (необязательно)" style="margin-bottom:10px;" />
+      <button type="button" class="btn btn-primary" id="verifySubmitBtn" style="width:100%;" disabled>Отправить на модерацию</button>
+      <div id="verifyErr" class="hidden" style="margin-top:8px; color:var(--danger); font-size:12.5px;"></div>
+      <div id="verifyOk" class="hidden" style="margin-top:10px; padding:10px 12px; border-radius:10px; background:rgba(22,163,74,0.14); color:#15803d; font-size:13px; font-weight:600;">
+        Заявка отправлена! Модератор проверит и подтвердит ваш статус.
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <footer class="site-footer">
+    <div>Цифровой проект «Города-Архивы: Козлов — Мичуринск» · В. М. Сухарев</div>
+    <a href="mailto:vladlovely0501@gmail.com" class="btn btn-sm">Поддержка</a>
+  </footer>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'kozlov_michurinsk_archive_v4';
+      const AVA_CACHE_KEY = 'km_user_avatars_v1';
+      const SESSION_KEY = 'km_current_user_id_v1';
+      const SB_URL = 'https://aafhxlhfbvqtxkmbbwyu.supabase.co';
+      const SB_KEY = 'sb_publishable_MWxbACBMtHvZqOHCTazbbw_3UkJugnx';
+      const STAFF_ROLES = ['admin', 'city_admin', 'teacher'];
+      const CHECK_COLORS = { admin: '#2563eb', city_admin: '#dc2626', teacher: '#16a34a', user: '#6b7280' };
+      const ROLE_NAMES = { admin: 'Администратор', city_admin: 'Администратор города', teacher: 'Преподаватель', user: 'Подтверждённый пользователь' };
+      const CAT_LABELS = { ideas: 'Идея', crafts: 'Рецепт / ремесло', memories: 'Воспоминание', dialogues: 'Диалог' };
+      const VIRT_RE = /obs|virtual|manycam|snap\s*camera|splitcam|camtwist|droidcam|iriun|xsplit|epoccam|youcam/i;
+
+      const SUN = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>';
+      const MOON = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+
+      function applyTheme(dark) {
+        document.body.classList.toggle('dark', dark);
+        document.body.classList.toggle('dark-theme', dark);
+        document.getElementById('themeToggleBtn').innerHTML = dark ? SUN : MOON;
+      }
+      applyTheme((localStorage.getItem('kozlov_theme') === 'dark') || (localStorage.getItem('km_theme_v1') === 'dark'));
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        const next = !document.body.classList.contains('dark');
+        localStorage.setItem('kozlov_theme', next ? 'dark' : 'light');
+        localStorage.setItem('km_theme_v1', next ? 'dark' : 'light');
+        applyTheme(next);
+      });
+
+      function esc(s) { return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+      function toast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg; el.classList.add('show');
+        clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), 2400);
+      }
+      function getSt() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (_) { return {}; } }
+      function saveSt(st) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch (_) {} }
+      function getAvaCache() { try { return JSON.parse(localStorage.getItem(AVA_CACHE_KEY) || '{}'); } catch (_) { return {}; } }
+      function saveAvaCache(c) { try { localStorage.setItem(AVA_CACHE_KEY, JSON.stringify(c)); } catch (_) {} }
+      function userKeys(u) { return u ? [u.id, u.userId, u.userCode, u.email].filter(Boolean).map(x => String(x).toLowerCase()) : []; }
+      function isStaff(u) { return u && (STAFF_ROLES.includes(String(u.role||'')) || STAFF_ROLES.includes(String(u.verifyType||''))); }
+      function isAdmin(u) { return u && (['admin','city_admin'].includes(String(u.role||'')) || ['admin','city_admin'].includes(String(u.verifyType||''))); }
+      function realName(u) {
+        if (!u) return 'Участник';
+        const joined = [u.lastName, u.surname, u.firstName, u.middleName, u.patronymic].filter(Boolean).join(' ').trim();
+        return String(u.fio || u.fullName || joined || u.name || u.displayName || u.email || 'Участник').trim();
+      }
+      function userCode(u) {
+        if (!u) return 'US-10000';
+        const raw = String(u.userId || u.userCode || u.id || '10001');
+        if (raw === 'GA-ADMIN') return raw;
+        return (isStaff(u) ? 'GA-' : 'US-') + raw.replace(/^(GA|US)-/i, '');
+      }
+      function getAvatar(u) {
+        if (!u) return '';
+        const d = u.avatar || u.avatarDataUrl || u.photo || u.photoUrl || '';
+        if (d) return String(d);
+        const c = getAvaCache();
+        for (const k of userKeys(u)) { if (c[k]) return String(c[k]); }
+        return '';
+      }
+      function setAvatar(u, dataUrl) {
+        u.avatar = dataUrl; u.avatarDataUrl = dataUrl; u.photo = dataUrl;
+        const c = getAvaCache();
+        userKeys(u).forEach(k => { if (dataUrl) c[k] = dataUrl; else delete c[k]; });
+        saveAvaCache(c);
+      }
+      function verifyRoleOf(u) {
+        if (!u) return '';
+        const vt = String(u.verifyType || ''), r = String(u.role || '');
+        if (['admin','city_admin','teacher','user'].includes(vt)) return vt;
+        if (['admin','city_admin','teacher'].includes(r)) return r;
+        if (u.verifiedUser === true || u.verified === true) return 'user';
+        return '';
+      }
+      function checkSvg(u) {
+        const vr = verifyRoleOf(u);
+        if (!vr) return '';
+        const col = CHECK_COLORS[vr] || '#6b7280';
+        const lbl = ROLE_NAMES[vr] || 'Подтверждён';
+        return `<span title="${lbl}" style="display:inline-flex;align-items:center;vertical-align:middle;"><svg width="16" height="16" viewBox="0 0 24 24" fill="${col}"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.7 2.7L16.5 9.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
+      }
+      function getMe(st) {
+        const users = Array.isArray(st.users) ? st.users : [];
+        const uid = localStorage.getItem(SESSION_KEY) || '';
+        if (!uid) return null;
+        return users.find(u => [u.id, u.userId, u.userCode].filter(Boolean).map(String).includes(String(uid))) || null;
+      }
+      function isOwner(item, me) {
+        if (!item || !me) return false;
+        const my = userKeys(me);
+        const it = [item.authorId, item.ownerId, item.userId, item.createdBy, item.authorEmail].filter(Boolean).map(x => String(x).toLowerCase());
+        return it.some(k => my.includes(k));
+      }
+      async function pullCloud() {
+        try {
+          const r = await fetch(`${SB_URL}/rest/v1/archive_store?id=eq.main&select=data`, { headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY } });
+          if (r.ok) {
+            const rows = await r.json();
+            if (rows && rows[0] && rows[0].data) { saveSt(rows[0].data); return rows[0].data; }
+          }
+        } catch (_) {}
+        return getSt();
+      }
+      async function pushCloud(st) {
+        saveSt(st);
+        try {
+          await fetch(`${SB_URL}/rest/v1/archive_store?id=eq.main`, {
+            method: 'PATCH',
+            headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+            body: JSON.stringify({ data: st, updated_at: new Date().toISOString() })
+          });
+        } catch (_) {}
+      }
+      function compressImg(file, maxSide, q) {
+        return new Promise((res, rej) => {
+          const fr = new FileReader();
+          fr.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              const s = Math.min(1, maxSide / Math.max(img.width, img.height));
+              const c = document.createElement('canvas');
+              c.width = Math.max(1, Math.round(img.width * s));
+              c.height = Math.max(1, Math.round(img.height * s));
+              c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+              res(c.toDataURL('image/jpeg', q));
+            };
+            img.onerror = rej; img.src = fr.result;
+          };
+          fr.onerror = rej; fr.readAsDataURL(file);
+        });
+      }
+
+      let curSt = getSt();
+      let editingRef = null;
+      let tempPostPhoto = '';
+
+      function render() {
+        const me = getMe(curSt);
+        document.getElementById('guestNotice').classList.toggle('hidden', Boolean(me));
+        document.getElementById('profileApp').classList.toggle('hidden', !me);
+        if (!me) return;
+
+        const nm = realName(me);
+        const code = userCode(me);
+        const ava = getAvatar(me);
+        const vr = verifyRoleOf(me);
+
+        document.getElementById('profFio').innerHTML = esc(nm) + checkSvg(me);
+        document.getElementById('userIdPill').textContent = 'ID: ' + code;
+        document.getElementById('verifyChip').classList.toggle('hidden', !vr);
+        if (vr) document.getElementById('verifyChip').textContent = ROLE_NAMES[vr] || 'Верифицирован';
+
+        const reqs = Array.isArray(curSt.verificationRequests) ? curSt.verificationRequests : [];
+        const hasPending = reqs.some(r => String(r.userId) === String(me.id) && r.status === 'pending');
+        document.getElementById('pendingChip').classList.toggle('hidden', !(hasPending && !vr));
+        document.getElementById('adminLinkMenu').classList.toggle('hidden', !isAdmin(me));
+
+        const avaBox = document.getElementById('avatarBox');
+        const avaImg = document.getElementById('avatarImg');
+        if (ava) { avaImg.src = ava; avaBox.classList.add('has-img'); }
+        else { avaImg.removeAttribute('src'); avaBox.classList.remove('has-img'); }
+
+        // Badges (automatic by real user actions + admin-granted only; no manual self-grant)
+        const DEFAULT_BADGES = [
+          { id: 'keeper', name: 'Хранитель памяти', metric: 'mems', threshold: 3, icon: '🏛' },
+          { id: 'archivist', name: 'Летописец Козлова', metric: 'mems', threshold: 5, icon: '📜' },
+          { id: 'innovator', name: 'Новатор', metric: 'ideas', threshold: 1, icon: '💡' },
+          { id: 'visionary', name: 'Архитектор 2045', metric: 'ideas', threshold: 3, icon: '🚀' },
+          { id: 'master', name: 'Мастер традиций', metric: 'craftsDlgs', threshold: 1, icon: '🎨' },
+          { id: 'voice', name: 'Голос города', metric: 'votes', threshold: 5, icon: '🗳' },
+          { id: 'elector', name: 'Эксперт голосования', metric: 'votes', threshold: 10, icon: '⭐' },
+          { id: 'speaker', name: 'Собеседник', metric: 'comments', threshold: 3, icon: '💬' },
+          { id: 'activist', name: 'Активист', metric: 'posts', threshold: 3, icon: '🌿' }
+        ];
+        const cfg = (curSt.siteContent && Array.isArray(curSt.siteContent.badgeConfig) && curSt.siteContent.badgeConfig.length)
+          ? curSt.siteContent.badgeConfig : DEFAULT_BADGES;
+        const myPhone = String(me.phone || '').replace(/\D+/g, '');
+        const myEmail = String(me.email || '').trim().toLowerCase();
+        const myIdStr = String(me.id || me.userId || '').trim().toLowerCase();
+        const myFioLow = displayNameOf(me).trim().toLowerCase();
+        const matchMe = (it) => {
+          if (!it) return false;
+          const cb = String(it.createdBy || it.authorId || it.authorEmail || '').trim().toLowerCase();
+          const ap = String(it.authorPhone || '').replace(/\D+/g, '');
+          const an = String(it.author || it.authorName || '').trim().toLowerCase();
+          return (cb && (cb === myIdStr || cb === myEmail || (myPhone && cb === myPhone)))
+            || (myPhone && ap === myPhone)
+            || (myFioLow && an && an === myFioLow);
+        };
+        const memsCnt = (Array.isArray(curSt.memories) ? curSt.memories : []).filter(matchMe).length;
+        const ideasCnt = (Array.isArray(curSt.ideas) ? curSt.ideas : []).filter(matchMe).length;
+        const craftsCnt = (Array.isArray(curSt.crafts) ? curSt.crafts : []).filter(matchMe).length;
+        const dlgsCnt = (Array.isArray(curSt.dialogues) ? curSt.dialogues : []).filter(matchMe).length;
+        const commentsCnt = (Array.isArray(curSt.comments) ? curSt.comments : []).filter(matchMe).length;
+        const votesCnt = Object.keys(curSt.votedByUser || {}).reduce((acc, k) => {
+          const arr = Array.isArray(curSt.votedByUser[k]) ? curSt.votedByUser[k] : [];
+          return acc + (arr.some(v => String(v).toLowerCase() === myIdStr || String(v).toLowerCase() === myEmail || (myPhone && String(v).replace(/\D+/g,'') === myPhone)) ? 1 : 0);
+        }, 0);
+        const postsCnt = memsCnt + ideasCnt + craftsCnt + dlgsCnt;
+        const metrics = { mems: memsCnt, ideas: ideasCnt, craftsDlgs: craftsCnt + dlgsCnt, votes: votesCnt, comments: commentsCnt, posts: postsCnt };
+        const manualIds = Array.isArray(me.manualBadges) ? me.manualBadges.map(b => typeof b === 'string' ? b : b.id) : [];
+        const earned = [];
+        const locked = [];
+        cfg.forEach(b => {
+          const isAuto = b.metric && b.metric !== 'manual';
+          const curVal = isAuto ? (metrics[b.metric] || 0) : 0;
+          const th = Number(b.threshold || 1);
+          const got = (isAuto && curVal >= th) || manualIds.includes(b.id);
+          if (got) earned.push({ ...b, curVal, th, got: true });
+          else if (isAuto) locked.push({ ...b, curVal, th, got: false });
+        });
+        document.getElementById('badgesCount').textContent = earned.length;
+        const allBadgesToShow = earned.concat(locked.slice(0, Math.max(0, 9 - earned.length)));
+        document.getElementById('badgesGrid').innerHTML = allBadgesToShow.length
+          ? allBadgesToShow.map(b => b.got
+              ? `<div class="badge-item" title="Получено автоматически"><div style="font-size:24px;">${esc(b.icon || '★')}</div><div class="badge-name">${esc(b.name || b.id)}</div></div>`
+              : `<div class="badge-item" style="opacity:.45;filter:grayscale(1);" title="Нужно: ${b.curVal}/${b.th}"><div style="font-size:22px;">${esc(b.icon || '★')}</div><div class="badge-name">${esc(b.name || b.id)}<br/><span>${b.curVal}/${b.th}</span></div></div>`
+            ).join('')
+          : '<div style="grid-column:1/-1;font-size:12.5px;color:var(--muted);">Пока нет полученных значков.</div>';
+
+        // Favorites & Certs
+        const favs = Array.isArray(curSt.favorites) ? curSt.favorites : [];
+        document.getElementById('favoritesList').innerHTML = favs.length
+          ? favs.map(f => `<li>${esc(typeof f === 'string' ? f : (f.title || 'Запись'))}</li>`).join('')
+          : '<li style="color:var(--muted);">Избранное пока пусто</li>';
+        const qr = Array.isArray(me.quizResults) ? me.quizResults : [];
+        document.getElementById('certsList').innerHTML = qr.length
+          ? qr.map(r => `<li>${esc(r.topic || 'Викторина')}: ${esc(r.score ?? r.pct ?? '')}</li>`).join('')
+          : '<li style="color:var(--muted);">Дипломов пока нет</li>';
+        document.getElementById('profSetSound').checked = localStorage.getItem('km_msg_sound_v1') !== '0';
+
+        // Real unified feed (shows own posts + all community posts with full text, author name, avatar, checkmark, admin approval caption)
+        const cats = ['ideas', 'crafts', 'memories', 'dialogues'];
+        let all = [];
+        cats.forEach(cat => {
+          (Array.isArray(curSt[cat]) ? curSt[cat] : []).forEach((item, idx) => {
+            if (!item) return;
+            all.push({ cat, id: String(item.id || `${cat}_${idx}`), item, ts: Number(item.createdAt || 0) });
+          });
+        });
+        all.sort((a, b) => b.ts - a.ts);
+
+        const feed = document.getElementById('feedList');
+        if (!all.length) {
+          feed.innerHTML = '<div class="panel post-card" style="color:var(--muted);">Публикаций пока нет — создайте первую!</div>';
+          return;
+        }
+        feed.innerHTML = all.slice(0, 40).map(({ cat, id, item }) => {
+          const users = Array.isArray(curSt.users) ? curSt.users : [];
+          const au = users.find(u => isOwner(item, u)) || null;
+          const aName = au ? realName(au) : String(item.author || item.authorName || 'Участник');
+          const aAva = au ? getAvatar(au) : '';
+          const aChk = au ? checkSvg(au) : '';
+          const title = String(item.title || item.name || item.question || 'Публикация');
+          const txt = String(item.text || item.desc || item.description || item.story || item.answer || ((item.before || item.after) ? [item.before ? 'Было: ' + item.before : '', item.after ? 'Станет: ' + item.after : ''].filter(Boolean).join('\n') : ''));
+          const photo = String(item.photo || item.image || item.photoDataUrl || item.imgAfter || item.imgBefore || '');
+          const ok = item.adminApproved === true || item.modStatus === 'approved';
+          const canEdit = isOwner(item, me) || isAdmin(me);
+          return `
+            <article class="panel post-card">
+              <div class="post-head">
+                <div class="post-author-wrap">
+                  <div class="post-avatar">${aAva ? `<img src="${esc(aAva)}" alt="" />` : esc(aName.slice(0,1).toUpperCase())}</div>
+                  <div>
+                    <div class="post-author">${esc(aName)}${aChk}</div>
+                    <div style="font-size:11.5px; color:var(--muted);">${esc(CAT_LABELS[cat] || cat)}</div>
+                  </div>
+                </div>
+                <span class="pill" style="font-size:11px;">${esc(title)}</span>
+              </div>
+              ${photo ? `<img class="post-photo" src="${esc(photo)}" alt="" onclick="window.open(this.src,'_blank')" />` : ''}
+              <div class="post-body">${esc(txt)}</div>
+              <div class="post-approval" style="${ok ? 'color:#15803d;font-weight:600;' : 'color:#b45309;'}">
+                ${ok ? 'Пост подтверждён администрацией' : 'Не подтверждено администрацией'}
+              </div>
+              <div class="post-foot">
+                <span>${item.createdAt ? new Date(item.createdAt).toLocaleDateString('ru-RU') : ''}</span>
+                ${canEdit ? `
+                  <div class="post-actions">
+                    <button type="button" class="btn btn-sm" data-edit-cat="${cat}" data-edit-id="${esc(id)}">Редактировать / фото</button>
+                    <button type="button" class="btn btn-sm btn-danger" data-del-cat="${cat}" data-del-id="${esc(id)}">Удалить</button>
+                  </div>
+                ` : ''}
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        feed.querySelectorAll('[data-edit-id]').forEach(b => b.addEventListener('click', () => {
+          const cat = b.dataset.editCat, id = b.dataset.editId;
+          const arr = Array.isArray(curSt[cat]) ? curSt[cat] : [];
+          const target = arr.find((x, i) => String((x && x.id) || `${cat}_${i}`) === id);
+          if (!target || (!isOwner(target, me) && !isAdmin(me))) return toast('Нет прав на редактирование');
+          openPostModal({ cat, id, item: target });
+        }));
+        feed.querySelectorAll('[data-del-id]').forEach(b => b.addEventListener('click', async () => {
+          const cat = b.dataset.delCat, id = b.dataset.delId;
+          const arr = Array.isArray(curSt[cat]) ? curSt[cat] : [];
+          const idx = arr.findIndex((x, i) => String((x && x.id) || `${cat}_${i}`) === id);
+          if (idx === -1 || (!isOwner(arr[idx], me) && !isAdmin(me))) return toast('Нет прав на удаление');
+          if (!confirm('Удалить эту публикацию?')) return;
+          arr.splice(idx, 1); curSt[cat] = arr;
+          await pushCloud(curSt); render(); toast('Публикация удалена');
+        }));
+      }
+
+      // Modals helpers
+      const openM = id => document.getElementById(id).classList.add('open');
+      const closeM = id => document.getElementById(id).classList.remove('open');
+      document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeM(b.dataset.close)));
+      document.querySelectorAll('.modal-backdrop').forEach(bd => bd.addEventListener('click', e => { if (e.target === bd) bd.classList.remove('open'); }));
+
+      // More menu
+      const moreMenu = document.getElementById('moreMenu');
+      document.getElementById('moreBtn').addEventListener('click', e => { e.stopPropagation(); moreMenu.classList.toggle('open'); });
+      document.addEventListener('click', () => moreMenu.classList.remove('open'));
+
+      document.getElementById('copyIdMenuBtn').addEventListener('click', () => {
+        const me = getMe(curSt); if (!me) return;
+        const c = userCode(me); navigator.clipboard?.writeText(c).catch(() => {}); toast('ID скопирован: ' + c);
+      });
+      document.getElementById('settingsMenuBtn').addEventListener('click', () => {
+        document.getElementById('settingsDrawer').scrollIntoView({ behavior: 'smooth' });
+        document.querySelector('.tab-btn[data-tab="settings"]').click();
+      });
+      document.getElementById('exportJsonMenuBtn').addEventListener('click', () => {
+        const me = getMe(curSt); if (!me) return;
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(me, null, 2)], { type: 'application/json' }));
+        a.download = `profile_${userCode(me)}.json`; a.click();
+      });
+
+      // Edit profile
+      document.getElementById('editProfileBtn').addEventListener('click', () => {
+        const me = getMe(curSt); if (!me) return;
+        document.getElementById('editFioInput').value = realName(me);
+        document.getElementById('editCityInput').value = me.city || '';
+        document.getElementById('editBioInput').value = me.bio || '';
+        openM('editModal');
+      });
+      document.getElementById('saveProfileBtn').addEventListener('click', async () => {
+        const me = getMe(curSt); if (!me) return;
+        me.fio = document.getElementById('editFioInput').value.trim() || me.fio;
+        me.name = me.fio;
+        me.city = document.getElementById('editCityInput').value.trim();
+        me.bio = document.getElementById('editBioInput').value.trim();
+        await pushCloud(curSt); render(); closeM('editModal'); toast('Профиль сохранён');
+      });
+      document.getElementById('detailsBtn').addEventListener('click', () => {
+        const me = getMe(curSt); if (!me) return;
+        document.getElementById('detailsContent').innerHTML = `
+          <div><strong>ФИО:</strong> ${esc(realName(me))}</div>
+          <div><strong>ID:</strong> ${esc(userCode(me))}</div>
+          <div><strong>Email:</strong> ${esc(me.email || '—')}</div>
+          <div><strong>Город:</strong> ${esc(me.city || 'Козлов / Мичуринск')}</div>
+          <div><strong>О себе:</strong> ${esc(me.bio || '—')}</div>
+        `;
+        openM('detailsModal');
+      });
+
+      // Avatar upload (compressed + persistent cache + cloud push)
+      async function onAvaFile(file) {
+        if (!file) return;
+        const me = getMe(curSt); if (!me) return;
+        try {
+          const url = await compressImg(file, 256, 0.82);
+          setAvatar(me, url);
+          await pushCloud(curSt); render(); toast('Фото профиля сохранено');
+        } catch (_) { toast('Не удалось загрузить фото'); }
+      }
+      document.getElementById('avatarBox').addEventListener('click', () => document.getElementById('profAvatarInput').click());
+      document.getElementById('profAvatarInput').addEventListener('change', e => onAvaFile(e.target.files[0]));
+      async function clearAva() {
+        const me = getMe(curSt); if (!me) return;
+        setAvatar(me, ''); await pushCloud(curSt); render(); toast('Фото удалено');
+      }
+      document.getElementById('profAvatarDelBtn').addEventListener('click', clearAva);
+      document.getElementById('resetAvatarMenuBtn').addEventListener('click', clearAva);
+      document.getElementById('profSaveSettingsBtn').addEventListener('click', () => {
+        localStorage.setItem('km_msg_sound_v1', document.getElementById('profSetSound').checked ? '1' : '0');
+        toast('Настройки сохранены');
+      });
+
+      // Create / Edit Post
+      function openPostModal(edit) {
+        const catSel = document.getElementById('postCatSelect');
+        document.getElementById('postPhotoInput').value = '';
+        if (edit) {
+          editingRef = { cat: edit.cat, id: edit.id };
+          document.getElementById('postModalTitle').textContent = 'Редактировать публикацию';
+          catSel.value = edit.cat; catSel.disabled = true;
+          document.getElementById('postTitleInput').value = edit.item.title || edit.item.name || '';
+          document.getElementById('postTextInput').value = edit.item.text || edit.item.desc || edit.item.after || edit.item.before || '';
+          tempPostPhoto = edit.item.photo || edit.item.image || edit.item.imgAfter || edit.item.imgBefore || '';
+        } else {
+          editingRef = null;
+          document.getElementById('postModalTitle').textContent = 'Новая публикация';
+          catSel.value = 'ideas'; catSel.disabled = false;
+          document.getElementById('postTitleInput').value = '';
+          document.getElementById('postTextInput').value = '';
+          tempPostPhoto = '';
+        }
+        document.getElementById('postPhotoWrap').classList.toggle('hidden', !tempPostPhoto);
+        if (tempPostPhoto) document.getElementById('postPhotoPrev').src = tempPostPhoto;
+        openM('postModal');
+      }
+      document.getElementById('openCreatePostBtn').addEventListener('click', () => openPostModal(null));
+      document.getElementById('postPhotoInput').addEventListener('change', async e => {
+        const f = e.target.files[0]; if (!f) return;
+        tempPostPhoto = await compressImg(f, 800, 0.78);
+        document.getElementById('postPhotoPrev').src = tempPostPhoto;
+        document.getElementById('postPhotoWrap').classList.remove('hidden');
+      });
+      document.getElementById('postPhotoClearBtn').addEventListener('click', () => {
+        tempPostPhoto = ''; document.getElementById('postPhotoWrap').classList.add('hidden');
+      });
+      document.getElementById('publishPostBtn').addEventListener('click', async () => {
+        const me = getMe(curSt); if (!me) return;
+        const cat = document.getElementById('postCatSelect').value;
+        const title = document.getElementById('postTitleInput').value.trim();
+        const text = document.getElementById('postTextInput').value.trim();
+        if (!title || !text) return toast('Заполните заголовок и текст');
+        if (!Array.isArray(curSt[cat])) curSt[cat] = [];
+        if (editingRef) {
+          const t = curSt[cat].find((x, i) => String((x && x.id) || `${cat}_${i}`) === editingRef.id);
+          if (!t || (!isOwner(t, me) && !isAdmin(me))) return toast('Нет прав');
+          t.title = title; t.name = title; t.text = text; t.desc = text;
+          if (cat === 'ideas') { t.before = text; t.after = text; t.imgBefore = tempPostPhoto; t.imgAfter = tempPostPhoto; }
+          t.photo = tempPostPhoto; t.image = tempPostPhoto;
+        } else {
+          curSt[cat].unshift({
+            id: `${cat}_${Date.now()}`,
+            title, name: title, text, desc: text,
+            before: cat === 'ideas' ? text : undefined,
+            after: cat === 'ideas' ? text : undefined,
+            story: cat === 'memories' ? text : undefined,
+            answer: cat === 'dialogues' ? text : undefined,
+            photo: tempPostPhoto, image: tempPostPhoto,
+            imgBefore: cat === 'ideas' ? tempPostPhoto : undefined,
+            imgAfter: cat === 'ideas' ? tempPostPhoto : undefined,
+            votes: cat === 'ideas' ? 1 : undefined,
+            author: realName(me),
+            authorId: String(me.id || me.userId || me.userCode || ''),
+            authorEmail: String(me.email || ''),
+            adminApproved: false, modStatus: 'pending',
+            createdAt: Date.now()
+          });
+        }
+        closeM('postModal'); await pushCloud(curSt); render(); toast('Сохранено');
+      });
+
+      // Tabs
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      }));
+
+      // Live-camera-only Verification Modal
+      let vRole = 'admin', stream = null, snapUrl = '', isVirt = false, camLabel = '';
+      const stopCam = () => { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } document.getElementById('camVideo').classList.add('hidden'); };
+      function resetVerify() {
+        stopCam(); snapUrl = ''; isVirt = false; camLabel = '';
+        document.getElementById('camPreview').classList.add('hidden');
+        document.getElementById('camPlaceholder').classList.remove('hidden');
+        document.getElementById('camStartBtn').classList.remove('hidden');
+        document.getElementById('camSnapBtn').classList.add('hidden');
+        document.getElementById('camRetakeBtn').classList.add('hidden');
+        document.getElementById('verifySubmitBtn').disabled = true;
+        document.getElementById('camWarn').classList.add('hidden');
+        document.getElementById('verifyErr').classList.add('hidden');
+        document.getElementById('verifyOk').classList.add('hidden');
+      }
+      document.getElementById('verifyOpenBtn').addEventListener('click', () => { resetVerify(); openM('verifyModal'); });
+      document.getElementById('verifyCloseBtn').addEventListener('click', () => { stopCam(); closeM('verifyModal'); });
+      document.getElementById('verifyModalCard').addEventListener('paste', e => { if (e.target.id !== 'verifyNoteInput') { e.preventDefault(); toast('Вставка отключена — только живое фото'); } });
+      document.getElementById('verifyModalCard').addEventListener('dragover', e => e.preventDefault());
+      document.getElementById('verifyModalCard').addEventListener('drop', e => { e.preventDefault(); toast('Перетаскивание отключено'); });
+      document.querySelectorAll('#vroleGrid .vrole-btn').forEach(b => b.addEventListener('click', () => {
+        document.querySelectorAll('#vroleGrid .vrole-btn').forEach(x => x.classList.remove('selected'));
+        b.classList.add('selected'); vRole = b.dataset.vrole;
+      }));
+      document.getElementById('camStartBtn').addEventListener('click', async () => {
+        try {
+          stopCam();
+          stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+          camLabel = stream.getVideoTracks()[0]?.label || '';
+          isVirt = VIRT_RE.test(camLabel);
+          const warn = document.getElementById('camWarn');
+          if (isVirt) { warn.textContent = 'Обнаружена виртуальная камера (' + camLabel + ').'; warn.classList.remove('hidden'); }
+          else warn.classList.add('hidden');
+          const v = document.getElementById('camVideo'); v.srcObject = stream; v.classList.remove('hidden');
+          document.getElementById('camPlaceholder').classList.add('hidden');
+          document.getElementById('camPreview').classList.add('hidden');
+          document.getElementById('camStartBtn').classList.add('hidden');
+          document.getElementById('camSnapBtn').classList.remove('hidden');
+          document.getElementById('camRetakeBtn').classList.add('hidden');
+        } catch (_) {
+          const e = document.getElementById('verifyErr'); e.textContent = 'Нет доступа к камере.'; e.classList.remove('hidden');
+        }
+      });
+      document.getElementById('camSnapBtn').addEventListener('click', () => {
+        const v = document.getElementById('camVideo'); if (!v.videoWidth) return;
+        const c = document.getElementById('camCanvas');
+        const s = Math.min(1, 640 / v.videoWidth);
+        c.width = Math.round(v.videoWidth * s); c.height = Math.round(v.videoHeight * s);
+        const ctx = c.getContext('2d'); ctx.save(); ctx.translate(c.width, 0); ctx.scale(-1, 1); ctx.drawImage(v, 0, 0, c.width, c.height); ctx.restore();
+        snapUrl = c.toDataURL('image/jpeg', 0.78);
+        const img = document.getElementById('camPreview'); img.src = snapUrl; img.classList.remove('hidden');
+        stopCam();
+        document.getElementById('camSnapBtn').classList.add('hidden');
+        document.getElementById('camRetakeBtn').classList.remove('hidden');
+        document.getElementById('verifySubmitBtn').disabled = false;
+      });
+      document.getElementById('camRetakeBtn').addEventListener('click', () => { snapUrl = ''; document.getElementById('verifySubmitBtn').disabled = true; document.getElementById('camStartBtn').click(); });
+      document.getElementById('verifySubmitBtn').addEventListener('click', async () => {
+        const me = getMe(curSt); if (!me || !snapUrl) return;
+        if (!Array.isArray(curSt.verificationRequests)) curSt.verificationRequests = [];
+        curSt.verificationRequests.unshift({
+          id: 'vr_' + Date.now(),
+          userId: String(me.id), userCode: userCode(me),
+          userName: realName(me), userEmail: String(me.email || ''),
+          requestedRole: vRole, note: document.getElementById('verifyNoteInput').value.trim(),
+          photoDataUrl: snapUrl, isVirtualCam: isVirt, camLabel,
+          status: 'pending', createdAt: Date.now()
+        });
+        document.getElementById('verifySubmitBtn').disabled = true;
+        await pushCloud(curSt);
+        document.getElementById('verifyOk').classList.remove('hidden');
+        render();
+      });
+
+      render();
+      pullCloud().then(st => { curSt = st; render(); });
+    })();
+  </script>
+
+<script id="kmGuestProfileGuard">
+document.addEventListener('click', function(e) {
+  const link = e.target.closest('a[href*="chat.html"]');
+  if (!link) return;
+  try {
+    const uid = localStorage.getItem('km_current_user_id_v1');
+    const st = JSON.parse(localStorage.getItem('kozlov_michurinsk_archive_v4') || '{}');
+    if (!uid && !st.currentUserPhone && !st.currentUserId) {
+      e.preventDefault();
+      e.stopPropagation();
+      alert('Чат доступен только зарегистрированным пользователям. Войдите или зарегистрируйтесь на главной странице.');
+      window.location.href = './index.html';
+    }
+  } catch(_) {}
+}, true);
+</script>
+
+</body>
+</html>
