@@ -1,6 +1,56 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
+
+<!-- GA_DISABLE_MESSENGER_V19 -->
+<script>window.__GA_MESSENGER_DISABLED__ = true;</script>
+<style id="ga-disable-messenger-style">
+  #navMessengerBtn,
+  [data-tab="messenger"],
+  [data-view="messenger"],
+  [data-view="messages"],
+  #view-messenger,
+  #view-messages,
+  #gaChatStatusPill,
+  #gaTypingBar,
+  #gaVkMenuGrid [data-ga-vk="chat"],
+  #gaVkMenuGrid [data-action="chat"],
+  #gaVkMenuGrid [data-target="messenger"],
+  #gaVkMenuGrid [data-target="messages"] {
+    display: none !important;
+  }
+</style>
+<script>
+(function () {
+  function hideMessengerLeftovers() {
+    if (!window.__GA_MESSENGER_DISABLED__) return;
+    try {
+      // Hide any VK menu tile labeled "Чат"
+      document.querySelectorAll('#gaVkMenuGrid button, #gaVkMenuGrid a, #gaVkMenuGrid > *').forEach(function (el) {
+        var t = (el.textContent || '').trim();
+        if (t === 'Чат' || t === 'Мессенджер') el.style.display = 'none';
+      });
+      // Hide any "Написать" / "Написать сообщение" buttons that open the messenger
+      document.querySelectorAll('button, a').forEach(function (el) {
+        var oc = el.getAttribute('onclick') || '';
+        if (/openMsg|openChat|navMessengerBtn|data-tab=.messenger./i.test(oc)) {
+          el.style.display = 'none';
+        }
+      });
+      // Ensure messenger view stays hidden if URL hash points to it
+      if (location.hash === '#messages' || location.hash === '#messenger') {
+        history.replaceState(null, '', location.pathname + location.search);
+      }
+    } catch (_) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hideMessengerLeftovers);
+  else hideMessengerLeftovers();
+  // One-time delayed sweep for dynamically injected VK tiles
+  setTimeout(hideMessengerLeftovers, 600);
+  setTimeout(hideMessengerLeftovers, 1800);
+})();
+</script>
+
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#2c5e3b" />
@@ -8143,7 +8193,26 @@ END:VCALENDAR`;
         renderMsgAttPreview();
         renderMsgContacts();
         renderMsgChat();
+        try {
+          const feedEl = document.getElementById('msgFeed');
+          if (feedEl) feedEl.scrollTop = feedEl.scrollHeight;
+        } catch (_) {}
+        if (typeof window._gaEnqueueRealtimeMsg === 'function') {
+          window._gaEnqueueRealtimeMsg(msgObj);
+        }
       });
+      window._renderMessenger = function () {
+        try {
+          renderMsgContacts();
+          renderMsgChat();
+          const feedEl = document.getElementById('msgFeed');
+          if (feedEl && (feedEl.scrollHeight - feedEl.scrollTop - feedEl.clientHeight) < 220) {
+            feedEl.scrollTop = feedEl.scrollHeight;
+          }
+        } catch (_) {}
+      };
+      window.renderMessenger = window._renderMessenger;
+      window._gaGetActivePeerId = function () { return activePeerId; };
     })();
   </script>
 
@@ -11463,7 +11532,7 @@ END:VCALENDAR`;
               if (!st) return;
               if (!Array.isArray(st.messages)) st.messages = [];
               const dataUrl = String(reader.result || '');
-              st.messages.push({
+              const _vMsg = {
                 id: 'm_v_' + Date.now(),
                 fromId: me.userId || me.seqId,
                 toId: peerId,
@@ -11476,7 +11545,9 @@ END:VCALENDAR`;
                   dataUrl: dataUrl,
                   url: dataUrl
                 }
-              });
+              };
+              st.messages.push(_vMsg);
+              if (typeof window._gaEnqueueRealtimeMsg === 'function') window._gaEnqueueRealtimeMsg(_vMsg);
               if (st.messages.length > 500) st.messages = st.messages.slice(-500);
               saveAll(st);
               // Refresh active chat view
@@ -11915,7 +11986,7 @@ END:VCALENDAR`;
       });
     }
     persistState(st);
-    const msgList = document.getElementById('msgMessages');
+    const msgList = (document.getElementById('msgFeed') || document.getElementById('msgMessages'));
     if (msgList) msgList.innerHTML = '<div style="padding:24px;text-align:center;opacity:0.65;font-size:0.88rem;">Диалог полностью удалён.</div>';
     alert('Диалог удалён.');
   };
@@ -12288,7 +12359,7 @@ END:VCALENDAR`;
   }
 
   function upgradeVoiceBubbles() {
-    const list = document.getElementById('msgMessages');
+    const list = (document.getElementById('msgFeed') || document.getElementById('msgMessages'));
     if (!list) return;
     list.querySelectorAll('audio').forEach(aud => {
       if (aud.dataset.gaTgDone === '1') return;
@@ -12671,6 +12742,7 @@ END:VCALENDAR`;
 <!-- GA_REALTIME_CHAT_V14 -->
 <script>
 (function () {
+  if (window.__GA_MESSENGER_DISABLED__) return;
   const SB_URL = 'https://aafhxlhfbvqtxkmbbwyu.supabase.co';
   const SB_KEY = 'sb_publishable_MWxbACBMtHvZqOHCTazbbw_3UkJugnx';
   const SB_TABLE = 'archive_state';
@@ -12696,7 +12768,7 @@ END:VCALENDAR`;
       if (typeof window._renderMessenger === 'function') window._renderMessenger();
       else if (typeof window.renderMessenger === 'function') window.renderMessenger();
       else if (typeof window._refreshChat === 'function') window._refreshChat();
-      const list = document.getElementById('msgMessages');
+      const list = (document.getElementById('msgFeed') || document.getElementById('msgMessages'));
       if (list) list.scrollTop = list.scrollHeight;
     } catch (_) {}
   }
@@ -12728,7 +12800,7 @@ END:VCALENDAR`;
     });
 
     if (added || updatedRead) {
-      st.messages.sort((a, b) => (Date.parse(a.createdAt || 0) || Number(a.createdAt || 0) || 0) - (Date.parse(b.createdAt || 0) || Number(b.createdAt || 0) || 0));
+      st.messages.sort((a, b) => ((typeof a.ts === 'number' ? a.ts : Date.parse(a.createdAt || a.at || 0) || 0) - (typeof b.ts === 'number' ? b.ts : Date.parse(b.createdAt || b.at || 0) || 0)));
       try { localStorage.setItem(LS_KEY, JSON.stringify(st)); } catch (_) {}
       _lastSig = msgSignature(st.messages);
       refreshChatViewQuietly();
@@ -12962,7 +13034,7 @@ END:VCALENDAR`;
   window._gaPendingMsgCount = 0;
 
   function renderMsgStatuses() {
-    const list = document.getElementById('msgMessages');
+    const list = (document.getElementById('msgFeed') || document.getElementById('msgMessages'));
     if (!list) return;
     const outBubbles = list.querySelectorAll('.msg-bubble.out, .msg-item.out, .msg-out, [class*="outgoing"]');
     const total = outBubbles.length;
@@ -13308,7 +13380,7 @@ END:VCALENDAR`;
 </style>
 <script>
 (function () {
-  if (window.__GA_V17_ACTIVE__) return;
+  if (window.__GA_MESSENGER_DISABLED__ || window.__GA_V17_ACTIVE__) return;
   window.__GA_V17_ACTIVE__ = true;
 
   const SB_URL = 'https://aafhxlhfbvqtxkmbbwyu.supabase.co';
@@ -13422,7 +13494,7 @@ END:VCALENDAR`;
 
   async function uploadMediaIfPossible(msg) {
     if (!sbClient || !realtimeReady) return null;
-    const raw = msg.voiceData || msg.audio || msg.image || msg.fileData || msg.attachmentData || '';
+    const raw = (msg.attachment && msg.attachment.dataUrl) || msg.voiceData || msg.audio || msg.image || msg.fileData || msg.attachmentData || '';
     if (!raw || typeof raw !== 'string' || !raw.startsWith('data:')) return null;
     const blob = dataUrlToBlob(raw);
     if (!blob || blob.size > 9.5 * 1024 * 1024) return null;
@@ -13448,6 +13520,7 @@ END:VCALENDAR`;
 
   function rowToLocalMsg(row) {
     const meta = (row && row.raw_meta && typeof row.raw_meta === 'object') ? row.raw_meta : {};
+    const parsedTs = row.created_at ? (Date.parse(row.created_at) || Date.now()) : Date.now();
     const m = Object.assign({}, meta, {
       id: row.id,
       from: row.from_id,
@@ -13455,16 +13528,24 @@ END:VCALENDAR`;
       to: row.to_id,
       toId: row.to_id,
       text: row.text || meta.text || '',
-      createdAt: row.created_at || meta.createdAt || new Date().toISOString(),
+      ts: parsedTs,
+      createdAt: row.created_at || new Date(parsedTs).toISOString(),
       read: !!row.read,
       _delivered: true,
       _pending: false,
       hiddenFor: Array.isArray(row.hidden_for) ? row.hidden_for : (meta.hiddenFor || [])
     });
     if (row.media_url) {
-      if (row.msg_type === 'voice') { m.voiceUrl = row.media_url; m.audioUrl = row.media_url; m.isVoice = true; }
-      else if (row.msg_type === 'image') { m.image = row.media_url; m.imageUrl = row.media_url; }
-      else if (row.msg_type === 'file') { m.fileUrl = row.media_url; m.fileName = row.media_name || m.fileName || 'file'; }
+      if (row.msg_type === 'voice') {
+        m.voiceUrl = row.media_url; m.audioUrl = row.media_url; m.isVoice = true;
+        m.attachment = { kind: 'audio', type: 'audio/webm', name: row.media_name || 'voice.webm', dataUrl: row.media_url, duration: row.duration_sec || 0 };
+      } else if (row.msg_type === 'image') {
+        m.image = row.media_url; m.imageUrl = row.media_url;
+        m.attachment = { kind: 'image', type: 'image/jpeg', name: row.media_name || 'photo.jpg', dataUrl: row.media_url };
+      } else if (row.msg_type === 'file') {
+        m.fileUrl = row.media_url; m.fileName = row.media_name || 'file';
+        m.attachment = { kind: 'file', type: 'application/octet-stream', name: row.media_name || 'file', dataUrl: row.media_url };
+      }
     }
     if (row.duration_sec) m.duration = row.duration_sec;
     return m;
@@ -13509,7 +13590,7 @@ END:VCALENDAR`;
     });
 
     if (changed) {
-      st.messages.sort((a, b) => (Date.parse(a.createdAt || 0) || 0) - (Date.parse(b.createdAt || 0) || 0));
+      st.messages.sort((a, b) => ((typeof a.ts === 'number' ? a.ts : Date.parse(a.createdAt || a.at || 0) || 0) - (typeof b.ts === 'number' ? b.ts : Date.parse(b.createdAt || b.at || 0) || 0)));
       try { localStorage.setItem(LS_KEY, JSON.stringify(st)); } catch (_) {}
       refreshChatQuietly();
       if (playSound && incomingAlert) {
@@ -13526,9 +13607,11 @@ END:VCALENDAR`;
     if (!fromId || !toId) return false;
 
     const mediaUrl = await uploadMediaIfPossible(msg);
-    const msgType = (msg.isVoice || msg.voiceData || msg.audioUrl) ? 'voice'
-      : ((msg.image || msg.imageUrl) ? 'image'
-      : ((msg.fileData || msg.fileUrl || msg.fileName) ? 'file' : 'text'));
+    const attKind = (msg.attachment && msg.attachment.kind) || '';
+    const attType = (msg.attachment && msg.attachment.type) || '';
+    const msgType = (msg.isVoice || msg.voiceData || msg.audioUrl || attKind === 'audio' || attType.startsWith('audio/')) ? 'voice'
+      : ((msg.image || msg.imageUrl || attKind === 'image' || attType.startsWith('image/')) ? 'image'
+      : ((msg.fileData || msg.fileUrl || msg.fileName || (msg.attachment && msg.attachment.name)) ? 'file' : 'text'));
 
     const meta = Object.assign({}, msg);
     if (mediaUrl) {
@@ -13553,7 +13636,7 @@ END:VCALENDAR`;
       read: !!msg.read,
       hidden_for: Array.isArray(msg.hiddenFor) ? msg.hiddenFor : [],
       raw_meta: { isVoice: !!msg.isVoice, fromName: msg.fromName || '' },
-      created_at: msg.createdAt ? new Date(msg.createdAt).toISOString() : new Date().toISOString()
+      created_at: new Date((typeof msg.ts === 'number' ? msg.ts : (Date.parse(msg.createdAt || msg.at || 0) || Date.now()))).toISOString()
     };
 
     const { error } = await sbClient.from(MSG_TABLE).upsert(payload, { onConflict: 'id' });
@@ -13618,7 +13701,7 @@ END:VCALENDAR`;
   }
 
   function ensureLoadOlderBtn(show) {
-    const list = document.getElementById('msgMessages');
+    const list = (document.getElementById('msgFeed') || document.getElementById('msgMessages'));
     if (!list) return;
     let btn = document.getElementById('gaLoadOlderBtn');
     if (!show) {
@@ -13706,7 +13789,7 @@ END:VCALENDAR`;
       lastEmit = now;
       const me = getMe();
       const myId = myIdOf(me);
-      const toId = window._activeChatUserId || window._msgActivePeer || '';
+      const toId = (typeof window._gaGetActivePeerId === 'function' ? window._gaGetActivePeerId() : '') || window._activeChatUserId || window._msgActivePeer || '';
       if (!myId || !toId) return;
       liveChannel.send({
         type: 'broadcast',
@@ -13784,6 +13867,30 @@ END:VCALENDAR`;
   });
   window.addEventListener('offline', () => setStatusPill('offline', '● Офлайн'));
   setInterval(() => { if (navigator.onLine && realtimeReady) flushOutbox(); }, 6000);
+  // Fast lightweight backup poll every 3s in case mobile WebSocket drops
+  setInterval(async () => {
+    if (document.hidden || !navigator.onLine || !realtimeReady || !sbClient) return;
+    try {
+      const me = getMe();
+      const myId = myIdOf(me);
+      if (!myId) return;
+      const { data, error } = await sbClient.from(MSG_TABLE)
+        .select('*')
+        .or('from_id.eq.' + myId + ',to_id.eq.' + myId)
+        .order('created_at', { ascending: false })
+        .limit(20);
+      if (!error && Array.isArray(data) && data.length) {
+        mergeIncomingRows(data, true);
+        const openPeer = typeof window._gaGetActivePeerId === 'function' ? String(window._gaGetActivePeerId() || '') : '';
+        if (openPeer) {
+          const unreadIds = data.filter(r => r && !r.read && String(r.to_id) === myId && String(r.from_id) === openPeer).map(r => r.id);
+          if (unreadIds.length) {
+            sbClient.from(MSG_TABLE).update({ read: true }).in('id', unreadIds).then(() => {});
+          }
+        }
+      }
+    } catch (_) {}
+  }, 3000);
 
   if (navigator.serviceWorker) {
     navigator.serviceWorker.addEventListener('message', (ev) => {
