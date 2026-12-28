@@ -756,7 +756,7 @@
         if (!wrap) return;
         const users = (state.users || []).filter(u => (u.status || 'active') !== 'banned');
         const ranked = users
-          .map(u => ({ name: u.fio || 'Житель города', st: computeUserStatsPublic(u) }))
+          .map(u => ({ name: u.fio || 'Житель города', code: u.userId || u.userCode || u.seqId || u.id || '', st: computeUserStatsPublic(u) }))
           .filter(x => x.st.score > 0)
           .sort((a, b) => b.st.score - a.st.score)
           .slice(0, 6);
@@ -768,7 +768,7 @@
         wrap.innerHTML = ranked.map((r, idx) => `
           <div class="leader-card">
             <div class="leader-rank">${medals[idx] || (idx + 1) + ' место'}</div>
-            <div class="leader-name">${escapeHtml(r.name)}</div>
+            <div class="leader-name">${r.code ? `<a href="./profile.html?u=${encodeURIComponent(r.code)}" style="color:inherit;text-decoration:none;border-bottom:1px dotted currentColor;">${escapeHtml(r.name)}</a>` : escapeHtml(r.name)}</div>
             <div class="leader-score">Публикаций: ${r.st.posts} · Голосов: ${r.st.votes}</div>
             <div style="display:flex; gap:5px; flex-wrap:wrap;">
               ${r.st.badges.map(b => `<span class="badge-chip">${escapeHtml(b)}</span>`).join('') || '<span class="badge-chip">Участник</span>'}

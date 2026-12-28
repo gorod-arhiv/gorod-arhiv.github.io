@@ -255,6 +255,29 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
 .modal-backdrop { overscroll-behavior: contain; }
 .modal { overscroll-behavior: contain; }
 
+  
+    /* === VK-Style Friends System === */
+    .friends-card { padding: 18px; }
+    .friends-mini-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .friend-mini { display: flex; flex-direction: column; align-items: center; text-align: center; text-decoration: none; color: inherit; gap: 4px; padding: 6px 4px; border-radius: 10px; transition: background .15s; }
+    .friend-mini:hover { background: var(--surface-2, rgba(0,0,0,.04)); }
+    .friend-mini-ava { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; background: var(--accent, #2f5d50); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 16px; overflow: hidden; }
+    .friend-mini-ava img { width: 100%; height: 100%; object-fit: cover; }
+    .friend-mini-name { font-size: 11px; line-height: 1.25; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .friends-list-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid var(--border, #dce5e1); border-radius: 12px; flex-wrap: wrap; }
+    .friends-row-left { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; min-width: 0; flex: 1; }
+    .friends-row-ava { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; background: var(--accent, #2f5d50); color: #fff; display: grid; place-items: center; font-weight: 700; flex-shrink: 0; overflow: hidden; }
+    .friends-row-ava img { width: 100%; height: 100%; object-fit: cover; }
+    .friends-section-title { font-weight: 700; font-size: 0.92rem; margin: 12px 0 8px; display: flex; align-items: center; gap: 6px; }
+    .friends-badge-pill { background: #dc2626; color: #fff; border-radius: 999px; font-size: 11px; padding: 1px 7px; font-weight: 700; }
+    .friends-search { width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border, #cbd5e1); background: var(--surface, #fff); color: inherit; font-size: 13.5px; margin-bottom: 10px; }
+    .friend-actions-inline { display: flex; gap: 6px; flex-wrap: wrap; }
+    .friend-link-name { color: inherit; text-decoration: none; font-weight: 700; }
+    .friend-link-name:hover { text-decoration: underline; }
+    .btn-accent-outline { border: 1px solid var(--accent, #2f5d50); color: var(--accent, #2f5d50); background: transparent; }
+    .btn-danger-outline { border: 1px solid #dc2626; color: #dc2626; background: transparent; }
+    .sidebar-stack { display: flex; flex-direction: column; gap: 14px; }
+
   </style>
 </head>
 <body>
@@ -316,6 +339,8 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
 
         <div class="profile-actions">
           <a class="btn" href="./index.html?openProfile=1" style="text-decoration:none;">← Личный кабинет</a>
+          <span id="publicFriendActions" class="hidden" style="display:inline-flex; gap:8px; flex-wrap:wrap; align-items:center;"></span>
+          <a class="btn hidden" id="publicMsgBtn" href="./chat.html" style="text-decoration:none;">Написать</a>
           <button type="button" class="btn btn-primary" id="editProfileBtn">Редактировать профиль</button>
           <button type="button" class="btn" id="verifyOpenBtn">Верификация</button>
           <button type="button" class="btn" id="moreBtn" aria-expanded="false">Ещё ▾</button>
@@ -338,6 +363,14 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
           <div id="feedList" class="col-stack"></div>
         </div>
 
+        <div class="sidebar-stack">
+          <aside class="panel friends-card" id="friendsCard">
+            <div class="badges-head">
+              <div class="badges-title">Друзья <span class="badges-count" id="friendsCount">0</span> <span class="friends-badge-pill hidden" id="friendReqBadge">0</span></div>
+              <button type="button" class="btn btn-sm" id="openFriendsTabBtn">Все</button>
+            </div>
+            <div class="friends-mini-grid" id="friendsMiniGrid"></div>
+          </aside>
         <aside class="panel badges-card">
           <div class="badges-head">
             <div class="badges-title">Значки <span class="badges-count" id="badgesCount">0</span></div>
@@ -347,14 +380,23 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
             Значки выдаются автоматически за выполнение действий на сайте.
           </div>
         </aside>
+        </div>
       </div>
 
       <!-- Drawer: Favorites / Certs / Settings -->
       <section class="panel drawer" id="settingsDrawer">
         <div class="tabs">
+          <button type="button" class="tab-btn" data-tab="friends">Друзья <span class="friends-badge-pill hidden" id="friendReqTabBadge">0</span></button>
           <button type="button" class="tab-btn active" data-tab="favorites">Избранное</button>
           <button type="button" class="tab-btn" data-tab="certs">Дипломы и викторины</button>
           <button type="button" class="tab-btn" data-tab="settings">Настройки и фото</button>
+        </div>
+        <div class="tab-pane" id="tab-friends">
+          <input type="search" class="friends-search" id="friendsSearchInput" placeholder="Поиск участников по ФИО или ID (US- / GA-)..." />
+          <div id="friendsIncomingWrap"></div>
+          <div id="friendsListWrap"></div>
+          <div id="friendsOutgoingWrap"></div>
+          <div id="friendsPeopleWrap"></div>
         </div>
         <div class="tab-pane active" id="tab-favorites">
           <ul id="favoritesList" style="margin:0; padding-left:18px; line-height:1.7;"></ul>
@@ -648,16 +690,152 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
       let editingRef = null;
       let tempPostPhoto = '';
 
+      function fKey(u) { return u ? userCode(u) : ''; }
+      function findUserByParam(st, param) {
+        if (!param) return null;
+        const pLow = String(param).trim().toLowerCase();
+        const users = Array.isArray(st.users) ? st.users : [];
+        return users.find(u => {
+          if (!u) return false;
+          const keys = [userCode(u), u.userId, u.userCode, u.seqId, u.id].filter(Boolean).map(x => String(x).trim().toLowerCase());
+          return keys.includes(pLow);
+        }) || null;
+      }
+      function ensureFriendships(st) {
+        if (!Array.isArray(st.friendships)) st.friendships = [];
+        return st.friendships;
+      }
+      function getRel(st, keyA, keyB) {
+        const list = ensureFriendships(st);
+        const a = String(keyA || '').toLowerCase(), b = String(keyB || '').toLowerCase();
+        return list.find(r => r && ((String(r.from).toLowerCase() === a && String(r.to).toLowerCase() === b) || (String(r.from).toLowerCase() === b && String(r.to).toLowerCase() === a))) || null;
+      }
+      async function sendFriendReq(targetKey) {
+        const me = getMe(curSt); if (!me) return;
+        const myKey = fKey(me);
+        if (!myKey || !targetKey || myKey === targetKey) return;
+        const list = ensureFriendships(curSt);
+        const existing = getRel(curSt, myKey, targetKey);
+        if (existing) return;
+        list.push({ from: myKey, to: targetKey, status: 'pending', createdAt: Date.now(), updatedAt: Date.now() });
+        await pushCloud(curSt); render(); toast('Заявка в друзья отправлена');
+      }
+      async function acceptFriendReq(fromKey) {
+        const me = getMe(curSt); if (!me) return;
+        const rel = getRel(curSt, fromKey, fKey(me));
+        if (!rel) return;
+        rel.status = 'accepted'; rel.updatedAt = Date.now();
+        await pushCloud(curSt); render(); toast('Заявка принята — теперь вы друзья!');
+      }
+      async function removeFriendOrReq(otherKey) {
+        const me = getMe(curSt); if (!me) return;
+        const a = String(fKey(me)).toLowerCase(), b = String(otherKey).toLowerCase();
+        curSt.friendships = ensureFriendships(curSt).filter(r => !r || !((String(r.from).toLowerCase() === a && String(r.to).toLowerCase() === b) || (String(r.from).toLowerCase() === b && String(r.to).toLowerCase() === a)));
+        await pushCloud(curSt); render(); toast('Список друзей обновлён');
+      }
+      function friendActionHtml(me, target) {
+        const myK = fKey(me), tk = fKey(target);
+        if (!myK || !tk || myK === tk) return '';
+        const rel = getRel(curSt, myK, tk);
+        if (!rel) return `<button type="button" class="btn btn-primary btn-sm" data-fr-add="${esc(tk)}">Добавить в друзья</button>`;
+        if (rel.status === 'accepted') return `<span class="pill ok">В друзьях</span> <button type="button" class="btn btn-sm btn-danger-outline" data-fr-del="${esc(tk)}">Удалить</button>`;
+        if (String(rel.from).toLowerCase() === myK.toLowerCase()) {
+          return `<span class="pill">Заявка отправлена</span> <button type="button" class="btn btn-sm" data-fr-del="${esc(tk)}">Отменить</button>`;
+        }
+        return `<button type="button" class="btn btn-primary btn-sm" data-fr-acc="${esc(tk)}">Принять</button> <button type="button" class="btn btn-sm btn-danger-outline" data-fr-del="${esc(tk)}">Отклонить</button>`;
+      }
+      function miniAvaHtml(u, cls) {
+        const av = getAvatar(u);
+        const ini = (realName(u).trim()[0] || 'У').toUpperCase();
+        return `<div class="${cls}">${av ? `<img src="${av}" alt="" />` : esc(ini)}</div>`;
+      }
+
+      const urlProfileParam = (() => { try { return new URLSearchParams(window.location.search).get('u') || ''; } catch(_) { return ''; } })();
+
       function render() {
         const me = getMe(curSt);
         document.getElementById('guestNotice').classList.toggle('hidden', Boolean(me));
         document.getElementById('profileApp').classList.toggle('hidden', !me);
         if (!me) return;
 
-        const nm = realName(me);
-        const code = userCode(me);
-        const ava = getAvatar(me);
-        const vr = verifyRoleOf(me);
+        const targetUser = urlProfileParam ? findUserByParam(curSt, urlProfileParam) : null;
+        const isViewingOther = Boolean(targetUser && fKey(targetUser) !== fKey(me));
+        const profileUser = isViewingOther ? targetUser : me;
+
+        // Toggle private vs public UI
+        document.getElementById('editProfileBtn').classList.toggle('hidden', isViewingOther);
+        document.getElementById('verifyOpenBtn').classList.toggle('hidden', isViewingOther);
+        document.getElementById('moreBtn').classList.toggle('hidden', isViewingOther);
+        document.getElementById('openCreatePostBtn').closest('.create-post-bar').classList.toggle('hidden', isViewingOther);
+        document.getElementById('settingsDrawer').classList.toggle('hidden', isViewingOther);
+        document.getElementById('openFriendsTabBtn').classList.toggle('hidden', isViewingOther);
+
+        const pubActs = document.getElementById('publicFriendActions');
+        const pubMsg = document.getElementById('publicMsgBtn');
+        pubActs.classList.toggle('hidden', !isViewingOther);
+        pubMsg.classList.toggle('hidden', !isViewingOther);
+        if (isViewingOther) {
+          pubActs.innerHTML = friendActionHtml(me, profileUser);
+          pubMsg.href = './chat.html?peer=' + encodeURIComponent(fKey(profileUser));
+        }
+
+        const nm = realName(profileUser);
+        const code = userCode(profileUser);
+        const ava = getAvatar(profileUser);
+        const vr = verifyRoleOf(profileUser);
+
+        // Render Friends mini-card for profileUser
+        const allUsers = Array.isArray(curSt.users) ? curSt.users.filter(Boolean) : [];
+        const pKey = fKey(profileUser);
+        const pKeyLow = pKey.toLowerCase();
+        const rels = ensureFriendships(curSt);
+        const friendKeys = rels
+          .filter(r => r && r.status === 'accepted' && (String(r.from).toLowerCase() === pKeyLow || String(r.to).toLowerCase() === pKeyLow))
+          .map(r => String(r.from).toLowerCase() === pKeyLow ? r.to : r.from);
+        const friendsObjs = friendKeys.map(k => findUserByParam(curSt, k)).filter(Boolean);
+        const incObjs = isViewingOther ? [] : rels
+          .filter(r => r && r.status === 'pending' && String(r.to).toLowerCase() === pKeyLow)
+          .map(r => findUserByParam(curSt, r.from)).filter(Boolean);
+        const outObjs = isViewingOther ? [] : rels
+          .filter(r => r && r.status === 'pending' && String(r.from).toLowerCase() === pKeyLow)
+          .map(r => findUserByParam(curSt, r.to)).filter(Boolean);
+
+        document.getElementById('friendsCount').textContent = friendsObjs.length;
+        const rb = document.getElementById('friendReqBadge');
+        const rtb = document.getElementById('friendReqTabBadge');
+        rb.textContent = incObjs.length; rb.classList.toggle('hidden', !incObjs.length);
+        rtb.textContent = incObjs.length; rtb.classList.toggle('hidden', !incObjs.length);
+
+        document.getElementById('friendsMiniGrid').innerHTML = friendsObjs.length
+          ? friendsObjs.slice(0, 6).map(fu => `<a class="friend-mini" href="./profile.html?u=${encodeURIComponent(fKey(fu))}">${miniAvaHtml(fu, 'friend-mini-ava')}<div class="friend-mini-name">${esc(realName(fu).split(' ')[1] || realName(fu))}</div></a>`).join('')
+          : '<div style="grid-column:1/-1;font-size:12px;color:var(--muted);">Пока нет друзей</div>';
+
+        // Render full Friends tab (own profile only)
+        if (!isViewingOther) {
+          const sq = (document.getElementById('friendsSearchInput')?.value || '').trim().toLowerCase();
+          const rowHtml = (u, extraBtnHtml) => `<div class="friends-list-row">
+            <a class="friends-row-left" href="./profile.html?u=${encodeURIComponent(fKey(u))}">
+              ${miniAvaHtml(u, 'friends-row-ava')}
+              <div style="min-width:0;">
+                <div style="font-weight:700;font-size:14px;">${esc(realName(u))}${checkSvg(u)}</div>
+                <div style="font-size:12px;color:var(--muted);">${esc(fKey(u))}</div>
+              </div>
+            </a>
+            <div class="friend-actions-inline">${extraBtnHtml}</div>
+          </div>`;
+
+          document.getElementById('friendsIncomingWrap').innerHTML = incObjs.length
+            ? `<div class="friends-section-title">Входящие заявки <span class="friends-badge-pill">${incObjs.length}</span></div><div class="col-stack">${incObjs.map(u => rowHtml(u, `<button type="button" class="btn btn-primary btn-sm" data-fr-acc="${esc(fKey(u))}">Принять</button><button type="button" class="btn btn-sm btn-danger-outline" data-fr-del="${esc(fKey(u))}">Отклонить</button>`)).join('')}</div>`
+            : '';
+          document.getElementById('friendsListWrap').innerHTML = `<div class="friends-section-title">Мои друзья (${friendsObjs.length})</div>` + (friendsObjs.length
+            ? `<div class="col-stack">${friendsObjs.map(u => rowHtml(u, `<a class="btn btn-sm" href="./chat.html?peer=${encodeURIComponent(fKey(u))}" style="text-decoration:none;">Написать</a><button type="button" class="btn btn-sm btn-danger-outline" data-fr-del="${esc(fKey(u))}">Удалить</button>`)).join('')}</div>`
+            : '<div style="font-size:13px;color:var(--muted);">У вас пока нет друзей — добавьте участников ниже!</div>');
+          document.getElementById('friendsOutgoingWrap').innerHTML = outObjs.length
+            ? `<div class="friends-section-title">Исходящие заявки (${outObjs.length})</div><div class="col-stack">${outObjs.map(u => rowHtml(u, `<button type="button" class="btn btn-sm" data-fr-del="${esc(fKey(u))}">Отменить</button>`)).join('')}</div>`
+            : '';
+          const otherPeople = allUsers.filter(u => fKey(u) !== pKey && (!sq || realName(u).toLowerCase().includes(sq) || fKey(u).toLowerCase().includes(sq)));
+          document.getElementById('friendsPeopleWrap').innerHTML = `<div class="friends-section-title">Участники проекта (${otherPeople.length})</div><div class="col-stack">${otherPeople.slice(0, 50).map(u => rowHtml(u, friendActionHtml(me, u))).join('')}</div>`;
+        }
 
         document.getElementById('profFio').innerHTML = esc(nm) + checkSvg(me);
         document.getElementById('userIdPill').textContent = 'ID: ' + code;
@@ -665,7 +843,7 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
         if (vr) document.getElementById('verifyChip').textContent = ROLE_NAMES[vr] || 'Верифицирован';
 
         const reqs = Array.isArray(curSt.verificationRequests) ? curSt.verificationRequests : [];
-        const hasPending = reqs.some(r => String(r.userId) === String(me.id) && r.status === 'pending');
+        const hasPending = !isViewingOther && reqs.some(r => String(r.userId) === String(me.id) && r.status === 'pending');
         document.getElementById('pendingChip').classList.toggle('hidden', !(hasPending && !vr));
         document.getElementById('adminLinkMenu').classList.toggle('hidden', !isAdmin(me));
 
@@ -705,14 +883,15 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
         scCfg.forEach(b => { if (b && b.id) cfgMap.set(b.id, { ...(cfgMap.get(b.id) || {}), ...b }); });
         const cfg = Array.from(cfgMap.values());
 
+        const badgeOwner = profileUser;
         const normPhoneB = (p) => {
           const d = String(p || '').replace(/\D+/g, '');
           return d.length === 11 && (d[0] === '8' || d[0] === '7') ? '7' + d.slice(1) : d;
         };
-        const myPhone = normPhoneB(me.phone);
-        const myEmail = String(me.email || '').trim().toLowerCase();
-        const myIdStr = String(me.id || me.userId || me.seqId || '').trim().toLowerCase();
-        const myFioLow = realName(me).trim().toLowerCase();
+        const myPhone = normPhoneB(badgeOwner.phone);
+        const myEmail = String(badgeOwner.email || '').trim().toLowerCase();
+        const myIdStr = String(badgeOwner.id || badgeOwner.userId || badgeOwner.seqId || '').trim().toLowerCase();
+        const myFioLow = realName(badgeOwner).trim().toLowerCase();
 
         const matchMe = (it) => {
           if (!it) return false;
@@ -756,8 +935,8 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
 
         // Collect all manually granted / stored badges from me.manualBadges AND me.badges
         const rawManual = []
-          .concat(Array.isArray(me.manualBadges) ? me.manualBadges : [])
-          .concat(Array.isArray(me.badges) ? me.badges : []);
+          .concat(Array.isArray(badgeOwner.manualBadges) ? badgeOwner.manualBadges : [])
+          .concat(Array.isArray(badgeOwner.badges) ? badgeOwner.badges : []);
         const manualIdSet = new Set();
         const extraCustomBadges = [];
         rawManual.forEach(b => {
@@ -838,7 +1017,7 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
                 <div class="post-author-wrap">
                   <div class="post-avatar">${aAva ? `<img src="${esc(aAva)}" alt="" />` : esc(aName.slice(0,1).toUpperCase())}</div>
                   <div>
-                    <div class="post-author">${esc(aName)}${aChk}</div>
+                    <div class="post-author">${au ? `<a class="friend-link-name" href="./profile.html?u=${encodeURIComponent(fKey(au))}">${esc(aName)}${aChk}</a>` : esc(aName) + aChk}</div>
                     <div style="font-size:11.5px; color:var(--muted);">${esc(CAT_LABELS[cat] || cat)}</div>
                   </div>
                 </div>
@@ -924,11 +1103,13 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
       });
       document.getElementById('detailsBtn').addEventListener('click', () => {
         const me = getMe(curSt); if (!me) return;
+        const tu = urlProfileParam ? findUserByParam(curSt, urlProfileParam) : null;
+        const pu = (tu && fKey(tu) !== fKey(me)) ? tu : me;
         document.getElementById('detailsContent').innerHTML = `
-          <div><strong>ФИО:</strong> ${esc(realName(me))}</div>
-          <div><strong>ID:</strong> ${esc(userCode(me))}</div>
-          <div><strong>Город:</strong> ${esc(me.city || 'Козлов / Мичуринск')}</div>
-          <div><strong>О себе:</strong> ${esc(me.bio || '—')}</div>
+          <div><strong>ФИО:</strong> ${esc(realName(pu))}</div>
+          <div><strong>ID:</strong> ${esc(userCode(pu))}</div>
+          <div><strong>Город:</strong> ${esc(pu.city || 'Козлов / Мичуринск')}</div>
+          <div><strong>О себе:</strong> ${esc(pu.bio || '—')}</div>
         `;
         openM('detailsModal');
       });
@@ -1104,6 +1285,24 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
         await pushCloud(curSt);
         document.getElementById('verifyOk').classList.remove('hidden');
         render();
+      });
+
+
+      document.addEventListener('click', async function(e) {
+        const addBtn = e.target.closest('[data-fr-add]');
+        if (addBtn) { addBtn.disabled = true; await sendFriendReq(addBtn.dataset.frAdd); return; }
+        const accBtn = e.target.closest('[data-fr-acc]');
+        if (accBtn) { accBtn.disabled = true; await acceptFriendReq(accBtn.dataset.frAcc); return; }
+        const delBtn = e.target.closest('[data-fr-del]');
+        if (delBtn) { delBtn.disabled = true; await removeFriendOrReq(delBtn.dataset.frDel); return; }
+        if (e.target.closest('#openFriendsTabBtn')) {
+          const tabBtn = document.querySelector('.tab-btn[data-tab="friends"]');
+          if (tabBtn) tabBtn.click();
+          document.getElementById('settingsDrawer')?.scrollIntoView({ behavior: 'smooth' });
+        }
+      });
+      document.addEventListener('input', function(e) {
+        if (e.target && e.target.id === 'friendsSearchInput') render();
       });
 
       render();
