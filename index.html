@@ -11574,17 +11574,10 @@ END:VCALENDAR`;
             dirty = true;
           }
         }
-        // Mirror active messages into permanent state.chatArchive[] (never truncated)
-        if (Array.isArray(st.messages) && st.messages.length) {
-          if (!Array.isArray(st.chatArchive)) st.chatArchive = [];
-          const seen = new Set(st.chatArchive.map(m => m.id));
-          st.messages.forEach(m => {
-            if (m && m.id && !seen.has(m.id)) {
-              st.chatArchive.push(Object.assign({}, m));
-              seen.add(m.id);
-              dirty = true;
-            }
-          });
+        // Chat archive disabled for maximum speed: purge legacy chatArchive if present
+        if (Array.isArray(st.chatArchive) && st.chatArchive.length) {
+          delete st.chatArchive;
+          dirty = true;
         }
         if (dirty) saveAll(st);
       }
@@ -11636,11 +11629,7 @@ END:VCALENDAR`;
             m.read = true;
             m.readAt = Date.now();
             changed = true;
-            // Sync read flag inside permanent chatArchive as well
-            if (Array.isArray(st.chatArchive)) {
-              const arch = st.chatArchive.find(a => a.id === m.id);
-              if (arch) { arch.read = true; arch.readAt = m.readAt; }
-            }
+
           }
         });
         if (changed) saveAll(st);
@@ -11915,32 +11904,20 @@ END:VCALENDAR`;
     if (!confirm('Удалить переписку для вас? Диалог скроется только у вас — в архиве панели управления он сохранится.')) return;
     const me = findRealUser(st, meRaw) || meRaw;
     const peerObj = findRealUser(st, peerKey);
-    if (!Array.isArray(st.chatArchive)) st.chatArchive = [];
-    const seen = new Set(st.chatArchive.map(m => m && m.id));
-    if (Array.isArray(st.messages)) {
-      st.messages.forEach(m => {
-        if (m && m.id && !seen.has(m.id)) {
-          st.chatArchive.push(Object.assign({}, m));
-          seen.add(m.id);
-        }
-      });
-    }
+    if (st.chatArchive) delete st.chatArchive;
     const myKey = uidOf(me);
     if (Array.isArray(st.messages) && myKey) {
-      st.messages.forEach(m => {
-        if (!m) return;
+      st.messages = st.messages.filter(m => {
+        if (!m) return false;
         const involves = (m.from === myKey && (m.to === peerKey || (peerObj && (m.to === peerObj.userId || m.to === peerObj.seqId))))
           || (m.to === myKey && (m.from === peerKey || (peerObj && (m.from === peerObj.userId || m.from === peerObj.seqId))));
-        if (involves) {
-          if (!Array.isArray(m.hiddenFor)) m.hiddenFor = [];
-          if (!m.hiddenFor.includes(myKey)) m.hiddenFor.push(myKey);
-        }
+        return !involves;
       });
     }
     persistState(st);
     const msgList = document.getElementById('msgMessages');
-    if (msgList) msgList.innerHTML = '<div style="padding:24px;text-align:center;opacity:0.65;font-size:0.88rem;">Диалог удалён для вас (сохранён в архиве панели управления).</div>';
-    alert('Диалог удалён для вас.');
+    if (msgList) msgList.innerHTML = '<div style="padding:24px;text-align:center;opacity:0.65;font-size:0.88rem;">Диалог полностью удалён.</div>';
+    alert('Диалог удалён.');
   };
 
   function getActivePeerObj() {
@@ -13575,8 +13552,7 @@ END:VCALENDAR`;
       reply_to_id: msg.replyToId || null,
       read: !!msg.read,
       hidden_for: Array.isArray(msg.hiddenFor) ? msg.hiddenFor : [],
-      archived: true,
-      raw_meta: meta,
+      raw_meta: { isVoice: !!msg.isVoice, fromName: msg.fromName || '' },
       created_at: msg.createdAt ? new Date(msg.createdAt).toISOString() : new Date().toISOString()
     };
 
@@ -13828,6 +13804,24 @@ END:VCALENDAR`;
   } else {
     setTimeout(initV17, 400);
   }
+})();
+</script>
+
+
+<!-- GA_NO_CHAT_ARCHIVE_FAST_V18 -->
+<script>
+(function () {
+  function purgeLegacyArchive() {
+    try {
+      const st = typeof window._getArchiveState === 'function' ? window._getArchiveState() : null;
+      if (st && Object.prototype.hasOwnProperty.call(st, 'chatArchive')) {
+        delete st.chatArchive;
+        try { localStorage.setItem('kozlov_michurinsk_archive_v4', JSON.stringify(st)); } catch (_) {}
+      }
+    } catch (_) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', purgeLegacyArchive);
+  else purgeLegacyArchive();
 })();
 </script>
 
