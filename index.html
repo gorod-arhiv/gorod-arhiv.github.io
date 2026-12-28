@@ -12857,5 +12857,195 @@ END:VCALENDAR`;
 })();
 </script>
 
+<!-- GA_VK_MENU_VOICE_CLOCK_V15 -->
+<style id="ga-v15-styles">
+  /* VK-style 4-column quick-action tile menu inside Личный кабинет */
+  #gaVkMenuGrid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px 8px;
+    padding: 14px 10px;
+    margin: 12px 0 14px;
+    border-radius: 16px;
+    background: rgba(128, 128, 128, 0.06);
+    border: 1px solid rgba(128, 128, 128, 0.16);
+  }
+  .ga-vk-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    border: none;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    padding: 4px 2px;
+    border-radius: 12px;
+    transition: transform 0.14s ease, background 0.14s ease;
+  }
+  .ga-vk-tile:hover { transform: translateY(-2px); background: rgba(128,128,128,0.08); }
+  .ga-vk-tile:active { transform: scale(0.95); }
+  .ga-vk-ico {
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+  }
+  .ga-vk-lbl {
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1.18;
+    text-align: center;
+    max-width: 78px;
+  }
+
+  /* Message delivery clock / checkmarks */
+  .ga-msg-status-ico {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+    margin-left: 4px;
+    opacity: 0.92;
+  }
+  .ga-msg-status-ico svg { width: 13px; height: 13px; }
+  .ga-msg-status-sending { color: #f59e0b; }
+  .ga-msg-status-sent { color: rgba(255,255,255,0.88); }
+  .ga-msg-status-read { color: #7dd3fc; }
+
+  /* Ensure Telegram-style voice bubble matches reference even on any container selector */
+  #msgMessages audio,
+  #view-messenger audio {
+    max-width: 100%;
+  }
+</style>
+<script>
+(function () {
+  const ICONS = {
+    profile: '<svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>',
+    badges: '<svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M8.5 14.5L7 22l5-3 5 3-1.5-7.5"/></svg>',
+    frames: '<svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="12" cy="12" r="4.5"/></svg>',
+    wall: '<svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/></svg>',
+    chat: '<svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+    quiz: '<svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>',
+    diploma: '<svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>',
+    bl: '<svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>'
+  };
+
+  const TILES = [
+    { lbl: 'Со стороны', bg: 'linear-gradient(135deg,#ff5e3a,#ff2a68)', ico: ICONS.profile, act: () => { const u = window._getCurrentUser && window._getCurrentUser(); if (u && window._openPublicUserProfile) window._openPublicUserProfile(u.userId || u.seqId || ''); } },
+    { lbl: 'Значки', bg: 'linear-gradient(135deg,#f59e0b,#f97316)', ico: ICONS.badges, act: () => scrollInProf('#gaShopBadgesGrid') },
+    { lbl: 'Рамки', bg: 'linear-gradient(135deg,#3b82f6,#6366f1)', ico: ICONS.frames, act: () => scrollInProf('#gaShopFramesGrid') },
+    { lbl: 'Стена', bg: 'linear-gradient(135deg,#10b981,#059669)', ico: ICONS.wall, act: () => scrollInProf('#gaOwnWallContainer') },
+    { lbl: 'Чат', bg: 'linear-gradient(135deg,#0ea5e9,#0284c7)', ico: ICONS.chat, act: () => switchTab('messenger') },
+    { lbl: 'Викторины', bg: 'linear-gradient(135deg,#8b5cf6,#6d28d9)', ico: ICONS.quiz, act: () => switchTab('overview') },
+    { lbl: 'Дипломы', bg: 'linear-gradient(135deg,#22c55e,#15803d)', ico: ICONS.diploma, act: () => scrollInProf('[id*="Cert"], [id*="cert"], #gaOwnWallContainer') },
+    { lbl: 'Чёрный список', bg: 'linear-gradient(135deg,#64748b,#334155)', ico: ICONS.bl, act: () => scrollInProf('#gaV9BlacklistBox') }
+  ];
+
+  function scrollInProf(sel) {
+    const el = document.querySelector(sel);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function switchTab(tab) {
+    const modal = document.getElementById('authModal');
+    if (modal) modal.classList.add('hidden');
+    const btn = document.querySelector('.nav-btn[data-tab="' + tab + '"]');
+    if (btn) btn.click();
+  }
+
+  function mountVkMenu() {
+    const pv = document.getElementById('authProfileView');
+    if (!pv || document.getElementById('gaVkMenuGrid')) return;
+    const grid = document.createElement('div');
+    grid.id = 'gaVkMenuGrid';
+    TILES.forEach(t => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ga-vk-tile';
+      b.innerHTML = '<span class="ga-vk-ico" style="background:' + t.bg + ';">' + t.ico + '</span><span class="ga-vk-lbl">' + t.lbl + '</span>';
+      b.onclick = t.act;
+      grid.appendChild(b);
+    });
+    const anchor = document.getElementById('profAvatarWrap');
+    if (anchor && anchor.parentNode && anchor.parentNode.parentNode === pv) {
+      pv.insertBefore(grid, anchor.parentNode.nextSibling);
+    } else {
+      pv.insertBefore(grid, pv.firstChild);
+    }
+  }
+
+  // ===== CLOCK -> CHECKMARKS DELIVERY STATUS =====
+  const SVG_CLOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+  const SVG_TICK1 = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';
+  const SVG_TICK2 = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L7 17l-4-4"/><path d="M22 10l-7.5 7.5L13 16"/></svg>';
+
+  window._gaPendingMsgCount = 0;
+
+  function renderMsgStatuses() {
+    const list = document.getElementById('msgMessages');
+    if (!list) return;
+    const outBubbles = list.querySelectorAll('.msg-bubble.out, .msg-item.out, .msg-out, [class*="outgoing"]');
+    const total = outBubbles.length;
+    outBubbles.forEach((b, idx) => {
+      const timeEl = b.querySelector('.msg-time, .ga-tg-voice-meta span:last-child');
+      if (!timeEl) return;
+      let ico = timeEl.querySelector('.ga-msg-status-ico');
+      if (!ico) {
+        ico = document.createElement('span');
+        ico.className = 'ga-msg-status-ico';
+        timeEl.appendChild(ico);
+      }
+      const isSending = window._gaPendingMsgCount > 0 && idx >= total - window._gaPendingMsgCount;
+      const targetState = isSending ? 'sending' : 'delivered';
+      if (ico.dataset.state === targetState) return;
+      ico.dataset.state = targetState;
+      if (isSending) {
+        ico.className = 'ga-msg-status-ico ga-msg-status-sending';
+        ico.title = 'Отправляется...';
+        ico.innerHTML = SVG_CLOCK;
+      } else {
+        ico.className = 'ga-msg-status-ico ga-msg-status-read';
+        ico.title = 'Доставлено / Прочитано';
+        ico.innerHTML = SVG_TICK2;
+      }
+    });
+  }
+
+  // Wrap instant push so clock appears while uploading and flips to checkmarks when cloud confirms!
+  const origPush = window._gaPushChatInstant;
+  window._gaPushChatInstant = async function () {
+    window._gaPendingMsgCount = Math.max(1, (window._gaPendingMsgCount || 0) + 1);
+    renderMsgStatuses();
+    try {
+      if (typeof origPush === 'function') await origPush();
+    } finally {
+      setTimeout(() => {
+        window._gaPendingMsgCount = Math.max(0, (window._gaPendingMsgCount || 1) - 1);
+        renderMsgStatuses();
+      }, 350);
+    }
+  };
+
+  // Re-run Telegram-style voice bubble styling cleanly whenever messenger shows audio
+  function tickV15() {
+    if (document.hidden) return;
+    const pv = document.getElementById('authProfileView');
+    if (pv && !pv.classList.contains('hidden')) mountVkMenu();
+    const mv = document.getElementById('view-messenger');
+    if (mv && !mv.classList.contains('hidden')) renderMsgStatuses();
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    setTimeout(tickV15, 250);
+    setInterval(tickV15, 1600);
+    document.addEventListener('click', () => setTimeout(tickV15, 120), { passive: true });
+  });
+})();
+</script>
+
 </body>
 </html>

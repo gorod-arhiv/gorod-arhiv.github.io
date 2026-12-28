@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kozlov-michurinsk-v37';
+const CACHE_NAME = 'kozlov-michurinsk-v38';
 const ASSETS = [
   './',
   './index.html',
