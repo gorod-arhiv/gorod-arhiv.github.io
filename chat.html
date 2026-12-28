@@ -559,14 +559,23 @@
     }
     if (!st) return false;
     users = Array.isArray(st.users) ? st.users.filter(u => u && uidOf(u)) : [];
+    const normP = (p) => {
+      const d = String(p || '').replace(/\D+/g, '');
+      return d.length === 11 && (d[0] === '8' || d[0] === '7') ? '7' + d.slice(1) : d;
+    };
     const lsUid = (() => { try { return localStorage.getItem('km_current_user_id_v1') || ''; } catch(_) { return ''; } })();
-    const curKey = lsUid || st.currentUserId || st.currentUserPhone || st.currentUserEmail || '';
+    const lsPhone = (() => { try { return localStorage.getItem('km_session_phone_v1') || ''; } catch(_) { return ''; } })();
+    const lsEmail = (() => { try { return (localStorage.getItem('km_session_email_v1') || '').toLowerCase(); } catch(_) { return ''; } })();
+    const lsSnap = (() => { try { return JSON.parse(localStorage.getItem('km_session_user_v1') || 'null'); } catch(_) { return null; } })();
+    const curPhone = lsPhone || st.currentUserPhone || '';
+    const curEmail = lsEmail || String(st.currentUserEmail || '').toLowerCase();
+    const curId = lsUid || String(st.currentUserId || '');
+    const np = curPhone ? normP(curPhone) : '';
     me = users.find(u =>
-      String(u.userId || '') === String(curKey) ||
-      String(u.seqId || '') === String(curKey) ||
-      (st.currentUserPhone && u.phone === st.currentUserPhone) ||
-      (st.currentUserEmail && u.email === st.currentUserEmail)
-    ) || null;
+      (curId && (String(u.id || '') === curId || String(u.userId || '') === curId || String(u.seqId || '') === curId)) ||
+      (np && u.phone && normP(u.phone) === np) ||
+      (curEmail && u.email && String(u.email).toLowerCase() === curEmail)
+    ) || (lsSnap && (lsSnap.id || lsSnap.phone || lsSnap.email) ? lsSnap : null);
     myId = uidOf(me);
     if (me) {
       meLabel.textContent = (me.name || 'Вы') + (me.seqId ? ' · ' + me.seqId : '');

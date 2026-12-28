@@ -582,7 +582,14 @@
       }
       function getMe(st) {
         const users = Array.isArray(st.users) ? st.users : [];
+        const normPhoneP = (p) => {
+          const d = String(p || '').replace(/\D+/g, '');
+          return d.length === 11 && (d[0] === '8' || d[0] === '7') ? '7' + d.slice(1) : d;
+        };
         const uid = localStorage.getItem(SESSION_KEY) || '';
+        const lsPhone = localStorage.getItem('km_session_phone_v1') || '';
+        const lsEmail = (localStorage.getItem('km_session_email_v1') || '').toLowerCase();
+        const lsSnap = (() => { try { return JSON.parse(localStorage.getItem('km_session_user_v1') || 'null'); } catch(_) { return null; } })();
         if (!uid) return null;
         return users.find(u => [u.id, u.userId, u.userCode].filter(Boolean).map(String).includes(String(uid))) || null;
       }
@@ -1042,7 +1049,7 @@ document.addEventListener('click', function(e) {
   const link = e.target.closest('a[href*="chat.html"]');
   if (!link) return;
   try {
-    const uid = localStorage.getItem('km_current_user_id_v1');
+    const uid = localStorage.getItem('km_current_user_id_v1') || localStorage.getItem('km_session_phone_v1') || localStorage.getItem('km_session_email_v1');
     const st = JSON.parse(localStorage.getItem('kozlov_michurinsk_archive_v4') || '{}');
     if (!uid && !st.currentUserPhone && !st.currentUserId) {
       e.preventDefault();

@@ -227,7 +227,8 @@
           const rows = await res.json();
           if (rows && rows.length && rows[0].data && typeof rows[0].data === 'object') {
             const remote = rows[0].data;
-            const localPhone = state.currentUserPhone;
+            const localCurUser = getCurrentUser();
+            const localPhone = state.currentUserPhone || (localCurUser && (localCurUser.phone || localCurUser.email)) || '';
             const hasContent =
               (Array.isArray(remote.memories) && remote.memories.length) ||
               (Array.isArray(remote.crafts) && remote.crafts.length) ||
@@ -244,25 +245,33 @@
             state = Object.assign(JSON.parse(JSON.stringify(DEFAULT_DATA)), remote);
             state.currentUserPhone = localPhone || null;
 
-            // If user was logged in, verify they still exist in cloud and aren't banned
-            if (localPhone) {
-              const stillThere = remoteUsers.find(u => normalizePhone(u.phone) === normalizePhone(localPhone));
+            // If user was logged in, keep their session safe across page switches & cloud lag!
+            if (localCurUser || localPhone) {
+              let lsUid = '', lsPhone = '', lsEmail = '';
+              try {
+                lsUid = localStorage.getItem('km_current_user_id_v1') || '';
+                lsPhone = localStorage.getItem('km_session_phone_v1') || '';
+                lsEmail = localStorage.getItem('km_session_email_v1') || '';
+              } catch (_) {}
+              const stillThere = kmFindUserInList(remoteUsers, localPhone || lsPhone, lsEmail || (localCurUser && localCurUser.email), lsUid || (localCurUser && localCurUser.id));
               if (!stillThere) {
-                state.currentUserPhone = null;
-                localStorage.removeItem('km_sb_access_token');
-                saveState(true);
-                renderAll();
-                showToast('Ваш аккаунт был удалён администратором');
-                return;
-              }
-              const mod = getUserModStatus(stillThere);
-              if (mod.type === 'banned') {
-                state.currentUserPhone = null;
-                localStorage.removeItem('km_sb_access_token');
-                saveState(true);
-                renderAll();
-                showToast('Ваш аккаунт заблокирован: ' + mod.reason);
-                return;
+                // Cloud might be lagging behind a recent login/registration (700ms debounce or offline).
+                // Keep the local user in state.users and sync back instead of kicking the user out!
+                if (localCurUser) {
+                  state.users.push(localCurUser);
+                  kmSaveSession(localCurUser);
+                  saveState(false);
+                }
+              } else {
+                const mod = getUserModStatus(stillThere);
+                if (mod.type === 'banned') {
+                  kmClearSession();
+                  saveState(true);
+                  renderAll();
+                  showToast('Ваш аккаунт заблокирован: ' + mod.reason);
+                  return;
+                }
+                kmSaveSession(stillThere);
               }
             }
 
@@ -300,9 +309,76 @@
           .replace(/"/g, '&quot;');
       }
 
+      function kmSaveSession(u) {
+        try {
+          if (!u) return;
+          const uid = String(u.id || u.userId || u.seqId || u.email || u.phone || '').trim();
+          if (uid) localStorage.setItem('km_current_user_id_v1', uid);
+          if (u.phone) localStorage.setItem('km_session_phone_v1', String(u.phone));
+          if (u.email) localStorage.setItem('km_session_email_v1', String(u.email).toLowerCase());
+          localStorage.setItem('km_session_user_v1', JSON.stringify(u));
+          if (u.phone) state.currentUserPhone = u.phone;
+          else if (u.email) state.currentUserPhone = u.email;
+        } catch (_) {}
+      }
+
+      function kmClearSession() {
+        try {
+          localStorage.removeItem('km_current_user_id_v1');
+          localStorage.removeItem('km_session_phone_v1');
+          localStorage.removeItem('km_session_email_v1');
+          localStorage.removeItem('km_session_user_v1');
+          localStorage.removeItem('km_sb_access_token');
+        } catch (_) {}
+        if (state) state.currentUserPhone = null;
+      }
+
+      function kmFindUserInList(list, phone, email, uid) {
+        if (!Array.isArray(list) || !list.length) return null;
+        const np = phone ? normalizePhone(phone) : '';
+        const em = email ? String(email).trim().toLowerCase() : '';
+        const idStr = uid ? String(uid).trim() : '';
+        return list.find(u => {
+          if (!u) return false;
+          if (idStr && (String(u.id || '') === idStr || String(u.userId || '') === idStr || String(u.seqId || '') === idStr)) return true;
+          if (np && u.phone && normalizePhone(u.phone) === np) return true;
+          if (em && u.email && String(u.email).trim().toLowerCase() === em) return true;
+          if (phone && u.email && String(u.email).trim().toLowerCase() === String(phone).trim().toLowerCase()) return true;
+          return false;
+        }) || null;
+      }
+
       function getCurrentUser() {
-        if (!state.currentUserPhone) return null;
-        return state.users.find(u => normalizePhone(u.phone) === normalizePhone(state.currentUserPhone)) || null;
+        const users = (state && Array.isArray(state.users)) ? state.users : [];
+        let lsUid = '', lsPhone = '', lsEmail = '', lsSnap = null;
+        try {
+          lsUid = localStorage.getItem('km_current_user_id_v1') || '';
+          lsPhone = localStorage.getItem('km_session_phone_v1') || '';
+          lsEmail = localStorage.getItem('km_session_email_v1') || '';
+          const raw = localStorage.getItem('km_session_user_v1');
+          if (raw) lsSnap = JSON.parse(raw);
+        } catch (_) {}
+
+        const curPhone = (state && state.currentUserPhone) || lsPhone || '';
+        const curEmail = lsEmail || '';
+        if (!curPhone && !curEmail && !lsUid && !lsSnap) return null;
+
+        let found = kmFindUserInList(users, curPhone, curEmail, lsUid);
+        if (found) {
+          // Keep session keys synchronized across all pages (chat, profile, students, etc.)
+          if (!lsUid || lsPhone !== String(found.phone || '') || lsEmail !== String(found.email || '').toLowerCase()) {
+            kmSaveSession(found);
+          }
+          if (state && !state.currentUserPhone && (found.phone || found.email)) {
+            state.currentUserPhone = found.phone || found.email;
+          }
+          return found;
+        }
+        // Fallback to cached snapshot so switching pages never drops the user before cloud loads
+        if (lsSnap && (lsSnap.phone || lsSnap.email || lsSnap.id)) {
+          return lsSnap;
+        }
+        return null;
       }
 
       function renderThemeIcon() {
@@ -1285,7 +1361,7 @@
         document.getElementById('menuLoginBtn').addEventListener('click', () => openAuthModal('login'));
         document.getElementById('menuProfileBtn').addEventListener('click', () => openAuthModal('profile'));
         document.getElementById('menuLogoutBtn').addEventListener('click', () => {
-          state.currentUserPhone = null;
+          kmClearSession();
           saveState();
           renderAccountUI();
           renderIdeas();
@@ -1296,7 +1372,7 @@
         document.getElementById('switchToLoginBtn').addEventListener('click', () => openAuthModal('login'));
         document.getElementById('switchToRegisterBtn').addEventListener('click', () => openAuthModal('register'));
         document.getElementById('profileLogoutBtn').addEventListener('click', () => {
-          state.currentUserPhone = null;
+          kmClearSession();
           saveState();
           renderAccountUI();
           renderIdeas();
@@ -1338,6 +1414,7 @@
             if (idx >= 0) state.users[idx] = Object.assign({}, state.users[idx], uObj);
             else state.users.push(uObj);
             state.currentUserPhone = phone;
+            kmSaveSession(uObj);
             saveState();
             renderAccountUI();
             renderIdeas();
@@ -1363,6 +1440,7 @@
             if (idx >= 0) state.users[idx] = Object.assign({}, state.users[idx], uObj);
             else state.users.push(uObj);
             state.currentUserPhone = _pendingReg.phone;
+            kmSaveSession(uObj);
             saveState();
             renderAccountUI();
             renderIdeas();
@@ -1459,6 +1537,7 @@
             if (idx >= 0) state.users[idx] = Object.assign({}, state.users[idx], uObj);
             else state.users.push(uObj);
             state.currentUserPhone = _pendingReg.phone;
+            kmSaveSession(uObj);
             saveState();
             renderAccountUI();
             checkCurrentUserModerationBanner();
@@ -1560,7 +1639,8 @@
             }
             try { localStorage.removeItem('km_tg_login_session'); } catch (e) {}
             _tgLoginSession = '';
-            state.currentUserPhone = found.phone;
+            state.currentUserPhone = found.phone || found.email;
+            kmSaveSession(found);
             saveState();
             renderAccountUI();
             checkCurrentUserModerationBanner();
@@ -1613,7 +1693,8 @@
               return;
             }
             if (!found.consentAcceptedAt) found.consentAcceptedAt = new Date().toISOString();
-            state.currentUserPhone = found.phone;
+            state.currentUserPhone = found.phone || found.email;
+            kmSaveSession(found);
             saveState();
             renderAccountUI();
             checkCurrentUserModerationBanner();
@@ -1650,7 +1731,8 @@
                 return;
               }
               if (!found.consentAcceptedAt) found.consentAcceptedAt = new Date().toISOString();
-              state.currentUserPhone = found.phone;
+              state.currentUserPhone = found.phone || found.email;
+            kmSaveSession(found);
               saveState();
               renderAccountUI();
               checkCurrentUserModerationBanner();
@@ -1677,7 +1759,8 @@
             return;
           }
           if (!found.passHash) found.passHash = pHash;
-          state.currentUserPhone = found.phone;
+          state.currentUserPhone = found.phone || found.email;
+            kmSaveSession(found);
           saveState();
           renderAccountUI();
           renderIdeas();
@@ -2291,8 +2374,7 @@
         }
         const mod = getUserModStatus(u);
         if (mod.type === 'banned') {
-          state.currentUserPhone = null;
-          localStorage.removeItem('km_sb_access_token');
+          kmClearSession();
           saveState(true);
           renderAccountUI();
           checkCurrentUserModerationBanner();
@@ -2314,8 +2396,7 @@
         if (!u) return;
         const mod = getUserModStatus(u);
         if (mod.type === 'banned') {
-          state.currentUserPhone = null;
-          localStorage.removeItem('km_sb_access_token');
+          kmClearSession();
           saveState(true);
           renderAccountUI();
           showToast('Ваш аккаунт заблокирован: ' + mod.reason);
@@ -5775,7 +5856,7 @@ window._syncHeaderAvatar = function () {
   function kmIsUserLoggedIn() {
     try {
       if (typeof getCurrentUser === 'function' && getCurrentUser()) return true;
-      const uid = localStorage.getItem('km_current_user_id_v1');
+      const uid = localStorage.getItem('km_current_user_id_v1') || localStorage.getItem('km_session_phone_v1') || localStorage.getItem('km_session_email_v1');
       if (uid && uid.trim()) return true;
       const raw = localStorage.getItem('kozlov_michurinsk_archive_v4');
       if (raw) {
