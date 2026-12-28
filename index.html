@@ -12691,5 +12691,171 @@ END:VCALENDAR`;
 })();
 </script>
 
+<!-- GA_REALTIME_CHAT_V14 -->
+<script>
+(function () {
+  const SB_URL = 'https://aafhxlhfbvqtxkmbbwyu.supabase.co';
+  const SB_KEY = 'sb_publishable_MWxbACBMtHvZqOHCTazbbw_3UkJugnx';
+  const SB_TABLE = 'archive_state';
+  const SB_ROW_ID = 'main';
+  const LS_KEY = 'kozlov_michurinsk_archive_v4';
+
+  const getSt = () => (typeof window._getArchiveState === 'function' ? window._getArchiveState() : null);
+  const getMe = () => (typeof window._getCurrentUser === 'function' ? window._getCurrentUser() : null);
+  let _bc = null;
+  try { if (typeof BroadcastChannel !== 'undefined') _bc = new BroadcastChannel('ga_chat_rt'); } catch (_) {}
+
+  let _lastSig = '';
+  let _inFlight = false;
+
+  function msgSignature(arr) {
+    if (!Array.isArray(arr) || !arr.length) return '0';
+    const last = arr[arr.length - 1] || {};
+    return arr.length + '|' + (last.id || '') + '|' + (last.read ? '1' : '0') + '|' + (last.createdAt || '');
+  }
+
+  function refreshChatViewQuietly() {
+    try {
+      if (typeof window._renderMessenger === 'function') window._renderMessenger();
+      else if (typeof window.renderMessenger === 'function') window.renderMessenger();
+      else if (typeof window._refreshChat === 'function') window._refreshChat();
+      const list = document.getElementById('msgMessages');
+      if (list) list.scrollTop = list.scrollHeight;
+    } catch (_) {}
+  }
+
+  function applyRemoteMessages(remoteMsgs, playSoundIfNew) {
+    const st = getSt();
+    if (!st || !Array.isArray(remoteMsgs)) return false;
+    if (!Array.isArray(st.messages)) st.messages = [];
+    const seen = new Map(st.messages.map(m => [m && m.id, m]));
+    const me = getMe();
+    const myKeys = me ? [me.userId, me.seqId, me.phone, me.email].filter(Boolean) : [];
+    let added = false;
+    let addedIncoming = false;
+    let updatedRead = false;
+
+    remoteMsgs.forEach(rm => {
+      if (!rm || !rm.id) return;
+      const ex = seen.get(rm.id);
+      if (!ex) {
+        st.messages.push(rm);
+        seen.set(rm.id, rm);
+        added = true;
+        const fromMe = myKeys.length && (myKeys.includes(rm.from) || myKeys.includes(rm.fromId) || myKeys.includes(rm.senderId));
+        if (!fromMe) addedIncoming = true;
+      } else if (rm.read && !ex.read) {
+        ex.read = true;
+        updatedRead = true;
+      }
+    });
+
+    if (added || updatedRead) {
+      st.messages.sort((a, b) => (Date.parse(a.createdAt || 0) || Number(a.createdAt || 0) || 0) - (Date.parse(b.createdAt || 0) || Number(b.createdAt || 0) || 0));
+      try { localStorage.setItem(LS_KEY, JSON.stringify(st)); } catch (_) {}
+      _lastSig = msgSignature(st.messages);
+      refreshChatViewQuietly();
+      if (playSoundIfNew && addedIncoming && typeof window._gaPlayNotifySound === 'function') {
+        window._gaPlayNotifySound();
+      }
+      return true;
+    }
+    return false;
+  }
+
+  // Fast background delta check ONLY for messages (zero full-page flicker!)
+  async function pollMessagesFast() {
+    if (document.hidden || _inFlight) return;
+    const me = getMe();
+    if (!me) return;
+    _inFlight = true;
+    try {
+      const res = await fetch(SB_URL + '/rest/v1/' + SB_TABLE + '?id=eq.' + SB_ROW_ID + '&select=data', {
+        cache: 'no-store',
+        headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY }
+      });
+      if (!res.ok) return;
+      const rows = await res.json();
+      const data = rows && rows[0] && rows[0].data;
+      if (data && Array.isArray(data.messages)) {
+        const remoteSig = msgSignature(data.messages);
+        if (remoteSig !== _lastSig) {
+          applyRemoteMessages(data.messages, true);
+        }
+      }
+    } catch (_) {
+    } finally {
+      _inFlight = false;
+    }
+  }
+
+  // Instant push on message send (zero debounce!)
+  window._gaPushChatInstant = async function () {
+    const st = getSt();
+    if (!st) return;
+    try { localStorage.setItem(LS_KEY, JSON.stringify(st)); } catch (_) {}
+    if (_bc) { try { _bc.postMessage({ type: 'chat_update', ts: Date.now() }); } catch (_) {} }
+    try {
+      if (typeof window._forcePushCloud === 'function') {
+        await window._forcePushCloud(st);
+      }
+    } catch (_) {}
+  };
+
+  // Hook form submit in messenger for zero-delay push + broadcast
+  document.addEventListener('submit', function (e) {
+    if (e.target && e.target.closest && e.target.closest('#view-messenger')) {
+      setTimeout(() => { window._gaPushChatInstant(); }, 25);
+      setTimeout(() => { window._gaPushChatInstant(); }, 180);
+    }
+  }, false);
+
+  // Instant cross-tab arrival (<5 ms)
+  if (_bc) {
+    _bc.onmessage = function (ev) {
+      if (ev && ev.data && ev.data.type === 'chat_update') {
+        try {
+          const raw = localStorage.getItem(LS_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.messages)) {
+              applyRemoteMessages(parsed.messages, true);
+            }
+          }
+        } catch (_) {}
+      }
+    };
+  }
+  window.addEventListener('storage', function (ev) {
+    if (ev && ev.key === LS_KEY && ev.newValue) {
+      try {
+        const parsed = JSON.parse(ev.newValue);
+        if (parsed && Array.isArray(parsed.messages)) {
+          applyRemoteMessages(parsed.messages, true);
+        }
+      } catch (_) {}
+    }
+  });
+
+  document.addEventListener('DOMContentLoaded', function () {
+    const st = getSt();
+    if (st && Array.isArray(st.messages)) _lastSig = msgSignature(st.messages);
+    // Poll every 2.5s when messenger is open, every 6s elsewhere (zero DOM flicker when nothing new!)
+    setInterval(() => {
+      if (document.hidden) return;
+      const mView = document.getElementById('view-messenger');
+      const isOpen = mView && !mView.classList.contains('hidden');
+      if (isOpen) pollMessagesFast();
+    }, 2500);
+    setInterval(() => {
+      if (document.hidden) return;
+      const mView = document.getElementById('view-messenger');
+      const isOpen = mView && !mView.classList.contains('hidden');
+      if (!isOpen) pollMessagesFast();
+    }, 6000);
+  });
+})();
+</script>
+
 </body>
 </html>
