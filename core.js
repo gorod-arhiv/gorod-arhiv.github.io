@@ -6117,8 +6117,8 @@ window._syncHeaderAvatar = function () {
     } catch (_) {}
   }
 
-  // Smart local knowledge-base AI assistant "Вовка"
-  function vovkaReply(raw) {
+  // Fallback local knowledge-base AI assistant "Вовка"
+  function vovkaFallbackReply(raw) {
     const q = String(raw || '').toLowerCase().trim();
     const st = (typeof state === 'object' && state) ? state : {};
     const usersN = Array.isArray(st.users) ? st.users.length : 0;
@@ -6130,7 +6130,7 @@ window._syncHeaderAvatar = function () {
       return 'Привет! Я Вовка — цифровой помощник платформы «Города-Архивы: Козлов — Мичуринск». Могу рассказать об истории города, Мичурине, Герасимове, Зельдине, а также помочь с разделами сайта, чатом, друзьями, значками и верификацией!';
     }
     if (q.includes('кто ты') || q.includes('как тебя зовут') || q.includes('вовка')) {
-      return 'Я Вовка — встроенный ИИ-помощник сайта «Города-Архивы: Козлов — Мичуринск». Отвечаю мгновенно и знаю всё о проекте и истории города!';
+      return 'Я Вовка — встроенный ИИ-помощник сайта «Города-Архивы: Козлов — Мичуринск». Отвечаю на вопросы по истории города и работе платформы!';
     }
     if (q.includes('автор') || q.includes('сухарев') || q.includes('создал') || q.includes('разработ')) {
       return 'Автор и разработчик цифрового проекта «Города-Архивы: Козлов — Мичуринск (2026–2045)» — Сухарев Владислав Михайлович. По вопросам поддержки можно написать на vladlovely0501@gmail.com.';
@@ -6168,10 +6168,54 @@ window._syncHeaderAvatar = function () {
     if (q.includes('техработ') || q.includes('не работает')) {
       return 'Если сайт закрыт на технические работы, его видят только администраторы для тестирования — как только работы завершатся, доступ снова откроется для всех.';
     }
-    if (q.includes('помощ') || q.includes('что умеешь') || q.includes('раздел')) {
-      return 'Я могу рассказать о:\n— истории Козлова — Мичуринска (1635–2045);\n— И. В. Мичурине, А. М. Герасимове и В. М. Зельдине;\n— статистике проекта прямо сейчас;\n— чате, друзьях, значках, карте памяти и верификации.';
-    }
-    return 'Интересный вопрос! По теме «' + raw.slice(0, 60) + '» могу подсказать: попробуй уточнить (например, «история Козлова», «Мичурин», «верификация», «значки», «друзья», «чат» или «статистика проекта»).';
+    return 'Интересный вопрос! Попробуй уточнить или задать его ещё раз через пару секунд.';
+  }
+
+  const VOVKA_API_URL = 'https://aafhxlhfbvqtxkmbbwyu.supabase.co/functions/v1/vovka-chat';
+  const VOVKA_ANON_KEY = 'sb_publishable_MWxbACBMtHvZqOHCTazbbw_3UkJugnx';
+  const vovkaHistory = [];
+
+  function buildVovkaPrompt(userText) {
+    const st = (typeof state === 'object' && state) ? state : {};
+    const usersN = Array.isArray(st.users) ? st.users.length : 0;
+    const memN = Array.isArray(st.memories) ? st.memories.length : 0;
+    const ideasN = Array.isArray(st.ideas) ? st.ideas.length : 0;
+    const craftsN = Array.isArray(st.crafts) ? st.crafts.length : 0;
+
+    const systemContext = [
+      'Ты — Вовка, дружелюбный цифровой ИИ-помощник образовательно-краеведческого сайта «Города-Архивы: Козлов — Мичуринск (2026–2045)».',
+      'Автор и разработчик проекта — Сухарев Владислав Михайлович (почта поддержки: vladlovely0501@gmail.com).',
+      'Справка о городе: Козлов основан в 1635 году по указу царя Михаила Фёдоровича как крепость Белгородской засечной черты; в 1932 году переименован в Мичуринск в честь селекционера И. В. Мичурина (1855–1935). Известные уроженцы: художник А. М. Герасимов (1881–1963), актёр В. М. Зельдин (1915–2016).',
+      'Разделы сайта: «Карта памяти» (интерактивная 3D-карта с хронологией 1635–2045), «Ремёсла и рецепты», «Город будущего», «Диалог поколений», «Чат» (для зарегистрированных пользователей), «Полный профиль» (друзья, 20 значков достижений, верификация через живую камеру с галочками: синяя — admin, красная — city_admin, зелёная — teacher, серая — подтверждённый пользователь).',
+      `Текущая статистика проекта: участников — ${usersN}, меток памяти — ${memN}, идей будущего — ${ideasN}, ремёсел и рецептов — ${craftsN}.`,
+      'Отвечай на русском языке, живо, понятно, доброжелательно и по существу (обычно 2–5 предложений, без лишней воды).'
+    ].join('\n');
+
+    const recent = vovkaHistory.slice(-6).map((m) => `${m.role === 'user' ? 'Пользователь' : 'Вовка'}: ${m.text}`).join('\n');
+    return recent
+      ? `${systemContext}\n\nНедавний диалог:\n${recent}\nПользователь: ${userText}\nВовка:`
+      : `${systemContext}\n\nПользователь: ${userText}\nВовка:`;
+  }
+
+  async function askVovkaAI(raw) {
+    const prompt = buildVovkaPrompt(raw);
+    const res = await fetch(VOVKA_API_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': VOVKA_ANON_KEY,
+        'Authorization': 'Bearer ' + VOVKA_ANON_KEY
+      },
+      body: JSON.stringify({ prompt })
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    const text = data?.candidates?.[0]?.content?.parts
+      ?.map((p) => p?.text || '')
+      .join('')
+      .trim();
+    if (!text) throw new Error('Empty Gemini response');
+    return text;
   }
 
   function initVovka() {
@@ -6185,7 +6229,7 @@ window._syncHeaderAvatar = function () {
     const box = document.createElement('div');
     box.id = 'vovkaBox';
     box.innerHTML = '<div class="vovka-hdr"><strong>Вовка · ИИ-помощник</strong><button type="button" id="vovkaClose" style="border:0;background:transparent;color:#fff;font-size:18px;cursor:pointer;">✕</button></div>'
-      + '<div class="vovka-msgs" id="vovkaMsgs"><div class="vovka-msg bot">Привет! Я Вовка — помощник сайта «Города-Архивы: Козлов — Мичуринск». Спрашивай о чём угодно по истории города или работе платформы!</div></div>'
+      + '<div class="vovka-msgs" id="vovkaMsgs"><div class="vovka-msg bot">Привет! Я Вовка — ИИ-помощник сайта «Города-Архивы: Козлов — Мичуринск». Спрашивай о чём угодно по истории города или работе платформы!</div></div>'
       + '<form class="vovka-form" id="vovkaForm"><input type="text" id="vovkaInput" placeholder="Напиши вопрос Вовке..." autocomplete="off" /><button type="submit">→</button></form>';
 
     document.body.appendChild(fab);
@@ -6196,15 +6240,33 @@ window._syncHeaderAvatar = function () {
       if (box.classList.contains('open')) document.getElementById('vovkaInput')?.focus();
     });
     document.getElementById('vovkaClose').addEventListener('click', () => box.classList.remove('open'));
-    document.getElementById('vovkaForm').addEventListener('submit', (e) => {
+    document.getElementById('vovkaForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const inp = document.getElementById('vovkaInput');
       const val = (inp.value || '').trim();
       if (!val) return;
       const list = document.getElementById('vovkaMsgs');
-      const uDiv = document.createElement('div'); uDiv.className = 'vovka-msg me'; uDiv.textContent = val; list.appendChild(uDiv);
+      const uDiv = document.createElement('div');
+      uDiv.className = 'vovka-msg me';
+      uDiv.textContent = val;
+      list.appendChild(uDiv);
       inp.value = '';
-      const bDiv = document.createElement('div'); bDiv.className = 'vovka-msg bot'; bDiv.textContent = vovkaReply(val); list.appendChild(bDiv);
+
+      const bDiv = document.createElement('div');
+      bDiv.className = 'vovka-msg bot';
+      bDiv.textContent = 'Вовка печатает...';
+      list.appendChild(bDiv);
+      list.scrollTop = list.scrollHeight;
+
+      try {
+        const reply = await askVovkaAI(val);
+        bDiv.textContent = reply;
+        vovkaHistory.push({ role: 'user', text: val }, { role: 'bot', text: reply });
+      } catch (_) {
+        const fb = vovkaFallbackReply(val);
+        bDiv.textContent = fb;
+        vovkaHistory.push({ role: 'user', text: val }, { role: 'bot', text: fb });
+      }
       list.scrollTop = list.scrollHeight;
     });
   }
