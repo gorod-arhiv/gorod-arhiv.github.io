@@ -1,6 +1,4 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
+<!DOCTYPE html><html lang="ru"><head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Telegram — Дореволюціонный стиль</title>
@@ -18,7 +16,9 @@
       --danger: #ff4f5e;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    * {
+      box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
     body { background: #000; color: var(--text); display: flex; justify-content: center; height: 100vh; overflow: hidden; }
 
     .app {
@@ -254,16 +254,14 @@
     .story-viewer-media { width: 100%; max-height: 62vh; border-radius: 14px; object-fit: contain; background: #000; }
     .progress-bar { height: 3px; background: rgba(255,255,255,0.25); border-radius: 2px; margin-bottom: 10px; overflow: hidden; }
     .progress-fill { height: 100%; width: 0%; background: #fff; transition: width 0.1s linear; }
-  </style>
-</head>
-<body>
-<div class="app">
+  </style></head><body><div class="app">
 
   <!-- CHATS SCREEN -->
   <div id="screen-chats" class="screen active">
     <div class="header">
       <div class="header-title">Telegram</div>
       <div style="display:flex; gap:4px;">
+        <a href="./index.html" class="icon-btn" title="На сайт" style="text-decoration:none;font-size:16px;">🏠</a>
         <button class="icon-btn" title="Поиск">🔍</button>
         <button class="icon-btn" title="Меню">⋮</button>
       </div>
@@ -385,25 +383,14 @@
     <button class="nav-btn" data-screen="contacts" onclick="openScreen('contacts')"><span class="ico">👤</span>Адресаты</button>
     <button class="nav-btn" data-screen="settings" onclick="openScreen('settings')"><span class="ico">⚙️</span>Настройки</button>
     <button class="nav-btn" data-screen="profile" onclick="openMyProfile()"><span class="ico">●</span>Профиль</button>
-  </div>
-</div>
-
-<!-- Hidden file input for Stories (photo & video) -->
-<input type="file" id="story-file-input" accept="image/*,video/*" style="display:none" onchange="handleStoryFile(event)" />
-
-<!-- FORWARD MODAL -->
-<div class="modal" id="forward-modal" onclick="if(event.target===this) closeModal('forward-modal')">
+  </div></div><!-- Hidden file input for Stories (photo & video) --><input type="file" id="story-file-input" accept="image/*,video/*" style="display:none" onchange="handleStoryFile(event)" /><!-- FORWARD MODAL --><div class="modal" id="forward-modal" onclick="if(event.target===this) closeModal('forward-modal')">
   <div class="modal-box">
     <div class="modal-title">
       <span>Переслать въ чат...</span>
       <button class="icon-btn" onclick="closeModal('forward-modal')">✕</button>
     </div>
     <div style="overflow-y:auto;" id="forward-chat-list"></div>
-  </div>
-</div>
-
-<!-- STORY VIEWER MODAL -->
-<div class="modal" id="story-modal" onclick="if(event.target===this) closeStory()">
+  </div></div><!-- STORY VIEWER MODAL --><div class="modal" id="story-modal" onclick="if(event.target===this) closeStory()">
   <div class="modal-box" style="background:#111;">
     <div class="progress-bar"><div class="progress-fill" id="story-progress"></div></div>
     <div class="modal-title" style="font-size:15px;">
@@ -411,10 +398,7 @@
       <button class="icon-btn" onclick="closeStory()">✕</button>
     </div>
     <div id="story-viewer-content" style="display:flex;justify-content:center;"></div>
-  </div>
-</div>
-
-<script>
+  </div></div><script>
   const myProfile = {
     name: "lovely", sub: "① тутъ", phone: "+7 (920) 488-15-67",
     bio: "♡", username: "@vlad_lovely", bday: "05 янв. 2008 (18 летъ)",
@@ -764,7 +748,4 @@
   function closeModal(id) { document.getElementById(id).classList.remove("show"); }
 
   renderStories();
-  renderChats();
-</script>
-</body>
-</html>
+  renderChats();</script></body></html>
