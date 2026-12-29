@@ -8,46 +8,44 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
   <style>
     :root {
-      --bg: #edeef0;
-      --panel: #ffffff;
-      --panel-2: #f5f6f8;
-      --border: #e1e3e6;
-      --ink: #000000;
-      --muted: #818c99;
-      --accent: #2e7d5b;
-      --accent-dark: #236348;
-      --accent-soft: rgba(46, 125, 91, 0.14);
-      --bubble-out: #d9f5e3;
-      --bubble-out-ink: #000000;
-      --bubble-in: #f0f2f5;
-      --bubble-in-ink: #000000;
-      --voice-out: #d9f5e3;
-      --voice-in: #f0f2f5;
-      --voice-accent: #2e7d5b;
-      --danger: #e64646;
-      --tick-read: #2e7d5b;
-      --shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      --bg: #f5f2eb;
+      --panel: rgba(255, 255, 255, 0.88);
+      --panel-2: rgba(236, 230, 217, 0.78);
+      --border: rgba(44, 94, 59, 0.34);
+      --ink: #1e2420;
+      --muted: #566059;
+      --accent: #2c5e3b;
+      --accent-dark: #21482c;
+      --accent-soft: #e3efe6;
+      --burgundy: #7a2e2b;
+      --gold: #b08030;
+      --bubble-out: #dcebe1;
+      --bubble-out-ink: #1e2420;
+      --bubble-in: #ffffff;
+      --bubble-in-ink: #1e2420;
+      --voice-out: #dcebe1;
+      --voice-in: #ffffff;
+      --voice-accent: #2c5e3b;
+      --tick-read: #2c5e3b;
     }
     body.dark {
-      --bg: #141414;
-      --panel: #222222;
-      --panel-2: #2c2d2e;
-      --border: #363738;
-      --ink: #e1e3e6;
-      --muted: #939393;
-      --accent: #49a87c;
-      --accent-dark: #388863;
-      --accent-soft: rgba(73, 168, 124, 0.18);
-      --bubble-out: #244a3a;
-      --bubble-out-ink: #e8f5ee;
-      --bubble-in: #2c2d2e;
-      --bubble-in-ink: #e1e3e6;
-      --voice-out: #244a3a;
-      --voice-in: #262928;
-      --voice-accent: #49a87c;
-      --danger: #ff5c5c;
-      --tick-read: #59c492;
-      --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+      --bg: #151916;
+      --panel: #1d231f;
+      --panel-2: #252d28;
+      --border: rgba(126, 178, 142, 0.26);
+      --ink: #e8ece9;
+      --muted: #9aa79f;
+      --accent: #4c8c62;
+      --accent-dark: #3a704d;
+      --accent-soft: rgba(76, 140, 98, 0.2);
+      --bubble-out: #243f2e;
+      --bubble-out-ink: #e6f2ea;
+      --bubble-in: #232a25;
+      --bubble-in-ink: #e8ece9;
+      --voice-out: #243f2e;
+      --voice-in: #232a25;
+      --voice-accent: #58a171;
+      --tick-read: #67b882;
     }
     * { box-sizing: border-box; }
     html, body {
@@ -906,6 +904,80 @@ body.is-select-mode .vk-msg-check,
 .msg-row > div:empty,
 .vk-msg-wrap > div:empty {
   display: none;
+}
+
+/* === TG Quote & Reply Fix === */
+.vk-quote {
+  border-left: 3px solid var(--accent);
+  background: rgba(0, 0, 0, 0.16);
+  border-radius: 6px;
+  padding: 4px 8px;
+  margin-bottom: 5px;
+  cursor: pointer;
+  font-size: 0.78rem;
+  line-height: 1.25;
+}
+.vk-quote-author {
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 1px;
+}
+.vk-quote-text {
+  opacity: 0.88;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vk-reply-label {
+  font-weight: 700;
+  color: var(--accent);
+  font-size: 0.78rem;
+}
+.vk-reply-strip.show,
+.vk-reply-strip.is-visible,
+.vk-reply-strip.active {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+  background: var(--panel);
+  border-top: 1px solid var(--border);
+}
+.vk-pin-banner.show,
+.vk-pin-banner.is-visible,
+.vk-pin-banner.active {
+  display: flex !important;
+}
+.vk-select-bar.show,
+.vk-select-bar.is-visible,
+.vk-select-bar.active {
+  display: flex !important;
+}
+.vk-typing-bubble.show,
+.vk-typing-bubble.is-visible,
+.vk-typing-bubble.active {
+  display: flex !important;
+}
+.vk-emoji-pop.open,
+.vk-emoji-pop.show,
+.vk-emoji-pop.is-open,
+.vk-emoji-pop.active {
+  display: block !important;
+}
+
+#vkLightbox, .vk-lightbox { display: none !important; visibility: hidden !important; pointer-events: none !important; }
+
+/* === Original Goroda-Arhivy Theme === */
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+.chat-hdr-name, .sb-title, .vk-pin-title, .vk-reply-label {
+  font-family: Georgia, "Times New Roman", "Palatino Linotype", serif;
+}
+.sidebar, .chat-hdr, .vk-composer-wrap, .vk-filter-bar {
+  backdrop-filter: blur(8px);
 }
 </style>
 </head>
@@ -2070,26 +2142,7 @@ body.is-select-mode .vk-msg-check,
   <button type="button" class="km-ctx-btn" id="msgCtxDownloadBtn">Скачать файл</button>
   <button type="button" class="km-ctx-btn danger" id="msgCtxDeleteBtn">Удалить сообщение</button>
 </div>
-<div class="vk-lightbox" id="vkLightbox" aria-hidden="true">
-  <img id="vkLightboxImg" src="" alt="Просмотр фото" />
-  <div class="vk-lightbox-bar">
-    <button type="button" class="vk-lightbox-btn" id="vkLbPrev">← Назад</button>
-    <a class="vk-lightbox-btn" id="vkLbDownload" href="#" download="photo.jpg" target="_blank">Скачать</a>
-    <button type="button" class="vk-lightbox-btn" id="vkLbNext">Далее →</button>
-    <button type="button" class="vk-lightbox-btn" id="vkLbClose">✕ Закрыть</button>
-  </div>
-</div>
 
-<div class="km-peer-modal-bd" id="kmPeerModalBd">
-  <div class="km-peer-modal">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
-      <div style="display:flex;align-items:center;gap:12px;">
-        <div class="avatar" id="kmPeerModalAva" style="width:52px;height:52px;font-size:20px;"></div>
-        <div>
-          <div style="font-weight:800;font-size:1.05rem;" id="kmPeerModalName">Участник</div>
-          <div style="font-size:12px;opacity:.7;" id="kmPeerModalId"></div>
-        </div>
-      </div>
       <button type="button" class="icon-btn" id="kmPeerModalClose" aria-label="Закрыть">✕</button>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
@@ -2523,16 +2576,7 @@ body.is-select-mode .vk-msg-check,
     }
   }
 
-  function openLightbox(idx) {
-    if (!lightbox || !lightboxList.length) return;
-    lightboxIdx = Math.max(0, Math.min(lightboxList.length - 1, idx));
-    const url = lightboxList[lightboxIdx];
-    const img = document.getElementById('vkLightboxImg');
-    const dl = document.getElementById('vkLbDownload');
-    if (img) img.src = url;
-    if (dl) dl.href = url;
-    lightbox.classList.add('open');
-  }
+  function openLightbox() {}
   document.getElementById('vkLbClose')?.addEventListener('click', () => lightbox.classList.remove('open'));
   document.getElementById('vkLbPrev')?.addEventListener('click', () => openLightbox((lightboxIdx - 1 + lightboxList.length) % lightboxList.length));
   document.getElementById('vkLbNext')?.addEventListener('click', () => openLightbox((lightboxIdx + 1) % lightboxList.length));
@@ -2958,11 +3002,18 @@ body.is-select-mode .vk-msg-check,
       if (!cache[did]) cache[did] = [];
       cache[did].push(row);
       try {
-        await fetch(SB_URL + '/rest/v1/' + MSG_TABLE, {
-          method: 'POST',
-          headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-          body: JSON.stringify(row)
-        });
+        if (typeof dbInsertMessage === 'function') {
+          await dbInsertMessage(row);
+        } else if (typeof SB_URL !== 'undefined' && typeof SB_KEY !== 'undefined') {
+          await fetch(SB_URL + '/rest/v1/' + MSG_TABLE, {
+            method: 'POST',
+            headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+            body: JSON.stringify(row)
+          });
+        }
+        if (typeof liveChan !== 'undefined' && liveChan && liveChan.send) {
+          liveChan.send({ type: 'broadcast', event: 'msg', payload: row }).catch(() => {});
+        }
       } catch (_) {}
       if (tid === curPeerId) {
         const inp = document.getElementById('msgInput');
@@ -3160,6 +3211,33 @@ body.is-select-mode .vk-msg-check,
       const bar = document.getElementById('vkSelectBar');
       if (bar) obs.observe(bar, { attributes: true, attributeFilter: ['class', 'style'] });
     });
+  })();
+
+  (function(){
+    const bulkFwd = document.getElementById('vkBulkFwdBtn');
+    const fwdBg = document.getElementById('kmFwdBg');
+    if (bulkFwd && fwdBg && !bulkFwd.dataset.kmBound) {
+      bulkFwd.dataset.kmBound = '1';
+      bulkFwd.addEventListener('click', () => {
+        if (!selectedIds || !selectedIds.size || !window._kmChatState) return;
+        const st = window._kmChatState;
+        const ap = st.getPeer();
+        const fromName = ap ? st.displayNameOf(ap) : 'Участник';
+        const fromAvatar = ap ? st.getAvatarOf(ap) : '';
+        const parts = [];
+        selectedIds.forEach(id => {
+          const el = document.querySelector(`#feed .msg[data-msg-id="${CSS.escape(id)}"]`);
+          const t = (el?.querySelector('.msg-text')?.textContent || el?.innerText || '').trim();
+          if (t) parts.push(t);
+        });
+        if (!parts.length) return;
+        kmFwdPayload = { fromName, fromAvatar, text: parts.join('\n---\n') };
+        kmFwdSelected.clear();
+        if (kmFwdSearch) kmFwdSearch.value = '';
+        renderFwdList();
+        fwdBg.classList.add('open');
+      });
+    }
   })();
 </script>
 
