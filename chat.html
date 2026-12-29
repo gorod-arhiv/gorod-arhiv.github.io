@@ -644,6 +644,223 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
   cursor: not-allowed;
 }
 
+
+/* === UI Layout & Controls Fix (chat.html) === */
+.vk-filter-bar {
+  display: flex;
+  gap: 6px;
+  padding: 6px 10px;
+  background: var(--panel, #18191c);
+  border-bottom: 1px solid rgba(255,255,255,.08);
+  flex-shrink: 0;
+}
+.vk-filter-btn {
+  appearance: none;
+  border: 1px solid rgba(255,255,255,.14);
+  background: rgba(255,255,255,.06);
+  color: var(--text, #e6e8ec);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.vk-filter-btn.active {
+  background: var(--accent, #2f80ed);
+  border-color: var(--accent, #2f80ed);
+  color: #fff;
+}
+
+.vk-pin-banner {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  background: rgba(24,25,28,.96);
+  border-bottom: 1px solid rgba(255,255,255,.09);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.vk-pin-banner.is-visible,
+.vk-pin-banner.show,
+.vk-pin-banner.active {
+  display: flex;
+}
+.vk-pin-bar {
+  width: 3px;
+  align-self: stretch;
+  border-radius: 2px;
+  background: var(--accent, #2f80ed);
+}
+.vk-pin-body { flex: 1; min-width: 0; }
+.vk-pin-title { font-size: 12px; font-weight: 600; color: var(--accent, #6aa6ff); }
+.vk-pin-text { font-size: 12px; color: var(--muted, #b8bec8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.vk-select-bar {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 14px;
+  background: rgba(26,29,36,.98);
+  border-bottom: 1px solid rgba(255,255,255,.12);
+  flex-shrink: 0;
+  font-size: 13px;
+}
+.vk-select-bar.is-visible,
+.vk-select-bar.show,
+.vk-select-bar.active {
+  display: flex;
+}
+.vk-select-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.vk-chip-btn,
+.vk-act-btn {
+  appearance: none;
+  border: 1px solid rgba(255,255,255,.16);
+  background: rgba(255,255,255,.08);
+  color: var(--text, #eef0f4);
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 12px;
+  line-height: 1.25;
+  cursor: pointer;
+}
+.vk-chip-btn.primary { background: #2f80ed; border-color: #2f80ed; color: #fff; }
+.vk-chip-btn.danger { background: #c93b4b; border-color: #c93b4b; color: #fff; }
+.vk-pin-unpin {
+  appearance: none;
+  border: 1px solid rgba(255,255,255,.18);
+  background: rgba(255,255,255,.08);
+  color: var(--text, #eef0f4);
+  border-radius: 6px;
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.vk-typing-bubble {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 16px;
+  font-size: 12px;
+  color: var(--muted, #a7aeb9);
+  flex-shrink: 0;
+}
+.vk-typing-bubble.is-visible,
+.vk-typing-bubble.show,
+.vk-typing-bubble.active {
+  display: flex;
+}
+.vk-typing-pill {
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+}
+.vk-typing-pill i {
+  display: block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: .65;
+}
+
+.vk-composer-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+.vk-reply-strip {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+  background: rgba(24,25,28,.96);
+  border-top: 1px solid rgba(255,255,255,.1);
+}
+.vk-reply-strip.is-visible,
+.vk-reply-strip.show,
+.vk-reply-strip.active {
+  display: flex;
+}
+.vk-reply-bar { width: 3px; align-self: stretch; background: var(--accent, #2f80ed); border-radius: 2px; }
+.vk-reply-info { flex: 1; min-width: 0; font-size: 12px; }
+.vk-reply-snippet { color: var(--muted, #b8bec8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.vk-emoji-pop {
+  display: none;
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: calc(100% + 8px);
+  z-index: 60;
+  background: #1d1f24;
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 12px;
+  padding: 8px;
+  box-shadow: 0 12px 32px rgba(0,0,0,.45);
+  max-height: 260px;
+  overflow: auto;
+}
+.vk-emoji-pop.is-open,
+.vk-emoji-pop.open,
+.vk-emoji-pop.show,
+.vk-emoji-pop.active {
+  display: block;
+}
+.vk-emoji-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.vk-emoji-tab {
+  appearance: none;
+  border: 1px solid rgba(255,255,255,.14);
+  background: rgba(255,255,255,.06);
+  color: #e6e8ec;
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.vk-emoji-tab.active {
+  background: var(--accent, #2f80ed);
+  border-color: var(--accent, #2f80ed);
+  color: #fff;
+}
+.vk-emoji-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(34px, 1fr));
+  gap: 4px;
+}
+.vk-emoji-grid.stickers {
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+}
+.vk-emoji-item {
+  appearance: none;
+  border: 1px solid transparent;
+  background: rgba(255,255,255,.04);
+  color: #fff;
+  border-radius: 8px;
+  padding: 6px 4px;
+  font-size: 18px;
+  line-height: 1.1;
+  cursor: pointer;
+}
+.vk-emoji-item:hover {
+  background: rgba(255,255,255,.12);
+  border-color: rgba(255,255,255,.2);
+}
+
+.msg-wrap > div:empty,
+.msg-row > div:empty {
+  display: none;
+}
 </style>
 </head>
 <body>
@@ -1890,7 +2107,7 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
 
   const EMOJIS = [
     '😀','😂','🤣','😊','😍','🥰','😎','🤩','🤔','🤗','👍','👎','👏','🙏','🔥','❤️',
-    '💯','🎉','✨','🥳','😢','😭','😡','🤯','🤝','💪','📚','🏛️','📜','🕊️','⭐',' Russia'.trim()
+    '💯','🎉','✨','🥳','😢','😭','😡','🤯','🤝','💪','📚','🏛️','📜','🕊️','⭐'
   ];
   const STICKERS = [
     { art: '🦊', label: 'Лисик' }, { art: '🐻', label: 'Мишка' }, { art: '🎖️', label: 'Память' }, { art: '☕', label: 'Чай' },
