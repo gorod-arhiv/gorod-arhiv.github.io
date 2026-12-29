@@ -3,31 +3,51 @@
   window.__maintenanceGuardLoaded = true;
 
   const STORAGE_KEY = 'kozlov_michurinsk_archive_v4';
+  const MAINT_KEY = 'km_maintenance_v1';
   const CLOUD_CFG_KEY = 'km_admin_cloud_cfg_v1';
   const DEFAULT_SB_URL = 'https://aafhxlhfbvqtxkmbbwyu.supabase.co';
   const DEFAULT_SB_KEY = 'sb_publishable_MWxbACBMtHvZqOHCTazbbw_3UkJugnx';
   const DEFAULT_TABLE = 'archive_store';
   const DEFAULT_ROW_ID = 'main';
-
   const DEFAULT_MSG = 'На сайте ведутся технические работы. Скоро вернёмся!';
 
+  function parseMaintFromObject(obj) {
+    if (!obj || typeof obj !== 'object') return null;
+    const sc = obj.siteContent || {};
+    const enabled = (
+      sc.maintenanceEnabled === true ||
+      sc.maintenanceEnabled === '1' ||
+      obj.maintenanceEnabled === true ||
+      obj.maintenanceMode === true
+    );
+    const msg = (typeof sc.maintenanceMessage === 'string' && sc.maintenanceMessage.trim())
+      ? sc.maintenanceMessage.trim()
+      : (typeof obj.maintenanceMessage === 'string' && obj.maintenanceMessage.trim())
+        ? obj.maintenanceMessage.trim()
+        : DEFAULT_MSG;
+    return { enabled: Boolean(enabled), message: msg };
+  }
+
   function readLocalConfig() {
-    let enabled = false;
-    let message = DEFAULT_MSG;
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        const sc = (parsed && parsed.siteContent) || {};
-        if (sc.maintenanceEnabled === true || sc.maintenanceEnabled === '1' || parsed.maintenanceMode === true) {
-          enabled = true;
-        }
-        if (typeof sc.maintenanceMessage === 'string' && sc.maintenanceMessage.trim()) {
-          message = sc.maintenanceMessage.trim();
+      const directRaw = localStorage.getItem(MAINT_KEY);
+      if (directRaw) {
+        const d = JSON.parse(directRaw);
+        if (d && typeof d.enabled === 'boolean') {
+          return { enabled: d.enabled, message: (d.message || '').trim() || DEFAULT_MSG };
         }
       }
     } catch (_) {}
-    return { enabled, message };
+
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = parseMaintFromObject(JSON.parse(raw));
+        if (parsed) return parsed;
+      }
+    } catch (_) {}
+
+    return { enabled: false, message: DEFAULT_MSG };
   }
 
   function readCloudConfig() {
@@ -50,13 +70,6 @@
     try {
       if (sessionStorage.getItem('km_admin_logged_in_v1') === '1') return true;
       if (localStorage.getItem('km_admin_logged_in_v1') === '1') return true;
-      const keys = Object.keys(localStorage);
-      for (const k of keys) {
-        if (k.includes('supabase') && k.includes('auth-token')) {
-          const val = localStorage.getItem(k) || '';
-          if (val.includes('admin') || val.includes('city_admin')) return true;
-        }
-      }
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const st = JSON.parse(raw);
@@ -105,12 +118,10 @@
       btn.onclick = function () {
         const pass = prompt('Введите ключ доступа администратора для проверки сайта:');
         if (!pass) return;
-        // Check SHA-256 against stored hash or default admin2026
         const enc = new TextEncoder().encode(pass);
         crypto.subtle.digest('SHA-256', enc).then(buf => {
           const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
           const storedHash = localStorage.getItem('km_admin_pass_hash_v1');
-          // SHA-256 of 'admin2026'
           const defaultHash = '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9';
           if (hex === (storedHash || defaultHash) || pass === 'admin2026') {
             sessionStorage.setItem('km_admin_logged_in_v1', '1');
@@ -137,13 +148,11 @@
     if (document.body) document.body.style.overflow = '';
   }
 
-  // Immediate local check before paint
   const localCfg = readLocalConfig();
   if (localCfg.enabled && !isAdminSession()) {
     showOverlay(localCfg.message);
   }
 
-  // Sync with Supabase so all visitors see maintenance mode even on fresh devices
   async function checkCloudMaintenance() {
     if (isAdminSession()) {
       removeOverlay();
@@ -152,7 +161,7 @@
     const cfg = readCloudConfig();
     if (!cfg.url || !cfg.key) return;
     try {
-      const endpoint = `${cfg.url}/rest/v1/${encodeURIComponent(cfg.table)}?id=eq.${encodeURIComponent(cfg.rowId)}&select=payload&limit=1`;
+      const endpoint = `${cfg.url}/rest/v1/${encodeURIComponent(cfg.table)}?id=eq.${encodeURIComponent(cfg.rowId)}&select=data,payload&limit=1`;
       const res = await fetch(endpoint, {
         headers: {
           apikey: cfg.key,
@@ -162,15 +171,14 @@
       });
       if (!res.ok) return;
       const rows = await res.json();
-      const payload = rows && rows[0] && rows[0].payload;
+      const row = rows && rows[0];
+      const payload = (row && (row.data || row.payload)) || null;
       if (!payload) return;
-      const sc = payload.siteContent || {};
-      const enabled = sc.maintenanceEnabled === true || sc.maintenanceEnabled === '1' || payload.maintenanceMode === true;
-      const msg = (typeof sc.maintenanceMessage === 'string' && sc.maintenanceMessage.trim())
-        ? sc.maintenanceMessage.trim()
-        : DEFAULT_MSG;
-      if (enabled) {
-        showOverlay(msg);
+      const parsed = parseMaintFromObject(payload);
+      if (!parsed) return;
+      try { localStorage.setItem(MAINT_KEY, JSON.stringify(parsed)); } catch (_) {}
+      if (parsed.enabled) {
+        showOverlay(parsed.message);
       } else {
         removeOverlay();
       }

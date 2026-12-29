@@ -1586,6 +1586,32 @@
         }
       }
 
+      window.kmAdminMaint = {
+        get: function () {
+          const sc = (state && state.siteContent) || {};
+          return {
+            enabled: Boolean(sc.maintenanceEnabled === true || sc.maintenanceEnabled === '1'),
+            message: sc.maintenanceMessage || 'На сайте ведутся технические работы. Скоро вернёмся!'
+          };
+        },
+        set: async function (enabled, message) {
+          if (!state.siteContent) state.siteContent = {};
+          state.siteContent.maintenanceEnabled = Boolean(enabled);
+          state.siteContent.maintenanceMessage = (message || '').trim() || 'На сайте ведутся технические работы. Скоро вернёмся!';
+          try {
+            localStorage.setItem('km_maintenance_v1', JSON.stringify({
+              enabled: state.siteContent.maintenanceEnabled,
+              message: state.siteContent.maintenanceMessage
+            }));
+          } catch (_) {}
+          saveState(true);
+          if (typeof pushToCloud === 'function' && isCloudConfigured()) {
+            await pushToCloud(false);
+          }
+        }
+      };
+
+
       const SNAPSHOTS_KEY = 'km_admin_snapshots_v1';
 
       function loadSnapshots() {
