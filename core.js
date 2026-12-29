@@ -3997,7 +3997,7 @@ END:VCALENDAR`;
            <p style="font-size:1.05rem;opacity:0.9;max-width:760px;margin:0 auto;">ФИО подставляются автоматически из профиля без права подмены. На каждом дипломе — реальная подпись автора проекта, уникальный номер <code>ГА-2026-...</code>, QR-код проверки подлинности и экспорт в PDF / PNG.</p>`,
           `<h2 style="font-family:Georgia,serif;font-size:2.1rem;margin-bottom:12px;">Спасибо за внимание!</h2>
            <p style="font-size:1.1rem;opacity:0.9;">Открытая платформа: <strong>gorod-arhiv.github.io</strong></p>
-           <p style="font-size:0.95rem;opacity:0.75;margin-top:8px;">Автор проекта: Сухарев Владислав Михайлович</p>`
+           <p style="font-size:0.95rem;opacity:0.75;margin-top:8px;">Автор проекта и главный разработчик: Сухарев Владислав Михайлович · Разработчик и соавтор платформы: Стародубов Андрей Никитович</p>`
         ];
       }
       function renderJurySlide() {
@@ -6117,7 +6117,28 @@ window._syncHeaderAvatar = function () {
     } catch (_) {}
   }
 
-  // Fallback local knowledge-base AI assistant "Вовка"
+  // Short in-memory cache for frequent Vovka answers (TTL 15 min)
+  const vovkaCache = new Map();
+  const VOVKA_CACHE_TTL = 15 * 60 * 1000;
+
+  function getCachedVovka(key) {
+    const entry = vovkaCache.get(key);
+    if (!entry) return null;
+    if (Date.now() - entry.ts > VOVKA_CACHE_TTL) {
+      vovkaCache.delete(key);
+      return null;
+    }
+    return entry.val;
+  }
+
+  function setCachedVovka(key, val) {
+    if (vovkaCache.size > 100) {
+      const oldest = vovkaCache.keys().next().value;
+      vovkaCache.delete(oldest);
+    }
+    vovkaCache.set(key, { ts: Date.now(), val });
+  }
+
   function vovkaFallbackReply(raw) {
     const q = String(raw || '').toLowerCase().trim();
     const st = (typeof state === 'object' && state) ? state : {};
@@ -6127,95 +6148,365 @@ window._syncHeaderAvatar = function () {
     const craftsN = Array.isArray(st.crafts) ? st.crafts.length : 0;
 
     if (/^(привет|здравств|хай|ку|добрый|салют)/.test(q)) {
-      return 'Привет! Я Вовка — цифровой помощник платформы «Города-Архивы: Козлов — Мичуринск». Могу рассказать об истории города, Мичурине, Герасимове, Зельдине, а также помочь с разделами сайта, чатом, друзьями, значками и верификацией!';
+      return 'Привет! Я Вовка — цифровой помощник платформы «Города-Архивы: Козлов — Мичуринск». Могу провести экскурсию по точке на карте, проверить черновик перед публикацией, озвучить ответ и помочь в модерации!';
     }
-    if (q.includes('кто ты') || q.includes('как тебя зовут') || q.includes('вовка')) {
-      return 'Я Вовка — встроенный ИИ-помощник сайта «Города-Архивы: Козлов — Мичуринск». Отвечаю на вопросы по истории города и работе платформы!';
+    if (q.includes('автор') || q.includes('сухарев') || q.includes('стародубов') || q.includes('создал') || q.includes('разработ')) {
+      return 'Автор проекта и главный разработчик платформы «Города-Архивы: Козлов — Мичуринск (2026–2045)» — Сухарев Владислав Михайлович, разработчик и соавтор платформы — Стародубов Андрей Никитович. Почта поддержки: gorodarhiv@mail.ru.';
     }
-    if (q.includes('автор') || q.includes('сухарев') || q.includes('создал') || q.includes('разработ')) {
-      return 'Автор и разработчик цифрового проекта «Города-Архивы: Козлов — Мичуринск (2026–2045)» — Сухарев Владислав Михайлович. По вопросам поддержки можно написать на vladlovely0501@gmail.com.';
+    if (q.includes('статист')) {
+      return `В базе проекта: участников — ${usersN}, меток памяти — ${memN}, идей будущего — ${ideasN}, ремёсел — ${craftsN}.`;
     }
-    if (q.includes('статист') || q.includes('сколько польз') || q.includes('сколько пост') || q.includes('сколько идей')) {
-      return `Прямо сейчас в базе проекта:\n— Участников: ${usersN}\n— Меток памяти: ${memN}\n— Идей будущего: ${ideasN}\n— Ремёсел и рецептов: ${craftsN}`;
+    if (q.includes('козлов') || q.includes('1635')) {
+      return 'Козлов основан в 1635 году по указу царя Михаила Фёдоровича как крепость Белгородской засечной черты; в 1932 году переименован в Мичуринск в честь И. В. Мичурина.';
     }
-    if (q.includes('козлов') || q.includes('1635') || q.includes('крепост') || q.includes('основан')) {
-      return 'Город Козлов был основан в 1635 году по указу царя Михаила Фёдоровича как крепость Белгородской засечной черты для защиты южных рубежей России. В 1932 году переименован в Мичуринск в честь учёного-селекционера И. В. Мичурина.';
+    return 'Интересный вопрос! Попробуйте уточнить или задать его ещё раз через пару секунд.';
+  }
+
+  function detectActiveEra() {
+    try {
+      const activeEraBtn = document.querySelector('[data-era].active, .era-btn.active, #eraSelect');
+      if (activeEraBtn) {
+        return activeEraBtn.value || activeEraBtn.dataset?.era || activeEraBtn.textContent?.trim() || '';
+      }
+    } catch (_) {}
+    return '';
+  }
+
+  function collectPageDraftContext() {
+    const val = (id) => {
+      const el = document.getElementById(id);
+      return el && typeof el.value === 'string' ? el.value.trim() : '';
+    };
+    const isVisible = (id) => {
+      const el = document.getElementById(id);
+      return !!(el && !el.classList.contains('hidden') && el.offsetParent !== null);
+    };
+    const drafts = [];
+    const mem = { title: val('memTitle'), era: val('memEra'), year: val('memYear'), author: val('memAuthor'), lat: val('memLat'), lng: val('memLng'), desc: val('memDesc') };
+    if (mem.title || mem.year || mem.desc) drafts.push({ section: 'Карта памяти', active: isVisible('view-memory'), fields: mem });
+    const craft = { cat: val('craftCat'), title: val('craftTitle'), author: val('craftAuthor'), period: val('craftPeriod'), desc: val('craftDesc') };
+    if (craft.title || craft.desc || craft.period) drafts.push({ section: 'Ремёсла и рецепты', active: isVisible('view-crafts'), fields: craft });
+    const idea = { title: val('ideaTitle'), place: val('ideaPlace'), before: val('ideaBefore'), after: val('ideaAfter') };
+    if (idea.title || idea.place || idea.before || idea.after) drafts.push({ section: 'Город будущего', active: isVisible('view-future'), fields: idea });
+    const dlg = { tag: val('dlgTag'), group: val('dlgGroup'), title: val('dlgTitle'), author: val('dlgAuthor'), desc: val('dlgDesc') };
+    if (dlg.title || dlg.desc || dlg.group) drafts.push({ section: 'Диалог поколений', active: isVisible('view-dialogue'), fields: dlg });
+    if (!drafts.length) return null;
+    drafts.sort((a, b) => (b.active ? 1 : 0) - (a.active ? 1 : 0));
+    return drafts[0];
+  }
+
+  function applyVovkaFormFill(payload) {
+    if (!payload || typeof payload !== 'object') return 0;
+    const allowedIds = new Set([
+      'memTitle', 'memEra', 'memYear', 'memAuthor', 'memLat', 'memLng', 'memDesc',
+      'craftCat', 'craftTitle', 'craftAuthor', 'craftPeriod', 'craftDesc',
+      'ideaTitle', 'ideaPlace', 'ideaBefore', 'ideaAfter',
+      'dlgTag', 'dlgGroup', 'dlgTitle', 'dlgAuthor', 'dlgDesc'
+    ]);
+    let applied = 0;
+    for (const [k, v] of Object.entries(payload)) {
+      if (!allowedIds.has(k) || v === undefined || v === null) continue;
+      const el = document.getElementById(k);
+      if (!el) continue;
+      const strVal = String(v).trim();
+      if (!strVal) continue;
+      if (el.tagName === 'SELECT') {
+        const opt = Array.from(el.options).find(o => o.value === strVal || o.text.trim() === strVal);
+        if (opt) { el.value = opt.value; applied++; }
+      } else {
+        el.value = strVal; applied++;
+      }
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
     }
-    if (q.includes('мичурин') && !q.includes('мичуринск')) {
-      return 'Иван Владимирович Мичурин (1855–1935) — выдающийся русский и советский селекционер, создавший более 300 сортов плодовых и ягодных культур. Его питомник в Козлове стал всемирно известным научным центром.';
-    }
-    if (q.includes('герасимов')) {
-      return 'Александр Михайлович Герасимов (1881–1963) — уроженец Козлова, знаменитый русский и советский художник. В Мичуринске работает его музей-усадьба.';
-    }
-    if (q.includes('зельдин')) {
-      return 'Владимир Михайлович Зельдин (1915–2016) — легендарный актёр театра и кино, народный артист СССР, родившийся в Козлове (ныне Мичуринск).';
-    }
-    if (q.includes('верифик') || q.includes('галочк') || q.includes('статус') || q.includes('ga-')) {
-      return 'Верификация проходит только через живую камеру в разделе «Полный профиль» → «Верификация» (загрузка файлов отключена). После проверки модератором вы получаете цветную галочку: синяя — admin, красная — city_admin, зелёная — teacher, серая — подтверждённый пользователь. Для преподавателей и администрации ID меняется с US- на GA-.';
-    }
-    if (q.includes('значк') || q.includes('достижен') || q.includes('наград')) {
-      return 'В проекте 20 значков — они открываются автоматически за активность (метки памяти, идеи, ремёсла, диалоги, голоса, комментарии), а также за викторины и награды. Посмотреть прогресс по всем значкам можно в разделе «Полный профиль».';
-    }
-    if (q.includes('друз') || q.includes('заявк')) {
-      return 'В «Полном профиле» есть карточка и вкладка «Друзья»: там можно искать участников по ФИО или ID, отправлять заявки, принимать/отклонять входящие и переходить на профили других пользователей.';
-    }
-    if (q.includes('чат') || q.includes('сообщ') || q.includes('голосов')) {
-      return 'Чат работает в реальном времени и доступен только зарегистрированным пользователям. Можно закреплять чаты (ПКМ), отключать уведомления, искать сообщения по лупе, отправлять голосовые и файлы, а также смотреть медиа по вкладкам в профиле собеседника.';
-    }
-    if (q.includes('карт') || q.includes('3d') || q.includes('хронологи')) {
-      return 'В разделе «Карта памяти» работает интерактивная 3D-карта города с переключением слоёв (спутник/схема), поиском улиц, GPS-позицией и шкалой времени с 1635 по 2045 год.';
-    }
-    if (q.includes('техработ') || q.includes('не работает')) {
-      return 'Если сайт закрыт на технические работы, его видят только администраторы для тестирования — как только работы завершатся, доступ снова откроется для всех.';
-    }
-    return 'Интересный вопрос! Попробуй уточнить или задать его ещё раз через пару секунд.';
+    return applied;
+  }
+
+  function extractVovkaJson(rawText) {
+    const m = String(rawText || '').match(/```json\s*([\s\S]*?)```/i);
+    if (!m) return { cleanText: String(rawText || '').trim(), fillData: null };
+    const cleanText = String(rawText || '').replace(m[0], '').trim();
+    try { return { cleanText, fillData: JSON.parse(m[1].trim()) }; }
+    catch (_) { return { cleanText, fillData: null }; }
   }
 
   const VOVKA_API_URL = 'https://aafhxlhfbvqtxkmbbwyu.supabase.co/functions/v1/vovka-chat';
   const VOVKA_ANON_KEY = 'sb_publishable_MWxbACBMtHvZqOHCTazbbw_3UkJugnx';
   const vovkaHistory = [];
+  const VOVKA_MAX_PROMPT_CHARS = 4500;
+  const VOVKA_COOLDOWN_MS = 1800;
+  let lastVovkaCallTs = 0;
 
-  function buildVovkaPrompt(userText) {
+  function buildVovkaPrompt(userText, draftObj) {
     const st = (typeof state === 'object' && state) ? state : {};
     const usersN = Array.isArray(st.users) ? st.users.length : 0;
     const memN = Array.isArray(st.memories) ? st.memories.length : 0;
     const ideasN = Array.isArray(st.ideas) ? st.ideas.length : 0;
     const craftsN = Array.isArray(st.crafts) ? st.crafts.length : 0;
+    const activeEra = detectActiveEra();
 
     const systemContext = [
-      'Ты — Вовка, дружелюбный цифровой ИИ-помощник образовательно-краеведческого сайта «Города-Архивы: Козлов — Мичуринск (2026–2045)».',
-      'Автор и разработчик проекта — Сухарев Владислав Михайлович (почта поддержки: vladlovely0501@gmail.com).',
-      'Справка о городе: Козлов основан в 1635 году по указу царя Михаила Фёдоровича как крепость Белгородской засечной черты; в 1932 году переименован в Мичуринск в честь селекционера И. В. Мичурина (1855–1935). Известные уроженцы: художник А. М. Герасимов (1881–1963), актёр В. М. Зельдин (1915–2016).',
-      'Разделы сайта: «Карта памяти» (интерактивная 3D-карта с хронологией 1635–2045), «Ремёсла и рецепты», «Город будущего», «Диалог поколений», «Чат» (для зарегистрированных пользователей), «Полный профиль» (друзья, 20 значков достижений, верификация через живую камеру с галочками: синяя — admin, красная — city_admin, зелёная — teacher, серая — подтверждённый пользователь).',
-      `Текущая статистика проекта: участников — ${usersN}, меток памяти — ${memN}, идей будущего — ${ideasN}, ремёсел и рецептов — ${craftsN}.`,
-      'Отвечай на русском языке, живо, понятно, доброжелательно и по существу (обычно 2–5 предложений, без лишней воды).'
-    ].join('\n');
+      'Ты — Вовка, цифровой ИИ-помощник, экскурсовод и редактор сайта «Города-Архивы: Козлов — Мичуринск (2026–2045)».',
+      'Автор проекта и главный разработчик — Сухарев Владислав Михайлович; разработчик и соавтор платформы — Стародубов Андрей Никитович (почта поддержки: gorodarhiv@mail.ru).',
+      'Справка: Козлов основан в 1635 году; в 1932 переименован в Мичуринск в честь И. В. Мичурина (1855–1935). Уроженцы: А. М. Герасимов, В. М. Зельдин.',
+      'Разделы: «Карта памяти» (memTitle, memEra: past|present|future, memYear, memAuthor, memLat, memLng, memDesc), «Ремёсла и рецепты» (craftCat, craftTitle, craftAuthor, craftPeriod, craftDesc), «Город будущего» (ideaTitle, ideaPlace, ideaBefore, ideaAfter), «Диалог поколений» (dlgTag, dlgGroup, dlgTitle, dlgAuthor, dlgDesc).',
+      'При проверке черновика добавь в конце блок ```json ... ``` с улучшенными полями для автоподстановки.',
+      activeEra ? `Активный слой времени на карте: ${activeEra}.` : '',
+      `Статистика: участников — ${usersN}, меток — ${memN}, идей — ${ideasN}, ремёсел — ${craftsN}.`,
+      'Отвечай на русском языке, живо и по делу.'
+    ].filter(Boolean).join('\n');
 
-    const recent = vovkaHistory.slice(-6).map((m) => `${m.role === 'user' ? 'Пользователь' : 'Вовка'}: ${m.text}`).join('\n');
-    return recent
-      ? `${systemContext}\n\nНедавний диалог:\n${recent}\nПользователь: ${userText}\nВовка:`
-      : `${systemContext}\n\nПользователь: ${userText}\nВовка:`;
+    const draftBlock = draftObj ? `\n\n[ЧЕРНОВИК НА СТРАНИЦЕ — ${draftObj.section}]:\n${JSON.stringify(draftObj.fields, null, 2)}` : '';
+    const recent = vovkaHistory.slice(-4).map((m) => `${m.role === 'user' ? 'Пользователь' : 'Вовка'}: ${m.text.slice(0, 240)}`).join('\n');
+    const clippedUser = String(userText || '').slice(0, 1400);
+    const full = recent
+      ? `${systemContext}${draftBlock}\n\nДиалог:\n${recent}\nПользователь: ${clippedUser}\nВовка:`
+      : `${systemContext}${draftBlock}\n\nПользователь: ${clippedUser}\nВовка:`;
+    return full.slice(0, VOVKA_MAX_PROMPT_CHARS);
   }
 
-  async function askVovkaAI(raw) {
-    const prompt = buildVovkaPrompt(raw);
+  async function askVovkaAI(raw, draftObj) {
+    const cacheKey = `${String(raw || '').toLowerCase().trim()}|${draftObj ? draftObj.section : ''}|${detectActiveEra()}`;
+    const cached = getCachedVovka(cacheKey);
+    if (cached) return cached;
+
+    const now = Date.now();
+    if (now - lastVovkaCallTs < VOVKA_COOLDOWN_MS) {
+      await new Promise(r => setTimeout(r, VOVKA_COOLDOWN_MS - (now - lastVovkaCallTs)));
+    }
+    lastVovkaCallTs = Date.now();
+
+    const prompt = buildVovkaPrompt(raw, draftObj);
     const res = await fetch(VOVKA_API_URL, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'apikey': VOVKA_ANON_KEY,
-        'Authorization': 'Bearer ' + VOVKA_ANON_KEY
-      },
+      headers: { 'Content-Type': 'application/json', 'apikey': VOVKA_ANON_KEY, 'Authorization': 'Bearer ' + VOVKA_ANON_KEY },
       body: JSON.stringify({ prompt })
     });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
-    const text = data?.candidates?.[0]?.content?.parts
-      ?.map((p) => p?.text || '')
-      .join('')
-      .trim();
+    const text = data?.candidates?.[0]?.content?.parts?.map((p) => p?.text || '').join('').trim();
     if (!text) throw new Error('Empty Gemini response');
+    setCachedVovka(cacheKey, text);
     return text;
+  }
+
+  function speakText(text) {
+    try {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(String(text || '').slice(0, 1200));
+      utter.lang = 'ru-RU';
+      utter.rate = 1.0;
+      window.speechSynthesis.speak(utter);
+    } catch (_) {}
+  }
+
+  // Smart duplicate checker on memory & idea forms
+  function initDuplicateGuard() {
+    const checkList = (inputId, collectionKey, fieldKey, label) => {
+      const inp = document.getElementById(inputId);
+      if (!inp || inp.dataset.dupBound) return;
+      inp.dataset.dupBound = '1';
+      let hint = document.getElementById(inputId + 'DupHint');
+      if (!hint) {
+        hint = document.createElement('div');
+        hint.id = inputId + 'DupHint';
+        hint.className = 'vovka-dup-hint hidden';
+        inp.insertAdjacentElement('afterend', hint);
+      }
+      const runCheck = () => {
+        const q = (inp.value || '').trim().toLowerCase();
+        if (q.length < 3) { hint.classList.add('hidden'); return; }
+        const st = (typeof state === 'object' && state) ? state : {};
+        const items = Array.isArray(st[collectionKey]) ? st[collectionKey] : [];
+        const match = items.find(it => String(it?.[fieldKey] || it?.title || '').toLowerCase().includes(q));
+        if (match) {
+          hint.textContent = `⚠️ Похожая запись уже есть в разделе «${label}»: «${match.title || match[fieldKey]}»`;
+          hint.classList.remove('hidden');
+        } else {
+          hint.classList.add('hidden');
+        }
+      };
+      inp.addEventListener('input', runCheck);
+      inp.addEventListener('blur', runCheck);
+    };
+    checkList('memTitle', 'memories', 'title', 'Карта памяти');
+    checkList('ideaTitle', 'ideas', 'title', 'Город будущего');
+  }
+
+  // Admin JSON backup export button
+  function initAdminBackupButton() {
+    if (!/admin\.html/i.test(location.pathname)) return;
+    if (document.getElementById('kmAdminBackupBtn')) return;
+    const hdr = document.querySelector('.topbar, header, .admin-header') || document.body;
+    const btn = document.createElement('button');
+    btn.id = 'kmAdminBackupBtn';
+    btn.type = 'button';
+    btn.className = 'vovka-backup-btn';
+    btn.textContent = '💾 Бэкап JSON';
+    btn.title = 'Скачать резервную копию данных архива';
+    btn.addEventListener('click', () => {
+      const st = (typeof state === 'object' && state) ? state : JSON.parse(localStorage.getItem('kozlov_michurinsk_archive_v4') || '{}');
+      const dump = {
+        exportedAt: new Date().toISOString(),
+        project: 'Города-Архивы: Козлов — Мичуринск',
+        authors: ['Сухарев В. М.', 'Стародубов А. Н.'],
+        support: 'gorodarhiv@mail.ru',
+        memories: st.memories || [],
+        crafts: st.crafts || [],
+        ideas: st.ideas || [],
+        dialogues: st.dialogues || []
+      };
+      const blob = new Blob([JSON.stringify(dump, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `goroda-arhivy-backup-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+    hdr.appendChild(btn);
+  }
+
+  // Cache refresh helper for GitHub Pages / Service Worker
+  function initCacheRefreshButton() {
+    const footerLinks = document.querySelector('.footer-links');
+    if (!footerLinks || document.getElementById('kmRefreshCacheBtn')) return;
+    const btn = document.createElement('button');
+    btn.id = 'kmRefreshCacheBtn';
+    btn.type = 'button';
+    btn.className = 'footer-link-btn';
+    btn.textContent = 'Обновить кэш';
+    btn.addEventListener('click', async () => {
+      try {
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(r => r.update()));
+        }
+      } catch (_) {}
+      location.reload();
+    });
+    footerLinks.appendChild(btn);
+  }
+
+  function openVovkaWithPrompt(userDisplayText, promptText, includeDraft) {
+    const box = document.getElementById('vovkaBox');
+    if (box && !box.classList.contains('open')) box.classList.add('open');
+    if (typeof window._vovkaSend === 'function') {
+      window._vovkaSend(userDisplayText, promptText, includeDraft);
+    }
+  }
+
+  function injectGuideButtons() {
+    const cards = document.querySelectorAll('.memory-card, [data-memory-id]');
+    cards.forEach((card) => {
+      if (card.querySelector('.vovka-guide-btn')) return;
+      const title = (card.querySelector('h3, h4, .card-title, strong')?.textContent || 'точка на карте').trim();
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'vovka-guide-btn';
+      btn.textContent = '🧭 Спросить Вовку об этом месте';
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openVovkaWithPrompt(
+          `🧭 Экскурсия: «${title}»`,
+          `Проведи короткую краеведческую экскурсию по точке «${title}» в Козлове — Мичуринске: исторический контекст, интересные факты и 2–3 соседние точки для прогулки.`,
+          false
+        );
+      });
+      card.appendChild(btn);
+    });
+  }
+
+  function injectAdminModAssistant() {
+    if (!/admin\.html/i.test(location.pathname)) return;
+    const targets = document.querySelectorAll('#admPendingList .card, #moderationSection .card, .mod-card, [data-mod-item]');
+    targets.forEach((el) => {
+      if (el.querySelector('.vovka-mod-btn')) return;
+      const text = (el.innerText || '').trim().slice(0, 1200);
+      if (text.length < 20) return;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'vovka-mod-btn';
+      btn.textContent = '🛡 Проверить заявку Вовкой';
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openVovkaWithPrompt(
+          '🛡 Проверка заявки на модерации',
+          `Проверь заявку перед публикацией на сайте «Города-Архивы»: отметь опечатки, несоответствие эпохи/даты, нехватку деталей и дай вердикт (одобрить / доработать).\n\nТекст заявки:\n${text}`,
+          false
+        );
+      });
+      el.appendChild(btn);
+    });
+  }
+
+  function initDigestExport() {
+    if (document.getElementById('vovkaDigestBtn')) return;
+    const btn = document.createElement('button');
+    btn.id = 'vovkaDigestBtn';
+    btn.type = 'button';
+    btn.className = 'vovka-digest-btn';
+    btn.textContent = '📄 Дайджест PDF';
+    btn.title = 'Скачать краеведческий дайджест / печатную версию раздела';
+    btn.addEventListener('click', () => {
+      const activeSection = document.querySelector('section:not(.hidden), main');
+      const heading = (activeSection?.querySelector('h2, h1')?.textContent || document.title || 'Города-Архивы').trim();
+      const cards = Array.from(document.querySelectorAll('.memory-card, .craft-card, .idea-card, .dialogue-card, .card')).slice(0, 12);
+      const itemsHtml = cards.length
+        ? cards.map(c => `<div style="border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin-bottom:10px;page-break-inside:avoid;">${c.innerHTML}</div>`).join('')
+        : `<p>${(activeSection?.innerText || '').slice(0, 3000)}</p>`;
+      const w = window.open('', '_blank');
+      if (!w) return;
+      w.document.write(`<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Дайджест — ${heading}</title>
+        <style>body{font-family:Georgia,serif;max-width:820px;margin:28px auto;color:#18201d;line-height:1.5;}h1{margin-bottom:4px;}button{display:none;}@media print{.no-print{display:none;}}</style></head><body>
+        <div class="no-print" style="margin-bottom:16px;"><button onclick="window.print()" style="padding:8px 14px;font-size:14px;cursor:pointer;">Сохранить как PDF / Печать</button></div>
+        <h1>Города-Архивы: Козлов — Мичуринск</h1>
+        <div style="color:#5b665f;margin-bottom:16px;">Раздел: ${heading} · Авторы: В. М. Сухарев, А. Н. Стародубов · Почта: gorodarhiv@mail.ru</div>
+        ${itemsHtml}
+        </body></html>`);
+      w.document.close();
+    });
+    document.body.appendChild(btn);
+  }
+
+  function initAboutModal() {
+    if (document.getElementById('kmAboutModal')) return;
+    const modal = document.createElement('div');
+    modal.id = 'kmAboutModal';
+    modal.className = 'km-about-modal hidden';
+    modal.innerHTML = `
+      <div class="km-about-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <h2 style="margin:0;font-family:var(--font-serif,serif);">О проекте и методологии</h2>
+          <button type="button" id="kmAboutClose" style="border:0;background:transparent;font-size:20px;cursor:pointer;">✕</button>
+        </div>
+        <p><strong>«Города-Архивы: Козлов — Мичуринск (2026–2045)»</strong> — цифровая краеведческая платформа, объединяющая 3D-карту памяти, семейные рукописи, ремёсла, городские инициативы и ИИ-помощника Вовку.</p>
+        <p><strong>Автор проекта и главный разработчик:</strong> Сухарев Владислав Михайлович.<br><strong>Разработчик и соавтор платформы:</strong> Стародубов Андрей Никитович.</p>
+        <p><strong>Контакты и поддержка:</strong> gorodarhiv@mail.ru</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('kmAboutModal').classList.add('hidden'); window.print();">Печать / PDF визитки</button>
+          <a href="mailto:gorodarhiv@mail.ru" class="btn btn-outline btn-sm">Написать в поддержку</a>
+        </div>
+      </div>`;
+    document.body.appendChild(modal);
+    document.getElementById('kmAboutClose').addEventListener('click', () => modal.classList.add('hidden'));
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('hidden'); });
+
+    const footerLinks = document.querySelector('.footer-links');
+    if (footerLinks && !document.getElementById('openAboutBtn')) {
+      const b = document.createElement('button');
+      b.id = 'openAboutBtn';
+      b.type = 'button';
+      b.className = 'footer-link-btn';
+      b.textContent = 'О проекте';
+      b.addEventListener('click', () => modal.classList.remove('hidden'));
+      footerLinks.prepend(b);
+    }
   }
 
   function initVovka() {
@@ -6229,52 +6520,141 @@ window._syncHeaderAvatar = function () {
     const box = document.createElement('div');
     box.id = 'vovkaBox';
     box.innerHTML = '<div class="vovka-hdr"><strong>Вовка · ИИ-помощник</strong><button type="button" id="vovkaClose" style="border:0;background:transparent;color:#fff;font-size:18px;cursor:pointer;">✕</button></div>'
-      + '<div class="vovka-msgs" id="vovkaMsgs"><div class="vovka-msg bot">Привет! Я Вовка — ИИ-помощник сайта «Города-Архивы: Козлов — Мичуринск». Спрашивай о чём угодно по истории города или работе платформы!</div></div>'
-      + '<form class="vovka-form" id="vovkaForm"><input type="text" id="vovkaInput" placeholder="Напиши вопрос Вовке..." autocomplete="off" /><button type="submit">→</button></form>';
+      + '<div class="vovka-msgs" id="vovkaMsgs"><div class="vovka-msg bot">Привет! Я Вовка — ИИ-помощник и экскурсовод сайта «Города-Архивы: Козлов — Мичуринск». Можно писать, проверять черновики, слушать ответы и диктовать голосом!</div></div>'
+      + '<div class="vovka-quick"><button type="button" class="vovka-chip" id="vovkaCheckDraftBtn">✨ Проверить черновик</button><button type="button" class="vovka-chip" id="vovkaQuestBtn">🗺 Квесты</button><button type="button" class="vovka-chip" id="vovkaVoiceBtn">🎙 Голос</button></div>'
+      + '<form class="vovka-form" id="vovkaForm"><input type="text" id="vovkaInput" placeholder="Вопрос или черновик..." autocomplete="off" /><button type="submit">→</button></form>';
 
     document.body.appendChild(fab);
     document.body.appendChild(box);
+
+    function appendBotMessage(text, fillData) {
+      const list = document.getElementById('vovkaMsgs');
+      const bDiv = document.createElement('div');
+      bDiv.className = 'vovka-msg bot';
+      const txtSpan = document.createElement('div');
+      txtSpan.textContent = text;
+      bDiv.appendChild(txtSpan);
+
+      const actions = document.createElement('div');
+      actions.className = 'vovka-msg-actions';
+
+      const ttsBtn = document.createElement('button');
+      ttsBtn.type = 'button';
+      ttsBtn.className = 'vovka-tts-btn';
+      ttsBtn.textContent = '🔊 Озвучить';
+      ttsBtn.addEventListener('click', () => speakText(text));
+      actions.appendChild(ttsBtn);
+
+      if (fillData && typeof fillData === 'object') {
+        const applyBtn = document.createElement('button');
+        applyBtn.type = 'button';
+        applyBtn.className = 'vovka-apply-btn';
+        applyBtn.textContent = '✅ Подставить в форму';
+        applyBtn.addEventListener('click', () => {
+          const count = applyVovkaFormFill(fillData);
+          applyBtn.textContent = count > 0 ? `✔ Подставлено: ${count}` : 'Откройте раздел';
+          applyBtn.disabled = count > 0;
+        });
+        actions.appendChild(applyBtn);
+      }
+
+      bDiv.appendChild(actions);
+      list.appendChild(bDiv);
+      list.scrollTop = list.scrollHeight;
+      return bDiv;
+    }
+
+    async function sendToVovka(userDisplayText, promptText, includeDraft) {
+      const list = document.getElementById('vovkaMsgs');
+      const uDiv = document.createElement('div'); uDiv.className = 'vovka-msg me'; uDiv.textContent = userDisplayText; list.appendChild(uDiv);
+      const waitDiv = document.createElement('div'); waitDiv.className = 'vovka-msg bot'; waitDiv.textContent = 'Вовка думает...'; list.appendChild(waitDiv);
+      list.scrollTop = list.scrollHeight;
+
+      const draftObj = includeDraft ? collectPageDraftContext() : null;
+      try {
+        const rawReply = await askVovkaAI(promptText, draftObj);
+        const { cleanText, fillData } = extractVovkaJson(rawReply);
+        waitDiv.remove();
+        const finalText = cleanText || rawReply;
+        appendBotMessage(finalText, fillData);
+        vovkaHistory.push({ role: 'user', text: userDisplayText }, { role: 'bot', text: finalText });
+      } catch (_) {
+        const fb = vovkaFallbackReply(promptText);
+        waitDiv.remove();
+        appendBotMessage(fb, null);
+        vovkaHistory.push({ role: 'user', text: userDisplayText }, { role: 'bot', text: fb });
+      }
+    }
+
+    window._vovkaSend = sendToVovka;
 
     fab.addEventListener('click', () => {
       box.classList.toggle('open');
       if (box.classList.contains('open')) document.getElementById('vovkaInput')?.focus();
     });
     document.getElementById('vovkaClose').addEventListener('click', () => box.classList.remove('open'));
+
+    document.getElementById('vovkaCheckDraftBtn').addEventListener('click', () => {
+      const draft = collectPageDraftContext();
+      if (!draft) {
+        sendToVovka('✨ Проверить черновик', 'Подскажи кратко, какие 4 раздела есть для публикаций и что подготовить для каждого.', false);
+      } else {
+        sendToVovka(`✨ Проверить черновик («${draft.section}»)`, `Проверь черновик для раздела «${draft.section}», исправь текст и дай JSON полей формы.`, true);
+      }
+    });
+
+    document.getElementById('vovkaQuestBtn').addEventListener('click', () => {
+      sendToVovka(
+        '🗺 Маршруты и квесты',
+        'Составь 3 интерактивных экскурсионных маршрута по Козлову — Мичуринску («Козлов купеческий», «Тропами И. В. Мичурина», «Культурный маршрут») с чек-листом точек и мини-вопросами.',
+        false
+      );
+    });
+
+    const voiceBtn = document.getElementById('vovkaVoiceBtn');
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRec && voiceBtn) {
+      const rec = new SpeechRec();
+      rec.lang = 'ru-RU';
+      rec.interimResults = false;
+      voiceBtn.addEventListener('click', () => { voiceBtn.textContent = '🔴 Слушаю...'; rec.start(); });
+      rec.onresult = (ev) => {
+        const transcript = ev.results?.[0]?.[0]?.transcript || '';
+        voiceBtn.textContent = '🎙 Голос';
+        if (transcript) sendToVovka(`🎙 ${transcript}`, transcript, true);
+      };
+      rec.onerror = () => { voiceBtn.textContent = '🎙 Голос'; };
+      rec.onend = () => { voiceBtn.textContent = '🎙 Голос'; };
+    } else if (voiceBtn) {
+      voiceBtn.style.display = 'none';
+    }
+
     document.getElementById('vovkaForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const inp = document.getElementById('vovkaInput');
       const val = (inp.value || '').trim();
       if (!val) return;
-      const list = document.getElementById('vovkaMsgs');
-      const uDiv = document.createElement('div');
-      uDiv.className = 'vovka-msg me';
-      uDiv.textContent = val;
-      list.appendChild(uDiv);
       inp.value = '';
-
-      const bDiv = document.createElement('div');
-      bDiv.className = 'vovka-msg bot';
-      bDiv.textContent = 'Вовка печатает...';
-      list.appendChild(bDiv);
-      list.scrollTop = list.scrollHeight;
-
-      try {
-        const reply = await askVovkaAI(val);
-        bDiv.textContent = reply;
-        vovkaHistory.push({ role: 'user', text: val }, { role: 'bot', text: reply });
-      } catch (_) {
-        const fb = vovkaFallbackReply(val);
-        bDiv.textContent = fb;
-        vovkaHistory.push({ role: 'user', text: val }, { role: 'bot', text: fb });
-      }
-      list.scrollTop = list.scrollHeight;
+      await sendToVovka(val, val, true);
     });
   }
 
   const start = () => {
     initVovka();
+    initDigestExport();
+    initAboutModal();
+    initCacheRefreshButton();
+    initAdminBackupButton();
+    initDuplicateGuard();
+    injectGuideButtons();
+    injectAdminModAssistant();
     kmCheckMaintenance();
-    setInterval(kmCheckMaintenance, 3000);
+    setInterval(() => {
+      kmCheckMaintenance();
+      initDuplicateGuard();
+      injectGuideButtons();
+      injectAdminModAssistant();
+    }, 3000);
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
