@@ -41,7 +41,7 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = event.request.url;
-  if (url.includes('supabase.co') || url.includes('admin.html') || url.includes('cdn.jsdelivr.net')) return;
+  if (url.includes('supabase.co') || url.includes('panel-11bbf541cdec958a34c24270.html') || url.includes('cdn.jsdelivr.net')) return;
   event.respondWith(
     fetch(event.request, { cache: 'no-cache' })
       .then((res) => {
