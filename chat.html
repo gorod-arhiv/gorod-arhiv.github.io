@@ -14,18 +14,18 @@
       --border: #e1e3e6;
       --ink: #000000;
       --muted: #818c99;
-      --accent: #2688eb;
-      --accent-dark: #1f74cc;
-      --accent-soft: #eaf2fc;
-      --bubble-out: #cce4ff;
+      --accent: #2e7d5b;
+      --accent-dark: #236348;
+      --accent-soft: rgba(46, 125, 91, 0.14);
+      --bubble-out: #d9f5e3;
       --bubble-out-ink: #000000;
       --bubble-in: #f0f2f5;
       --bubble-in-ink: #000000;
-      --voice-out: #cce4ff;
+      --voice-out: #d9f5e3;
       --voice-in: #f0f2f5;
-      --voice-accent: #2688eb;
+      --voice-accent: #2e7d5b;
       --danger: #e64646;
-      --tick-read: #2688eb;
+      --tick-read: #2e7d5b;
       --shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
     }
     body.dark {
@@ -35,18 +35,18 @@
       --border: #363738;
       --ink: #e1e3e6;
       --muted: #939393;
-      --accent: #71aaeb;
-      --accent-dark: #5a95d9;
-      --accent-soft: rgba(113, 170, 235, 0.16);
-      --bubble-out: #3f4b56;
-      --bubble-out-ink: #e1e3e6;
+      --accent: #49a87c;
+      --accent-dark: #388863;
+      --accent-soft: rgba(73, 168, 124, 0.18);
+      --bubble-out: #244a3a;
+      --bubble-out-ink: #e8f5ee;
       --bubble-in: #2c2d2e;
       --bubble-in-ink: #e1e3e6;
-      --voice-out: #3f4b56;
-      --voice-in: #2c2d2e;
-      --voice-accent: #71aaeb;
+      --voice-out: #244a3a;
+      --voice-in: #262928;
+      --voice-accent: #49a87c;
       --danger: #ff5c5c;
-      --tick-read: #71aaeb;
+      --tick-read: #59c492;
       --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
     }
     * { box-sizing: border-box; }
@@ -645,94 +645,178 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
 }
 
 
-/* === UI Layout & Controls Fix (chat.html) === */
-.vk-filter-bar {
+/* === TG Layout + Green Theme + UI Cleanup === */
+#feed {
   display: flex;
-  gap: 6px;
-  padding: 6px 10px;
-  background: var(--panel, #18191c);
-  border-bottom: 1px solid rgba(255,255,255,.08);
-  flex-shrink: 0;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 16px;
 }
-.vk-filter-btn {
+.vk-msg-wrap {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  width: 100%;
+  margin: 1px 0;
+  position: relative;
+}
+.vk-msg-wrap.out {
+  flex-direction: row-reverse;
+  justify-content: flex-start;
+}
+.vk-msg-wrap.in {
+  flex-direction: row;
+  justify-content: flex-start;
+}
+.vk-msg-wrap .vk-msg-ava {
+  display: none !important;
+}
+.vk-msg-wrap > .msg {
+  max-width: min(70%, 520px);
+  margin: 0;
+}
+.vk-msg-wrap.out > .msg {
+  border-bottom-right-radius: 4px;
+}
+.vk-msg-wrap.in > .msg {
+  border-bottom-left-radius: 4px;
+}
+
+/* Checkboxes only in select mode, clean circle/tick without extra artifacts */
+.vk-msg-check {
+  display: none;
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255,255,255,.35);
+  background: transparent;
+  color: #fff;
+  font-size: 12px;
+  line-height: 1;
+  padding: 0;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  align-self: center;
+}
+.vk-msg-check::before,
+.vk-msg-check::after {
+  content: none !important;
+}
+body.is-select-mode .vk-msg-check,
+.vk-msg-wrap.selected .vk-msg-check {
+  display: inline-flex;
+}
+.vk-msg-wrap.selected .vk-msg-check {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.vk-msg-wrap.selected .vk-msg-check::after {
+  content: "✓" !important;
+}
+
+/* Hover quick actions */
+.vk-msg-actions {
+  display: inline-flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity .12s ease;
+  align-self: center;
+}
+.vk-msg-wrap:hover .vk-msg-actions,
+.vk-msg-wrap.selected .vk-msg-actions {
+  opacity: 1;
+}
+.vk-act-btn,
+.vk-chip-btn {
   appearance: none;
-  border: 1px solid rgba(255,255,255,.14);
-  background: rgba(255,255,255,.06);
-  color: var(--text, #e6e8ec);
-  border-radius: 999px;
-  padding: 4px 10px;
+  border: 1px solid rgba(255,255,255,.16);
+  background: var(--panel-2);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 4px 9px;
   font-size: 12px;
   line-height: 1.2;
   cursor: pointer;
 }
-.vk-filter-btn.active {
-  background: var(--accent, #2f80ed);
-  border-color: var(--accent, #2f80ed);
+.vk-chip-btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.vk-chip-btn.danger {
+  background: #c93b4b;
+  border-color: #c93b4b;
   color: #fff;
 }
 
-.vk-pin-banner {
-  display: none;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 14px;
-  background: rgba(24,25,28,.96);
-  border-bottom: 1px solid rgba(255,255,255,.09);
-  cursor: pointer;
+/* Filter bar */
+.vk-filter-bar {
+  display: flex;
+  gap: 6px;
+  padding: 6px 10px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
   flex-shrink: 0;
+}
+.vk-filter-btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--panel-2);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.vk-filter-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+/* Pin & select bars */
+.vk-pin-banner,
+.vk-select-bar,
+.vk-reply-strip,
+.vk-typing-bubble,
+.vk-emoji-pop {
+  display: none;
 }
 .vk-pin-banner.is-visible,
 .vk-pin-banner.show,
 .vk-pin-banner.active {
   display: flex;
-}
-.vk-pin-bar {
-  width: 3px;
-  align-self: stretch;
-  border-radius: 2px;
-  background: var(--accent, #2f80ed);
-}
-.vk-pin-body { flex: 1; min-width: 0; }
-.vk-pin-title { font-size: 12px; font-weight: 600; color: var(--accent, #6aa6ff); }
-.vk-pin-text { font-size: 12px; color: var(--muted, #b8bec8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-.vk-select-bar {
-  display: none;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   padding: 8px 14px;
-  background: rgba(26,29,36,.98);
-  border-bottom: 1px solid rgba(255,255,255,.12);
-  flex-shrink: 0;
-  font-size: 13px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
 }
 .vk-select-bar.is-visible,
 .vk-select-bar.show,
 .vk-select-bar.active {
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 14px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
 }
-.vk-select-actions { display: flex; gap: 6px; flex-wrap: wrap; }
-
-.vk-chip-btn,
-.vk-act-btn {
-  appearance: none;
-  border: 1px solid rgba(255,255,255,.16);
-  background: rgba(255,255,255,.08);
-  color: var(--text, #eef0f4);
-  border-radius: 8px;
-  padding: 4px 10px;
-  font-size: 12px;
-  line-height: 1.25;
-  cursor: pointer;
-}
-.vk-chip-btn.primary { background: #2f80ed; border-color: #2f80ed; color: #fff; }
-.vk-chip-btn.danger { background: #c93b4b; border-color: #c93b4b; color: #fff; }
+.vk-select-actions { display: flex; gap: 6px; }
+.vk-pin-bar, .vk-reply-bar { width: 3px; align-self: stretch; background: var(--accent); border-radius: 2px; }
+.vk-pin-body, .vk-reply-info { flex: 1; min-width: 0; font-size: 12px; }
+.vk-pin-title { font-weight: 600; color: var(--accent); }
+.vk-pin-text, .vk-reply-snippet { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .vk-pin-unpin {
   appearance: none;
-  border: 1px solid rgba(255,255,255,.18);
-  background: rgba(255,255,255,.08);
-  color: var(--text, #eef0f4);
+  border: 1px solid var(--border);
+  background: var(--panel-2);
+  color: var(--text);
   border-radius: 6px;
   width: 24px;
   height: 24px;
@@ -740,125 +824,87 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  flex-shrink: 0;
 }
 
-.vk-typing-bubble {
-  display: none;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 16px;
-  font-size: 12px;
-  color: var(--muted, #a7aeb9);
-  flex-shrink: 0;
-}
+/* Typing & composer emoji popover */
 .vk-typing-bubble.is-visible,
 .vk-typing-bubble.show,
 .vk-typing-bubble.active {
   display: flex;
-}
-.vk-typing-pill {
-  display: inline-flex;
-  gap: 3px;
   align-items: center;
+  gap: 8px;
+  padding: 4px 16px;
+  font-size: 12px;
+  color: var(--muted);
 }
-.vk-typing-pill i {
-  display: block;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: currentColor;
-  opacity: .65;
-}
-
-.vk-composer-wrap {
-  position: relative;
-  flex-shrink: 0;
-}
-.vk-reply-strip {
-  display: none;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 14px;
-  background: rgba(24,25,28,.96);
-  border-top: 1px solid rgba(255,255,255,.1);
-}
+.vk-composer-wrap { position: relative; flex-shrink: 0; }
 .vk-reply-strip.is-visible,
 .vk-reply-strip.show,
 .vk-reply-strip.active {
   display: flex;
-}
-.vk-reply-bar { width: 3px; align-self: stretch; background: var(--accent, #2f80ed); border-radius: 2px; }
-.vk-reply-info { flex: 1; min-width: 0; font-size: 12px; }
-.vk-reply-snippet { color: var(--muted, #b8bec8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-.vk-emoji-pop {
-  display: none;
-  position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: calc(100% + 8px);
-  z-index: 60;
-  background: #1d1f24;
-  border: 1px solid rgba(255,255,255,.16);
-  border-radius: 12px;
-  padding: 8px;
-  box-shadow: 0 12px 32px rgba(0,0,0,.45);
-  max-height: 260px;
-  overflow: auto;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+  background: var(--panel);
+  border-top: 1px solid var(--border);
 }
 .vk-emoji-pop.is-open,
 .vk-emoji-pop.open,
 .vk-emoji-pop.show,
 .vk-emoji-pop.active {
   display: block;
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: calc(100% + 8px);
+  z-index: 60;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 8px;
+  max-height: 260px;
+  overflow: auto;
+  box-shadow: 0 12px 32px rgba(0,0,0,.45);
 }
-.vk-emoji-tabs {
-  display: flex;
-  gap: 6px;
-  margin-bottom: 8px;
-}
+.vk-emoji-tabs { display: flex; gap: 6px; margin-bottom: 8px; }
 .vk-emoji-tab {
   appearance: none;
-  border: 1px solid rgba(255,255,255,.14);
-  background: rgba(255,255,255,.06);
-  color: #e6e8ec;
+  border: 1px solid var(--border);
+  background: var(--panel-2);
+  color: var(--text);
   border-radius: 8px;
   padding: 4px 10px;
   font-size: 12px;
   cursor: pointer;
 }
-.vk-emoji-tab.active {
-  background: var(--accent, #2f80ed);
-  border-color: var(--accent, #2f80ed);
-  color: #fff;
-}
-.vk-emoji-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(34px, 1fr));
-  gap: 4px;
-}
-.vk-emoji-grid.stickers {
-  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
-}
+.vk-emoji-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.vk-emoji-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); gap: 4px; }
+.vk-emoji-grid.stickers { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); }
 .vk-emoji-item {
   appearance: none;
   border: 1px solid transparent;
-  background: rgba(255,255,255,.04);
-  color: #fff;
+  background: var(--panel-2);
+  color: var(--text);
   border-radius: 8px;
   padding: 6px 4px;
   font-size: 18px;
-  line-height: 1.1;
   cursor: pointer;
 }
-.vk-emoji-item:hover {
-  background: rgba(255,255,255,.12);
-  border-color: rgba(255,255,255,.2);
-}
 
+/* Search clear button & empty wrappers */
+#vkSearchClear, .vk-search-clear {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--panel-2);
+  color: var(--text);
+  border-radius: 6px;
+  width: 24px;
+  height: 24px;
+  cursor: pointer;
+}
 .msg-wrap > div:empty,
-.msg-row > div:empty {
+.msg-row > div:empty,
+.vk-msg-wrap > div:empty {
   display: none;
 }
 </style>
@@ -920,7 +966,7 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
       <div class="vk-select-bar" id="vkSelectBar">
         <span id="vkSelectCount">Выбрано: 0</span>
         <div class="vk-select-actions">
-          <button type="button" class="vk-chip-btn primary" id="vkBulkFwdBtn">Переслать</button>
+          
           <button type="button" class="vk-chip-btn danger" id="vkBulkDelBtn">Удалить</button>
           <button type="button" class="vk-chip-btn" id="vkSelectCancelBtn">Отмена</button>
         </div>
@@ -2392,12 +2438,7 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
         });
         wrap.appendChild(chk);
 
-        if (!isOut) {
-          const ava = document.createElement('div');
-          ava.className = 'vk-msg-ava';
-          ava.innerHTML = peerAv ? `<img src="${peerAv}" alt="" />` : (peerName[0] || 'U').toUpperCase();
-          wrap.appendChild(ava);
-        }
+
         wrap.appendChild(msgEl);
       }
       wrap.classList.toggle('selected', selectedIds.has(mid));
@@ -3107,6 +3148,19 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
     peerMore.classList.remove('open');
   });
 })();
+
+  (function(){
+    const origSync = window.syncSelectBar;
+    const obs = new MutationObserver(() => {
+      const bar = document.getElementById('vkSelectBar');
+      const active = Boolean(bar && (bar.classList.contains('is-visible') || bar.classList.contains('active') || bar.classList.contains('show')));
+      document.body.classList.toggle('is-select-mode', active);
+    });
+    window.addEventListener('DOMContentLoaded', () => {
+      const bar = document.getElementById('vkSelectBar');
+      if (bar) obs.observe(bar, { attributes: true, attributeFilter: ['class', 'style'] });
+    });
+  })();
 </script>
 
 
