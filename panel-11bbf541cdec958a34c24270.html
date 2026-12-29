@@ -1362,7 +1362,24 @@
           <div id="auditLogWrap" style="display:flex; flex-direction:column; gap:5px; font-size:0.82rem; max-height:240px; overflow-y:auto;"></div>
         </div>
 
-        <div class="card">
+        
+        <div class="card" id="maintenanceCard" style="border:1px solid #d97706;background:rgba(217,119,6,0.05);">
+          <h3>🛠️ Режим технических работ</h3>
+          <p class="muted" style="margin-bottom:12px;">Когда включён, обычные посетители видят экран технических работ с вашим текстом. Администраторы с активной сессией могут продолжать заходить на сайт для проверки.</p>
+          <label style="display:flex;align-items:center;gap:10px;margin-bottom:12px;cursor:pointer;font-weight:600;">
+            <input type="checkbox" id="adminMaintenanceToggle" />
+            <span>Закрыть основной сайт на технические работы</span>
+          </label>
+          <div style="margin-bottom:12px;">
+            <label for="adminMaintenanceMessage" style="display:block;font-size:0.88rem;margin-bottom:6px;font-weight:600;">Текст для посетителей</label>
+            <textarea id="adminMaintenanceMessage" rows="3" class="search-input" style="width:100%;max-width:100%;resize:vertical;" placeholder="Например: На сайте ведутся технические работы. Вернёмся в 18:00."></textarea>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <button type="button" class="btn btn-primary" id="adminSaveMaintenanceBtn">Сохранить и применить</button>
+            <span id="adminMaintenanceStatus" class="muted" style="font-size:0.85rem;"></span>
+          </div>
+        </div>
+<div class="card">
           <h3>Ссылка для телефона и ПК</h3>
           <div class="code-box" style="margin-bottom:0;">https://gorod-arhiv.github.io/panel-11bbf541cdec958a34c24270.html</div>
         </div>
