@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kozlov-michurinsk-v76';
+const CACHE_NAME = 'kozlov-michurinsk-v75';
 const ASSETS = [
   './',
   './index.html',
@@ -7,9 +7,6 @@ const ASSETS = [
   './future.html',
   './dialogue.html',
   './chat.html',
-  './telegram_clone.html',
-  './tg-features.css',
-  './tg-features.js',
   './profile.html',
   './students.html',
   './teachers.html',
