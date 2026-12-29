@@ -8,39 +8,46 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
   <style>
     :root {
-      --bg: #eef2ee;
+      --bg: #edeef0;
       --panel: #ffffff;
-      --panel-2: #f6f8f6;
-      --border: #d7e0d7;
-      --ink: #17211b;
-      --muted: #5f6e64;
-      --accent: #1f5e3b;
-      --accent-dark: #15432a;
-      --accent-soft: #e6f2ea;
-      --bubble-out: #1f5e3b;
-      --bubble-out-ink: #ffffff;
-      --bubble-in: #ffffff;
-      --bubble-in-ink: #17211b;
-      --voice-out: #5b76e8;
-      --voice-in: #2f3b52;
-      --danger: #dc2626;
-      --tick-read: #38bdf8;
-      --shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+      --panel-2: #f5f6f8;
+      --border: #e1e3e6;
+      --ink: #000000;
+      --muted: #818c99;
+      --accent: #2688eb;
+      --accent-dark: #1f74cc;
+      --accent-soft: #eaf2fc;
+      --bubble-out: #cce4ff;
+      --bubble-out-ink: #000000;
+      --bubble-in: #f0f2f5;
+      --bubble-in-ink: #000000;
+      --voice-out: #cce4ff;
+      --voice-in: #f0f2f5;
+      --voice-accent: #2688eb;
+      --danger: #e64646;
+      --tick-read: #2688eb;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
     }
     body.dark {
-      --bg: #0f1612;
-      --panel: #17221c;
-      --panel-2: #1e2c24;
-      --border: #2a3b31;
-      --ink: #eaf2ec;
-      --muted: #98aa9e;
-      --accent: #2f855a;
-      --accent-dark: #256f49;
-      --accent-soft: rgba(47, 133, 90, 0.22);
-      --bubble-out: #1f5e3b;
-      --bubble-in: #213028;
-      --bubble-in-ink: #eaf2ec;
-      --shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+      --bg: #141414;
+      --panel: #222222;
+      --panel-2: #2c2d2e;
+      --border: #363738;
+      --ink: #e1e3e6;
+      --muted: #939393;
+      --accent: #71aaeb;
+      --accent-dark: #5a95d9;
+      --accent-soft: rgba(113, 170, 235, 0.16);
+      --bubble-out: #3f4b56;
+      --bubble-out-ink: #e1e3e6;
+      --bubble-in: #2c2d2e;
+      --bubble-in-ink: #e1e3e6;
+      --voice-out: #3f4b56;
+      --voice-in: #2c2d2e;
+      --voice-accent: #71aaeb;
+      --danger: #ff5c5c;
+      --tick-read: #71aaeb;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
     }
     * { box-sizing: border-box; }
     html, body {
@@ -265,30 +272,54 @@
     /* Telegram-style voice bubble */
     .msg.is-voice { padding: 8px 12px 6px; border-radius: 18px; min-width: 245px; }
     .msg.out.is-voice { background: var(--voice-out); color: #fff; border-bottom-right-radius: 6px; }
-    .msg.in.is-voice { background: var(--voice-in); color: #fff; border: none; border-bottom-left-radius: 6px; }
-    .voice-row { display: flex; align-items: center; gap: 10px; }
+    
+    .msg.out.is-voice { background: var(--voice-out); color: var(--bubble-out-ink); border: none; border-bottom-right-radius: 6px; }
+    .msg.in.is-voice { background: var(--voice-in); color: var(--bubble-in-ink); border: none; border-bottom-left-radius: 6px; }
+    .voice-row { display: flex; align-items: center; gap: 10px; min-width: 220px; }
     .voice-play {
-      width: 42px; height: 42px; border-radius: 50%;
-      border: none; background: #fff; color: var(--voice-out);
+      width: 36px; height: 36px; border-radius: 50%;
+      border: none; background: var(--voice-accent); color: #fff;
       cursor: pointer; flex-shrink: 0;
       display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+      transition: transform 0.12s ease, opacity 0.12s ease;
     }
-    .msg.in.is-voice .voice-play { color: var(--voice-in); }
-    .voice-mid { flex: 1; min-width: 110px; }
+    .voice-play:hover { opacity: 0.9; transform: scale(1.04); }
+    .voice-play:active { transform: scale(0.95); }
+    .voice-play svg { width: 16px; height: 16px; }
+    .msg.in.is-voice .voice-play { color: #fff; background: var(--voice-accent); }
+    .voice-mid { flex: 1; min-width: 120px; }
     .waveform {
-      display: flex; align-items: center; gap: 2px; height: 26px; cursor: pointer;
+      display: flex; align-items: center; gap: 2px; height: 24px; cursor: pointer;
     }
     .wave-bar {
-      width: 3px; border-radius: 2px;
-      background: rgba(255, 255, 255, 0.36);
-      transition: background 0.1s;
+      width: 3px; border-radius: 99px;
+      background: rgba(38, 136, 235, 0.32);
+      transition: background 0.1s ease;
     }
-    .wave-bar.played { background: #fff; }
-    .voice-dur { font-size: 0.74rem; opacity: 0.9; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    body.dark .wave-bar { background: rgba(113, 170, 235, 0.32); }
+    .wave-bar.played { background: var(--voice-accent); }
+    .voice-meta {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; margin-top: 3px;
+    }
+    .voice-dur {
+      font-size: 0.72rem; color: var(--muted);
+      font-variant-numeric: tabular-nums; font-weight: 500;
+    }
+    .voice-speed {
+      font-size: 0.68rem; font-weight: 700;
+      color: var(--voice-accent);
+      background: rgba(38, 136, 235, 0.12);
+      border: none; border-radius: 6px;
+      padding: 2px 6px; cursor: pointer;
+      transition: background 0.12s ease;
+    }
+    body.dark .voice-speed { background: rgba(113, 170, 235, 0.16); }
+    .voice-speed:hover { background: rgba(38, 136, 235, 0.22); }
     .voice-tag {
       font-size: 0.7rem; font-weight: 800;
-      background: rgba(255, 255, 255, 0.22);
+      background: rgba(38, 136, 235, 0.14);
+      color: var(--voice-accent);
       padding: 4px 7px; border-radius: 8px;
       user-select: none;
     }
@@ -1006,8 +1037,11 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
       body = `<div class="voice-row">
         <button type="button" class="voice-play" data-src="${esc(url)}" aria-label="Воспроизвести">${SVG_PLAY}</button>
         <div class="voice-mid">
-          <div class="waveform">${buildWaveBars(msg.id, 28)}</div>
-          <div class="voice-dur">${dur}</div>
+          <div class="waveform">${buildWaveBars(msg.id, 30)}</div>
+          <div class="voice-meta">
+            <span class="voice-dur">${dur}</span>
+            <button class="voice-speed" type="button" title="Скорость воспроизведения">1x</button>
+          </div>
         </div>
         
       </div>`;
@@ -1036,7 +1070,21 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
     const bars = Array.from(el.querySelectorAll('.wave-bar'));
     const wf = el.querySelector('.waveform');
     const durEl = el.querySelector('.voice-dur');
+    const spdBtn = el.querySelector('.voice-speed');
     if (!btn) return;
+    const speeds = [1, 1.5, 2];
+    let spdIdx = 0;
+    if (spdBtn) {
+      spdBtn.onclick = (ev) => {
+        ev.stopPropagation();
+        spdIdx = (spdIdx + 1) % speeds.length;
+        const rate = speeds[spdIdx];
+        spdBtn.textContent = rate + 'x';
+        if (activeAudio && activeAudio._btn === btn) {
+          activeAudio.playbackRate = rate;
+        }
+      };
+    }
     btn.onclick = () => {
       const src = btn.getAttribute('data-src') || msg.media_url || msg._localUrl;
       if (!src) { toast('Аудио ещё загружается…'); return; }
@@ -1051,6 +1099,8 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
       }
       const a = new Audio(src);
       a._btn = btn;
+      a.preservesPitch = true;
+      a.playbackRate = speeds[spdIdx];
       activeAudio = a;
       btn.innerHTML = SVG_PAUSE;
       a.ontimeupdate = () => {
@@ -1411,9 +1461,43 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
       return;
     }
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : 'audio/webm';
-      mediaRecorder = new MediaRecorder(stream, { mimeType: mime, audioBitsPerSecond: 64000 });
+      const rawStream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+          channelCount: 1,
+          sampleRate: 48000
+        }
+      });
+      // Studio voice processing chain (High-pass -> Warmth/Clarity EQ -> Compressor)
+      let stream = rawStream;
+      let recCtx = null;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          recCtx = new AudioCtx({ sampleRate: 48000 });
+          const srcNode = recCtx.createMediaStreamSource(rawStream);
+          const hp = recCtx.createBiquadFilter();
+          hp.type = 'highpass'; hp.frequency.value = 85; hp.Q.value = 0.7;
+          const presence = recCtx.createBiquadFilter();
+          presence.type = 'peaking'; presence.frequency.value = 3200; presence.gain.value = 2.5; presence.Q.value = 1.0;
+          const comp = recCtx.createDynamicsCompressor();
+          comp.threshold.value = -20; comp.knee.value = 18; comp.ratio.value = 3.5; comp.attack.value = 0.005; comp.release.value = 0.12;
+          const dest = recCtx.createMediaStreamDestination();
+          srcNode.connect(hp);
+          hp.connect(presence);
+          presence.connect(comp);
+          comp.connect(dest);
+          stream = dest.stream;
+        }
+      } catch (_) { stream = rawStream; }
+      const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+        ? 'audio/webm;codecs=opus'
+        : (MediaRecorder.isTypeSupported('audio/ogg;codecs=opus') ? 'audio/ogg;codecs=opus' : 'audio/webm');
+      mediaRecorder = new MediaRecorder(stream, { mimeType: mime, audioBitsPerSecond: 128000 });
+      mediaRecorder._rawStream = rawStream;
+      mediaRecorder._recCtx = recCtx;
       recChunks = [];
       recStart = Date.now();
       recBtn.classList.add('recording');
@@ -1432,6 +1516,12 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
         recBtn.classList.remove('recording');
         recTimer.hidden = true;
         stream.getTracks().forEach(t => t.stop());
+        if (mediaRecorder && mediaRecorder._rawStream) {
+          mediaRecorder._rawStream.getTracks().forEach(t => t.stop());
+        }
+        if (mediaRecorder && mediaRecorder._recCtx) {
+          try { mediaRecorder._recCtx.close(); } catch (_) {}
+        }
         const durSec = Math.max(1, Math.round((Date.now() - recStart) / 1000));
         const blob = new Blob(recChunks, { type: mime });
         if (blob.size < 400) return;
