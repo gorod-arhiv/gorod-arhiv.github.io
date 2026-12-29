@@ -1937,7 +1937,81 @@
                 <div style="font-size:11px;color:#5b665f;">Автор проекта · Сухарев Владислав Михайлович</div>
               </div>
             </div>
-          </div></body></html>`);
+          </div><script id="kmMaintenanceControllerScript">
+(function () {
+  function initMaintenanceAdmin() {
+    const toggle = document.getElementById('adminMaintenanceToggle');
+    const textarea = document.getElementById('adminMaintenanceMessage');
+    const btn = document.getElementById('adminSaveMaintenanceBtn');
+    const status = document.getElementById('adminMaintenanceStatus');
+    if (!toggle || !textarea || !btn) return;
+    if (btn.dataset.kmBound === '1') return;
+    btn.dataset.kmBound = '1';
+
+    function syncInputs() {
+      try {
+        if (window.kmAdminMaint) {
+          const cur = window.kmAdminMaint.get();
+          toggle.checked = Boolean(cur.enabled);
+          textarea.value = cur.message;
+        } else {
+          const raw = localStorage.getItem('km_maintenance_v1');
+          if (raw) {
+            const d = JSON.parse(raw);
+            toggle.checked = Boolean(d.enabled);
+            if (d.message) textarea.value = d.message;
+          }
+        }
+      } catch (_) {}
+    }
+
+    syncInputs();
+    setTimeout(syncInputs, 400);
+    setTimeout(syncInputs, 1200);
+
+    btn.addEventListener('click', async function () {
+      btn.disabled = true;
+      const enabled = Boolean(toggle.checked);
+      const message = (textarea.value || '').trim() || 'На сайте ведутся технические работы. Скоро вернёмся!';
+      if (status) status.textContent = 'Сохранение...';
+      try {
+        try {
+          localStorage.setItem('km_maintenance_v1', JSON.stringify({ enabled, message }));
+        } catch (_) {}
+
+        if (window.kmAdminMaint && typeof window.kmAdminMaint.set === 'function') {
+          await window.kmAdminMaint.set(enabled, message);
+        } else {
+          const raw = localStorage.getItem('kozlov_michurinsk_archive_v4');
+          const st = raw ? JSON.parse(raw) : {};
+          st.siteContent = Object.assign({}, st.siteContent || {}, {
+            maintenanceEnabled: enabled,
+            maintenanceMessage: message
+          });
+          localStorage.setItem('kozlov_michurinsk_archive_v4', JSON.stringify(st));
+        }
+
+        if (status) {
+          status.textContent = enabled
+            ? 'ВКЛЮЧЕНО и сохранено (админам доступ открыт). Проверьте сайт в режиме инкогнито.'
+            : 'ВЫКЛЮЧЕНО и сохранено (сайт открыт для всех).';
+        }
+      } catch (e) {
+        if (status) status.textContent = 'Ошибка сохранения: ' + (e && e.message ? e.message : e);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initMaintenanceAdmin);
+  } else {
+    initMaintenanceAdmin();
+  }
+})();
+</script>
+</body></html>`);
         w.document.close();
       }
 
