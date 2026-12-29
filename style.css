@@ -2324,3 +2324,28 @@ body.dark .vovka-chip, body.dark-theme .vovka-chip {
     font-size: 12px;
   }
 }
+
+/* === VOVKA AI LOGO === */
+.vovka-fab-logo {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #f8f6f0;
+  border: 1.5px solid rgba(255, 255, 255, 0.75);
+  flex-shrink: 0;
+}
+.vovka-hdr-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+.vovka-hdr-logo {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #f8f6f0;
+  border: 1.5px solid rgba(255, 255, 255, 0.8);
+  flex-shrink: 0;
+}

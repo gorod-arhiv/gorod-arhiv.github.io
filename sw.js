@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kozlov-michurinsk-v77';
+const CACHE_NAME = 'kozlov-michurinsk-v78';
 const ASSETS = [
   './',
   './index.html',
@@ -19,7 +19,8 @@ const ASSETS = [
   './m1.jpg',
   './m2.jpg',
   './m3.jpg',
-  './m4.jpg'
+  './m4.jpg',
+  './vovka-ai-logo.png'
 ];
 
 self.addEventListener('install', (event) => {

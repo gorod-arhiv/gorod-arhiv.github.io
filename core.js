@@ -6514,12 +6514,12 @@ window._syncHeaderAvatar = function () {
     const fab = document.createElement('button');
     fab.id = 'vovkaFab';
     fab.type = 'button';
-    fab.textContent = 'Вовка';
+    fab.innerHTML = '<img src="vovka-ai-logo.png" alt="Вовка AI" class="vovka-fab-logo"><span>Вовка</span>';
     fab.title = 'Спросить ИИ-помощника Вовку';
 
     const box = document.createElement('div');
     box.id = 'vovkaBox';
-    box.innerHTML = '<div class="vovka-hdr"><strong>Вовка · ИИ-помощник</strong><button type="button" id="vovkaClose" style="border:0;background:transparent;color:#fff;font-size:18px;cursor:pointer;">✕</button></div>'
+    box.innerHTML = '<div class="vovka-hdr"><div class="vovka-hdr-title"><img src="vovka-ai-logo.png" alt="Вовка AI" class="vovka-hdr-logo"><strong>Вовка · ИИ-помощник</strong></div><button type="button" id="vovkaClose" style="border:0;background:transparent;color:#fff;font-size:18px;cursor:pointer;">✕</button></div>'
       + '<div class="vovka-msgs" id="vovkaMsgs"><div class="vovka-msg bot">Привет! Я Вовка — ИИ-помощник и экскурсовод сайта «Города-Архивы: Козлов — Мичуринск». Можно писать, проверять черновики, слушать ответы и диктовать голосом!</div></div>'
       + '<div class="vovka-quick"><button type="button" class="vovka-chip" id="vovkaCheckDraftBtn">✨ Проверить черновик</button><button type="button" class="vovka-chip" id="vovkaQuestBtn">🗺 Квесты</button><button type="button" class="vovka-chip" id="vovkaVoiceBtn">🎙 Голос</button></div>'
       + '<form class="vovka-form" id="vovkaForm"><input type="text" id="vovkaInput" placeholder="Вопрос или черновик..." autocomplete="off" /><button type="submit">→</button></form>';
