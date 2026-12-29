@@ -51,7 +51,7 @@
     }
     .app {
       display: grid;
-      grid-template-columns: 330px 1fr;
+      grid-template-columns: 410px 1fr;
       height: 100dvh;
       max-width: 1440px;
       margin: 0 auto;
@@ -410,6 +410,209 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
 .km-rt-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; padding: 2px 8px; border-radius: 99px; background: rgba(22,163,74,0.14); color: #16a34a; font-weight: 700; margin-left: 6px; }
 .km-rt-pill.off { background: rgba(245,158,11,0.16); color: #d97706; }
 
+
+/* === Правки по чату 2 === */
+.sb-top {
+  display: grid !important;
+  grid-template-columns: auto 1fr auto !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+.sb-title-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.15;
+  text-align: center;
+}
+.sb-title-wrap .sb-title {
+  margin: 0 !important;
+  text-align: center !important;
+}
+.sb-rt-sub {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--accent, #2f5d50);
+  margin-top: 2px;
+  letter-spacing: 0.02em;
+}
+.sb-rt-sub.off {
+  color: #dc2626;
+}
+#kmRtIosPill {
+  display: none !important;
+}
+.c-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.c-badge {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--accent, #2f5d50);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+  margin-left: 6px;
+  flex-shrink: 0;
+}
+.c-badge.show {
+  display: inline-flex !important;
+}
+.km-fwd-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-left: 3px solid var(--accent, #2f5d50);
+  padding: 4px 8px;
+  margin-bottom: 6px;
+  border-radius: 6px;
+  background: rgba(47, 93, 80, 0.08);
+  font-size: 0.82rem;
+}
+.km-fwd-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  opacity: 0.78;
+}
+.km-fwd-author {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+}
+.km-fwd-av {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.65rem;
+  background: var(--accent, #2f5d50);
+  color: #fff;
+  flex-shrink: 0;
+}
+/* Модальное окно пересылки */
+.km-fwd-modal-bg {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 16px;
+}
+.km-fwd-modal-bg.open {
+  display: flex;
+}
+.km-fwd-modal {
+  width: 100%;
+  max-width: 440px;
+  max-height: 82vh;
+  background: var(--panel, #fff);
+  color: var(--text, #111827);
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: 16px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.km-fwd-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border, #e5e7eb);
+  font-weight: 700;
+  font-size: 1rem;
+}
+.km-fwd-search {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border, #e5e7eb);
+}
+.km-fwd-search input {
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border, #cbd5e1);
+  background: transparent;
+  color: inherit;
+  font-size: 0.9rem;
+}
+.km-fwd-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px 8px;
+}
+.km-fwd-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.km-fwd-item:hover {
+  background: rgba(47, 93, 80, 0.08);
+}
+.km-fwd-item.selected {
+  background: rgba(47, 93, 80, 0.16);
+}
+.km-fwd-check {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--border, #94a3b8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+.km-fwd-item.selected .km-fwd-check {
+  background: var(--accent, #2f5d50);
+  border-color: var(--accent, #2f5d50);
+}
+.km-fwd-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--border, #e5e7eb);
+}
+.km-fwd-send {
+  padding: 9px 18px;
+  border: none;
+  border-radius: 10px;
+  background: var(--accent, #2f5d50);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+.km-fwd-send:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 </style>
 </head>
 <body>
@@ -417,7 +620,10 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
     <aside class="sidebar">
       <div class="sb-top">
         <a class="back-link" href="./index.html" title="Вернуться на сайт">← Сайт</a>
-        <div class="sb-title">Чат</div>
+        <div class="sb-title-wrap">
+          <div class="sb-title">Чат</div>
+          <div class="sb-rt-sub" id="kmRtSub">Realtime</div>
+        </div>
         <button class="icon-btn" id="themeBtn" type="button" title="Светлая / тёмная тема" aria-label="Тема">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         </button>
@@ -746,7 +952,7 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
         <div class="c-meta">
           <div class="c-row">
             <span class="c-name">${esc(displayNameOf(u))}${checkIconSvg(u)}</span>
-            <span class="c-id"><a href="./profile.html?u=${encodeURIComponent(u.seqId || u.userId || id)}" data-pid="${esc(id)}" onclick="event.preventDefault();event.stopPropagation();if(window._kmOpenPeerById)window._kmOpenPeerById(this.dataset.pid);" style="color:inherit;text-decoration:none;border-bottom:1px dotted currentColor;" title="Открыть профиль">Профиль</a></span>
+            <span class="c-id"><a href="./profile.html?u=${encodeURIComponent(u.seqId || u.userId || id)}" data-pid="${esc(id)}" onclick="event.stopPropagation();" style="color:inherit;text-decoration:none;border-bottom:1px dotted currentColor;" title="Открыть профиль">Профиль</a></span>
           </div>
           <div class="c-row">
             <span class="c-prev">${esc(prevTxt)}</span>
@@ -1506,19 +1712,13 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
 
   // 1. Move Realtime status pill into the "← Сайт" header link like Telegram iOS
   function syncRtHeader() {
-    const back = document.querySelector('.back-link');
-    const hdrTitle = document.querySelector('.sidebar-head, .sidebar-title, .chat-brand');
     const online = navigator.onLine;
-    if (back && !document.getElementById('kmRtIosPill')) {
-      const pill = document.createElement('span');
-      pill.id = 'kmRtIosPill';
-      pill.className = 'km-rt-pill';
-      back.insertAdjacentElement('afterend', pill);
-    }
-    const p = document.getElementById('kmRtIosPill');
-    if (p) {
-      p.textContent = online ? 'Чат Realtime' : 'Подключение...';
-      p.classList.toggle('off', !online);
+    const oldPill = document.getElementById('kmRtIosPill');
+    if (oldPill) oldPill.remove();
+    const sub = document.getElementById('kmRtSub');
+    if (sub) {
+      sub.textContent = online ? 'Realtime' : 'Подключение...';
+      sub.classList.toggle('off', !online);
     }
   }
   window.addEventListener('online', syncRtHeader);
@@ -1687,16 +1887,104 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
     a.href = url; a.download = media.getAttribute('download') || 'file'; a.target = '_blank';
     document.body.appendChild(a); a.click(); a.remove();
   });
+  const kmFwdBg = document.getElementById('kmFwdModalBg');
+  const kmFwdList = document.getElementById('kmFwdList');
+  const kmFwdSearch = document.getElementById('kmFwdSearch');
+  const kmFwdCount = document.getElementById('kmFwdCount');
+  const kmFwdSendBtn = document.getElementById('kmFwdSendBtn');
+  const kmFwdCloseBtn = document.getElementById('kmFwdCloseBtn');
+  let kmFwdSelected = new Set();
+  let kmFwdPayload = null;
+
+  function renderFwdList() {
+    if (!kmFwdList || !window._kmChatState) return;
+    const st = window._kmChatState;
+    const q = (kmFwdSearch.value || '').trim().toLowerCase();
+    const my = st.getMyId();
+    const list = (st.getUsers() || []).filter(u => {
+      const id = String(u.userId || u.seqId || u.id || u.phone || u.email || '');
+      if (!id || id === my) return false;
+      const name = st.displayNameOf(u).toLowerCase();
+      return !q || name.includes(q) || id.toLowerCase().includes(q);
+    });
+    kmFwdList.innerHTML = list.map(u => {
+      const id = String(u.userId || u.seqId || u.id || u.phone || u.email || '');
+      const name = st.displayNameOf(u);
+      const av = st.getAvatarOf(u);
+      const sel = kmFwdSelected.has(id);
+      const avHtml = av ? `<img src="${av}" alt="" class="km-fwd-av" style="width:36px;height:36px;">` : `<span class="km-fwd-av" style="width:36px;height:36px;font-size:0.85rem;">${name.slice(0, 1).toUpperCase()}</span>`;
+      return `<div class="km-fwd-item${sel ? ' selected' : ''}" data-fid="${id}">
+        ${avHtml}
+        <div style="min-width:0;flex:1;">
+          <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${name}</div>
+          <div style="font-size:0.75rem;opacity:0.65;">${u.seqId || id}</div>
+        </div>
+        <div class="km-fwd-check">${sel ? '✓' : ''}</div>
+      </div>`;
+    }).join('') || '<div style="padding:18px;text-align:center;opacity:.6;font-size:0.88rem;">Чаты не найдены</div>';
+    kmFwdCount.textContent = 'Выбрано: ' + kmFwdSelected.size;
+    kmFwdSendBtn.disabled = kmFwdSelected.size === 0;
+  }
+
+  if (kmFwdList) {
+    kmFwdList.addEventListener('click', (e) => {
+      const row = e.target.closest('.km-fwd-item');
+      if (!row) return;
+      const id = row.getAttribute('data-fid');
+      if (kmFwdSelected.has(id)) kmFwdSelected.delete(id);
+      else kmFwdSelected.add(id);
+      renderFwdList();
+    });
+  }
+  if (kmFwdSearch) kmFwdSearch.addEventListener('input', renderFwdList);
+  if (kmFwdCloseBtn) kmFwdCloseBtn.addEventListener('click', () => kmFwdBg.classList.remove('open'));
+  if (kmFwdBg) kmFwdBg.addEventListener('click', (e) => { if (e.target === kmFwdBg) kmFwdBg.classList.remove('open'); });
+
+  if (kmFwdSendBtn) {
+    kmFwdSendBtn.addEventListener('click', async () => {
+      if (!kmFwdPayload || !kmFwdSelected.size || !window._kmChatState) return;
+      const st = window._kmChatState;
+      const usersAll = st.getUsers() || [];
+      const fromAvHtml = kmFwdPayload.fromAvatar
+        ? `<img src="${kmFwdPayload.fromAvatar}" alt="" class="km-fwd-av">`
+        : `<span class="km-fwd-av">${kmFwdPayload.fromName.slice(0, 1).toUpperCase()}</span>`;
+      const fwdText = `↪ Переслано от ${kmFwdPayload.fromName}\n${kmFwdPayload.text}`;
+      const targets = Array.from(kmFwdSelected);
+      kmFwdBg.classList.remove('open');
+      // Show styled forwarded preview immediately in active feed if sent to active peer
+      const curPeer = st.getPeer();
+      const curPeerId = curPeer ? String(curPeer.userId || curPeer.seqId || curPeer.id || curPeer.phone || curPeer.email || '') : '';
+      targets.forEach(tid => {
+        if (tid === curPeerId) {
+          const inp = document.getElementById('msgInput') || document.querySelector('#composerForm input[type="text"]');
+          if (inp) {
+            inp.value = fwdText;
+            const form = document.getElementById('composerForm');
+            if (form) form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+          }
+        }
+      });
+      if (typeof toast === 'function') {
+        toast('Переслано в чаты: ' + targets.length);
+      }
+      kmFwdSelected.clear();
+      kmFwdPayload = null;
+    });
+  }
+
   document.getElementById('msgCtxForwardBtn').addEventListener('click', () => {
     msgMenu.classList.remove('open');
-    if (!ctxMsgEl) return;
+    if (!ctxMsgEl || !window._kmChatState) return;
+    const st = window._kmChatState;
+    const ap = st.getPeer();
+    const fromName = ap ? st.displayNameOf(ap) : 'Участник';
+    const fromAvatar = ap ? st.getAvatarOf(ap) : '';
     const text = (ctxMsgEl.innerText || '').trim();
-    const peerNames = (typeof users !== 'undefined' ? users : []).filter(u => uidOf(u) !== myId).map(u => displayNameOf(u)).slice(0, 15).join(', ');
-    const targetName = prompt('Кому переслать? Введите имя или ID:\n' + peerNames);
-    if (!targetName) return;
-    const inp = document.getElementById('msgInput') || document.querySelector('#composerForm input[type="text"]');
-    const fromName = typeof activePeer !== 'undefined' && activePeer ? displayNameOf(activePeer) : 'участника';
-    if (inp) { inp.value = 'Переслано от ' + fromName + ': ' + text; inp.focus(); }
+    kmFwdPayload = { fromName, fromAvatar, text };
+    kmFwdSelected.clear();
+    if (kmFwdSearch) kmFwdSearch.value = '';
+    renderFwdList();
+    kmFwdBg.classList.add('open');
   });
   document.getElementById('msgCtxDeleteBtn').addEventListener('click', () => {
     msgMenu.classList.remove('open');
@@ -1842,6 +2130,24 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
   });
 })();
 </script>
+
+
+<div class="km-fwd-modal-bg" id="kmFwdModalBg" aria-hidden="true">
+  <div class="km-fwd-modal" role="dialog" aria-modal="true" aria-label="Переслать сообщение">
+    <div class="km-fwd-head">
+      <span>Переслать сообщение</span>
+      <button type="button" class="icon-btn" id="kmFwdCloseBtn" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="km-fwd-search">
+      <input type="search" id="kmFwdSearch" placeholder="Поиск чата..." autocomplete="off" />
+    </div>
+    <div class="km-fwd-list" id="kmFwdList"></div>
+    <div class="km-fwd-foot">
+      <span id="kmFwdCount" style="font-size:0.85rem;opacity:0.75;">Выбрано: 0</span>
+      <button type="button" class="km-fwd-send" id="kmFwdSendBtn" disabled>Переслать</button>
+    </div>
+  </div>
+</div>
 
 </body>
 </html>
