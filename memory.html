@@ -11,8 +11,7 @@
   
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <link rel="stylesheet" href="./style.css?v=75" />
-  <script src="./maintenance-guard.js"></script>
+  <link rel="stylesheet" href="./style.css?v=77" />
 </head>
 <body data-tab="overview">
 
@@ -220,14 +219,14 @@
           <span class="ov-ba-label" style="left:10px;" id="ovBaBeforeLbl">Было</span>
           <span class="ov-ba-label" style="right:10px;" id="ovBaAfterLbl">Стало</span>
           <div class="ov-ba-line" id="ovBaLine"></div>
-          <input type="range" min="0" max="100" value="50" class="ov-ba-range" id="ovBaRange" aria-label="Сравнить Было и Стало"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+          <input type="range" min="0" max="100" value="50" class="ov-ba-range" id="ovBaRange" aria-label="Сравнить Было и Стало" />
         </div>
       </div>
 
       <!-- Поиск по всему сайту -->
       <div class="card" style="margin-top:16px;">
         <h3 style="margin:0 0 8px; font-family:var(--font-serif);">🔍 Поиск по всему сайту</h3>
-        <input class="input" id="globalSearchInput" type="search" placeholder="Найти воспоминание, идею, улицу Козлова, событие, фамилию..."  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+        <input class="input" id="globalSearchInput" type="search" placeholder="Найти воспоминание, идею, улицу Козлова, событие, фамилию..." />
         <div id="globalSearchResults" style="margin-top:8px;"></div>
       </div>
 
@@ -322,13 +321,13 @@
 
       <div class="map-wrapper">
         <div class="map-search-bar">
-          <input type="search" id="mapAddrSearchInput" placeholder="Найти улицу, дом или место (например: Советская, МичГАУ)..."  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+          <input type="search" id="mapAddrSearchInput" placeholder="Найти улицу, дом или место (например: Советская, МичГАУ)..." />
           <button type="button" class="btn btn-primary btn-sm" id="mapAddrSearchBtn">Найти</button>
           <button type="button" class="btn btn-outline btn-sm" id="locateMeBtn" title="Показать моё местоположение">Где я (GPS)</button>
         </div>
         <div class="timeline-bar">
           <strong style="font-size:0.8rem;">Лента времени:</strong>
-          <input type="range" id="timelineSlider" min="1635" max="2045" step="1" value="2045"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+          <input type="range" id="timelineSlider" min="1635" max="2045" step="1" value="2045" />
           <span class="timeline-year-badge" id="timelineYearLabel">Все годы</span>
           <button type="button" class="btn btn-outline btn-sm" id="timelineAllBtn">Все годы</button>
         </div>
@@ -367,10 +366,10 @@
       </div>
 
       <div class="section-tools">
-        <input type="search" class="input" id="memorySearchInput" placeholder="Поиск по названию, году, автору..."  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+        <input type="search" class="input" id="memorySearchInput" placeholder="Поиск по названию, году, автору..." />
       </div>
       <div id="memoryGrid" class="grid-3" style="margin-bottom:24px;"></div>
-      <input type="file" id="editMemPhotoInput" accept="image/*" style="display:none;"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+      <input type="file" id="editMemPhotoInput" accept="image/*" style="display:none;" />
 
       <div class="panel">
         <h3 style="font-family:var(--font-serif); font-size:1.25rem; margin-bottom:12px;">Добавить историю в карту памяти</h3>
@@ -378,7 +377,7 @@
           <div class="form-grid">
             <div class="form-group">
               <label class="label" for="memTitle">Название места или события *</label>
-              <input class="input" id="memTitle" required placeholder="Например: Старая улица Советская"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <input class="input" id="memTitle" required placeholder="Например: Старая улица Советская" />
             </div>
             <div class="form-group">
               <label class="label" for="memEra">Слой времени *</label>
@@ -390,31 +389,31 @@
             </div>
             <div class="form-group">
               <label class="label" for="memYear">Год / период *</label>
-              <input class="input" id="memYear" required placeholder="1910 или 2038"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <input class="input" id="memYear" required placeholder="1910 или 2038" />
             </div>
             <div class="form-group">
               <label class="label" for="memAuthor">Кто поделился историей</label>
-              <input class="input" id="memAuthor" placeholder="Семья, школьник, старожил"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <input class="input" id="memAuthor" placeholder="Семья, школьник, старожил" />
             </div>
             <div class="form-group">
               <label class="label" for="memLat">Широта (lat)</label>
-              <input class="input" id="memLat" type="number" step="any" placeholder="52.8978"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <input class="input" id="memLat" type="number" step="any" placeholder="52.8978" />
             </div>
             <div class="form-group">
               <label class="label" for="memLng">Долгота (lng)</label>
-              <input class="input" id="memLng" type="number" step="any" placeholder="40.4907"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <input class="input" id="memLng" type="number" step="any" placeholder="40.4907" />
             </div>
             <div class="form-group full">
               <label class="label" for="memImage">Фотография (старинная или современная, необязательно)</label>
-              <input class="input" id="memImage" type="file" accept="image/*"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <input class="input" id="memImage" type="file" accept="image/*" />
             </div>
             <div class="form-group">
               <label class="label" for="memAudio">Аудиоистория (mp3/m4a/wav, до 1 МБ, необязательно)</label>
-              <input class="input" id="memAudio" type="file" accept="audio/*"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <input class="input" id="memAudio" type="file" accept="audio/*" />
             </div>
             <div class="form-group full">
               <label class="label" for="memDesc">Рассказ или описание *</label>
-              <textarea class="textarea" id="memDesc" required placeholder="Опишите здание, событие или семейное воспоминание..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+              <textarea class="textarea" id="memDesc" required placeholder="Опишите здание, событие или семейное воспоминание..."></textarea>
             </div>
           </div>
           <button type="submit" class="btn btn-primary">Сохранить историю</button>
@@ -449,23 +448,23 @@
             </div>
             <div class="form-group">
               <label class="label" for="craftTitle">Название рукописи или традиции *</label>
-              <input class="input" id="craftTitle" required placeholder="Например: Семейный рецепт яблочной пастилы"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <input class="input" id="craftTitle" required placeholder="Например: Семейный рецепт яблочной пастилы" />
             </div>
             <div class="form-group">
               <label class="label" for="craftAuthor">Автор / источник</label>
-              <input class="input" id="craftAuthor" placeholder="ФИО, семья или архивный фонд"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <input class="input" id="craftAuthor" placeholder="ФИО, семья или архивный фонд" />
             </div>
             <div class="form-group">
               <label class="label" for="craftPeriod">Период / год</label>
-              <input class="input" id="craftPeriod" placeholder="Например: 1950-е гг. или 2026 г."  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <input class="input" id="craftPeriod" placeholder="Например: 1950-е гг. или 2026 г." />
             </div>
             <div class="form-group" style="grid-column:1 / -1;">
               <label class="label" for="craftDesc">Текст рукописи *</label>
-              <textarea class="textarea" id="craftDesc" required placeholder="Запишите текст рукописи, рецепт, описание ремесла или воспоминание..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+              <textarea class="textarea" id="craftDesc" required placeholder="Запишите текст рукописи, рецепт, описание ремесла или воспоминание..."></textarea>
             </div>
             <div class="form-group" style="grid-column:1 / -1;">
               <label class="label" for="craftImage">Фото или скан рукописи (необязательно)</label>
-              <input class="input" id="craftImage" type="file" accept="image/*"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <input class="input" id="craftImage" type="file" accept="image/*" />
             </div>
           </div>
           <button type="submit" class="btn btn-burgundy">Добавить рукопись</button>
@@ -483,7 +482,7 @@
       </div>
 
       <div class="section-tools">
-        <input type="search" class="input" id="ideaSearchInput" placeholder="Поиск идеи по названию или месту..."  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+        <input type="search" class="input" id="ideaSearchInput" placeholder="Поиск идеи по названию или месту..." />
         <select class="select" id="ideaSortSelect" style="max-width:220px;">
           <option value="popular">Сначала популярные</option>
           <option value="new">Сначала новые</option>
@@ -497,27 +496,27 @@
           <div class="form-grid">
             <div class="form-group">
               <label class="label" for="ideaTitle">Название проекта *</label>
-              <input class="input" id="ideaTitle" required placeholder="Например: Лекторий под открытым небом"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <input class="input" id="ideaTitle" required placeholder="Например: Лекторий под открытым небом" />
             </div>
             <div class="form-group">
               <label class="label" for="ideaPlace">Локация в городе *</label>
-              <input class="input" id="ideaPlace" required placeholder="Набережная / сквер / улица"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <input class="input" id="ideaPlace" required placeholder="Набережная / сквер / улица" />
             </div>
             <div class="form-group">
               <label class="label" for="ideaBefore">Было (сейчас, 2026) *</label>
-              <textarea class="textarea" id="ideaBefore" required placeholder="Как территория выглядит сейчас..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+              <textarea class="textarea" id="ideaBefore" required placeholder="Как территория выглядит сейчас..."></textarea>
             </div>
             <div class="form-group">
               <label class="label" for="ideaAfter">Станет (2035–2045) *</label>
               <div class="form-group">
               <label class="label" for="ideaImgBefore">Фото «Было» (для шторки, необязательно)</label>
-              <input class="input" id="ideaImgBefore" type="file" accept="image/*"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <input class="input" id="ideaImgBefore" type="file" accept="image/*" />
             </div>
             <div class="form-group">
               <label class="label" for="ideaImgAfter">Фото «Станет» (для шторки, необязательно)</label>
-              <input class="input" id="ideaImgAfter" type="file" accept="image/*"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <input class="input" id="ideaImgAfter" type="file" accept="image/*" />
             </div>
-            <textarea class="textarea" id="ideaAfter" required placeholder="Что появится после реализации идеи..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+            <textarea class="textarea" id="ideaAfter" required placeholder="Что появится после реализации идеи..."></textarea>
             </div>
           </div>
           <button type="submit" class="btn btn-burgundy">Опубликовать проект</button>
@@ -552,27 +551,27 @@
             </div>
             <div class="form-group">
               <label class="label" for="dlgGroup">Участники / поколение</label>
-              <input class="input" id="dlgGroup" placeholder="Например: Школьники и старожилы"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <input class="input" id="dlgGroup" placeholder="Например: Школьники и старожилы" />
             </div>
             <div class="form-group">
               <label class="label" for="dlgTitle">Заголовок рукописи *</label>
-              <input class="input" id="dlgTitle" required placeholder="Например: Письмо из 1974 года"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <input class="input" id="dlgTitle" required placeholder="Например: Письмо из 1974 года" />
             </div>
             <div class="form-group">
               <label class="label" for="dlgAuthor">Автор / хранитель</label>
-              <input class="input" id="dlgAuthor" placeholder="ФИО или семейный архив"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <input class="input" id="dlgAuthor" placeholder="ФИО или семейный архив" />
             </div>
             <div class="form-group" style="grid-column:1 / -1;">
               <label class="label" for="dlgDesc">Текст рукописи *</label>
-              <textarea class="textarea" id="dlgDesc" required placeholder="Опишите историю, письмо, диалог или воспоминание..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+              <textarea class="textarea" id="dlgDesc" required placeholder="Опишите историю, письмо, диалог или воспоминание..."></textarea>
             </div>
             <div class="form-group" style="grid-column:1 / -1;">
               <label class="label" for="dlgImage">Фото или скан рукописи (необязательно)</label>
-              <input class="input" id="dlgImage" type="file" accept="image/*"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <input class="input" id="dlgImage" type="file" accept="image/*" />
             </div>
             <div class="form-group">
               <label class="label" for="dlgAudio">Аудиозапись голоса (до 1 МБ, необязательно)</label>
-              <input class="input" id="dlgAudio" type="file" accept="audio/*"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <input class="input" id="dlgAudio" type="file" accept="audio/*" />
             </div>
           </div>
           <button type="submit" class="btn btn-burgundy">Добавить рукопись</button>
@@ -593,7 +592,7 @@
         <div class="msg-shell" id="msgShell" style="flex:1; height:calc(76vh - 40px); min-height:480px; max-height:none;">
           <div class="msg-sidebar">
             <div style="padding:8px; border-bottom:1px solid var(--border);">
-              <input class="input" id="msgSearchInput" type="search" placeholder="Поиск по ID, ФИО, Email..." style="padding:7px 10px; font-size:0.83rem;"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <input class="input" id="msgSearchInput" type="search" placeholder="Поиск по ID, ФИО, Email..." style="padding:7px 10px; font-size:0.83rem;" />
             </div>
             <div class="msg-list" id="msgContactsList"></div>
           </div>
@@ -608,9 +607,9 @@
             <form class="msg-input-bar" id="msgSendForm">
               <label class="btn btn-outline btn-sm" id="msgAttachLabel" title="Прикрепить фото, аудио или файл" style="cursor:pointer; margin:0; padding:7px 10px; flex-shrink:0;">
                 📎
-                <input type="file" id="msgFileInput" accept="image/*,audio/*,.pdf,.doc,.docx,.txt,.zip,.xlsx,.pptx" style="display:none;" disabled  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+                <input type="file" id="msgFileInput" accept="image/*,audio/*,.pdf,.doc,.docx,.txt,.zip,.xlsx,.pptx" style="display:none;" disabled />
               </label>
-              <input class="input" id="msgTextInput" type="text" placeholder="Написать сообщение..." disabled style="flex:1; padding:8px 11px;"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <input class="input" id="msgTextInput" type="text" placeholder="Написать сообщение..." disabled style="flex:1; padding:8px 11px;" />
               <button type="submit" class="btn btn-primary btn-sm" id="msgSendBtn" disabled>Отправить</button>
             </form>
           </div>
@@ -640,7 +639,7 @@
               <div style="font-size:0.86rem; color:var(--ink-muted);" id="teachersRoleLine">Статус подтверждён</div>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <a href="./panel-11bbf541cdec958a34c24270.html" class="btn btn-primary btn-sm hidden" id="teachersAdminLink">Панель управления</a>
+              <a href="./admin.html" class="btn btn-primary btn-sm hidden" id="teachersAdminLink">Панель управления</a>
               <a href="./chat.html" class="btn btn-outline btn-sm">Открыть чат</a>
             </div>
           </div>
@@ -678,8 +677,8 @@
 
           <div class="card">
             <h3 style="font-family:var(--font-serif); margin:0 0 8px;">Конструктор задания для класса</h3>
-            <input type="text" id="tchTaskTitle" placeholder="Тема задания (например: Исследование улицы города)" style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border,#ccc); background:var(--surface,#fff); color:var(--ink,#111); margin-bottom:8px; font-size:0.88rem;"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
-            <textarea id="tchTaskDesc" rows="3" placeholder="Описание: какие источники использовать и что принести на урок..." style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border,#ccc); background:var(--surface,#fff); color:var(--ink,#111); margin-bottom:8px; font-size:0.88rem; resize:vertical;" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+            <input type="text" id="tchTaskTitle" placeholder="Тема задания (например: Исследование улицы города)" style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border,#ccc); background:var(--surface,#fff); color:var(--ink,#111); margin-bottom:8px; font-size:0.88rem;" />
+            <textarea id="tchTaskDesc" rows="3" placeholder="Описание: какие источники использовать и что принести на урок..." style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border,#ccc); background:var(--surface,#fff); color:var(--ink,#111); margin-bottom:8px; font-size:0.88rem; resize:vertical;"></textarea>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button type="button" class="btn btn-primary btn-sm" id="tchTaskSaveBtn">Сохранить задание</button>
               <button type="button" class="btn btn-outline btn-sm" id="tchTaskCopyBtn">Скопировать текст</button>
@@ -753,12 +752,11 @@
   </main>
 
   <footer class="footer">
-    <div class="footer-meta" data-sc="footerText">© Проект «Города-архивы» · г. Козлов (нынешний Мичуринск) · Автор концепции: Сухарев В. М., МичГАУ · Автор интерфейса: Стародубов Андрей Никитович · 2026–2045 · <a class="footer-email-link" href="mailto:name@mail.ru">name@mail.ru</a></div>
+    <div data-sc="footerText">Проект «Города-архивы» · г. Козлов (нынешний Мичуринск) · Автор концепции: Сухарев В. М., МичГАУ · 2026–2045</div>
     <div class="footer-links">
-      <button type="button" class="footer-link-btn" onclick="var m=document.getElementById('faqModal'); if(m) m.classList.remove('hidden');">FAQ</button>
       <button type="button" class="footer-link-btn" data-open-legal="rules">Правила сообщества</button>
       <button type="button" class="footer-link-btn" data-open-legal="privacy">Соглашение о персональных данных</button>
-      <button type="button" class="footer-link-btn" id="openQrBtn" onclick="document.getElementById('qrModal') && document.getElementById('qrModal').classList.remove('hidden')">QR-код сайта</button>
+      <button type="button" class="footer-link-btn" id="openQrBtn" onclick="document.getElementById('qrModal').classList.remove('hidden')">QR-код сайта</button>
       <button type="button" class="footer-link-btn" onclick="window._openVerifyCertModal && window._openVerifyCertModal()">Проверить диплом</button>
       <button type="button" class="footer-link-btn" onclick="window._openFeedbackModal && window._openFeedbackModal()">Написать автору</button>
       <button type="button" class="footer-link-btn footer-donate-btn" id="openDonateBtn" onclick="window._openDonateModal && window._openDonateModal()">Поддержать автора</button>
@@ -783,27 +781,27 @@
           <div class="form-grid" style="grid-template-columns:1fr;">
             <div class="form-group">
               <label class="label" for="regFio">ФИО *</label>
-              <input class="input" id="regFio" required placeholder="Иванов Иван Иванович"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <input class="input" id="regFio" required placeholder="Иванов Иван Иванович" />
             </div>
             <div class="form-group">
               <label class="label" for="regEmail">Email (для кода подтверждения) *</label>
-              <input class="input" id="regEmail" type="email" required placeholder="name@mail.ru"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <input class="input" id="regEmail" type="email" required placeholder="name@mail.ru" />
             </div>
             <div class="form-group">
               <label class="label" for="regPhone">Номер телефона *</label>
-              <input class="input" id="regPhone" type="tel" required placeholder="+7 (999) 123-45-67"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <input class="input" id="regPhone" type="tel" required placeholder="+7 (999) 123-45-67" />
             </div>
             <div class="form-group">
               <label class="label" for="regBirth">Дата рождения *</label>
-              <input class="input" id="regBirth" type="date" required  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <input class="input" id="regBirth" type="date" required />
             </div>
             <div class="form-group">
               <label class="label" for="regPass">Придумайте пароль *</label>
-              <input class="input" id="regPass" type="password" minlength="6" required placeholder="Минимум 6 символов"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <input class="input" id="regPass" type="password" minlength="6" required placeholder="Минимум 6 символов" />
             </div>
           </div>
           <label class="consent-row" for="regConsent" id="regConsentRow">
-            <input type="checkbox" id="regConsent" required  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+            <input type="checkbox" id="regConsent" required />
             <span>
               Я принимаю
               <button type="button" class="inline-link-btn" data-open-legal="rules">Правила сообщества</button>
@@ -814,7 +812,7 @@
           <div id="regCodeStep" class="hidden" style="margin-bottom:12px; padding:12px; border-radius:12px; background:var(--accent-soft);">
             <div class="form-group" style="margin-bottom:8px;">
               <label class="label" for="regOtpCode">Код из письма (6 цифр)</label>
-              <input class="input" id="regOtpCode" type="text" inputmode="numeric" maxlength="6" placeholder="123456"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <input class="input" id="regOtpCode" type="text" inputmode="numeric" maxlength="6" placeholder="123456" />
             </div>
             <button type="button" class="btn btn-primary" id="regVerifyOtpBtn" style="width:100%;">Подтвердить код и войти</button>
           </div>
@@ -823,7 +821,7 @@
             <div id="regTgStep" class="hidden" style="padding:12px; border-radius:12px; background:rgba(34,158,217,0.12); border:1px solid rgba(34,158,217,0.35);">
               <div class="auth-hint" style="margin-bottom:8px;">Откройте бота <strong>@goroda_arhivy_michurinsk_bot</strong>, нажмите <strong>«Запустить»</strong> и введите 6-значный код:</div>
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <input class="input" id="regTgCode" type="text" inputmode="numeric" maxlength="6" placeholder="123456" style="flex:1; min-width:120px;"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+                <input class="input" id="regTgCode" type="text" inputmode="numeric" maxlength="6" placeholder="123456" style="flex:1; min-width:120px;" />
                 <button type="button" class="btn btn-primary" id="regTgVerifyBtn" style="background:#229ED9; border-color:#229ED9; color:#fff;">Подтвердить</button>
               </div>
               <a id="regTgOpenLink" href="https://t.me/goroda_arhivy_michurinsk_bot" target="_blank" rel="noopener" style="display:inline-block; margin-top:8px; font-size:0.82rem; color:#229ED9; text-decoration:underline;">Открыть бота ещё раз</a>
@@ -846,15 +844,15 @@
           <div class="form-grid" style="grid-template-columns:1fr;">
             <div class="form-group">
               <label class="label" for="loginEmail">Email или телефон *</label>
-              <input class="input" id="loginEmail" type="text" required placeholder="name@mail.ru или +7..."  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <input class="input" id="loginEmail" type="text" required placeholder="name@mail.ru или +7..." />
             </div>
             <div class="form-group">
               <label class="label" for="loginPass">Пароль</label>
-              <input class="input" id="loginPass" type="password" placeholder="Ваш пароль"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <input class="input" id="loginPass" type="password" placeholder="Ваш пароль" />
             </div>
           </div>
           <label class="consent-row" for="loginConsent" id="loginConsentRow" style="margin-bottom:12px;">
-            <input type="checkbox" id="loginConsent" required  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+            <input type="checkbox" id="loginConsent" required />
             <span>
               Я принимаю
               <button type="button" class="inline-link-btn" data-open-legal="rules">Правила сообщества</button>
@@ -865,7 +863,7 @@
           <div id="loginCodeStep" class="hidden" style="margin-bottom:12px; padding:12px; border-radius:12px; background:var(--accent-soft);">
             <div class="form-group" style="margin-bottom:8px;">
               <label class="label" for="loginOtpCode">Код из письма (6 цифр)</label>
-              <input class="input" id="loginOtpCode" type="text" inputmode="numeric" maxlength="6" placeholder="123456"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <input class="input" id="loginOtpCode" type="text" inputmode="numeric" maxlength="6" placeholder="123456" />
             </div>
             <button type="button" class="btn btn-primary" id="loginVerifyOtpBtn" style="width:100%;">Войти по коду</button>
           </div>
@@ -874,7 +872,7 @@
           <div id="loginTgStep" class="hidden" style="margin-bottom:8px; padding:12px; border-radius:12px; background:rgba(34,158,217,0.12); border:1px solid rgba(34,158,217,0.35);">
             <div class="auth-hint" style="margin-bottom:8px;">Нажмите <strong>«Запустить»</strong> в боте и введите 6-значный код:</div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <input class="input" id="loginTgCode" type="text" inputmode="numeric" maxlength="6" placeholder="123456" style="flex:1; min-width:120px;"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <input class="input" id="loginTgCode" type="text" inputmode="numeric" maxlength="6" placeholder="123456" style="flex:1; min-width:120px;" />
               <button type="button" class="btn btn-primary" id="loginTgVerifyBtn" style="background:#229ED9; border-color:#229ED9; color:#fff;">Войти</button>
             </div>
             <div id="loginTgMsg" class="auth-hint" style="margin-top:8px; font-weight:600;"></div>
@@ -910,7 +908,7 @@
             <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">
               <label class="btn btn-outline btn-sm" style="cursor:pointer; margin:0;">
                 📷 Загрузить фото
-                <input type="file" id="profAvatarInput" accept="image/*" style="display:none;"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+                <input type="file" id="profAvatarInput" accept="image/*" style="display:none;" />
               </label>
               <button type="button" class="btn btn-outline btn-sm" id="profAvatarDelBtn">Убрать</button>
             </div>
@@ -927,25 +925,25 @@
           <div style="font-weight:700; margin-bottom:8px;">⚙️ Настройки профиля и приватности</div>
           <div class="form-group" style="margin-bottom:8px;">
             <label class="label" for="profBioInput">Статус / о себе</label>
-            <input class="input" id="profBioInput" type="text" maxlength="100" placeholder="Например: Люблю историю Козлова, учусь в 10 классе"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+            <input class="input" id="profBioInput" type="text" maxlength="100" placeholder="Например: Люблю историю Козлова, учусь в 10 классе" />
           </div>
           <div class="form-group" style="margin-bottom:8px;">
             <label class="label" for="profCityInput">Город / район / школа</label>
-            <input class="input" id="profCityInput" type="text" maxlength="80" placeholder="Мичуринск, школа №..."  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+            <input class="input" id="profCityInput" type="text" maxlength="80" placeholder="Мичуринск, школа №..." />
           </div>
           <div class="prof-switch-row">
             <span>Показывать меня в поиске мессенджера</span>
-            <input type="checkbox" id="profSetSearchable" checked  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+            <input type="checkbox" id="profSetSearchable" checked />
           </div>
           
           
           <div class="prof-switch-row">
             <span>Звуковые уведомления в чате</span>
-            <input type="checkbox" id="profSetSound" checked  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+            <input type="checkbox" id="profSetSound" checked />
           </div>
           <div class="prof-switch-row">
             <span>Показывать мою аватарку всем пользователям</span>
-            <input type="checkbox" id="profSetShowAvatar" checked  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+            <input type="checkbox" id="profSetShowAvatar" checked />
           </div>
           <div class="prof-switch-row">
             <span>Кто может писать мне в чат</span>
@@ -997,7 +995,7 @@
         <form id="profPassForm" style="margin-bottom:14px; padding:12px; border-radius:12px; border:1px solid var(--border);">
           <div style="font-weight:600; font-size:0.9rem; margin-bottom:8px;">Установить / сменить пароль</div>
           <div class="form-group" style="margin-bottom:8px;">
-            <input class="input" id="profNewPass" type="password" minlength="6" required placeholder="Новый пароль (от 6 символов)"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+            <input class="input" id="profNewPass" type="password" minlength="6" required placeholder="Новый пароль (от 6 символов)" />
           </div>
           <button type="submit" class="btn btn-outline" style="width:100%;">Сохранить новый пароль</button>
         </form>
@@ -1068,7 +1066,7 @@
       <form id="commentForm">
         <div class="form-group">
           <label class="label" for="commentTextInput">Ваш комментарий</label>
-          <textarea class="textarea" id="commentTextInput" rows="3" required placeholder="Поделитесь мнением, уточните дату или предложите улучшение..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+          <textarea class="textarea" id="commentTextInput" rows="3" required placeholder="Поделитесь мнением, уточните дату или предложите улучшение..."></textarea>
         </div>
         <button type="submit" class="btn btn-primary" style="width:100%;">Отправить комментарий</button>
       </form>
@@ -1085,8 +1083,8 @@
       <h3 style="font-family:var(--font-serif); margin-bottom:4px;">⏳ Капсула времени 2045</h3>
       <div id="capsuleCountdown" style="padding:10px 14px; border-radius:12px; background:rgba(44,94,59,0.09); border:1px solid var(--border); font-weight:700; text-align:center; margin-bottom:12px;"></div>
       <form id="capsuleForm" style="margin-bottom:14px;">
-        <div class="form-group"><label class="label">От кого (ФИО или семья)</label><input class="input" id="capAuthor" required placeholder="Например: Семья Петровых / Анна, 10 класс"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" /></div>
-        <div class="form-group"><label class="label">Ваше послание Мичуринску 2045 года</label><textarea class="textarea" id="capMessage" rows="3" required placeholder="Напишите пожелание, воспоминание или мечту о будущем города..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea></div>
+        <div class="form-group"><label class="label">От кого (ФИО или семья)</label><input class="input" id="capAuthor" required placeholder="Например: Семья Петровых / Анна, 10 класс" /></div>
+        <div class="form-group"><label class="label">Ваше послание Мичуринску 2045 года</label><textarea class="textarea" id="capMessage" rows="3" required placeholder="Напишите пожелание, воспоминание или мечту о будущем города..."></textarea></div>
         <button type="submit" class="btn btn-primary btn-sm">Запечатать послание до 2045 года</button>
       </form>
       <div style="font-weight:700; font-size:0.88rem; margin-bottom:6px;">Запечатанные послания</div>
@@ -1126,7 +1124,7 @@
     <div class="modal-card" style="max-width:620px; max-height:92vh; overflow-y:auto;">
       <button class="modal-close" type="button" onclick="document.getElementById('streetsModal').classList.add('hidden')">×</button>
       <h3 style="font-family:var(--font-serif); margin-bottom:6px;">📖 Словарь старых названий улиц Козлова</h3>
-      <input class="input" id="streetsSearchInput" type="search" placeholder="Поиск по старому или новому названию..." style="margin-bottom:10px;"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+      <input class="input" id="streetsSearchInput" type="search" placeholder="Поиск по старому или новому названию..." style="margin-bottom:10px;" />
       <div id="streetsListWrap"></div>
     </div>
   </div>
@@ -1137,15 +1135,15 @@
       <button class="modal-close" type="button" onclick="document.getElementById('familyArchiveModal').classList.add('hidden')">×</button>
       <h3 style="font-family:var(--font-serif); margin-bottom:6px;">👨‍👩‍👧 Семейный архив (поиск предков и однофамильцев)</h3>
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-        <input class="input" id="famSearchInput" type="search" placeholder="Поиск по фамилии, имени или району..." style="flex:1; min-width:180px;"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+        <input class="input" id="famSearchInput" type="search" placeholder="Поиск по фамилии, имени или району..." style="flex:1; min-width:180px;" />
         <button type="button" class="btn btn-primary btn-sm" id="famToggleFormBtn">+ Добавить запись</button>
       </div>
       <form id="famAddForm" class="hidden" style="padding:12px; border:1px solid var(--border); border-radius:12px; margin-bottom:12px;">
-        <div class="form-group"><label class="label">Фамилия (для поиска)</label><input class="input" id="famSurname" required placeholder="Например: Ивановы"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" /></div>
-        <div class="form-group"><label class="label">Имя / кем приходится</label><input class="input" id="famFullName" required placeholder="Иванов Пётр Сергеевич (прадед)"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" /></div>
-        <div class="form-group"><label class="label">Годы жизни / район или улица</label><input class="input" id="famYearsArea" placeholder="1905–1982, р-н Кочетовка / ул. Советская"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" /></div>
-        <div class="form-group"><label class="label">Короткая история</label><textarea class="textarea" id="famStory" rows="3" required placeholder="Чем занимался, где работал или учился..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea></div>
-        <div class="form-group"><label class="label">Фотография (по желанию, сожмётся автоматически)</label><input type="file" id="famPhotoInput" accept="image/*"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" /></div>
+        <div class="form-group"><label class="label">Фамилия (для поиска)</label><input class="input" id="famSurname" required placeholder="Например: Ивановы" /></div>
+        <div class="form-group"><label class="label">Имя / кем приходится</label><input class="input" id="famFullName" required placeholder="Иванов Пётр Сергеевич (прадед)" /></div>
+        <div class="form-group"><label class="label">Годы жизни / район или улица</label><input class="input" id="famYearsArea" placeholder="1905–1982, р-н Кочетовка / ул. Советская" /></div>
+        <div class="form-group"><label class="label">Короткая история</label><textarea class="textarea" id="famStory" rows="3" required placeholder="Чем занимался, где работал или учился..."></textarea></div>
+        <div class="form-group"><label class="label">Фотография (по желанию, сожмётся автоматически)</label><input type="file" id="famPhotoInput" accept="image/*" /></div>
         <button type="submit" class="btn btn-primary btn-sm">Сохранить в архив</button>
       </form>
       <div id="famListWrap"></div>
@@ -1168,12 +1166,12 @@
       <button class="modal-close" type="button" onclick="document.getElementById('photoEditorModal').classList.add('hidden')">×</button>
       <h3 style="font-family:var(--font-serif); margin-bottom:6px;">🖼️ Мини-редактор архивных фото</h3>
       <p style="font-size:0.83rem; color:var(--ink-muted); margin-bottom:10px;">Подготовьте старый снимок прямо в браузере перед публикацией на карте или в семейном архиве.</p>
-      <input type="file" id="peFileInput" accept="image/*" style="margin-bottom:10px;"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+      <input type="file" id="peFileInput" accept="image/*" style="margin-bottom:10px;" />
       <canvas id="peCanvas" width="480" height="320" style="width:100%; max-height:300px; object-fit:contain; border-radius:10px; border:1px solid var(--border); background:#111; display:block; margin-bottom:10px;"></canvas>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; font-size:0.8rem; margin-bottom:10px;">
-        <label>Яркость: <span id="peBrightVal">100</span>%<input type="range" id="peBright" min="50" max="160" value="100" style="width:100%;"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" /></label>
-        <label>Контраст: <span id="peContrastVal">100</span>%<input type="range" id="peContrast" min="50" max="180" value="100" style="width:100%;"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" /></label>
-        <label>Ретро-тон (сепия): <span id="peSepiaVal">0</span>%<input type="range" id="peSepia" min="0" max="100" value="0" style="width:100%;"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" /></label>
+        <label>Яркость: <span id="peBrightVal">100</span>%<input type="range" id="peBright" min="50" max="160" value="100" style="width:100%;" /></label>
+        <label>Контраст: <span id="peContrastVal">100</span>%<input type="range" id="peContrast" min="50" max="180" value="100" style="width:100%;" /></label>
+        <label>Ретро-тон (сепия): <span id="peSepiaVal">0</span>%<input type="range" id="peSepia" min="0" max="100" value="0" style="width:100%;" /></label>
         <div style="display:flex; align-items:flex-end;"><button type="button" class="btn btn-outline btn-sm" id="peRotateBtn" style="width:100%;">↻ Повернуть на 90°</button></div>
       </div>
       <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
@@ -1190,7 +1188,7 @@
       <h3 id="verifyCertTitle" style="font-family:var(--font-serif); font-size:1.25rem; margin-bottom:6px;">🔎 Проверка подлинности документа</h3>
       <p style="font-size:0.84rem; color:var(--ink-muted); margin-bottom:12px;">Введите номер сертификата или диплома (например, <strong>ГА-2026-1234</strong>), чтобы подтвердить его подлинность в реестре проекта.</p>
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
-        <input class="input" id="verifyCertInput" type="text" placeholder="ГА-2026-..." style="flex:1; min-width:180px; text-transform:uppercase;"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+        <input class="input" id="verifyCertInput" type="text" placeholder="ГА-2026-..." style="flex:1; min-width:180px; text-transform:uppercase;" />
         <button type="button" class="btn btn-primary" id="verifyCertBtn">Проверить</button>
       </div>
       <div id="verifyCertResult"></div>
@@ -1206,11 +1204,11 @@
       <form id="feedbackForm">
         <div class="form-group">
           <label class="label" for="fbName">Ваше имя / ФИО</label>
-          <input class="input" id="fbName" type="text" placeholder="Например: Петрова Анна" required  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+          <input class="input" id="fbName" type="text" placeholder="Например: Петрова Анна" required />
         </div>
         <div class="form-group">
           <label class="label" for="fbContact">Контакт для ответа (email или телефон)</label>
-          <input class="input" id="fbContact" type="text" placeholder="По желанию"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+          <input class="input" id="fbContact" type="text" placeholder="По желанию" />
         </div>
         <div class="form-group">
           <label class="label" for="fbTopic">Тема обращения</label>
@@ -1224,7 +1222,7 @@
         </div>
         <div class="form-group">
           <label class="label" for="fbMessage">Сообщение</label>
-          <textarea class="textarea" id="fbMessage" rows="4" placeholder="Опишите предложение или вопрос..." required autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+          <textarea class="textarea" id="fbMessage" rows="4" placeholder="Опишите предложение или вопрос..." required></textarea>
         </div>
         <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
           <button type="button" class="btn btn-outline" onclick="document.getElementById('feedbackModal').classList.add('hidden')">Отмена</button>
@@ -1306,7 +1304,7 @@
 
       <div style="margin-bottom:10px;">
         <label for="kmVerifyNote" style="display:block; font-size:0.8rem; font-weight:600; margin-bottom:4px;">Комментарий для модератора (необязательно)</label>
-        <input type="text" id="kmVerifyNote" maxlength="180" placeholder="Например: учитель истории, школа №1" style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border, #ccc); background:var(--surface, #fff); color:var(--ink, #111); font-size:0.86rem;"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+        <input type="text" id="kmVerifyNote" maxlength="180" placeholder="Например: учитель истории, школа №1" style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border, #ccc); background:var(--surface, #fff); color:var(--ink, #111); font-size:0.86rem;" />
       </div>
 
       <button type="button" class="btn btn-primary" id="kmVerifySubmitBtn" style="width:100%; font-weight:700;" disabled>Отправить на модерацию</button>
@@ -1332,29 +1330,6 @@
 
 
   <script>window.KM_ACTIVE_TAB = "memory";</script>
-  <script src="./core.js?v=75"></script>
-
-  <div id="faqModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="faqModalTitle" onclick="if(event.target===this) this.classList.add('hidden')">
-    <div class="modal-card panel" style="max-width:600px;width:92%;padding:24px;border-radius:20px;position:relative;">
-      <button type="button" class="modal-close" aria-label="Закрыть" onclick="document.getElementById('faqModal').classList.add('hidden')" style="position:absolute;top:14px;right:14px;z-index:1050;">×</button>
-      <h2 id="faqModalTitle" style="margin-top:0;text-align:center;">FAQ — Вопросы и ответы</h2>
-      <div class="faq-modal-body">
-        <div class="faq-item">
-          <strong>Для чего нужен сайт «Города-архивы»?</strong>
-          Проект посвящён сохранению исторической памяти г. Козлова (нынешнего Мичуринска), архивных материалов, городских ремёсел и диалогу поколений.
-        </div>
-        <div class="faq-item">
-          <strong>Как добавить свой материал или воспоминание?</strong>
-          Перейдите в соответствующий раздел («Карта памяти», «Ремёсла» или «Диалог»), войдите в профиль и воспользуйтесь формой добавления записи.
-        </div>
-        <div class="faq-item">
-          <strong>Как связаться с авторами проекта?</strong>
-          Используйте кнопку «Написать автору» или кликабельную электронную почту в нижней панели сайта.
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <script src="./vovka-ai.js" defer></script>
+  <script src="./core.js?v=77"></script>
 </body>
 </html>

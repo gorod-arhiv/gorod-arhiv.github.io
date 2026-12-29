@@ -6066,3 +6066,154 @@ window._syncHeaderAvatar = function () {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
   else run();
 })();
+
+
+/* === KM_V76_VOVKA_AND_MAINTENANCE === */
+(function() {
+  function kmIsAdminViewer() {
+    try {
+      const u = typeof getCurrentUser === 'function' ? getCurrentUser() : null;
+      if (!u) return false;
+      const r = String(u.role || '').toLowerCase();
+      const vt = String(u.verifyType || '').toLowerCase();
+      const id = String(u.userId || u.userCode || '');
+      return id === 'GA-ADMIN' || r === 'admin' || vt === 'admin';
+    } catch (_) { return false; }
+  }
+
+  function kmCheckMaintenance() {
+    try {
+      const st = (typeof state === 'object' && state) ? state : JSON.parse(localStorage.getItem('kozlov_michurinsk_archive_v4') || '{}');
+      const m = st && st.siteContent && st.siteContent.maintenance;
+      const oldOv = document.getElementById('kmMaintOverlay');
+      const oldBn = document.getElementById('kmMaintAdminBanner');
+      if (!m || !m.enabled) {
+        if (oldOv) oldOv.remove();
+        if (oldBn) oldBn.remove();
+        return;
+      }
+      if (kmIsAdminViewer()) {
+        if (oldOv) oldOv.remove();
+        if (!oldBn && document.body) {
+          const bn = document.createElement('div');
+          bn.id = 'kmMaintAdminBanner';
+          bn.textContent = 'Режим техработ активен — обычные пользователи видят заглушку. Вы видите сайт как администратор.';
+          document.body.appendChild(bn);
+        }
+        return;
+      }
+      if (oldBn) oldBn.remove();
+      if (!oldOv && document.body) {
+        const ov = document.createElement('div');
+        ov.id = 'kmMaintOverlay';
+        ov.innerHTML = '<div style="max-width:500px;padding:34px;border-radius:20px;border:1px solid var(--border,#cbd5e1);background:var(--surface,#fff);box-shadow:0 20px 50px rgba(0,0,0,0.14);">'
+          + '<h2 style="margin:0 0 12px;font-family:var(--font-serif,serif);">Технические работы</h2>'
+          + '<p style="margin:0;font-size:15px;line-height:1.55;opacity:.88;"></p>'
+          + '</div>';
+        ov.querySelector('p').textContent = m.message || 'На сайте проводятся технические работы. Скоро вернёмся!';
+        document.body.appendChild(ov);
+        document.documentElement.classList.add('km-modal-open');
+      }
+    } catch (_) {}
+  }
+
+  // Smart local knowledge-base AI assistant "Вовка"
+  function vovkaReply(raw) {
+    const q = String(raw || '').toLowerCase().trim();
+    const st = (typeof state === 'object' && state) ? state : {};
+    const usersN = Array.isArray(st.users) ? st.users.length : 0;
+    const memN = Array.isArray(st.memories) ? st.memories.length : 0;
+    const ideasN = Array.isArray(st.ideas) ? st.ideas.length : 0;
+    const craftsN = Array.isArray(st.crafts) ? st.crafts.length : 0;
+
+    if (/^(привет|здравств|хай|ку|добрый|салют)/.test(q)) {
+      return 'Привет! Я Вовка — цифровой помощник платформы «Города-Архивы: Козлов — Мичуринск». Могу рассказать об истории города, Мичурине, Герасимове, Зельдине, а также помочь с разделами сайта, чатом, друзьями, значками и верификацией!';
+    }
+    if (q.includes('кто ты') || q.includes('как тебя зовут') || q.includes('вовка')) {
+      return 'Я Вовка — встроенный ИИ-помощник сайта «Города-Архивы: Козлов — Мичуринск». Отвечаю мгновенно и знаю всё о проекте и истории города!';
+    }
+    if (q.includes('автор') || q.includes('сухарев') || q.includes('создал') || q.includes('разработ')) {
+      return 'Автор и разработчик цифрового проекта «Города-Архивы: Козлов — Мичуринск (2026–2045)» — Сухарев Владислав Михайлович. По вопросам поддержки можно написать на vladlovely0501@gmail.com.';
+    }
+    if (q.includes('статист') || q.includes('сколько польз') || q.includes('сколько пост') || q.includes('сколько идей')) {
+      return `Прямо сейчас в базе проекта:\n— Участников: ${usersN}\n— Меток памяти: ${memN}\n— Идей будущего: ${ideasN}\n— Ремёсел и рецептов: ${craftsN}`;
+    }
+    if (q.includes('козлов') || q.includes('1635') || q.includes('крепост') || q.includes('основан')) {
+      return 'Город Козлов был основан в 1635 году по указу царя Михаила Фёдоровича как крепость Белгородской засечной черты для защиты южных рубежей России. В 1932 году переименован в Мичуринск в честь учёного-селекционера И. В. Мичурина.';
+    }
+    if (q.includes('мичурин') && !q.includes('мичуринск')) {
+      return 'Иван Владимирович Мичурин (1855–1935) — выдающийся русский и советский селекционер, создавший более 300 сортов плодовых и ягодных культур. Его питомник в Козлове стал всемирно известным научным центром.';
+    }
+    if (q.includes('герасимов')) {
+      return 'Александр Михайлович Герасимов (1881–1963) — уроженец Козлова, знаменитый русский и советский художник. В Мичуринске работает его музей-усадьба.';
+    }
+    if (q.includes('зельдин')) {
+      return 'Владимир Михайлович Зельдин (1915–2016) — легендарный актёр театра и кино, народный артист СССР, родившийся в Козлове (ныне Мичуринск).';
+    }
+    if (q.includes('верифик') || q.includes('галочк') || q.includes('статус') || q.includes('ga-')) {
+      return 'Верификация проходит только через живую камеру в разделе «Полный профиль» → «Верификация» (загрузка файлов отключена). После проверки модератором вы получаете цветную галочку: синяя — admin, красная — city_admin, зелёная — teacher, серая — подтверждённый пользователь. Для преподавателей и администрации ID меняется с US- на GA-.';
+    }
+    if (q.includes('значк') || q.includes('достижен') || q.includes('наград')) {
+      return 'В проекте 20 значков — они открываются автоматически за активность (метки памяти, идеи, ремёсла, диалоги, голоса, комментарии), а также за викторины и награды. Посмотреть прогресс по всем значкам можно в разделе «Полный профиль».';
+    }
+    if (q.includes('друз') || q.includes('заявк')) {
+      return 'В «Полном профиле» есть карточка и вкладка «Друзья»: там можно искать участников по ФИО или ID, отправлять заявки, принимать/отклонять входящие и переходить на профили других пользователей.';
+    }
+    if (q.includes('чат') || q.includes('сообщ') || q.includes('голосов')) {
+      return 'Чат работает в реальном времени и доступен только зарегистрированным пользователям. Можно закреплять чаты (ПКМ), отключать уведомления, искать сообщения по лупе, отправлять голосовые и файлы, а также смотреть медиа по вкладкам в профиле собеседника.';
+    }
+    if (q.includes('карт') || q.includes('3d') || q.includes('хронологи')) {
+      return 'В разделе «Карта памяти» работает интерактивная 3D-карта города с переключением слоёв (спутник/схема), поиском улиц, GPS-позицией и шкалой времени с 1635 по 2045 год.';
+    }
+    if (q.includes('техработ') || q.includes('не работает')) {
+      return 'Если сайт закрыт на технические работы, его видят только администраторы для тестирования — как только работы завершатся, доступ снова откроется для всех.';
+    }
+    if (q.includes('помощ') || q.includes('что умеешь') || q.includes('раздел')) {
+      return 'Я могу рассказать о:\n— истории Козлова — Мичуринска (1635–2045);\n— И. В. Мичурине, А. М. Герасимове и В. М. Зельдине;\n— статистике проекта прямо сейчас;\n— чате, друзьях, значках, карте памяти и верификации.';
+    }
+    return 'Интересный вопрос! По теме «' + raw.slice(0, 60) + '» могу подсказать: попробуй уточнить (например, «история Козлова», «Мичурин», «верификация», «значки», «друзья», «чат» или «статистика проекта»).';
+  }
+
+  function initVovka() {
+    if (!document.body || document.getElementById('vovkaFab')) return;
+    const fab = document.createElement('button');
+    fab.id = 'vovkaFab';
+    fab.type = 'button';
+    fab.textContent = 'Вовка';
+    fab.title = 'Спросить ИИ-помощника Вовку';
+
+    const box = document.createElement('div');
+    box.id = 'vovkaBox';
+    box.innerHTML = '<div class="vovka-hdr"><strong>Вовка · ИИ-помощник</strong><button type="button" id="vovkaClose" style="border:0;background:transparent;color:#fff;font-size:18px;cursor:pointer;">✕</button></div>'
+      + '<div class="vovka-msgs" id="vovkaMsgs"><div class="vovka-msg bot">Привет! Я Вовка — помощник сайта «Города-Архивы: Козлов — Мичуринск». Спрашивай о чём угодно по истории города или работе платформы!</div></div>'
+      + '<form class="vovka-form" id="vovkaForm"><input type="text" id="vovkaInput" placeholder="Напиши вопрос Вовке..." autocomplete="off" /><button type="submit">→</button></form>';
+
+    document.body.appendChild(fab);
+    document.body.appendChild(box);
+
+    fab.addEventListener('click', () => {
+      box.classList.toggle('open');
+      if (box.classList.contains('open')) document.getElementById('vovkaInput')?.focus();
+    });
+    document.getElementById('vovkaClose').addEventListener('click', () => box.classList.remove('open'));
+    document.getElementById('vovkaForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inp = document.getElementById('vovkaInput');
+      const val = (inp.value || '').trim();
+      if (!val) return;
+      const list = document.getElementById('vovkaMsgs');
+      const uDiv = document.createElement('div'); uDiv.className = 'vovka-msg me'; uDiv.textContent = val; list.appendChild(uDiv);
+      inp.value = '';
+      const bDiv = document.createElement('div'); bDiv.className = 'vovka-msg bot'; bDiv.textContent = vovkaReply(val); list.appendChild(bDiv);
+      list.scrollTop = list.scrollHeight;
+    });
+  }
+
+  const start = () => {
+    initVovka();
+    kmCheckMaintenance();
+    setInterval(kmCheckMaintenance, 3000);
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();

@@ -1,3 +1,2 @@
 User-agent: *
-Disallow: /panel-11bbf541cdec958a34c24270.html
 Disallow: /admin.html

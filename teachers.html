@@ -134,7 +134,6 @@
     .container { padding: 16px 12px 36px; }
   }
 </style>
-  <script src="./maintenance-guard.js"></script>
 </head>
 <body>
   <header class="site-header">
@@ -182,7 +181,7 @@
           <div class="muted" id="tchRoleLine" style="font-size:0.88rem;">Статус подтверждён</div>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <a href="./panel-11bbf541cdec958a34c24270.html" class="btn btn-primary btn-sm hidden" id="tchAdminLink">Панель управления</a>
+          <a href="./admin.html" class="btn btn-primary btn-sm hidden" id="tchAdminLink">Панель управления</a>
           <a href="./chat.html" class="btn btn-outline btn-sm">Открыть чат</a>
         </div>
       </div>
@@ -206,8 +205,8 @@
         </div>
         <div class="card">
           <h3 style="margin-bottom:8px;">Конструктор задания для класса</h3>
-          <input class="input" id="tchTaskTitle" placeholder="Тема задания" style="margin-bottom:8px;"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
-          <textarea class="input" id="tchTaskDesc" rows="3" placeholder="Описание и источники..." style="margin-bottom:8px;" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+          <input class="input" id="tchTaskTitle" placeholder="Тема задания" style="margin-bottom:8px;" />
+          <textarea class="input" id="tchTaskDesc" rows="3" placeholder="Описание и источники..." style="margin-bottom:8px;"></textarea>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button type="button" class="btn btn-primary btn-sm" id="tchSaveBtn">Опубликовать ученикам</button>
             <button type="button" class="btn btn-outline btn-sm" id="tchCopyBtn">Скопировать текст</button>
@@ -394,6 +393,5 @@ document.addEventListener('click', function(e) {
   } catch(_) {}
 }, true);
 </script>
-  <script src="./vovka-ai.js" defer></script>
 </body>
 </html>

@@ -2134,166 +2134,46 @@ html, body {
 }
 
 
-/* =====================================================================
-   ПАТЧ ПО ПРАВКАМ (liquid glass, капля навигации, футер, модалки, ввод)
-   ===================================================================== */
-
-/* 1. Плавная анимация капли навигации без мерцания */
-.nav-droplet {
-  will-change: transform, width;
-  transition:
-    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-    width 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.25s ease !important;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  transform: translate3d(0, 0, 0);
+/* === KM_V76_VOVKA_AI_AND_MAINTENANCE === */
+#vovkaFab {
+  position: fixed; right: 18px; bottom: 18px; z-index: 8800;
+  border: 0; border-radius: 999px; padding: 11px 16px;
+  background: var(--accent, #2f5d50); color: #fff;
+  font-weight: 700; font-size: 14px; cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+  display: inline-flex; align-items: center; gap: 7px;
+  transition: transform .15s;
 }
-.site-nav, .nav-pills, nav[aria-label] {
-  -webkit-transform: translateZ(0);
-  transform: translateZ(0);
+#vovkaFab:hover { transform: translateY(-2px); }
+#vovkaBox {
+  position: fixed; right: 18px; bottom: 72px; z-index: 8810;
+  width: min(360px, calc(100vw - 24px)); height: min(460px, calc(100vh - 110px));
+  background: var(--surface, #fff); color: var(--ink, #18201d);
+  border: 1px solid var(--border, #dce5e1); border-radius: 16px;
+  box-shadow: 0 18px 46px rgba(0,0,0,0.26);
+  display: none; flex-direction: column; overflow: hidden;
 }
-
-/* 2. Разделение кнопки профиля и крестика закрытия модальных окон */
-.modal-close,
-button[data-close],
-.close-btn {
-  z-index: 1050 !important;
-  position: relative;
+body.dark #vovkaBox, body.dark-theme #vovkaBox { background: #161c19; color: #e8f0ec; border-color: #2f3b35; }
+#vovkaBox.open { display: flex; }
+.vovka-hdr {
+  padding: 12px 14px; background: var(--accent, #2f5d50); color: #fff;
+  display: flex; justify-content: space-between; align-items: center;
 }
-.modal-header,
-.modal-card > .modal-close {
-  padding-right: 48px;
+.vovka-msgs { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; line-height: 1.45; }
+.vovka-msg { padding: 9px 11px; border-radius: 12px; max-width: 88%; white-space: pre-wrap; }
+.vovka-msg.bot { background: rgba(47,93,80,0.12); align-self: flex-start; border-bottom-left-radius: 4px; }
+.vovka-msg.me { background: var(--accent, #2f5d50); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+.vovka-form { display: flex; gap: 6px; padding: 10px; border-top: 1px solid var(--border, #dce5e1); }
+.vovka-form input { flex: 1; padding: 8px 11px; border-radius: 10px; border: 1px solid var(--border, #cbd5e1); background: transparent; color: inherit; font-size: 13.5px; }
+.vovka-form button { border: 0; border-radius: 10px; padding: 8px 13px; background: var(--accent, #2f5d50); color: #fff; font-weight: 700; cursor: pointer; }
+#kmMaintOverlay {
+  position: fixed; inset: 0; z-index: 99999;
+  background: var(--bg, #f4f7f5); color: var(--ink, #18201d);
+  display: flex; align-items: center; justify-content: center; padding: 24px; text-align: center;
 }
-.modal-card,
-.modal-dialog {
-  overflow: visible;
-}
-
-/* 3. Футер в стиле liquid glass, без обрезания, всё по центру */
-.footer {
-  width: 100%;
-  box-sizing: border-box;
-  height: auto !important;
-  min-height: auto !important;
-  overflow: visible !important;
-  text-align: center !important;
-  padding: 20px 24px 28px !important;
-  margin-top: 32px;
-  background: linear-gradient(
-    145deg,
-    rgba(255, 255, 255, 0.56) 0%,
-    rgba(255, 255, 255, 0.28) 100%
-  ) !important;
-  backdrop-filter: blur(22px) saturate(190%) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(190%) !important;
-  border-top: 1.5px solid rgba(255, 255, 255, 0.55) !important;
-  box-shadow:
-    0 -8px 28px rgba(18, 26, 20, 0.08),
-    0 1px 0 rgba(255, 255, 255, 0.65) inset !important;
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 10px;
-}
-body.dark .footer {
-  background: linear-gradient(
-    145deg,
-    rgba(28, 36, 31, 0.62) 0%,
-    rgba(16, 22, 18, 0.44) 100%
-  ) !important;
-  border-top: 1.5px solid rgba(255, 255, 255, 0.14) !important;
-  box-shadow:
-    0 -10px 30px rgba(0, 0, 0, 0.35),
-    0 1px 0 rgba(255, 255, 255, 0.14) inset !important;
-}
-.footer > div,
-.footer .footer-meta,
-.footer .footer-links {
-  width: 100%;
-  max-width: 1120px;
-  margin-left: auto;
-  margin-right: auto;
-  text-align: center !important;
-  justify-content: center !important;
-  align-items: center !important;
-}
-.footer-links {
-  display: flex !important;
-  flex-wrap: wrap !important;
-  gap: 12px 18px !important;
-  margin-top: 4px !important;
-}
-.footer a.footer-email-link {
-  color: var(--accent, #2c5e3b);
-  text-decoration: underline;
-  font-weight: 500;
-}
-body.dark .footer a.footer-email-link {
-  color: #8dd1a1;
-}
-
-/* 4. Устранение артефактов и приведение панелей к единому стилю liquid glass */
-.panel,
-.card-glass,
-.glass-panel,
-.toolbar,
-.sub-nav,
-.controls-bar {
-  background: linear-gradient(
-    145deg,
-    rgba(255, 255, 255, 0.58) 0%,
-    rgba(255, 255, 255, 0.32) 100%
-  );
-  backdrop-filter: blur(20px) saturate(185%);
-  -webkit-backdrop-filter: blur(20px) saturate(185%);
-  border: 1.5px solid rgba(255, 255, 255, 0.55);
-  box-shadow:
-    0 8px 24px rgba(18, 26, 20, 0.08),
-    0 1px 0 rgba(255, 255, 255, 0.6) inset;
-  background-clip: padding-box;
-  overflow: hidden;
-}
-body.dark .panel,
-body.dark .card-glass,
-body.dark .glass-panel,
-body.dark .toolbar,
-body.dark .sub-nav,
-body.dark .controls-bar {
-  background: linear-gradient(
-    145deg,
-    rgba(30, 38, 33, 0.66) 0%,
-    rgba(18, 24, 20, 0.48) 100%
-  );
-  border: 1.5px solid rgba(255, 255, 255, 0.14);
-  box-shadow:
-    0 10px 28px rgba(0, 0, 0, 0.34),
-    0 1px 0 rgba(255, 255, 255, 0.12) inset;
-}
-
-/* 5. Ровное выравнивание интерфейса (без съехавших блоков) */
-main, .main-content, .page-wrap, .container {
-  box-sizing: border-box;
-}
-.faq-modal-body {
-  text-align: left;
-  line-height: 1.55;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.faq-item {
-  padding: 10px 14px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.42);
-  border: 1px solid rgba(0, 0, 0, 0.06);
-}
-body.dark .faq-item {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.1);
-}
-.faq-item strong {
-  display: block;
-  margin-bottom: 4px;
+body.dark #kmMaintOverlay, body.dark-theme #kmMaintOverlay { background: #0f1412; color: #e8f0ec; }
+#kmMaintAdminBanner {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 99990;
+  background: #dc2626; color: #fff; text-align: center; padding: 6px 12px;
+  font-size: 12.5px; font-weight: 700;
 }
