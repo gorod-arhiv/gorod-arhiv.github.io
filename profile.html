@@ -416,7 +416,7 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
           <button type="button" class="tab-btn" data-tab="settings">Настройки и фото</button>
         </div>
         <div class="tab-pane" id="tab-friends">
-          <input type="search" class="friends-search" id="friendsSearchInput" placeholder="Поиск участников по ФИО или ID (US- / GA-)..." />
+          <input type="search" class="friends-search" id="friendsSearchInput" placeholder="Поиск участников по ФИО или ID (US- / GA-)..."  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
           <div id="friendsIncomingWrap"></div>
           <div id="friendsListWrap"></div>
           <div id="friendsOutgoingWrap"></div>
@@ -429,11 +429,11 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
           <ul id="certsList" style="margin:0; padding-left:18px; line-height:1.7;"></ul>
         </div>
         <div class="tab-pane" id="tab-settings">
-          <label class="check-row"><input type="checkbox" id="profSetSound" /> Звуковые уведомления в чате</label>
+          <label class="check-row"><input type="checkbox" id="profSetSound"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" /> Звуковые уведомления в чате</label>
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
             <label class="btn btn-sm" style="cursor:pointer;">
               Загрузить фото профиля
-              <input type="file" id="profAvatarInput" accept="image/*" hidden />
+              <input type="file" id="profAvatarInput" accept="image/*" hidden  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
             </label>
             <button type="button" class="btn btn-sm btn-danger" id="profAvatarDelBtn">Убрать фото</button>
             <button type="button" class="btn btn-sm btn-primary" id="profSaveSettingsBtn">Сохранить настройки</button>
@@ -453,15 +453,15 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
       <div class="form-grid">
         <label class="field" style="grid-column:1/-1;">
           ФИО пользователя
-          <input type="text" id="editFioInput" />
+          <input type="text" id="editFioInput"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
         </label>
         <label class="field" style="grid-column:1/-1;">
           Город / район
-          <input type="text" id="editCityInput" />
+          <input type="text" id="editCityInput"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
         </label>
         <label class="field" style="grid-column:1/-1;">
           О себе
-          <textarea id="editBioInput" rows="3"></textarea>
+          <textarea id="editBioInput" rows="3" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
         </label>
       </div>
       <div class="modal-foot">
@@ -490,15 +490,15 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
         </label>
         <label class="field">
           Заголовок *
-          <input type="text" id="postTitleInput" placeholder="Название идеи, рецепта или истории" />
+          <input type="text" id="postTitleInput" placeholder="Название идеи, рецепта или истории"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
         </label>
         <label class="field">
           Полный текст *
-          <textarea id="postTextInput" rows="4" placeholder="Этот текст увидят все пользователи..."></textarea>
+          <textarea id="postTextInput" rows="4" placeholder="Этот текст увидят все пользователи..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
         </label>
         <label class="field">
           Фотография (необязательно)
-          <input type="file" id="postPhotoInput" accept="image/*" />
+          <input type="file" id="postPhotoInput" accept="image/*"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
         </label>
         <div id="postPhotoWrap" class="hidden">
           <img id="postPhotoPrev" src="" alt="" style="max-height:140px; border-radius:8px; display:block; margin-bottom:4px;" />
@@ -554,7 +554,7 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
         <button type="button" class="btn btn-sm btn-primary hidden" id="camSnapBtn">Сделать снимок</button>
         <button type="button" class="btn btn-sm hidden" id="camRetakeBtn">Переснять</button>
       </div>
-      <input type="text" id="verifyNoteInput" maxlength="180" placeholder="Комментарий для модератора (необязательно)" style="margin-bottom:10px;" />
+      <input type="text" id="verifyNoteInput" maxlength="180" placeholder="Комментарий для модератора (необязательно)" style="margin-bottom:10px;"  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
       <button type="button" class="btn btn-primary" id="verifySubmitBtn" style="width:100%;" disabled>Отправить на модерацию</button>
       <div id="verifyErr" class="hidden" style="margin-top:8px; color:var(--danger); font-size:12.5px;"></div>
       <div id="verifyOk" class="hidden" style="margin-top:10px; padding:10px 12px; border-radius:10px; background:rgba(22,163,74,0.14); color:#15803d; font-size:13px; font-weight:600;">

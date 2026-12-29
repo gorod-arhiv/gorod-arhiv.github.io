@@ -2132,3 +2132,168 @@ html, body {
   word-wrap: break-word;
   overflow-wrap: break-word;
 }
+
+
+/* =====================================================================
+   ПАТЧ ПО ПРАВКАМ (liquid glass, капля навигации, футер, модалки, ввод)
+   ===================================================================== */
+
+/* 1. Плавная анимация капли навигации без мерцания */
+.nav-droplet {
+  will-change: transform, width;
+  transition:
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.25s ease !important;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: translate3d(0, 0, 0);
+}
+.site-nav, .nav-pills, nav[aria-label] {
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+}
+
+/* 2. Разделение кнопки профиля и крестика закрытия модальных окон */
+.modal-close,
+button[data-close],
+.close-btn {
+  z-index: 1050 !important;
+  position: relative;
+}
+.modal-header,
+.modal-card > .modal-close {
+  padding-right: 48px;
+}
+.modal-card,
+.modal-dialog {
+  overflow: visible;
+}
+
+/* 3. Футер в стиле liquid glass, без обрезания, всё по центру */
+.footer {
+  width: 100%;
+  box-sizing: border-box;
+  height: auto !important;
+  min-height: auto !important;
+  overflow: visible !important;
+  text-align: center !important;
+  padding: 20px 24px 28px !important;
+  margin-top: 32px;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.56) 0%,
+    rgba(255, 255, 255, 0.28) 100%
+  ) !important;
+  backdrop-filter: blur(22px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(190%) !important;
+  border-top: 1.5px solid rgba(255, 255, 255, 0.55) !important;
+  box-shadow:
+    0 -8px 28px rgba(18, 26, 20, 0.08),
+    0 1px 0 rgba(255, 255, 255, 0.65) inset !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px;
+}
+body.dark .footer {
+  background: linear-gradient(
+    145deg,
+    rgba(28, 36, 31, 0.62) 0%,
+    rgba(16, 22, 18, 0.44) 100%
+  ) !important;
+  border-top: 1.5px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow:
+    0 -10px 30px rgba(0, 0, 0, 0.35),
+    0 1px 0 rgba(255, 255, 255, 0.14) inset !important;
+}
+.footer > div,
+.footer .footer-meta,
+.footer .footer-links {
+  width: 100%;
+  max-width: 1120px;
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center !important;
+  justify-content: center !important;
+  align-items: center !important;
+}
+.footer-links {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 12px 18px !important;
+  margin-top: 4px !important;
+}
+.footer a.footer-email-link {
+  color: var(--accent, #2c5e3b);
+  text-decoration: underline;
+  font-weight: 500;
+}
+body.dark .footer a.footer-email-link {
+  color: #8dd1a1;
+}
+
+/* 4. Устранение артефактов и приведение панелей к единому стилю liquid glass */
+.panel,
+.card-glass,
+.glass-panel,
+.toolbar,
+.sub-nav,
+.controls-bar {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.58) 0%,
+    rgba(255, 255, 255, 0.32) 100%
+  );
+  backdrop-filter: blur(20px) saturate(185%);
+  -webkit-backdrop-filter: blur(20px) saturate(185%);
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  box-shadow:
+    0 8px 24px rgba(18, 26, 20, 0.08),
+    0 1px 0 rgba(255, 255, 255, 0.6) inset;
+  background-clip: padding-box;
+  overflow: hidden;
+}
+body.dark .panel,
+body.dark .card-glass,
+body.dark .glass-panel,
+body.dark .toolbar,
+body.dark .sub-nav,
+body.dark .controls-bar {
+  background: linear-gradient(
+    145deg,
+    rgba(30, 38, 33, 0.66) 0%,
+    rgba(18, 24, 20, 0.48) 100%
+  );
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.34),
+    0 1px 0 rgba(255, 255, 255, 0.12) inset;
+}
+
+/* 5. Ровное выравнивание интерфейса (без съехавших блоков) */
+main, .main-content, .page-wrap, .container {
+  box-sizing: border-box;
+}
+.faq-modal-body {
+  text-align: left;
+  line-height: 1.55;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.faq-item {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.42);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+}
+body.dark .faq-item {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+.faq-item strong {
+  display: block;
+  margin-bottom: 4px;
+}
