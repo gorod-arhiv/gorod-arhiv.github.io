@@ -737,9 +737,9 @@
     .adm-q-opt { padding: 4px 8px; border-radius: 6px; font-size: 0.84rem; margin-top: 3px; }
     .adm-q-opt.right { background: rgba(22,163,74,0.14); color: #166534; font-weight: 700; }
   </style>
-  <script src="./badges-data.js?v=108"></script>
-  <script src="./quiz-bank.js?v=108"></script>
-  <script src="./extras-v97.js?v=108"></script>
+  <script src="./badges-data.js?v=109"></script>
+  <script src="./quiz-bank.js?v=109"></script>
+  <script src="./extras-v97.js?v=109"></script>
 </head>
 <body>
 
@@ -5159,6 +5159,126 @@ window._kmAdmPushNotif = async function(u, type, title, text, link) {
   document.addEventListener('click', (e) => {
     const nb = e.target && e.target.closest && e.target.closest('[data-section="moderation"]');
     if (nb) setTimeout(render, 120);
+  });
+})();
+</script>
+
+
+<script id="kmAdminReviewsCard">
+(function() {
+  const SB_URL = 'https://aafhxlhfbvqtxkmbbwyu.supabase.co';
+  const SB_KEY = 'sb_publishable_MWxbACBMtHvZqOHCTazbbw_3UkJugnx';
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+  async function fetchData() {
+    const r = await fetch(`${SB_URL}/rest/v1/archive_store?id=eq.main&select=data`, {
+      headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY }
+    });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const arr = await r.json();
+    const d = (arr && arr[0] && arr[0].data && typeof arr[0].data === 'object') ? arr[0].data : {};
+    if (!d.siteContent || typeof d.siteContent !== 'object') d.siteContent = {};
+    return d;
+  }
+  async function saveData(d) {
+    const r = await fetch(`${SB_URL}/rest/v1/archive_store?on_conflict=id`, {
+      method: 'POST',
+      headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify({ id: 'main', data: d, updated_at: new Date().toISOString() })
+    });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+  }
+
+  let filter = 'all';
+  function ensureCard() {
+    const sec = document.getElementById('sec-dashboard') || document.getElementById('sec-moderation');
+    if (!sec) return null;
+    let card = document.getElementById('admReviewsCard');
+    if (!card) {
+      card = document.createElement('div');
+      card.id = 'admReviewsCard';
+      card.className = 'card';
+      card.style.marginTop = '18px';
+      sec.appendChild(card);
+    }
+    return card;
+  }
+
+  async function render() {
+    const card = ensureCard();
+    if (!card) return;
+    card.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+      <h3 style="margin:0;">Отзывы о проекте (1–5★)</h3>
+      <button type="button" id="admRevRef" class="btn btn-outline btn-sm">↻ Обновить</button>
+    </div><div style="font-size:0.85rem;opacity:.7;">Загрузка отзывов…</div>`;
+    card.querySelector('#admRevRef').onclick = render;
+
+    try {
+      const data = await fetchData();
+      const all = Array.isArray(data.siteContent.projectReviews) ? data.siteContent.projectReviews : [];
+      const avg = all.length ? (all.reduce((s, r) => s + Number(r.rating || 5), 0) / all.length).toFixed(2) : '—';
+      const pendCnt = all.filter(r => r.status === 'pending').length;
+      const shown = all.filter(r => filter === 'all' || r.status === filter);
+
+      card.innerHTML = `
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+          <div>
+            <h3 style="margin:0;">Отзывы о проекте (1–5★)</h3>
+            <div style="font-size:0.82rem;color:var(--ink-muted);margin-top:2px;">Всего: <strong>${all.length}</strong> · Новых: <strong>${pendCnt}</strong> · Средняя оценка: <strong style="color:#d97706;">★ ${avg}</strong></div>
+          </div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            ${[['all','Все'],['pending','Новые'],['approved','Опубликованы'],['hidden','Скрытые']].map(([k,l]) => `<button type="button" class="btn btn-sm ${filter === k ? 'btn-primary' : 'btn-outline'}" data-rev-f="${k}">${l}</button>`).join('')}
+            <button type="button" id="admRevRef" class="btn btn-outline btn-sm">↻</button>
+          </div>
+        </div>
+        ${shown.length ? shown.map(r => `
+          <div style="border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:8px;">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;margin-bottom:4px;">
+              <div><strong>${esc(r.name || 'Гость')}</strong> <span style="font-size:0.78rem;color:var(--ink-muted);">· ${esc(r.topic || 'Отзыв')} · ${new Date(r.createdAt || Date.now()).toLocaleString('ru-RU')}</span></div>
+              <div style="color:#f59e0b;font-weight:800;">${'★'.repeat(Number(r.rating || 5))}${'☆'.repeat(Math.max(0, 5 - Number(r.rating || 5)))} (${Number(r.rating || 5)}/5)</div>
+            </div>
+            <div style="font-size:0.88rem;margin-bottom:6px;line-height:1.42;">${esc(r.text || '')}</div>
+            ${r.adminReply ? `<div style="font-size:0.8rem;background:var(--accent-soft);padding:5px 8px;border-radius:8px;margin-bottom:6px;"><strong>Ответ:</strong> ${esc(r.adminReply)}</div>` : ''}
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              <span class="status-badge ${r.status === 'approved' ? 'status-active' : (r.status === 'hidden' ? 'status-banned' : 'status-frozen')}">${r.status === 'approved' ? 'Опубликован' : (r.status === 'hidden' ? 'Скрыт' : 'Новый')}</span>
+              <button type="button" class="btn btn-primary btn-sm" data-rev-pub="${esc(r.id)}">Опубликовать</button>
+              <button type="button" class="btn btn-outline btn-sm" data-rev-hide="${esc(r.id)}">Скрыть</button>
+              <button type="button" class="btn btn-outline btn-sm" data-rev-reply="${esc(r.id)}">Ответить</button>
+              <button type="button" class="btn btn-danger btn-sm" data-rev-del="${esc(r.id)}">Удалить</button>
+            </div>
+          </div>
+        `).join('') : '<div style="font-size:0.85rem;color:var(--ink-muted);padding:10px 0;">Отзывов в этой категории пока нет.</div>'}`;
+
+      card.querySelector('#admRevRef').onclick = render;
+      card.querySelectorAll('[data-rev-f]').forEach(b => { b.onclick = () => { filter = b.dataset.revF; render(); }; });
+
+      const updateRev = async (id, fn) => {
+        const d = await fetchData();
+        const list = Array.isArray(d.siteContent.projectReviews) ? d.siteContent.projectReviews : [];
+        d.siteContent.projectReviews = fn(list, id);
+        await saveData(d);
+        render();
+      };
+      card.querySelectorAll('[data-rev-pub]').forEach(b => b.onclick = () => updateRev(b.dataset.revPub, (list, id) => list.map(x => x.id === id ? Object.assign({}, x, { status: 'approved' }) : x)));
+      card.querySelectorAll('[data-rev-hide]').forEach(b => b.onclick = () => updateRev(b.dataset.revHide, (list, id) => list.map(x => x.id === id ? Object.assign({}, x, { status: 'hidden' }) : x)));
+      card.querySelectorAll('[data-rev-reply]').forEach(b => b.onclick = () => {
+        const reply = prompt('Введите ответ от команды проекта:');
+        if (reply === null) return;
+        updateRev(b.dataset.revReply, (list, id) => list.map(x => x.id === id ? Object.assign({}, x, { adminReply: reply.trim(), status: 'approved' }) : x));
+      });
+      card.querySelectorAll('[data-rev-del]').forEach(b => b.onclick = () => {
+        if (!confirm('Удалить этот отзыв?')) return;
+        updateRev(b.dataset.revDel, (list, id) => list.filter(x => x.id !== id));
+      });
+    } catch (e) {
+      card.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;"><h3 style="margin:0;">Отзывы о проекте (1–5★)</h3><button type="button" id="admRevRef" class="btn btn-outline btn-sm">↻</button></div><div style="color:#dc2626;font-size:0.84rem;margin-top:6px;">Ошибка загрузки: ${esc(e.message)}</div>`;
+      card.querySelector('#admRevRef').onclick = render;
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => setTimeout(render, 500));
+  document.addEventListener('click', (e) => {
+    if (e.target && e.target.closest && e.target.closest('[data-section="dashboard"]')) setTimeout(render, 120);
   });
 })();
 </script>

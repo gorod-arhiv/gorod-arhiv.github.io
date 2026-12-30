@@ -764,6 +764,7 @@
         <button type="button" id="kmTgChatRefresh" title="Обновить" class="km-tg-icon-btn">↻</button>
         <button type="button" id="kmTgClose" class="km-tg-icon-btn" style="border:0;background:transparent;">✕</button>
       </div>
+      ${room.pinnedText ? `<div id="kmTgPinBar" style="padding:7px 12px;background:var(--accent-soft);border-bottom:1px solid var(--border);font-size:12.5px;display:flex;align-items:center;gap:8px;color:var(--ink);"><span>📌</span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><strong>Закреплено:</strong> ${esc(room.pinnedText)}</span>${canManageRoom(room) || isEliteUser(me) ? `<button type="button" id="kmTgUnpin" class="km-tg-icon-btn" style="width:24px;height:24px;font-size:12px;" title="Открепить">✕</button>` : ''}</div>` : ''}
       <div id="kmTgFeed" class="km-tg-msg-feed"></div>
       ${canPost ? `
         <form id="kmTgForm" class="km-tg-form-bar">
@@ -806,10 +807,33 @@
         const tStr = m.created_at ? new Date(m.created_at).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) : '';
         return `<div class="km-tg-bubble ${isMine ? 'mine' : 'other'}">
           ${room.kind !== 'channel' && !isMine ? `<div style="font-size:11px;font-weight:800;color:var(--accent,#2f5d50);margin-bottom:2px;">${esc(sName)}</div>` : ''}
-          <div>${esc(m.text)}</div>
+          <div>${esc(m.text).replace(/@([a-zA-Zа-яА-ЯёЁ0-9_]{2,28})/g, '<span style="color:#3b82f6;font-weight:700;">@$1</span>')}</div>
+          ${canManageRoom(room) || isEliteUser(me) ? `<button type="button" data-pin-msg="${esc(m.id)}" title="Закрепить сообщение" style="border:0;background:transparent;cursor:pointer;font-size:11px;opacity:.55;padding:0;margin-left:4px;">📌</button>` : ''}
           <div style="font-size:10.5px;opacity:.62;text-align:right;margin-top:3px;">${tStr}${m._local ? ' • локально' : ''}</div>
         </div>`;
       }).join('');
+      feed.querySelectorAll('[data-pin-msg]').forEach(pb => {
+        pb.onclick = async () => {
+          const msgObj = rows.find(x => x.id === pb.dataset.pinMsg);
+          if (!msgObj) return;
+          room.pinnedText = String(msgObj.text || '').slice(0, 140);
+          const custom = loadLocalRooms();
+          const ci = custom.findIndex(x => x.id === room.id);
+          if (ci !== -1) custom[ci].pinnedText = room.pinnedText;
+          else custom.push(Object.assign({}, room));
+          saveLocalRooms(custom);
+          await pushRoomsToCloud(custom);
+          openRoomChat(room);
+        };
+      });
+      const upb = bd.querySelector('#kmTgUnpin');
+      if (upb) upb.onclick = async () => {
+        room.pinnedText = '';
+        const custom = loadLocalRooms();
+        const ci = custom.findIndex(x => x.id === room.id);
+        if (ci !== -1) { custom[ci].pinnedText = ''; saveLocalRooms(custom); await pushRoomsToCloud(custom); }
+        openRoomChat(room);
+      };
       if (nearBot) feed.scrollTop = feed.scrollHeight;
     };
 
