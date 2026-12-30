@@ -463,12 +463,12 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
     body.dark .ava-corner-badge, body.dark-theme .ava-corner-badge { border-color: #161c19; }
 
   </style>
-  <link rel="stylesheet" href="./mobile.css?v=118" />
-  <script src="./badges-data.js?v=118"></script>
-  <script src="./quiz-bank.js?v=118"></script>
-  <script src="./extras-v97.js?v=118"></script>
-  <script src="./features-v109.js?v=118"></script>
-  <script src="./features-v112.js?v=118"></script>
+  <link rel="stylesheet" href="./mobile.css?v=119" />
+  <script src="./badges-data.js?v=119"></script>
+  <script src="./quiz-bank.js?v=119"></script>
+  <script src="./extras-v97.js?v=119"></script>
+  <script src="./features-v109.js?v=119"></script>
+  <script src="./features-v112.js?v=119"></script>
   <style id="kmV116TopbarCss">
     .km-v115-topbar {
       position: sticky; top: 0; z-index: 60; width: 100%;
@@ -566,11 +566,11 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
         </div>
 
         <div class="profile-actions">
-          <a class="btn" href="./index.html" style="text-decoration:none;">← На главную</a>
-          
-          <span class="km-notif-friends-col"><button type="button" class="btn" id="profNotifBtn" title="Уведомления" style="position:relative;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Уведомления</span><span id="profNotifBadge" class="friends-badge-pill hidden" style="background:#dc2626;color:#fff;">0</span></button>
-          <button type="button" class="btn" id="kmFriendsQuickBtn" title="Друзья"><span>👥</span><span>Друзья</span></button>
+          <span class="km-notif-friends-col">
+            <a class="btn" href="./index.html" style="text-decoration:none;">← На главную</a>
+            <button type="button" class="btn" id="kmFriendsQuickBtn" title="Друзья"><span>👥</span><span>Друзья</span></button>
           </span>
+          <button type="button" class="btn" id="profNotifBtn" title="Уведомления" style="position:relative;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Уведомления</span><span id="profNotifBadge" class="friends-badge-pill hidden" style="background:#dc2626;color:#fff;">0</span></button>
           <span id="publicFriendActions" class="hidden" style="display:inline-flex; gap:8px; flex-wrap:wrap; align-items:center;"></span>
           <a class="btn hidden" id="publicMsgBtn" href="./chat.html" style="text-decoration:none;">Написать</a>
           <button type="button" class="btn btn-primary" id="editProfileBtn">Редактировать профиль</button>
@@ -1865,7 +1865,7 @@ document.addEventListener('click', function(e) {
 })();
 </script>
 
-  <script src="./site-guard.js?v=118"></script>
+  <script src="./site-guard.js?v=119"></script>
 
 <div class="modal-backdrop" id="kmBadgeInfoBd" style="display:none;position:fixed;inset:0;z-index:9900;background:rgba(15,23,20,.55);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:14px;">
   <div style="width:100%;max-width:390px;background:var(--surface,#fff);color:var(--ink,#18201d);border-radius:20px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.28);text-align:center;position:relative;">
