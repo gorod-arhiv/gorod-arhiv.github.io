@@ -463,35 +463,38 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
     body.dark .ava-corner-badge, body.dark-theme .ava-corner-badge { border-color: #161c19; }
 
   </style>
-  <link rel="stylesheet" href="./mobile.css?v=114" />
-  <script src="./badges-data.js?v=114"></script>
-  <script src="./quiz-bank.js?v=114"></script>
-  <script src="./extras-v97.js?v=114"></script>
-  <script src="./features-v109.js?v=114"></script>
-  <script src="./features-v112.js?v=114"></script>
+  <link rel="stylesheet" href="./mobile.css?v=115" />
+  <script src="./badges-data.js?v=115"></script>
+  <script src="./quiz-bank.js?v=115"></script>
+  <script src="./extras-v97.js?v=115"></script>
+  <script src="./features-v109.js?v=115"></script>
+  <script src="./features-v112.js?v=115"></script>
 </head>
 <body>
-  <header class="site-header">
-    <div class="header-inner">
-      <a class="brand" href="./index.html">
-        <img src="./icon-192.png" alt="Герб" />
+  <header class="km-v115-topbar" id="kmUnifiedTopbar">
+    <div class="km-v115-tb-inner">
+      <a class="km-v115-brand" href="./index.html">
+        <div class="km-v115-brand-badge">🏛</div>
         <div>
-          <div class="brand-title">Козлов — Мичуринск</div>
-          <div class="brand-sub">Города-архивы · 2026–2045</div>
+          <div class="km-v115-brand-t">Козлов — Мичуринск</div>
+          <div class="km-v115-brand-s">Города-архивы · 2026–2045</div>
         </div>
       </a>
-      <nav class="nav-tabs" aria-label="Разделы платформы">
-        <a class="nav-btn" href="./index.html">Обзор</a>
-        <a class="nav-btn" href="./memory.html">Карта памяти</a>
-        <a class="nav-btn" href="./crafts.html">Ремёсла и смыслы</a>
-        <a class="nav-btn" href="./future.html">Конструктор будущего</a>
-        <a class="nav-btn" href="./dialogue.html">Диалог поколений</a>
-        <a class="nav-btn" href="./chat.html">Чат</a>
-        <a class="nav-btn" href="./students.html">Ученикам</a>
-        <a class="nav-btn" href="./teachers.html">Преподавателям</a>
-        <a class="nav-btn" href="./podvig.html">Подвиг народа</a>
+      <nav class="km-v115-nav" aria-label="Разделы платформы">
+        <a class="km-v115-link" href="./index.html">Обзор</a>
+        <a class="km-v115-link" href="./memory.html">Карта памяти</a>
+        <a class="km-v115-link" href="./crafts.html">Ремёсла и смыслы</a>
+        <a class="km-v115-link" href="./future.html">Конструктор будущего</a>
+        <a class="km-v115-link" href="./dialogue.html">Диалог поколений</a>
+        <a class="km-v115-link" href="./chat.html">Чат</a>
+        <a class="km-v115-link" href="./students.html">Ученикам</a>
+        <a class="km-v115-link" href="./teachers.html">Преподавателям</a>
+        <a class="km-v115-link" href="./podvig.html">Подвиг народа</a>
       </nav>
-      <button class="theme-btn" id="themeToggleBtn" title="Переключить тему" aria-label="Переключить тему"></button>
+      <div class="km-v115-actions">
+        <a class="km-v115-acc active" href="./profile.html">Личный кабинет</a>
+        <button class="theme-btn km-theme-pill" id="themeToggleBtn" type="button" title="Переключить тему" aria-label="Переключить тему"></button>
+      </div>
     </div>
   </header>
 
@@ -568,12 +571,15 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
             <div class="friends-mini-grid" id="friendsMiniGrid"></div>
           </aside>
         <aside class="panel badges-card">
-          <div class="badges-head">
+          <div class="badges-head" style="cursor:pointer;" id="kmBadgesToggleHead">
             <div class="badges-title">Значки <span class="badges-count" id="badgesCount">0</span></div>
+            <button type="button" class="btn btn-sm" id="kmBadgesToggleBtn" aria-expanded="false">Показать ▾</button>
           </div>
-          <div class="badges-grid" id="badgesGrid"></div>
-          <div style="font-size:11.5px; color:var(--muted); margin-top:10px; line-height:1.4;">
-            Значки выдаются автоматически за выполнение действий на сайте.
+          <div id="kmBadgesCollapsible" class="hidden">
+            <div class="badges-grid" id="badgesGrid"></div>
+            <div style="font-size:11.5px; color:var(--muted); margin-top:10px; line-height:1.4;">
+              Значки выдаются автоматически за выполнение действий на сайте.
+            </div>
           </div>
         </aside>
         </div>
@@ -1386,7 +1392,7 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
                 ${ok ? 'Пост подтверждён администрацией' : 'Не подтверждено администрацией'}
               </div>
               <div class="post-foot">
-                <span>${item.createdAt ? new Date(item.createdAt).toLocaleDateString('ru-RU') : ''}</span>
+                <span>${item.createdAt ? new Date(item.createdAt).toLocaleString('ru-RU', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' }) : ''}</span>
                 ${canEdit ? `
                   <div class="post-actions">
                     <button type="button" class="btn btn-sm" data-edit-cat="${cat}" data-edit-id="${esc(id)}">Редактировать / фото</button>
@@ -1824,7 +1830,7 @@ document.addEventListener('click', function(e) {
 })();
 </script>
 
-  <script src="./site-guard.js?v=114"></script>
+  <script src="./site-guard.js?v=115"></script>
 
 <div class="modal-backdrop" id="kmBadgeInfoBd" style="display:none;position:fixed;inset:0;z-index:9900;background:rgba(15,23,20,.55);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:14px;">
   <div style="width:100%;max-width:390px;background:var(--surface,#fff);color:var(--ink,#18201d);border-radius:20px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.28);text-align:center;position:relative;">
@@ -2097,6 +2103,113 @@ document.addEventListener('click', function(e) {
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
     else bind();
+  })();
+  </script>
+
+
+  <style id="kmV115ProfileModalCss">
+    /* Telegram / Chat-forward style modal for #settingsDrawer */
+    #settingsDrawer.km-fwd-modal {
+      position: fixed !important; inset: 0 !important; z-index: 950 !important;
+      margin: 0 !important; padding: 20px !important; border-radius: 0 !important;
+      background: rgba(10,16,12,0.62) !important; backdrop-filter: blur(6px);
+      display: flex !important; align-items: center; justify-content: center;
+      border: 0 !important; box-shadow: none !important;
+    }
+    #settingsDrawer.km-fwd-modal.hidden { display: none !important; }
+    .km-fwd-box {
+      width: 100%; max-width: 560px; max-height: 82vh; overflow-y: auto;
+      background: var(--surface-solid, #fff); color: var(--ink, #1e2420);
+      border: 1.5px solid var(--border, rgba(44,94,59,0.35));
+      border-radius: 18px; padding: 16px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.42);
+    }
+    html[data-theme="dark"] .km-fwd-box {
+      background: #17221c; border-color: #2f4338; color: #eaf2ec;
+    }
+    .km-fwd-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid rgba(128,128,128,0.2);
+    }
+    .km-fwd-head h3 { margin: 0; font-size: 1.05rem; }
+    #settingsDrawer .tabs {
+      display: flex !important; flex-direction: column !important; gap: 6px !important;
+      margin-bottom: 12px !important; border-bottom: 0 !important; padding: 0 !important;
+    }
+    #settingsDrawer .tab-btn {
+      display: flex !important; align-items: center !important; gap: 10px !important;
+      width: 100% !important; text-align: left !important; padding: 10px 12px !important;
+      border-radius: 12px !important; border: 1px solid rgba(128,128,128,0.2) !important;
+      background: rgba(128,128,128,0.06) !important; font-weight: 600 !important;
+    }
+    #settingsDrawer .tab-btn::before {
+      content: attr(data-ico); display: inline-flex; align-items: center; justify-content: center;
+      width: 30px; height: 30px; border-radius: 50%; background: rgba(44,94,59,0.16);
+      font-size: 15px; flex-shrink: 0;
+    }
+    #settingsDrawer .tab-btn.active {
+      background: var(--accent, #2c5e3b) !important; color: #fff !important;
+      border-color: var(--accent, #2c5e3b) !important;
+    }
+    #settingsDrawer .tab-btn.active::before { background: rgba(255,255,255,0.22); }
+  </style>
+  <script id="kmV115ProfileJs">
+  (function(){
+    function init() {
+      // Collapsible badges
+      const head = document.getElementById('kmBadgesToggleHead');
+      const btn = document.getElementById('kmBadgesToggleBtn');
+      const box = document.getElementById('kmBadgesCollapsible');
+      if (head && btn && box) {
+        const toggle = () => {
+          const open = box.classList.toggle('hidden') === false;
+          btn.textContent = open ? 'Свернуть ▴' : 'Показать ▾';
+          btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        };
+        head.addEventListener('click', (e) => {
+          if (e.target === btn) return;
+          toggle();
+        });
+        btn.addEventListener('click', (e) => { e.stopPropagation(); toggle(); });
+      }
+
+      // Wrap #settingsDrawer contents into chat-forward-style modal box
+      const drawer = document.getElementById('settingsDrawer');
+      if (drawer && !drawer.querySelector('.km-fwd-box')) {
+        const iconMap = {
+          friends: '👥', blacklist: '🚫', favorites: '⭐', certs: '🏆', settings: '⚙️'
+        };
+        drawer.querySelectorAll('.tab-btn').forEach(tb => {
+          tb.setAttribute('data-ico', iconMap[tb.dataset.tab] || '📁');
+        });
+        const boxEl = document.createElement('div');
+        boxEl.className = 'km-fwd-box';
+        const hdr = document.createElement('div');
+        hdr.className = 'km-fwd-head';
+        hdr.innerHTML = '<h3>Меню и настройки профиля</h3><button type="button" class="btn btn-sm" id="kmFwdCloseBtn">✕</button>';
+        boxEl.appendChild(hdr);
+        while (drawer.firstChild) boxEl.appendChild(drawer.firstChild);
+        drawer.appendChild(boxEl);
+        drawer.classList.add('km-fwd-modal', 'hidden');
+
+        const closeM = () => drawer.classList.add('hidden');
+        const openM = (tab) => {
+          drawer.classList.remove('hidden');
+          if (tab) drawer.querySelector('.tab-btn[data-tab="' + tab + '"]')?.click();
+        };
+        drawer.querySelector('#kmFwdCloseBtn').addEventListener('click', closeM);
+        drawer.addEventListener('click', (e) => { if (e.target === drawer) closeM(); });
+        document.getElementById('settingsMenuBtn')?.addEventListener('click', () => {
+          document.getElementById('moreMenu')?.classList.remove('open');
+          openM('settings');
+        });
+        document.getElementById('openFriendsTabBtn')?.addEventListener('click', () => openM('friends'));
+        document.getElementById('kmAccSettingsBtn')?.addEventListener('click', () => openM('settings'));
+        window._kmOpenProfileMenuModal = openM;
+      }
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
   })();
   </script>
 

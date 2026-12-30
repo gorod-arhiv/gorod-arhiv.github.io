@@ -249,7 +249,7 @@
     const s = document.createElement('style');
     s.id = 'km112Style';
     s.textContent = `
-      .km112-wrap { max-width: 1120px; margin: 22px auto; padding: 0 16px; }
+      .km112-wrap { max-width: 100%; width: 100%; margin: 22px 0; padding: 0 18px; box-sizing: border-box; }
       .km112-card {
         background: var(--surface, #fff); border: 1.5px solid var(--border, rgba(44,94,59,.24));
         border-radius: 16px; padding: 18px; margin-bottom: 18px; color: var(--ink, #1e2420);
@@ -315,8 +315,8 @@
         padding:8px 12px; border-radius:10px; font-size:.82rem; font-weight:600; cursor:pointer;
         box-shadow:0 6px 18px rgba(0,0,0,.25);
       }
-      .km112-notif-box { border-top:1px solid rgba(128,128,128,.25); margin-top:8px; padding-top:8px; font-size:.83rem; }
-      .km112-notif-row { padding:6px 4px; border-bottom:1px solid rgba(128,128,128,.12); }
+      .km112-notif-box { border-top:1px solid rgba(128,128,128,.25); margin-top:8px; padding-top:8px; font-size:.83rem; text-align:center; }
+      .km112-notif-row { padding:6px 4px; border-bottom:1px solid rgba(128,128,128,.12); text-align:center; }
     `;
     document.head.appendChild(s);
   }

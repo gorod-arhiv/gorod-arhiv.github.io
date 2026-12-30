@@ -68,7 +68,7 @@
     const st = document.createElement('style');
     st.id = 'kmV109Css';
     st.textContent = `
-      .km109-wrap { max-width:1180px; margin:20px auto; padding:0 16px; }
+      .km109-wrap { max-width:100%; width:100%; margin:20px 0; padding:0 18px; box-sizing:border-box; }
       .km109-card { background:var(--surface-solid,#fff); border:1px solid var(--border,#d7e0d7); border-radius:18px; padding:18px 20px; margin-bottom:16px; color:var(--ink,#1e2420); box-shadow:0 4px 18px rgba(0,0,0,.05); }
       body.dark .km109-card, body.dark-theme .km109-card { background:#17221c; border-color:#2a3b31; color:#eaf2ec; }
       .km109-h { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px; }
