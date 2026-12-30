@@ -6897,3 +6897,29 @@ window._syncHeaderAvatar = function () {
   else setTimeout(runV96, 350);
   setInterval(renderCustomQuizCards, 2500);
 })();
+
+/* === KM_THEME_BFCACHE_SYNC === */
+(function() {
+  function syncFromStorage() {
+    try {
+      var t = localStorage.getItem('kozlov_theme') || localStorage.getItem('km_theme_v1') || localStorage.getItem('ga_fast_chat_theme_v1') || 'light';
+      var isDark = (t === 'dark');
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      document.documentElement.classList.toggle('dark', isDark);
+      if (document.body) {
+        document.body.classList.toggle('dark', isDark);
+        document.body.classList.toggle('dark-theme', isDark);
+      }
+      var btn = document.getElementById('themeToggleBtn');
+      if (btn && typeof SUN_SVG !== 'undefined' && typeof MOON_SVG !== 'undefined') {
+        btn.innerHTML = isDark ? SUN_SVG : MOON_SVG;
+      }
+    } catch (_) {}
+  }
+  window.addEventListener('pageshow', syncFromStorage);
+  window.addEventListener('storage', function(e) {
+    if (!e || e.key === 'kozlov_theme' || e.key === 'km_theme_v1' || e.key === 'ga_fast_chat_theme_v1') {
+      syncFromStorage();
+    }
+  });
+})();

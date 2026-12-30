@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
+  <script id="kmThemeInit">(function(){try{var t=localStorage.getItem('kozlov_theme')||localStorage.getItem('km_theme_v1')||localStorage.getItem('ga_fast_chat_theme_v1')||'light';var d=(t==='dark');document.documentElement.setAttribute('data-theme',d?'dark':'light');document.documentElement.classList.toggle('dark',d);if(document.body){document.body.classList.toggle('dark',d);document.body.classList.toggle('dark-theme',d);}document.addEventListener('DOMContentLoaded',function(){if(document.body){document.body.classList.toggle('dark',d);document.body.classList.toggle('dark-theme',d);}});}catch(e){}})();</script>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Чат — Города-архивы: Козлов — Мичуринск</title>
@@ -411,7 +412,7 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
 .km-rt-pill.off { background: rgba(245,158,11,0.16); color: #d97706; }
 
 </style>
-  <link rel="stylesheet" href="./mobile.css?v=105" />
+  <link rel="stylesheet" href="./mobile.css?v=106" />
 
 <style id="kmChatV92Styles">
   .msg-fwd {
@@ -585,8 +586,8 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
   }
 </style>
 
-  <script src="./badges-data.js?v=105"></script>
-  <script src="./quiz-bank.js?v=105"></script>
+  <script src="./badges-data.js?v=106"></script>
+  <script src="./quiz-bank.js?v=106"></script>
 <style id="kmChatV96ReplyReact">
   .km-react-row { display:flex; gap:4px; padding:6px 8px; border-bottom:1px solid rgba(100,116,139,.18); justify-content:space-between; }
   .km-react-pick { border:0; background:transparent; font-size:18px; cursor:pointer; padding:2px 4px; border-radius:8px; transition:transform .12s; }
@@ -599,8 +600,8 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
   .km-reply-bar { display:none; align-items:center; justify-content:space-between; gap:8px; padding:7px 12px; border-top:1px solid var(--border,rgba(0,0,0,.1)); background:rgba(47,93,80,.08); font-size:12.5px; }
   .km-reply-bar.open { display:flex; }
 </style>
-  <script src="./extras-v97.js?v=105"></script>
-  <script src="./tg-channels.js?v=105"></script>
+  <script src="./extras-v97.js?v=106"></script>
+  <script src="./tg-channels.js?v=106"></script>
 </head>
 <body>
   <div class="app" id="appRoot">
@@ -920,10 +921,10 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
   }
 
   // Theme
-  if (localStorage.getItem(THEME_KEY) === 'dark') document.body.classList.add('dark');
+  if ((localStorage.getItem('kozlov_theme') || localStorage.getItem('km_theme_v1') || localStorage.getItem(THEME_KEY) || 'light') === 'dark') document.body.classList.add('dark');
   document.getElementById('themeBtn').onclick = () => {
     document.body.classList.toggle('dark');
-    localStorage.setItem(THEME_KEY, document.body.classList.contains('dark') ? 'dark' : 'light');
+    const _d = document.body.classList.contains('dark') ? 'dark' : 'light'; localStorage.setItem(THEME_KEY, _d); localStorage.setItem('kozlov_theme', _d); localStorage.setItem('km_theme_v1', _d); document.documentElement.setAttribute('data-theme', _d); document.documentElement.classList.toggle('dark', _d === 'dark');
   };
   document.getElementById('mobBackBtn').onclick = () => appRoot.classList.remove('chat-open');
 
@@ -2784,7 +2785,7 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
 })();
 </script>
 
-  <script src="./site-guard.js?v=105"></script>
+  <script src="./site-guard.js?v=106"></script>
 
 <script id="kmChatV96Logic">
 (function() {

@@ -2352,3 +2352,49 @@ body.dark .vovka-chip, body.dark-theme .vovka-chip {
 
 /* V78 hide digest btn */
 .vovka-digest-btn, #vovkaDigestBtn { display: none !important; }
+
+/* === KM_V106_DARK_POLISH === */
+body.dark .section, body.dark-theme .section,
+body.dark .section-alt, body.dark-theme .section-alt {
+  background: transparent;
+}
+body.dark .card, body.dark-theme .card,
+body.dark .layer-card, body.dark-theme .layer-card,
+body.dark .stage-card, body.dark-theme .stage-card,
+body.dark .pillar-card, body.dark-theme .pillar-card,
+body.dark .stat-card, body.dark-theme .stat-card,
+body.dark .hero-card, body.dark-theme .hero-card,
+body.dark .info-card, body.dark-theme .info-card,
+body.dark .km97-card, body.dark-theme .km97-card,
+body.dark .future-card, body.dark-theme .future-card,
+body.dark .craft-card, body.dark-theme .craft-card,
+body.dark .memory-card, body.dark-theme .memory-card {
+  background: #17221c !important;
+  border-color: #2a3b31 !important;
+  color: #eaf2ec !important;
+}
+body.dark .card p, body.dark-theme .card p,
+body.dark .layer-card p, body.dark-theme .layer-card p,
+body.dark .stage-card p, body.dark-theme .stage-card p,
+body.dark .card small, body.dark-theme .card small,
+body.dark .muted, body.dark-theme .muted {
+  color: #a7b8ad !important;
+}
+body.dark input, body.dark-theme input,
+body.dark textarea, body.dark-theme textarea,
+body.dark select, body.dark-theme select {
+  background: #121c17 !important;
+  border-color: #2a3b31 !important;
+  color: #eaf2ec !important;
+}
+body.dark input::placeholder, body.dark-theme input::placeholder,
+body.dark textarea::placeholder, body.dark-theme textarea::placeholder {
+  color: #82968a !important;
+}
+body.dark .nav-pill, body.dark-theme .nav-pill,
+body.dark .chip, body.dark-theme .chip,
+body.dark .filter-chip, body.dark-theme .filter-chip {
+  background: #1b2821;
+  border-color: #2f4338;
+  color: #dfece3;
+}
