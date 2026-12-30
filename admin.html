@@ -170,8 +170,8 @@
     .mobile-bar { display: none; }
 
     .main {
-      padding: 26px 28px 60px;
-      max-width: 1160px;
+      padding: 24px 24px 60px;
+      max-width: 1440px;
       width: 100%;
       min-width: 0;
     }
@@ -343,9 +343,51 @@
     .item-actions { display: flex; gap: 6px; flex-shrink: 0; }
 
     /* Table */
-    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 10px 10px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    .adm-uid-pill {
+      display: inline-block;
+      white-space: nowrap;
+      vertical-align: middle;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 6px;
+      margin-left: 3px;
+    }
+    .adm-act-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 240px;
+      max-width: 290px;
+    }
+    .adm-act-top {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+    }
+    .adm-act-top select {
+      flex: 1;
+      min-width: 0;
+      padding: 4px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface, #fff);
+      color: inherit;
+      font-size: 0.76rem;
+    }
+    .adm-act-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .adm-act-btns .btn-sm {
+      padding: 4px 8px;
+      font-size: 0.74rem;
+      white-space: nowrap;
+    }
     th {
       font-size: 0.75rem;
       text-transform: uppercase;
@@ -695,9 +737,9 @@
     .adm-q-opt { padding: 4px 8px; border-radius: 6px; font-size: 0.84rem; margin-top: 3px; }
     .adm-q-opt.right { background: rgba(22,163,74,0.14); color: #166534; font-weight: 700; }
   </style>
-  <script src="./badges-data.js?v=97"></script>
-  <script src="./quiz-bank.js?v=97"></script>
-  <script src="./extras-v97.js?v=97"></script>
+  <script src="./badges-data.js?v=99"></script>
+  <script src="./quiz-bank.js?v=99"></script>
+  <script src="./extras-v97.js?v=99"></script>
 </head>
 <body>
 
@@ -3580,31 +3622,49 @@
           }
           return `
           <tr>
-            <td>
-              <div style="font-weight:600;">${escapeHtml(u.name || u.fio || '—')} <span style="font-size:0.72rem;font-weight:700;padding:1px 6px;border-radius:6px;background:${String(u.userId||u.userCode||'').toUpperCase().startsWith('GA-') ? 'rgba(37,99,235,0.14);color:#1d4ed8' : 'rgba(100,116,139,0.14);color:#475569'};">${escapeHtml(u.userId || u.userCode || u.seqId || u.id || 'US-')}</span></div>
-              <div style="font-size:0.74rem; color:var(--ink-muted); margin-top:2px;">Голосов: ${getUserStats(u).votesCount} · Публ.: ${getUserStats(u).totalPosts}</div>
+            <td style="min-width:210px; max-width:270px;">
+              <div style="display:flex; align-items:center; gap:9px;">
+                ${(() => {
+                  const stAva = (typeof window.KM_GET_STATUS_AVATAR === 'function') ? window.KM_GET_STATUS_AVATAR(u) : '';
+                  const src = stAva || u.avatar || u.avatarDataUrl || u.photo || u.photoUrl || '';
+                  const ini = ((u.name || u.fio || 'У').trim()[0] || 'У').toUpperCase();
+                  return src
+                    ? `<img src="${src}" alt="" style="width:36px;height:36px;border-radius:50%;object-fit:cover;flex-shrink:0;border:1px solid var(--border);" />`
+                    : `<div style="width:36px;height:36px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem;background:var(--accent-soft);color:var(--accent);">${escapeHtml(ini)}</div>`;
+                })()}
+                <div style="min-width:0;">
+                  <div style="font-weight:600; line-height:1.35;">${escapeHtml(u.name || u.fio || '—')} <span class="adm-uid-pill" style="background:${String(u.userId||u.userCode||'').toUpperCase().startsWith('GA-') ? 'rgba(37,99,235,0.14);color:#1d4ed8' : 'rgba(100,116,139,0.14);color:#475569'};">${escapeHtml(u.userId || u.userCode || u.seqId || u.id || 'US-')}</span></div>
+                  <div style="font-size:0.74rem; color:var(--ink-muted); margin-top:2px; white-space:nowrap;">Голосов: ${getUserStats(u).votesCount} · Публ.: ${getUserStats(u).totalPosts}</div>
+                </div>
+              </div>
             </td>
-            <td>${escapeHtml(u.email || '—')}</td>
-            <td>${escapeHtml(u.phone || '—')}</td>
-            <td>${escapeHtml(u.birth || u.dob || u.birthDate || '—')}</td>
-            <td>${badge}</td>
-            <td style="white-space:nowrap; display:flex; gap:6px; flex-wrap:wrap;">
-              <select data-direct-chk="${idx}" style="padding:4px 6px;border-radius:6px;border:1px solid var(--border);background:var(--surface,#fff);color:inherit;font-size:0.76rem;">
-                <option value="none" ${(!u.verifyType && !u.verifiedUser && !u.adminVerified) ? 'selected' : ''}>Без галочки</option>
-                <option value="user" ${(u.verifyType === 'user') ? 'selected' : ''}>Серая (пользователь)</option>
-                <option value="teacher" ${(u.verifyType === 'teacher' || u.role === 'teacher') ? 'selected' : ''}>Зелёная (учитель)</option>
-                <option value="admin" ${(u.verifyType === 'admin' || u.role === 'admin') ? 'selected' : ''}>Синяя (admin)</option>
-                <option value="city_admin" ${(u.verifyType === 'city_admin' || u.role === 'city_admin') ? 'selected' : ''}>Красная (city_admin)</option>
-              </select>
-              <button class="btn btn-outline btn-sm" data-apply-chk="${idx}" title="Назначить галочку без верификации">OK</button>
-              <button class="btn btn-primary btn-sm" data-stats-user="${idx}">Статистика</button>
-              ${(isFrozen || isBanned)
-                ? `<button class="btn btn-outline btn-sm" data-unblock-user="${idx}">Разблокировать</button>`
-                : `<button class="btn btn-warn btn-sm" data-freeze-user="${idx}">Заморозить</button>
-                   <button class="btn btn-danger btn-sm" data-ban-user="${idx}">Заблокировать</button>`}
-              ${u.email ? `<button class="btn btn-outline btn-sm" data-recover-user="${idx}">Письмо сброса</button>` : ''}
-              <button class="btn btn-outline btn-sm" data-temp-pass="${idx}">Врем. пароль</button>
-              <button class="btn btn-danger btn-sm" data-del-user="${idx}">Удалить</button>
+            <td style="word-break:break-word; max-width:190px;">${escapeHtml(u.email || '—')}</td>
+            <td style="white-space:nowrap;">${escapeHtml(u.phone || '—')}</td>
+            <td style="white-space:nowrap;">${escapeHtml(u.birth || u.dob || u.birthDate || '—')}</td>
+            <td style="min-width:110px; max-width:170px;">${badge}</td>
+            <td>
+              <div class="adm-act-wrap">
+                <div class="adm-act-top">
+                  <select data-direct-chk="${idx}">
+                    <option value="none" ${(!u.verifyType && !u.verifiedUser && !u.adminVerified) ? 'selected' : ''}>Без галочки</option>
+                    <option value="user" ${(u.verifyType === 'user') ? 'selected' : ''}>Серая (пользователь)</option>
+                    <option value="teacher" ${(u.verifyType === 'teacher' || u.role === 'teacher') ? 'selected' : ''}>Зелёная (учитель)</option>
+                    <option value="admin" ${(u.verifyType === 'admin' || u.role === 'admin') ? 'selected' : ''}>Синяя (admin)</option>
+                    <option value="city_admin" ${(u.verifyType === 'city_admin' || u.role === 'city_admin') ? 'selected' : ''}>Красная (city_admin)</option>
+                  </select>
+                  <button class="btn btn-outline btn-sm" data-apply-chk="${idx}" title="Назначить галочку без верификации" style="padding:4px 8px;font-size:0.74rem;">OK</button>
+                </div>
+                <div class="adm-act-btns">
+                  <button class="btn btn-primary btn-sm" data-stats-user="${idx}">Статистика</button>
+                  ${(isFrozen || isBanned)
+                    ? `<button class="btn btn-outline btn-sm" data-unblock-user="${idx}">Разблокировать</button>`
+                    : `<button class="btn btn-warn btn-sm" data-freeze-user="${idx}">Заморозить</button>
+                       <button class="btn btn-danger btn-sm" data-ban-user="${idx}">Заблокировать</button>`}
+                  ${u.email ? `<button class="btn btn-outline btn-sm" data-recover-user="${idx}">Письмо сброса</button>` : ''}
+                  <button class="btn btn-outline btn-sm" data-temp-pass="${idx}">Врем. пароль</button>
+                  <button class="btn btn-danger btn-sm" data-del-user="${idx}">Удалить</button>
+                </div>
+              </div>
             </td>
           </tr>`;
         }).join('');

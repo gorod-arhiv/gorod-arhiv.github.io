@@ -4211,7 +4211,9 @@ END:VCALENDAR`;
       }
       function avatarHtml(u, cls) {
         const ini = ((u?.fio || u?.name || 'У').trim()[0] || 'У').toUpperCase();
-        if (u && u.avatar) return `<img src="${u.avatar}" alt="" class="${cls}" />`;
+        const stAva = (u && typeof window.KM_GET_STATUS_AVATAR === 'function') ? window.KM_GET_STATUS_AVATAR(u) : '';
+        const src = stAva || (u && (u.avatar || u.avatarDataUrl || u.photo || u.photoUrl)) || '';
+        if (src) return `<img src="${src}" alt="" class="${cls}" style="object-fit:cover;" />`;
         return `<div class="${cls}">${esc(ini)}</div>`;
       }
 
@@ -5725,6 +5727,10 @@ window._syncHeaderAvatar = function () {
   }
   function getUserAvatar(u) {
     if (!u) return '';
+    if (typeof window.KM_GET_STATUS_AVATAR === 'function') {
+      const sa = window.KM_GET_STATUS_AVATAR(u);
+      if (sa) return sa;
+    }
     const direct = u.avatar || u.avatarDataUrl || u.photo || u.photoUrl || '';
     if (direct) return String(direct);
     const cache = getAvaCache();

@@ -236,15 +236,21 @@
      ========================================================= */
   function initChatChannels() {
     if (pageName() !== 'chat.html') return;
-    const head = document.querySelector('.sidebar-head');
+    const head = document.querySelector('.sb-top') || document.querySelector('.sidebar-head') || document.querySelector('.sb-search');
     if (!head || document.getElementById('kmChannelsOpenBtn')) return;
 
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.id = 'kmChannelsOpenBtn';
     btn.textContent = 'Каналы';
-    btn.style.cssText = 'border:1px solid var(--border,#cbd5e1);background:rgba(47,93,80,.1);color:var(--accent,#2f5d50);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:800;cursor:pointer;margin-left:auto;';
-    head.appendChild(btn);
+    btn.title = 'Групповые чаты и каналы — открыть или создать';
+    btn.style.cssText = 'border:1px solid var(--border,#cbd5e1);background:rgba(47,93,80,.12);color:var(--accent,#2f5d50);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:800;cursor:pointer;margin-left:auto;white-space:nowrap;flex-shrink:0;';
+    const themeBtn = head.querySelector('#themeBtn');
+    if (themeBtn) {
+      head.insertBefore(btn, themeBtn);
+    } else {
+      head.appendChild(btn);
+    }
 
     const defRooms = [
       { id: 'kraevedy', name: 'Краеведы Козлова', desc: 'Обсуждение архивных находок и старых фото' },
