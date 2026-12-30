@@ -336,8 +336,9 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
     body.dark .ava-corner-badge, body.dark-theme .ava-corner-badge { border-color: #161c19; }
 
   </style>
-  <link rel="stylesheet" href="./mobile.css?v=94" />
-  <script src="./badges-data.js?v=94"></script>
+  <link rel="stylesheet" href="./mobile.css?v=95" />
+  <script src="./badges-data.js?v=95"></script>
+  <script src="./quiz-bank.js?v=95"></script>
 </head>
 <body>
   <header class="site-header">
@@ -1181,7 +1182,7 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
                 ? `<img class="badge-img" src="${esc(imgSrc)}" alt="${esc(b.name || b.id)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" /><div style="display:none;font-size:24px;">${esc(b.icon || '★')}</div>`
                 : `<div style="font-size:24px;">${esc(b.icon || '★')}</div>`;
               const progHtml = (!b.got && !b.isManual) ? `<div class="badge-prog">${b.curVal}/${b.th}</div>` : (!imgSrc ? `<div class="badge-name"${b.got ? ' style="color:var(--ink,#18201d);font-weight:600;"' : ''}>${esc(b.name || b.id)}</div>` : '');
-              return `<div class="badge-item${b.got ? '' : ' locked'}" title="${esc(titleTip)}">${visual}${progHtml}</div>`;
+              return `<div class="badge-item${b.got ? '' : ' locked'}" role="button" tabindex="0" data-badge-id="${esc(b.id || '')}" data-badge-name="${esc(b.name || b.id)}" data-badge-got="${b.got ? '1' : '0'}" data-badge-manual="${b.isManual ? '1' : '0'}" data-badge-cur="${b.curVal ?? 0}" data-badge-th="${b.th ?? 0}" data-badge-img="${esc(imgSrc)}" data-badge-icon="${esc(b.icon || '★')}" style="cursor:pointer;" title="${esc(titleTip)}">${visual}${progHtml}</div>`;
             }).join('')
           : '<div style="grid-column:1/-1;font-size:12.5px;color:var(--muted);">Пока нет полученных значков.</div>';
 
@@ -1686,6 +1687,93 @@ document.addEventListener('click', function(e) {
 })();
 </script>
 
-  <script src="./site-guard.js?v=94"></script>
+  <script src="./site-guard.js?v=95"></script>
+
+<div class="modal-backdrop" id="kmBadgeInfoBd" style="display:none;position:fixed;inset:0;z-index:9900;background:rgba(15,23,20,.55);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:14px;">
+  <div style="width:100%;max-width:390px;background:var(--surface,#fff);color:var(--ink,#18201d);border-radius:20px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.28);text-align:center;position:relative;">
+    <button type="button" id="kmBadgeInfoClose" aria-label="Закрыть" style="position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;border:1px solid var(--border,#cbd5e1);background:transparent;color:inherit;font-size:16px;cursor:pointer;">✕</button>
+    <div id="kmBadgeInfoVisual" style="display:flex;justify-content:center;margin:4px auto 12px;"></div>
+    <div id="kmBadgeInfoCat" style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted,#64748b);margin-bottom:4px;"></div>
+    <h3 id="kmBadgeInfoTitle" style="margin:0 0 8px;font-size:1.18rem;"></h3>
+    <div id="kmBadgeInfoStatus" style="display:inline-block;padding:4px 12px;border-radius:999px;font-size:12.5px;font-weight:700;margin-bottom:12px;"></div>
+    <div id="kmBadgeInfoProgWrap" style="display:none;margin:0 0 12px;">
+      <div style="height:8px;border-radius:999px;background:rgba(100,116,139,.18);overflow:hidden;">
+        <div id="kmBadgeInfoProgBar" style="height:100%;background:var(--accent,#2f5d50);border-radius:999px;transition:width .25s ease;"></div>
+      </div>
+      <div id="kmBadgeInfoProgTxt" style="font-size:12px;color:var(--muted,#64748b);margin-top:4px;font-weight:600;"></div>
+    </div>
+    <div style="text-align:left;padding:12px 14px;border-radius:14px;background:rgba(47,93,80,.07);border:1px solid rgba(47,93,80,.15);font-size:13.5px;line-height:1.45;">
+      <div style="font-weight:800;margin-bottom:4px;">За что можно получить:</div>
+      <div id="kmBadgeInfoDesc"></div>
+    </div>
+    <button type="button" id="kmBadgeInfoOk" style="margin-top:14px;width:100%;padding:10px;border:0;border-radius:12px;background:var(--accent,#2f5d50);color:#fff;font-weight:700;font-size:14px;cursor:pointer;">Понятно</button>
+  </div>
+</div>
+<script id="kmBadgeModalV95">
+(function() {
+  const bd = document.getElementById('kmBadgeInfoBd');
+  const close = () => { if (bd) bd.style.display = 'none'; };
+  document.getElementById('kmBadgeInfoClose')?.addEventListener('click', close);
+  document.getElementById('kmBadgeInfoOk')?.addEventListener('click', close);
+  bd?.addEventListener('click', (e) => { if (e.target === bd) close(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && bd && bd.style.display === 'flex') close(); });
+
+  function openBadgeCard(el) {
+    if (!el || !bd) return;
+    const id = el.getAttribute('data-badge-id') || '';
+    const name = el.getAttribute('data-badge-name') || id;
+    const got = el.getAttribute('data-badge-got') === '1';
+    const isManual = el.getAttribute('data-badge-manual') === '1';
+    const cur = Number(el.getAttribute('data-badge-cur') || 0);
+    const th = Number(el.getAttribute('data-badge-th') || 0);
+    const img = el.getAttribute('data-badge-img') || '';
+    const icon = el.getAttribute('data-badge-icon') || '★';
+    const info = (window.KM_BADGE_INFO && window.KM_BADGE_INFO[id]) || {};
+
+    const vis = document.getElementById('kmBadgeInfoVisual');
+    vis.innerHTML = img
+      ? `<img src="${img.replace(/"/g,'&quot;')}" alt="" style="width:120px;height:150px;object-fit:contain;filter:${got ? 'none' : 'grayscale(.45) opacity(.82)'};" />`
+      : `<div style="font-size:56px;">${icon}</div>`;
+    document.getElementById('kmBadgeInfoCat').textContent = info.cat || (isManual ? 'Особая награда' : 'Достижение');
+    document.getElementById('kmBadgeInfoTitle').textContent = name;
+
+    const st = document.getElementById('kmBadgeInfoStatus');
+    if (got) {
+      st.textContent = '✓ Значок получен';
+      st.style.background = 'rgba(22,163,74,.16)';
+      st.style.color = '#15803d';
+    } else {
+      st.textContent = 'Ещё не получен';
+      st.style.background = 'rgba(100,116,139,.16)';
+      st.style.color = 'var(--muted,#475569)';
+    }
+
+    const pw = document.getElementById('kmBadgeInfoProgWrap');
+    if (!isManual && th > 0) {
+      const pct = Math.max(0, Math.min(100, Math.round((cur / th) * 100)));
+      pw.style.display = 'block';
+      document.getElementById('kmBadgeInfoProgBar').style.width = pct + '%';
+      document.getElementById('kmBadgeInfoProgTxt').textContent = `Прогресс: ${Math.min(cur, th)} из ${th} (${pct}%)`;
+    } else {
+      pw.style.display = 'none';
+    }
+
+    document.getElementById('kmBadgeInfoDesc').textContent = info.how || 'Выдаётся за активность, прохождение викторин или по решению администрации платформы.';
+    bd.style.display = 'flex';
+  }
+
+  document.addEventListener('click', (e) => {
+    const item = e.target.closest('#badgesGrid .badge-item[data-badge-id]');
+    if (item) openBadgeCard(item);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      const item = e.target.closest && e.target.closest('#badgesGrid .badge-item[data-badge-id]');
+      if (item) { e.preventDefault(); openBadgeCard(item); }
+    }
+  });
+})();
+</script>
+
 </body>
 </html>

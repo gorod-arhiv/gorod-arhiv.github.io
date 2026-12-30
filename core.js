@@ -2667,7 +2667,7 @@
       }
 
       // ===== INTERACTIVE HISTORICAL QUIZZES & CERTIFICATES =====
-      const QUIZ_TOPICS = {
+      const _kmFallbackQuizTopics = {
         general: {
           title: 'Большая викторина: Козлов — Мичуринск (28 вопросов)',
           questions: [
@@ -2801,8 +2801,15 @@
         return { key: 'participant', label: 'СЕРТИФИКАТ УЧАСТНИКА', cls: 'tier-participant', reason: 'за активное участие и интерес к истории родного края в викторине' };
       }
 
+      function getLiveQuizTopics() {
+        return (typeof window.KM_GET_QUIZ_TOPICS === 'function')
+          ? window.KM_GET_QUIZ_TOPICS((state && state.siteContent) || {})
+          : _kmFallbackQuizTopics;
+      }
+
       function getQuizList(key) {
-        const t = QUIZ_TOPICS[key] || QUIZ_TOPICS.general;
+        const topics = getLiveQuizTopics();
+        const t = topics[key] || topics.general;
         return t.questions;
       }
 
@@ -2892,18 +2899,18 @@
       };
 
       window._openQuizModal = function(topicKey) {
-        _activeQuizKey = (topicKey && QUIZ_TOPICS[topicKey]) ? topicKey : 'general';
+        _activeQuizKey = (topicKey && getLiveQuizTopics()[topicKey]) ? topicKey : 'general';
         _quizIdx = 0;
         _quizScore = 0;
         _quizLocked = false;
         _lastCertData = null;
-        document.getElementById('quizModalTitle').textContent = QUIZ_TOPICS[_activeQuizKey].title;
+        document.getElementById('quizModalTitle').textContent = getLiveQuizTopics()[_activeQuizKey].title;
         renderQuizStep();
         document.getElementById('quizModal')?.classList.remove('hidden');
       };
 
       function renderQuizStep() {
-        const topic = QUIZ_TOPICS[_activeQuizKey] || QUIZ_TOPICS.general;
+        const topic = getLiveQuizTopics()[_activeQuizKey] || getLiveQuizTopics().general;
         const list = topic.questions;
         const body = document.getElementById('quizBody');
         const tag = document.getElementById('quizProgressTag');
@@ -3989,7 +3996,7 @@ END:VCALENDAR`;
           `<h2 style="font-family:Georgia,serif;font-size:2rem;margin-bottom:8px;">Живая статистика платформы</h2>
            <div class="jury-kpi-row">
              <div class="jury-kpi-box"><div style="font-size:2.4rem;font-weight:800;">${memN}</div><div>точек памяти на карте</div></div>
-             <div class="jury-kpi-box"><div style="font-size:2.4rem;font-weight:800;">88</div><div>вопросов в 6 викторинах</div></div>
+             <div class="jury-kpi-box"><div style="font-size:2.4rem;font-weight:800;">98</div><div>вопросов в 6 викторинах</div></div>
              <div class="jury-kpi-box"><div style="font-size:2.4rem;font-weight:800;">${usrN}</div><div>участников зарегистрировано</div></div>
              <div class="jury-kpi-box"><div style="font-size:2.4rem;font-weight:800;">${certN}</div><div>дипломов и сертификатов</div></div>
            </div>

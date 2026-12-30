@@ -695,7 +695,8 @@
     .adm-q-opt { padding: 4px 8px; border-radius: 6px; font-size: 0.84rem; margin-top: 3px; }
     .adm-q-opt.right { background: rgba(22,163,74,0.14); color: #166534; font-weight: 700; }
   </style>
-  <script src="./badges-data.js?v=94"></script>
+  <script src="./badges-data.js?v=95"></script>
+  <script src="./quiz-bank.js?v=95"></script>
 </head>
 <body>
 
@@ -1314,21 +1315,71 @@
         </div>
 
         <div class="card">
-          <h3>Все вопросы и правильные ответы к тестам и викторинам</h3>
-          <div class="toolbar" style="margin-bottom:10px;">
-            <div class="toolbar-left">
+          <h3>Редактор тестов и викторин (вопросы и правильные ответы)</h3>
+          <p class="muted" style="font-size:0.84rem;margin:0 0 10px;">Все изменения и новые вопросы сохраняются в облаке и сразу появляются в тестах на сайте.</p>
+          <div class="toolbar" style="margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+            <div class="toolbar-left" style="flex-wrap:wrap;gap:8px;">
               <select id="admQuizFilter" class="filter-select">
-                <option value="all">Все тесты и викторины (88 вопросов)</option>
-                <option value="general">Большая викторина: Козлов — Мичуринск (28)</option>
-                <option value="kozlov">Город Козлов (12)</option>
-                <option value="michurin">И. В. Мичурин (12)</option>
-                <option value="gerasimov">А. М. Герасимов (12)</option>
-                <option value="zeldin">В. М. Зельдин (12)</option>
-                <option value="project">Обучающий тест «Города-архивы» (12)</option>
+                <option value="all">Все тесты и викторины</option>
+                <option value="general">Большая викторина: Козлов — Мичуринск</option>
+                <option value="kozlov">Крепость и купеческий Козлов</option>
+                <option value="michurin">И. В. Мичурин и селекция</option>
+                <option value="gerasimov">А. М. Герасимов и С. В. Герасимов</option>
+                <option value="zeldin">В. М. Зельдин: театр и кино</option>
+                <option value="project">Обучающий тест «Города-архивы»</option>
               </select>
               <input type="search" id="admQuizSearch" class="search-input" placeholder="Поиск по вопросу или ответу..." />
             </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" id="admQuizAddToggleBtn">+ Добавить вопрос</button>
+              <button type="button" class="btn btn-outline btn-sm" id="admQuizResetTopicBtn">Сбросить тему к стандарту</button>
+            </div>
           </div>
+
+          <div id="admQuizAddForm" class="hidden" style="border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:14px;background:rgba(47,93,80,.04);">
+            <h4 style="margin:0 0 10px;">Новый вопрос</h4>
+            <div class="form-group" style="margin-bottom:8px;">
+              <label>Тема теста / викторины</label>
+              <select id="admQuizNewTopic" class="filter-select" style="width:100%;">
+                <option value="general">Большая викторина: Козлов — Мичуринск</option>
+                <option value="kozlov">Крепость и купеческий Козлов</option>
+                <option value="michurin">И. В. Мичурин и селекция</option>
+                <option value="gerasimov">А. М. Герасимов и С. В. Герасимов</option>
+                <option value="zeldin">В. М. Зельдин: театр и кино</option>
+                <option value="project">Обучающий тест «Города-архивы»</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:8px;">
+              <label>Текст вопроса (можно большой и подробный)</label>
+              <textarea id="admQuizNewQ" rows="3" style="width:100%;" placeholder="Введите формулировку вопроса..."></textarea>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+              <div><label style="font-size:12px;">Вариант 1</label><input type="text" id="admQuizNewOpt0" style="width:100%;" /></div>
+              <div><label style="font-size:12px;">Вариант 2</label><input type="text" id="admQuizNewOpt1" style="width:100%;" /></div>
+              <div><label style="font-size:12px;">Вариант 3</label><input type="text" id="admQuizNewOpt2" style="width:100%;" /></div>
+              <div><label style="font-size:12px;">Вариант 4</label><input type="text" id="admQuizNewOpt3" style="width:100%;" /></div>
+            </div>
+            <div style="display:grid;grid-template-columns:200px 1fr;gap:8px;margin-bottom:10px;align-items:end;">
+              <div>
+                <label style="font-size:12px;">Правильный ответ</label>
+                <select id="admQuizNewCorrect" class="filter-select" style="width:100%;">
+                  <option value="0">Вариант 1</option>
+                  <option value="1">Вариант 2</option>
+                  <option value="2">Вариант 3</option>
+                  <option value="3">Вариант 4</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:12px;">Пояснение / исторический факт (необязательно)</label>
+                <input type="text" id="admQuizNewNote" style="width:100%;" placeholder="Краткий комментарий после ответа" />
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="btn btn-primary btn-sm" id="admQuizNewSaveBtn">Сохранить вопрос</button>
+              <button type="button" class="btn btn-outline btn-sm" id="admQuizNewCancelBtn">Отмена</button>
+            </div>
+          </div>
+
           <div id="admQuizListWrap"></div>
         </div>
       </section>
@@ -2181,31 +2232,161 @@
         renderAdminFeedback();
       };
 
+      function getAdminLiveTopics() {
+        return (typeof window.KM_GET_QUIZ_TOPICS === 'function')
+          ? window.KM_GET_QUIZ_TOPICS((state && state.siteContent) || {})
+          : QUIZ_TOPICS;
+      }
+
+      function ensureEditableQuizTopic(topicKey) {
+        if (!state.siteContent) state.siteContent = {};
+        if (!state.siteContent.quizBank || typeof state.siteContent.quizBank !== 'object') {
+          state.siteContent.quizBank = {};
+        }
+        const live = getAdminLiveTopics();
+        if (!state.siteContent.quizBank[topicKey] || !Array.isArray(state.siteContent.quizBank[topicKey].questions)) {
+          const src = live[topicKey];
+          state.siteContent.quizBank[topicKey] = {
+            title: (src && (src.baseTitle || src.title)) || topicKey,
+            questions: src ? src.questions.map(it => ({
+              q: String(it.q || ''),
+              options: (it.options || ['', '', '', '']).slice(),
+              correct: Number(it.correct) || 0,
+              note: String(it.note || '')
+            })) : []
+          };
+        }
+        return state.siteContent.quizBank[topicKey];
+      }
+
+      let _editingQuizRef = null;
+
       function renderAdminQuizQuestions() {
         const wrap = document.getElementById('admQuizListWrap');
         if (!wrap) return;
-        const filter = document.getElementById('admQuizFilter')?.value || 'all';
+        const live = getAdminLiveTopics();
+        const sel = document.getElementById('admQuizFilter');
+        if (sel) {
+          const total = Object.keys(live).reduce((s, k) => s + (live[k]?.questions?.length || 0), 0);
+          Array.from(sel.options).forEach(o => {
+            if (o.value === 'all') o.textContent = `Все тесты и викторины (${total} вопросов)`;
+            else if (live[o.value]) o.textContent = `${live[o.value].baseTitle || live[o.value].title} (${live[o.value].questions.length})`;
+          });
+        }
+        const filter = sel?.value || 'all';
         const q = (document.getElementById('admQuizSearch')?.value || '').trim().toLowerCase();
-        const keys = filter === 'all' ? Object.keys(QUIZ_TOPICS) : [filter];
+        const keys = filter === 'all' ? Object.keys(live) : [filter];
         let htmlOut = '';
         keys.forEach(k => {
-          const t = QUIZ_TOPICS[k];
+          const t = live[k];
           if (!t) return;
-          const items = t.questions.filter(it => {
+          const items = t.questions.map((it, realIdx) => ({ it, realIdx })).filter(({ it }) => {
             if (!q) return true;
             return `${it.q} ${(it.options || []).join(' ')} ${it.note || ''}`.toLowerCase().includes(q);
           });
           if (!items.length) return;
-          htmlOut += `<h4 style="margin:14px 0 8px;">${escapeHtml(t.title)} (${items.length})</h4>`;
-          htmlOut += items.map((it, idx) => `
-            <div class="adm-q-card">
-              <div style="font-weight:700;font-size:0.9rem;margin-bottom:4px;">${idx + 1}. ${escapeHtml(it.q)}</div>
+          htmlOut += `<h4 style="margin:14px 0 8px;">${escapeHtml(t.title)}</h4>`;
+          htmlOut += items.map(({ it, realIdx }) => {
+            const isEd = _editingQuizRef && _editingQuizRef.topic === k && _editingQuizRef.index === realIdx;
+            if (isEd) {
+              return `<div class="adm-q-card" style="border:2px solid var(--accent,#2f5d50);background:rgba(47,93,80,.05);">
+                <div style="font-weight:800;font-size:0.86rem;margin-bottom:6px;">Редактирование вопроса #${realIdx + 1}</div>
+                <textarea id="admQEdText" rows="3" style="width:100%;margin-bottom:8px;">${escapeHtml(it.q)}</textarea>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;">
+                  ${[0,1,2,3].map(oi => `<input type="text" id="admQEdOpt${oi}" value="${escapeHtml((it.options || [])[oi] || '')}" placeholder="Вариант ${oi+1}" style="width:100%;" />`).join('')}
+                </div>
+                <div style="display:grid;grid-template-columns:180px 1fr;gap:8px;margin-bottom:8px;">
+                  <select id="admQEdCorrect" class="filter-select" style="width:100%;">
+                    ${[0,1,2,3].map(oi => `<option value="${oi}" ${oi === Number(it.correct) ? 'selected' : ''}>Верный: вариант ${oi+1}</option>`).join('')}
+                  </select>
+                  <input type="text" id="admQEdNote" value="${escapeHtml(it.note || '')}" placeholder="Пояснение" style="width:100%;" />
+                </div>
+                <div style="display:flex;gap:8px;">
+                  <button type="button" class="btn btn-primary btn-sm" onclick="window._admSaveQuizEdit('${k}', ${realIdx})">Сохранить</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="window._admCancelQuizEdit()">Отмена</button>
+                </div>
+              </div>`;
+            }
+            return `<div class="adm-q-card">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+                <div style="font-weight:700;font-size:0.9rem;margin-bottom:4px;flex:1;">${realIdx + 1}. ${escapeHtml(it.q)}</div>
+                <div style="display:flex;gap:6px;flex-shrink:0;">
+                  <button type="button" class="btn btn-outline btn-sm" onclick="window._admStartQuizEdit('${k}', ${realIdx})">Изменить</button>
+                  <button type="button" class="btn btn-outline btn-sm" style="color:#dc2626;border-color:rgba(220,38,38,.4);" onclick="window._admDeleteQuizQuestion('${k}', ${realIdx})">Удалить</button>
+                </div>
+              </div>
               ${(it.options || []).map((opt, oi) => `<div class="adm-q-opt ${oi === Number(it.correct) ? 'right' : ''}">${oi === Number(it.correct) ? '✓ ' : '• '}${escapeHtml(opt)}</div>`).join('')}
               ${it.note ? `<div style="font-size:0.78rem;color:var(--ink-muted);margin-top:5px;"><em>Пояснение:</em> ${escapeHtml(it.note)}</div>` : ''}
-            </div>`).join('');
+            </div>`;
+          }).join('');
         });
         wrap.innerHTML = htmlOut || '<div class="empty-state">Ничего не найдено.</div>';
       }
+
+      window._admStartQuizEdit = (topic, index) => { _editingQuizRef = { topic, index }; renderAdminQuizQuestions(); };
+      window._admCancelQuizEdit = () => { _editingQuizRef = null; renderAdminQuizQuestions(); };
+      window._admSaveQuizEdit = (topic, index) => {
+        const q = (document.getElementById('admQEdText')?.value || '').trim();
+        const opts = [0,1,2,3].map(i => (document.getElementById('admQEdOpt' + i)?.value || '').trim());
+        const correct = Number(document.getElementById('admQEdCorrect')?.value || 0);
+        const note = (document.getElementById('admQEdNote')?.value || '').trim();
+        if (!q || opts.some(o => !o)) { alert('Заполните текст вопроса и все 4 варианта ответа.'); return; }
+        const bucket = ensureEditableQuizTopic(topic);
+        bucket.questions[index] = { q, options: opts, correct, note };
+        _editingQuizRef = null;
+        saveState();
+        renderAdminQuizQuestions();
+      };
+      window._admDeleteQuizQuestion = (topic, index) => {
+        if (!confirm('Удалить этот вопрос из теста?')) return;
+        const bucket = ensureEditableQuizTopic(topic);
+        if (bucket.questions.length <= 1) { alert('В тесте должен оставаться хотя бы 1 вопрос.'); return; }
+        bucket.questions.splice(index, 1);
+        _editingQuizRef = null;
+        saveState();
+        renderAdminQuizQuestions();
+      };
+
+      document.getElementById('admQuizAddToggleBtn')?.addEventListener('click', () => {
+        const form = document.getElementById('admQuizAddForm');
+        if (!form) return;
+        form.classList.toggle('hidden');
+        const curFilter = document.getElementById('admQuizFilter')?.value;
+        if (curFilter && curFilter !== 'all') document.getElementById('admQuizNewTopic').value = curFilter;
+      });
+      document.getElementById('admQuizNewCancelBtn')?.addEventListener('click', () => {
+        document.getElementById('admQuizAddForm')?.classList.add('hidden');
+      });
+      document.getElementById('admQuizNewSaveBtn')?.addEventListener('click', () => {
+        const topic = document.getElementById('admQuizNewTopic')?.value || 'general';
+        const q = (document.getElementById('admQuizNewQ')?.value || '').trim();
+        const opts = [0,1,2,3].map(i => (document.getElementById('admQuizNewOpt' + i)?.value || '').trim());
+        const correct = Number(document.getElementById('admQuizNewCorrect')?.value || 0);
+        const note = (document.getElementById('admQuizNewNote')?.value || '').trim();
+        if (!q || opts.some(o => !o)) { alert('Заполните текст вопроса и все 4 варианта ответа.'); return; }
+        const bucket = ensureEditableQuizTopic(topic);
+        bucket.questions.push({ q, options: opts, correct, note });
+        saveState();
+        document.getElementById('admQuizNewQ').value = '';
+        [0,1,2,3].forEach(i => document.getElementById('admQuizNewOpt' + i).value = '');
+        document.getElementById('admQuizNewNote').value = '';
+        document.getElementById('admQuizAddForm')?.classList.add('hidden');
+        document.getElementById('admQuizFilter').value = topic;
+        renderAdminQuizQuestions();
+      });
+      document.getElementById('admQuizResetTopicBtn')?.addEventListener('click', () => {
+        const topic = document.getElementById('admQuizFilter')?.value || 'all';
+        if (topic === 'all') {
+          if (!confirm('Сбросить ВСЕ темы тестов к обновлённому стандартному банку (98 вопросов)?')) return;
+          if (state.siteContent) delete state.siteContent.quizBank;
+        } else {
+          if (!confirm('Сбросить выбранную тему к стандартным вопросам?')) return;
+          if (state.siteContent && state.siteContent.quizBank) delete state.siteContent.quizBank[topic];
+        }
+        _editingQuizRef = null;
+        saveState();
+        renderAdminQuizQuestions();
+      });
 
       document.getElementById('admCertTier')?.addEventListener('change', (e) => {
         const v = e.target.value;
