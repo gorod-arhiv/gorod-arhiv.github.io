@@ -239,6 +239,7 @@
     const head = document.querySelector('.sb-top') || document.querySelector('.sidebar-head') || document.querySelector('.sb-search');
     if (!head || document.getElementById('kmChannelsOpenBtn')) return;
 
+    const MSG_CACHE_KEY = 'km_chan_msgs_cache_v1';
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.id = 'kmChannelsOpenBtn';
@@ -246,95 +247,298 @@
     btn.title = 'Групповые чаты и каналы — открыть или создать';
     btn.style.cssText = 'border:1px solid var(--border,#cbd5e1);background:rgba(47,93,80,.12);color:var(--accent,#2f5d50);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:800;cursor:pointer;margin-left:auto;white-space:nowrap;flex-shrink:0;';
     const themeBtn = head.querySelector('#themeBtn');
-    if (themeBtn) {
-      head.insertBefore(btn, themeBtn);
-    } else {
-      head.appendChild(btn);
-    }
+    if (themeBtn) head.insertBefore(btn, themeBtn);
+    else head.appendChild(btn);
 
     const defRooms = [
-      { id: 'kraevedy', name: 'Краеведы Козлова', desc: 'Обсуждение архивных находок и старых фото' },
-      { id: 'future2045', name: 'Команда будущего 2045', desc: 'Идеи благоустройства и проекты города' },
-      { id: 'news', name: 'Объявления и турниры', desc: 'Викторины, встречи и новости платформы' }
+      { id: 'kraevedy', kind: 'group', name: 'Краеведы Козлова', desc: 'Обсуждение архивных находок и старых фото', system: true },
+      { id: 'future2045', kind: 'group', name: 'Команда будущего 2045', desc: 'Идеи благоустройства и проекты города', system: true },
+      { id: 'news', kind: 'channel', name: 'Объявления и турниры', desc: 'Викторины, встречи и новости платформы', system: true }
     ];
-    const getRooms = () => {
+
+    const fetchWithTimeout = async (url, opts, ms) => {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), ms || 6000);
       try {
-        const extra = JSON.parse(localStorage.getItem(CHANNELS_KEY) || '[]');
-        return defRooms.concat(Array.isArray(extra) ? extra : []);
-      } catch (_) { return defRooms; }
+        return await fetch(url, Object.assign({}, opts || {}, { signal: ctrl.signal }));
+      } finally {
+        clearTimeout(timer);
+      }
     };
 
-    let activeRoom = null;
+    const getMeInfo = () => {
+      const myId = (window._kmChatState && window._kmChatState.getMyId && window._kmChatState.getMyId()) || localStorage.getItem('km_current_user_id_v1') || 'guest';
+      let myName = myId;
+      let isAdmin = String(myId).toUpperCase().startsWith('GA-');
+      try {
+        const users = (window._kmChatState && window._kmChatState.getUsers ? window._kmChatState.getUsers() : []) || [];
+        const u = users.find(x => String(window._kmChatState.uidOf(x)) === String(myId));
+        if (u) {
+          myName = window._kmChatState.displayNameOf(u);
+          const uid = String(u.userId || u.userCode || myId).toUpperCase();
+          if (uid.startsWith('GA-') || ['admin','city_admin','teacher'].includes(u.role) || ['admin','city_admin','teacher'].includes(u.verifyType)) isAdmin = true;
+        }
+      } catch (_) {}
+      return { myId: String(myId), myName: String(myName), isAdmin };
+    };
+
+    const loadLocalRooms = () => {
+      try {
+        const extra = JSON.parse(localStorage.getItem(CHANNELS_KEY) || '[]');
+        return Array.isArray(extra) ? extra : [];
+      } catch (_) { return []; }
+    };
+    const saveLocalRooms = (arr) => {
+      try { localStorage.setItem(CHANNELS_KEY, JSON.stringify(arr)); } catch (_) {}
+    };
+    const mergeRooms = (cloudArr, localArr) => {
+      const map = new Map();
+      [...(Array.isArray(cloudArr) ? cloudArr : []), ...(Array.isArray(localArr) ? localArr : [])].forEach(r => {
+        if (r && r.id && r.name) map.set(r.id, r);
+      });
+      return defRooms.concat(Array.from(map.values()));
+    };
+
+    const syncRoomsFromCloud = async () => {
+      try {
+        const r = await fetchWithTimeout(`${SB_URL}/rest/v1/archive_store?id=eq.main&select=data`, {
+          headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY }
+        }, 5500);
+        if (!r.ok) return mergeRooms([], loadLocalRooms());
+        const arr = await r.json();
+        const data = arr && arr[0] && arr[0].data;
+        const cloudRooms = (data && data.siteContent && Array.isArray(data.siteContent.chatChannels)) ? data.siteContent.chatChannels : [];
+        const localRooms = loadLocalRooms();
+        // Save merged custom rooms locally
+        const map = new Map();
+        cloudRooms.forEach(x => { if (x && x.id && x.name) map.set(x.id, x); });
+        localRooms.forEach(x => { if (x && x.id && x.name && !map.has(x.id)) map.set(x.id, x); });
+        const mergedCustom = Array.from(map.values());
+        saveLocalRooms(mergedCustom);
+        return defRooms.concat(mergedCustom);
+      } catch (_) {
+        return mergeRooms([], loadLocalRooms());
+      }
+    };
+
+    const pushRoomsToCloud = async (customRooms) => {
+      try {
+        const r = await fetchWithTimeout(`${SB_URL}/rest/v1/archive_store?id=eq.main&select=data`, {
+          headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY }
+        }, 6000);
+        if (!r.ok) return false;
+        const arr = await r.json();
+        const data = (arr && arr[0] && arr[0].data && typeof arr[0].data === 'object') ? arr[0].data : {};
+        if (!data.siteContent || typeof data.siteContent !== 'object') data.siteContent = {};
+        data.siteContent.chatChannels = customRooms;
+        const p = await fetchWithTimeout(`${SB_URL}/rest/v1/archive_store?on_conflict=id`, {
+          method: 'POST',
+          headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
+          body: JSON.stringify({ id: 'main', data, updated_at: new Date().toISOString() })
+        }, 7000);
+        return p.ok;
+      } catch (_) { return false; }
+    };
+
+    const loadMsgCache = () => {
+      try { return JSON.parse(localStorage.getItem(MSG_CACHE_KEY) || '{}'); } catch (_) { return {}; }
+    };
+    const saveMsgCache = (did, rows) => {
+      try {
+        const c = loadMsgCache();
+        c[did] = (Array.isArray(rows) ? rows : []).slice(-80);
+        localStorage.setItem(MSG_CACHE_KEY, JSON.stringify(c));
+      } catch (_) {}
+    };
+
+    let pollTimer = null;
+    const stopPoll = () => { if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } };
+
     const openRoomModal = async (room) => {
-      activeRoom = room;
+      stopPoll();
       let bd = document.getElementById('kmChanModalBd');
       if (!bd) {
         bd = document.createElement('div');
         bd.id = 'kmChanModalBd';
         bd.className = 'km97-modal-bd';
         document.body.appendChild(bd);
-        bd.addEventListener('click', e => { if (e.target === bd) bd.classList.remove('open'); });
+        bd.addEventListener('click', e => {
+          if (e.target === bd) { stopPoll(); bd.classList.remove('open'); }
+        });
       }
-      const rooms = getRooms();
+
+      const me = getMeInfo();
       if (!room) {
-        bd.innerHTML = `<div class="km97-modal">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-            <h3 style="margin:0;">Групповые чаты и каналы</h3>
-            <button type="button" id="kmChanClose" style="border:0;background:transparent;font-size:18px;cursor:pointer;color:inherit;">✕</button>
-          </div>
-          <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
-            ${rooms.map(r => `<button type="button" data-room="${esc(r.id)}" style="text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--border,#cbd5e1);background:rgba(47,93,80,.05);color:inherit;cursor:pointer;"><div style="font-weight:800;"># ${esc(r.name)}</div><div style="font-size:12px;opacity:.75;">${esc(r.desc || '')}</div></button>`).join('')}
-          </div>
-          <div style="display:flex;gap:6px;">
-            <input type="text" id="kmNewChanName" placeholder="Название нового канала" style="flex:1;padding:8px 10px;border-radius:10px;border:1px solid var(--border,#cbd5e1);background:transparent;color:inherit;" />
-            <button type="button" id="kmNewChanBtn" class="btn btn-primary btn-sm">Создать</button>
-          </div>
-        </div>`;
-        bd.querySelector('#kmChanClose').onclick = () => bd.classList.remove('open');
-        bd.querySelectorAll('[data-room]').forEach(b => b.onclick = () => openRoomModal(rooms.find(x => x.id === b.dataset.room)));
-        bd.querySelector('#kmNewChanBtn').onclick = () => {
-          const nm = (bd.querySelector('#kmNewChanName').value || '').trim();
-          if (!nm) return;
-          const extra = (() => { try { return JSON.parse(localStorage.getItem(CHANNELS_KEY) || '[]'); } catch(_) { return []; } })();
-          const nr = { id: 'c_' + Date.now().toString(36), name: nm, desc: 'Пользовательский канал' };
-          extra.push(nr);
-          localStorage.setItem(CHANNELS_KEY, JSON.stringify(extra));
-          openRoomModal(nr);
+        const renderList = (rooms) => {
+          const channels = rooms.filter(r => r.kind === 'channel');
+          const groups = rooms.filter(r => r.kind !== 'channel');
+          const itemHtml = (r) => {
+            const canDel = !r.system && (me.isAdmin || String(r.createdBy || '') === me.myId);
+            const icon = r.kind === 'channel' ? '📢' : '👥';
+            return `<div style="display:flex;gap:6px;align-items:stretch;">
+              <button type="button" data-room="${esc(r.id)}" style="flex:1;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--border,#cbd5e1);background:rgba(47,93,80,.06);color:inherit;cursor:pointer;">
+                <div style="font-weight:800;font-size:14px;">${icon} ${esc(r.name)}</div>
+                <div style="font-size:12px;opacity:.75;margin-top:2px;">${esc(r.desc || (r.kind === 'channel' ? 'Тематический канал' : 'Групповой чат'))}</div>
+              </button>
+              ${canDel ? `<button type="button" data-del-room="${esc(r.id)}" title="Удалить" style="border:1px solid rgba(220,38,38,.3);background:rgba(220,38,38,.08);color:#dc2626;border-radius:12px;padding:0 11px;cursor:pointer;font-size:14px;">🗑</button>` : ''}
+            </div>`;
+          };
+          bd.innerHTML = `<div class="km97-modal" style="max-width:500px;max-height:86vh;overflow-y:auto;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <h3 style="margin:0;font-size:1.1rem;">Группы и каналы</h3>
+              <button type="button" id="kmChanClose" style="border:0;background:transparent;font-size:20px;cursor:pointer;color:inherit;">✕</button>
+            </div>
+            <div style="font-size:11px;font-weight:800;opacity:.65;text-transform:uppercase;letter-spacing:.04em;margin:6px 0;">Каналы (${channels.length})</div>
+            <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:12px;">${channels.map(itemHtml).join('')}</div>
+            <div style="font-size:11px;font-weight:800;opacity:.65;text-transform:uppercase;letter-spacing:.04em;margin:6px 0;">Группы (${groups.length})</div>
+            <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:14px;">${groups.map(itemHtml).join('')}</div>
+            <div style="border-top:1px solid var(--border,#cbd5e1);padding-top:12px;">
+              <div style="font-weight:800;font-size:13.5px;margin-bottom:8px;">Создать новый канал или группу</div>
+              <div style="display:flex;gap:6px;margin-bottom:8px;">
+                <select id="kmNewChanKind" style="padding:8px 10px;border-radius:10px;border:1px solid var(--border,#cbd5e1);background:var(--surface,#fff);color:inherit;font-size:13px;">
+                  <option value="group">Группа</option>
+                  <option value="channel">Канал</option>
+                </select>
+                <input type="text" id="kmNewChanName" placeholder="Название (например: Школьный архив)" style="flex:1;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid var(--border,#cbd5e1);background:var(--surface,#fff);color:inherit;font-size:13px;" />
+              </div>
+              <input type="text" id="kmNewChanDesc" placeholder="Короткое описание (необязательно)" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--border,#cbd5e1);background:var(--surface,#fff);color:inherit;font-size:13px;margin-bottom:8px;" />
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <span id="kmChanCreateHint" style="font-size:11.5px;opacity:.7;">Синхронизируется для всех участников</span>
+                <button type="button" id="kmNewChanBtn" class="btn btn-primary btn-sm">Создать</button>
+              </div>
+            </div>
+          </div>`;
+          bd.querySelector('#kmChanClose').onclick = () => { stopPoll(); bd.classList.remove('open'); };
+          bd.querySelectorAll('[data-room]').forEach(b => {
+            b.onclick = () => openRoomModal(rooms.find(x => x.id === b.dataset.room));
+          });
+          bd.querySelectorAll('[data-del-room]').forEach(b => {
+            b.onclick = async () => {
+              const id = b.dataset.delRoom;
+              if (!confirm('Удалить этот канал/группу?')) return;
+              const nextCustom = loadLocalRooms().filter(x => x.id !== id);
+              saveLocalRooms(nextCustom);
+              await pushRoomsToCloud(nextCustom);
+              renderList(defRooms.concat(nextCustom));
+            };
+          });
+          bd.querySelector('#kmNewChanBtn').onclick = async () => {
+            const nm = (bd.querySelector('#kmNewChanName').value || '').trim();
+            const desc = (bd.querySelector('#kmNewChanDesc').value || '').trim();
+            const kind = bd.querySelector('#kmNewChanKind').value === 'channel' ? 'channel' : 'group';
+            const hint = bd.querySelector('#kmChanCreateHint');
+            if (!nm) { if (hint) hint.textContent = 'Введите название!'; return; }
+            const createBtn = bd.querySelector('#kmNewChanBtn');
+            createBtn.disabled = true;
+            createBtn.textContent = 'Создание…';
+            const custom = loadLocalRooms();
+            const nr = {
+              id: 'c_' + Date.now().toString(36),
+              kind,
+              name: nm,
+              desc: desc || (kind === 'channel' ? 'Пользовательский канал' : 'Пользовательская группа'),
+              createdBy: me.myId,
+              createdByName: me.myName,
+              createdAt: Date.now()
+            };
+            custom.push(nr);
+            saveLocalRooms(custom);
+            const okCloud = await pushRoomsToCloud(custom);
+            if (!okCloud && hint) hint.textContent = 'Сохранено локально (облако недоступно)';
+            openRoomModal(nr);
+          };
         };
+
+        renderList(mergeRooms([], loadLocalRooms()));
         bd.classList.add('open');
+        // Refresh from cloud in background so modal opens instantly!
+        syncRoomsFromCloud().then(rooms => {
+          if (bd.classList.contains('open') && bd.querySelector('#kmNewChanBtn')) {
+            // Only re-render if user isn't typing
+            const inp = bd.querySelector('#kmNewChanName');
+            if (!inp || (!inp.value && document.activeElement !== inp)) renderList(rooms);
+          }
+        });
         return;
       }
 
       const did = 'room_' + room.id;
-      bd.innerHTML = `<div class="km97-modal" style="max-width:520px;display:flex;flex-direction:column;height:76vh;">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
-          <button type="button" id="kmChanBack" class="btn btn-outline btn-sm">← Каналы</button>
-          <strong style="flex:1;text-align:center;"># ${esc(room.name)}</strong>
-          <button type="button" id="kmChanClose" style="border:0;background:transparent;font-size:18px;cursor:pointer;color:inherit;">✕</button>
+      const icon = room.kind === 'channel' ? '📢' : '👥';
+      bd.innerHTML = `<div class="km97-modal" style="max-width:540px;display:flex;flex-direction:column;height:78vh;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+          <button type="button" id="kmChanBack" class="btn btn-outline btn-sm">← Назад</button>
+          <div style="flex:1;text-align:center;min-width:0;">
+            <div style="font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${icon} ${esc(room.name)}</div>
+            <div id="kmChanStatus" style="font-size:11px;opacity:.68;">Открытие…</div>
+          </div>
+          <button type="button" id="kmChanRefresh" title="Обновить" style="border:1px solid var(--border,#cbd5e1);background:transparent;border-radius:8px;padding:4px 8px;cursor:pointer;color:inherit;">↻</button>
+          <button type="button" id="kmChanClose" style="border:0;background:transparent;font-size:20px;cursor:pointer;color:inherit;">✕</button>
         </div>
-        <div id="kmChanMsgs" style="flex:1;overflow-y:auto;padding:8px;border:1px solid var(--border,#cbd5e1);border-radius:12px;display:flex;flex-direction:column;gap:8px;">Загрузка…</div>
+        <div id="kmChanMsgs" style="flex:1;overflow-y:auto;padding:10px;border:1px solid var(--border,#cbd5e1);border-radius:12px;display:flex;flex-direction:column;gap:8px;background:rgba(47,93,80,.02);"></div>
         <form id="kmChanForm" style="display:flex;gap:8px;margin-top:10px;">
-          <input type="text" id="kmChanInp" placeholder="Написать в канал…" style="flex:1;padding:9px 11px;border-radius:10px;border:1px solid var(--border,#cbd5e1);background:transparent;color:inherit;" />
-          <button type="submit" class="btn btn-primary btn-sm">Отправить</button>
+          <input type="text" id="kmChanInp" placeholder="Написать сообщение…" autocomplete="off" style="flex:1;padding:9px 11px;border-radius:10px;border:1px solid var(--border,#cbd5e1);background:var(--surface,#fff);color:inherit;" />
+          <button type="submit" id="kmChanSendBtn" class="btn btn-primary btn-sm">Отправить</button>
         </form>
       </div>`;
       bd.querySelector('#kmChanBack').onclick = () => openRoomModal(null);
-      bd.querySelector('#kmChanClose').onclick = () => bd.classList.remove('open');
+      bd.querySelector('#kmChanClose').onclick = () => { stopPoll(); bd.classList.remove('open'); };
       bd.classList.add('open');
 
-      const loadMsgs = async () => {
+      const renderMsgs = (rows) => {
         const box = bd.querySelector('#kmChanMsgs');
         if (!box) return;
+        const nearBottom = (box.scrollHeight - box.scrollTop - box.clientHeight) < 80;
+        if (!rows || !rows.length) {
+          box.innerHTML = '<div style="text-align:center;opacity:.68;padding:28px 12px;">Пока нет сообщений — напишите первым!</div>';
+          return;
+        }
+        box.innerHTML = rows.map(m => {
+          const isMine = String(m.from_id || '') === me.myId;
+          const sName = (m.raw_meta && m.raw_meta.sender_name) || m.from_id || 'Участник';
+          const tStr = m.created_at ? new Date(m.created_at).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) : '';
+          return `<div style="align-self:${isMine ? 'flex-end' : 'flex-start'};max-width:84%;padding:8px 11px;border-radius:12px;background:${isMine ? 'rgba(47,93,80,.18)' : 'rgba(47,93,80,.07)'};">
+            <div style="font-size:11px;font-weight:800;opacity:.75;">${esc(sName)}${tStr ? ' • ' + tStr : ''}${m._local ? ' • локально' : ''}</div>
+            <div style="font-size:13.5px;margin-top:2px;word-break:break-word;">${esc(m.text)}</div>
+          </div>`;
+        }).join('');
+        if (nearBottom) box.scrollTop = box.scrollHeight;
+      };
+
+      let localRows = (loadMsgCache()[did] || []);
+      renderMsgs(localRows);
+
+      const loadMsgs = async () => {
+        const stEl = bd.querySelector('#kmChanStatus');
+        if (!bd.classList.contains('open') || !bd.querySelector('#kmChanMsgs')) return;
         try {
-          const r = await fetch(`${SB_URL}/rest/v1/chat_messages?dialog_id=eq.${encodeURIComponent(did)}&order=created_at.asc&limit=60`, { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY } });
-          const rows = r.ok ? await r.json() : [];
-          box.innerHTML = rows.length
-            ? rows.map(m => `<div style="padding:7px 10px;border-radius:10px;background:rgba(47,93,80,.08);"><div style="font-size:11px;font-weight:800;opacity:.75;">${esc((m.raw_meta && m.raw_meta.sender_name) || m.from_id)} • ${new Date(m.created_at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</div><div style="font-size:13.5px;margin-top:2px;">${esc(m.text)}</div></div>`).join('')
-            : '<div style="text-align:center;opacity:.65;padding:24px;">Пока нет сообщений — напишите первым!</div>';
-          box.scrollTop = box.scrollHeight;
-        } catch (_) { box.textContent = 'Не удалось загрузить сообщения.'; }
+          const r = await fetchWithTimeout(
+            `${SB_URL}/rest/v1/chat_messages?dialog_id=eq.${encodeURIComponent(did)}&order=created_at.asc&limit=80`,
+            { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY } },
+            6000
+          );
+          if (!r.ok) {
+            if (stEl) stEl.textContent = `Локальный кэш (HTTP ${r.status})`;
+            return;
+          }
+          const rows = await r.json();
+          if (Array.isArray(rows)) {
+            localRows = rows;
+            saveMsgCache(did, rows);
+            renderMsgs(rows);
+            if (stEl) stEl.textContent = `Онлайн • ${rows.length} сообщ.`;
+          }
+        } catch (err) {
+          if (stEl) stEl.textContent = err && err.name === 'AbortError' ? 'Таймаут сети — показан кэш' : 'Офлайн — показан кэш';
+        }
+      };
+
+      bd.querySelector('#kmChanRefresh').onclick = () => {
+        const stEl = bd.querySelector('#kmChanStatus');
+        if (stEl) stEl.textContent = 'Обновление…';
+        loadMsgs();
       };
       loadMsgs();
+      pollTimer = setInterval(loadMsgs, 5000);
 
       bd.querySelector('#kmChanForm').onsubmit = async (e) => {
         e.preventDefault();
@@ -342,22 +546,41 @@
         const txt = (inp.value || '').trim();
         if (!txt) return;
         inp.value = '';
-        const myId = (window._kmChatState && window._kmChatState.getMyId && window._kmChatState.getMyId()) || localStorage.getItem('km_current_user_id_v1') || 'user';
-        let myName = myId;
+        const newMsg = {
+          id: 'rm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          dialog_id: did,
+          from_id: me.myId,
+          to_id: did,
+          text: txt,
+          msg_type: 'text',
+          raw_meta: { sender_name: me.myName },
+          read: true,
+          hidden_for: [],
+          created_at: new Date().toISOString()
+        };
+        // Optimistic render immediately
+        localRows = localRows.concat([Object.assign({ _local: true }, newMsg)]);
+        saveMsgCache(did, localRows);
+        renderMsgs(localRows);
+        const box = bd.querySelector('#kmChanMsgs');
+        if (box) box.scrollTop = box.scrollHeight;
+
+        const stEl = bd.querySelector('#kmChanStatus');
         try {
-          const u = (window._kmChatState && window._kmChatState.getUsers ? window._kmChatState.getUsers() : []).find(x => String(window._kmChatState.uidOf(x)) === String(myId));
-          if (u) myName = window._kmChatState.displayNameOf(u);
-        } catch (_) {}
-        await fetch(`${SB_URL}/rest/v1/chat_messages`, {
-          method: 'POST',
-          headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-          body: JSON.stringify({
-            id: 'rm_' + Date.now() + '_' + Math.random().toString(36).slice(2,6),
-            dialog_id: did, from_id: myId, to_id: did, text: txt, msg_type: 'text',
-            raw_meta: { sender_name: myName }, read: true, hidden_for: [], created_at: new Date().toISOString()
-          })
-        }).catch(() => {});
-        loadMsgs();
+          const resp = await fetchWithTimeout(`${SB_URL}/rest/v1/chat_messages`, {
+            method: 'POST',
+            headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+            body: JSON.stringify(newMsg)
+          }, 6000);
+          if (resp.ok || resp.status === 409) {
+            if (stEl) stEl.textContent = 'Отправлено';
+            loadMsgs();
+          } else {
+            if (stEl) stEl.textContent = `Ошибка отправки (HTTP ${resp.status})`;
+          }
+        } catch (_) {
+          if (stEl) stEl.textContent = 'Сохранено локально (нет связи)';
+        }
       };
     };
 

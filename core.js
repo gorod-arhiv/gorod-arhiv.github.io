@@ -5839,8 +5839,9 @@ window._syncHeaderAvatar = function () {
     const me = getMe(st);
     if (!me) return;
     const ava = getUserAvatar(me);
-    // Keep avatar persisted inside state.users if recovered from local cache
-    if (ava && !me.avatar) {
+    // Keep avatar persisted inside state.users if recovered from local cache (NEVER persist temporary ban/freeze avatar!)
+    const isTempStatusAva = (typeof window.KM_GET_STATUS_AVATAR === 'function') && !!window.KM_GET_STATUS_AVATAR(me);
+    if (ava && !isTempStatusAva && !me.avatar) {
       me.avatar = ava;
       me.avatarDataUrl = ava;
       me.photo = ava;
