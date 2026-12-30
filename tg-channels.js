@@ -926,11 +926,18 @@
   }
 
   async function fetchDialogMsgs(did) {
-    // 1. Try local cache first
+    // 1. Try live in-memory chat cache first, then localStorage caches
     let rows = [];
     try {
-      const c1 = JSON.parse(localStorage.getItem('ga_fast_chat_cache_v1') || '{}');
-      if (Array.isArray(c1[did])) rows = c1[did];
+      const st = window._kmChatState;
+      const live = st && st.getCache && st.getCache();
+      if (live && Array.isArray(live[did]) && live[did].length) rows = live[did].slice();
+    } catch (_) {}
+    try {
+      if (!rows.length) {
+        const c1 = JSON.parse(localStorage.getItem('ga_fast_chat_cache_v1') || '{}');
+        if (Array.isArray(c1[did])) rows = c1[did];
+      }
     } catch (_) {}
     try {
       const c2 = loadMsgCache();
@@ -1122,15 +1129,51 @@
     else hdr.appendChild(btn);
     btn.onclick = () => {
       const st = window._kmChatState;
-      const peerId = (st && st.getActivePeerId && st.getActivePeerId()) || '';
-      const myId = (st && st.getMyId && st.getMyId()) || '';
-      let did = (st && st.getActiveDialogId && st.getActiveDialogId()) || '';
-      if (!did && myId && peerId) did = [String(myId), String(peerId)].sort().join('__');
+      let did = (st && st.getDialogId && st.getDialogId()) || '';
+      if (!did && st && st.getMyId && st.getPeer) {
+        const peer = st.getPeer();
+        const myId = st.getMyId();
+        if (peer && myId) {
+          const pid = st.uidOf ? st.uidOf(peer) : (peer.userId || peer.id || '');
+          did = st.dialogIdOf ? st.dialogIdOf(myId, pid) : [String(myId), String(pid)].sort().join('__');
+        }
+      }
       const title = (document.getElementById('hdrName') || {}).textContent || 'Вложения чата';
       openSharedMediaModal(did, title);
     };
   }
   window.KM_OPEN_SHARED_MEDIA = openSharedMediaModal;
+
+  // Auto-add "Медиа • Избранное • Файлы • Ссылки • Музыка • Голосовые" button inside DM peer profile modal (#kmPeerBd)
+  const peerObs = new MutationObserver(() => {
+    const body = document.querySelector('#kmPeerBd .km-peer-modal, #kmPeerBd [class*="modal"]');
+    if (!body || body.querySelector('#kmPeerSharedMediaBtn')) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'kmPeerSharedMediaBtn';
+    btn.className = 'km-tg-btn km-tg-btn-pri';
+    btn.style.cssText = 'width:100%;margin-top:10px;white-space:normal;text-align:center;';
+    btn.textContent = 'Медиа • Избранное • Файлы • Ссылки • Музыка • Голосовые';
+    btn.onclick = () => {
+      const st = window._kmChatState;
+      let did = (st && st.getDialogId && st.getDialogId()) || '';
+      const peer = st && st.getPeer && st.getPeer();
+      if (!did && st && peer && st.getMyId) {
+        const pid = st.uidOf ? st.uidOf(peer) : (peer.userId || peer.id || '');
+        did = st.dialogIdOf ? st.dialogIdOf(st.getMyId(), pid) : [String(st.getMyId()), String(pid)].sort().join('__');
+      }
+      const bd = document.getElementById('kmPeerBd');
+      if (bd) bd.classList.remove('open');
+      const title = (document.getElementById('hdrName') || {}).textContent || 'Вложения чата';
+      openSharedMediaModal(did, title);
+    };
+    body.appendChild(btn);
+  });
+  setTimeout(() => {
+    const target = document.getElementById('kmPeerBd') || document.body;
+    peerObs.observe(target, { childList: true, subtree: true, attributes: true });
+  }, 500);
+
 
   function init() {
     injectStyles();
@@ -1224,7 +1267,7 @@
       } catch (_) {}
       document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
     };
-    const savedSiteTheme = localStorage.getItem('ga_fast_chat_theme_v1') || localStorage.getItem('km_theme_v1') || localStorage.getItem('kozlov_theme');
+    const savedSiteTheme = localStorage.getItem('kozlov_theme') || localStorage.getItem('km_theme_v1') || localStorage.getItem('ga_fast_chat_theme_v1') || 'light';
     if (savedSiteTheme === 'dark') document.body.classList.add('dark');
     else if (savedSiteTheme === 'light') document.body.classList.remove('dark');
     syncGlobalTheme();

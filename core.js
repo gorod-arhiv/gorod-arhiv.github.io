@@ -1345,15 +1345,12 @@
         document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
         document.querySelectorAll('[data-goto]').forEach(el => el.addEventListener('click', () => switchTab(el.dataset.goto)));
 
-        // Theme toggle
-        const themeBtn = document.getElementById('themeToggleBtn');
-        if (localStorage.getItem('kozlov_theme') === 'dark') document.body.classList.add('dark');
+        // Theme toggle (managed cleanly by unified handler below)
+        const _curTheme = localStorage.getItem('kozlov_theme') || localStorage.getItem('km_theme_v1') || localStorage.getItem('ga_fast_chat_theme_v1') || 'light';
+        document.body.classList.toggle('dark', _curTheme === 'dark');
+        document.body.classList.toggle('dark-theme', _curTheme === 'dark');
+        document.documentElement.setAttribute('data-theme', _curTheme === 'dark' ? 'dark' : 'light');
         renderThemeIcon();
-        themeBtn.addEventListener('click', () => {
-          document.body.classList.toggle('dark');
-          localStorage.setItem('kozlov_theme', document.body.classList.contains('dark') ? 'dark' : 'light');
-          renderThemeIcon();
-        });
 
         // Account menu
         const menuBtn = document.getElementById('accountMenuBtn');
@@ -5194,13 +5191,15 @@ window._syncHeaderAvatar = function () {
   function applyUnifiedTheme(isDark) {
     document.body.classList.toggle('dark', isDark);
     document.body.classList.toggle('dark-theme', isDark);
+    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
     document.documentElement.classList.toggle('dark', isDark);
     // Keep font zoom permanently off
     document.body.classList.remove('a11y-large', 'large-font');
     const btn = document.getElementById('themeToggleBtn');
     if (btn) btn.innerHTML = isDark ? SUN_SVG : MOON_SVG;
   }
-  const initialDark = (localStorage.getItem('kozlov_theme') === 'dark') || (localStorage.getItem('km_theme_v1') === 'dark');
+  const _savedT = localStorage.getItem('kozlov_theme') || localStorage.getItem('km_theme_v1') || localStorage.getItem('ga_fast_chat_theme_v1') || 'light';
+  const initialDark = (_savedT === 'dark');
   applyUnifiedTheme(initialDark);
 
   const themeBtn = document.getElementById('themeToggleBtn');
@@ -5212,6 +5211,8 @@ window._syncHeaderAvatar = function () {
       try {
         localStorage.setItem('kozlov_theme', nextDark ? 'dark' : 'light');
         localStorage.setItem('km_theme_v1', nextDark ? 'dark' : 'light');
+        localStorage.setItem('ga_fast_chat_theme_v1', nextDark ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', nextDark ? 'dark' : 'light');
       } catch (_) {}
       applyUnifiedTheme(nextDark);
     }, true);
