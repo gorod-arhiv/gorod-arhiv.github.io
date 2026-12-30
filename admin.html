@@ -695,8 +695,8 @@
     .adm-q-opt { padding: 4px 8px; border-radius: 6px; font-size: 0.84rem; margin-top: 3px; }
     .adm-q-opt.right { background: rgba(22,163,74,0.14); color: #166534; font-weight: 700; }
   </style>
-  <script src="./badges-data.js?v=95"></script>
-  <script src="./quiz-bank.js?v=95"></script>
+  <script src="./badges-data.js?v=96"></script>
+  <script src="./quiz-bank.js?v=96"></script>
 </head>
 <body>
 
@@ -1347,7 +1347,9 @@
                 <option value="gerasimov">А. М. Герасимов и С. В. Герасимов</option>
                 <option value="zeldin">В. М. Зельдин: театр и кино</option>
                 <option value="project">Обучающий тест «Города-архивы»</option>
+                <option value="__custom__">+ Своя новая тема…</option>
               </select>
+              <input type="text" id="admQuizNewCustomTopic" class="hidden" style="width:100%;margin-top:6px;" placeholder="Введите название новой темы теста или викторины" />
             </div>
             <div class="form-group" style="margin-bottom:8px;">
               <label>Текст вопроса (можно большой и подробный)</label>
@@ -1390,6 +1392,54 @@
           <p class="muted" style="font-size:0.84rem;">Запустите полноэкранную презентацию с живой статистикой платформы прямо из панели управления (стрелки ← / → и Esc).</p>
           <button type="button" class="btn btn-primary" onclick="window._admOpenJurySlideshow()">Запустить презентацию для жюри</button>
         </div>
+<div class="card" id="admBaEditorCard" style="margin-top:16px;">
+  <h3>Витрина «Было — Стало» (с историей старых фотографий)</h3>
+  <p class="muted" style="font-size:0.84rem;margin:0 0 10px;">Меняйте фотографии, подписи и описания витрины на главной странице. При любой замене старые фото автоматически сохраняются в историю ниже — их можно вернуть в 1 клик.</p>
+  <div id="admBaListWrap" style="display:flex;flex-direction:column;gap:10px;margin-bottom:12px;"></div>
+  <div style="border:1px solid var(--border);border-radius:12px;padding:12px;background:rgba(47,93,80,.04);">
+    <div style="font-weight:700;margin-bottom:8px;" id="admBaFormTitle">Добавить / изменить пару «Было — Стало»</div>
+    <input type="hidden" id="admBaEditIdx" value="-1" />
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+      <input type="text" id="admBaTitle" placeholder="Название (например, Советская улица)" />
+      <input type="text" id="admBaDesc" placeholder="Описание / год съёмки" />
+      <input type="text" id="admBaBeforeLbl" placeholder="Подпись слева (напр. 1905 год)" value="Было" />
+      <input type="text" id="admBaAfterLbl" placeholder="Подпись справа (напр. 2026 год)" value="Стало" />
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+      <div>
+        <label style="font-size:12px;display:block;margin-bottom:3px;">Фото «Было» (URL или загрузка файла)</label>
+        <input type="text" id="admBaBeforeUrl" placeholder="m1.jpg или https://..." style="width:100%;margin-bottom:4px;" />
+        <input type="file" id="admBaBeforeFile" accept="image/*" style="font-size:12px;" />
+      </div>
+      <div>
+        <label style="font-size:12px;display:block;margin-bottom:3px;">Фото «Стало» (URL или загрузка файла)</label>
+        <input type="text" id="admBaAfterUrl" placeholder="m2.jpg или https://..." style="width:100%;margin-bottom:4px;" />
+        <input type="file" id="admBaAfterFile" accept="image/*" style="font-size:12px;" />
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button type="button" class="btn btn-primary btn-sm" id="admBaSaveBtn">Сохранить на витрине</button>
+      <button type="button" class="btn btn-outline btn-sm hidden" id="admBaCancelBtn">Отмена</button>
+    </div>
+  </div>
+  <div style="margin-top:14px;">
+    <h4 style="margin:0 0 8px;">Архив старых фотографий витрины (можно восстановить)</h4>
+    <div id="admBaHistoryWrap" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;"></div>
+  </div>
+</div>
+
+<div class="card" id="admBackupLogCard" style="margin-top:16px;">
+  <h3>Резервная копия базы и журнал действий</h3>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+    <button type="button" class="btn btn-primary btn-sm" id="admExportJsonBackupBtn">Скачать бэкап базы (JSON)</button>
+    <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+      Восстановить из JSON
+      <input type="file" id="admImportJsonBackupInp" accept="application/json,.json" style="display:none;" />
+    </label>
+  </div>
+  <div id="admActionLogWrap" style="max-height:220px;overflow-y:auto;font-size:12.5px;border:1px solid var(--border);border-radius:10px;padding:8px;"></div>
+</div>
+
 
         <div class="card">
           <h3>🖨️ QR-стенд А4 для печати</h3>
@@ -2266,12 +2316,20 @@
         if (!wrap) return;
         const live = getAdminLiveTopics();
         const sel = document.getElementById('admQuizFilter');
+        const newSel = document.getElementById('admQuizNewTopic');
+        const keysAll = Object.keys(live);
         if (sel) {
-          const total = Object.keys(live).reduce((s, k) => s + (live[k]?.questions?.length || 0), 0);
-          Array.from(sel.options).forEach(o => {
-            if (o.value === 'all') o.textContent = `Все тесты и викторины (${total} вопросов)`;
-            else if (live[o.value]) o.textContent = `${live[o.value].baseTitle || live[o.value].title} (${live[o.value].questions.length})`;
-          });
+          const prev = sel.value || 'all';
+          const total = keysAll.reduce((s, k) => s + (live[k]?.questions?.length || 0), 0);
+          sel.innerHTML = `<option value="all">Все тесты и викторины (${total} вопросов)</option>`
+            + keysAll.map(k => `<option value="${escapeHtml(k)}">${escapeHtml(live[k].baseTitle || live[k].title)} (${live[k].questions.length})</option>`).join('');
+          if (prev === 'all' || live[prev]) sel.value = prev;
+        }
+        if (newSel) {
+          const prevN = newSel.value || 'general';
+          newSel.innerHTML = keysAll.map(k => `<option value="${escapeHtml(k)}">${escapeHtml(live[k].baseTitle || live[k].title)}</option>`).join('')
+            + `<option value="__custom__">+ Своя новая тема…</option>`;
+          if (prevN === '__custom__' || live[prevN]) newSel.value = prevN;
         }
         const filter = sel?.value || 'all';
         const q = (document.getElementById('admQuizSearch')?.value || '').trim().toLowerCase();
@@ -2357,15 +2415,31 @@
       document.getElementById('admQuizNewCancelBtn')?.addEventListener('click', () => {
         document.getElementById('admQuizAddForm')?.classList.add('hidden');
       });
+      document.getElementById('admQuizNewTopic')?.addEventListener('change', (e) => {
+        const inp = document.getElementById('admQuizNewCustomTopic');
+        if (inp) inp.classList.toggle('hidden', e.target.value !== '__custom__');
+      });
       document.getElementById('admQuizNewSaveBtn')?.addEventListener('click', () => {
-        const topic = document.getElementById('admQuizNewTopic')?.value || 'general';
+        let topic = document.getElementById('admQuizNewTopic')?.value || 'general';
+        let customTitle = '';
+        if (topic === '__custom__') {
+          customTitle = (document.getElementById('admQuizNewCustomTopic')?.value || '').trim();
+          if (!customTitle) { alert('Введите название своей новой темы теста или викторины.'); return; }
+          topic = 'custom_' + Date.now().toString(36);
+        }
         const q = (document.getElementById('admQuizNewQ')?.value || '').trim();
         const opts = [0,1,2,3].map(i => (document.getElementById('admQuizNewOpt' + i)?.value || '').trim());
         const correct = Number(document.getElementById('admQuizNewCorrect')?.value || 0);
         const note = (document.getElementById('admQuizNewNote')?.value || '').trim();
         if (!q || opts.some(o => !o)) { alert('Заполните текст вопроса и все 4 варианта ответа.'); return; }
         const bucket = ensureEditableQuizTopic(topic);
+        if (customTitle) bucket.title = customTitle;
         bucket.questions.push({ q, options: opts, correct, note });
+        if (document.getElementById('admQuizNewCustomTopic')) {
+          document.getElementById('admQuizNewCustomTopic').value = '';
+          document.getElementById('admQuizNewCustomTopic').classList.add('hidden');
+        }
+        if (window._kmLogAdminAction) window._kmLogAdminAction(`Добавлен вопрос в тему «${bucket.title}»`);
         saveState();
         document.getElementById('admQuizNewQ').value = '';
         [0,1,2,3].forEach(i => document.getElementById('admQuizNewOpt' + i).value = '');
@@ -4529,5 +4603,238 @@ window._kmAdmPushNotif = async function(u, type, title, text, link) {
   } catch (_) {}
 };
 </script>
+
+<script id="kmAdminV96Tools">
+(function() {
+  const SB_URL = 'https://aafhxlhfbvqtxkmbbwyu.supabase.co';
+  const SB_KEY = 'sb_publishable_MWxbACBMtHvZqOHCTazbbw_3UkJugnx';
+  const STORE_KEY = 'kozlov_michurinsk_archive_v4';
+
+  function loadSt() {
+    try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch(_) { return {}; }
+  }
+  async function pullSt() {
+    try {
+      const r = await fetch(`${SB_URL}/rest/v1/archive_store?id=eq.main&select=data`, { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY } });
+      if (r.ok) {
+        const rows = await r.json();
+        if (rows && rows[0] && rows[0].data) return rows[0].data;
+      }
+    } catch (_) {}
+    return loadSt();
+  }
+  async function pushSt(st) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(st)); } catch (_) {}
+    try {
+      await fetch(`${SB_URL}/rest/v1/archive_store?on_conflict=id`, {
+        method: 'POST',
+        headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
+        body: JSON.stringify({ id: 'main', data: st, updated_at: new Date().toISOString() })
+      });
+    } catch (_) {}
+  }
+
+  window._kmLogAdminAction = async function(text) {
+    const st = await pullSt();
+    if (!st.siteContent) st.siteContent = {};
+    if (!Array.isArray(st.siteContent.adminLog)) st.siteContent.adminLog = [];
+    st.siteContent.adminLog.unshift({ t: new Date().toLocaleString('ru-RU'), text: String(text || '') });
+    st.siteContent.adminLog = st.siteContent.adminLog.slice(0, 100);
+    await pushSt(st);
+    renderLog(st);
+  };
+
+  function compressImg(file) {
+    return new Promise((resolve) => {
+      if (!file) { resolve(''); return; }
+      const rd = new FileReader();
+      rd.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 900;
+          const sc = Math.min(1, maxW / img.width);
+          const c = document.createElement('canvas');
+          c.width = Math.round(img.width * sc);
+          c.height = Math.round(img.height * sc);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          resolve(c.toDataURL('image/jpeg', 0.78));
+        };
+        img.onerror = () => resolve(String(rd.result || ''));
+        img.src = rd.result;
+      };
+      rd.readAsDataURL(file);
+    });
+  }
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+
+  function renderLog(st) {
+    const w = document.getElementById('admActionLogWrap');
+    if (!w) return;
+    const list = (st.siteContent && Array.isArray(st.siteContent.adminLog)) ? st.siteContent.adminLog : [];
+    w.innerHTML = list.length
+      ? list.map(x => `<div style="padding:4px 0;border-bottom:1px solid rgba(100,116,139,.14);"><strong>${esc(x.t)}</strong> — ${esc(x.text)}</div>`).join('')
+      : '<div class="muted">Журнал пока пуст.</div>';
+  }
+
+  function renderBA(st) {
+    const lw = document.getElementById('admBaListWrap');
+    const hw = document.getElementById('admBaHistoryWrap');
+    if (!lw || !hw) return;
+    const sc = st.siteContent || {};
+    const list = Array.isArray(sc.beforeAfterShowcase) && sc.beforeAfterShowcase.length
+      ? sc.beforeAfterShowcase
+      : [{ title: 'Козлов — Мичуринск', beforeLabel: 'Архивный образ', afterLabel: 'Современный взгляд', beforeImg: 'm1.jpg', afterImg: 'm2.jpg', desc: 'Сравнение архивных и современных фотографий.' }];
+    const hist = Array.isArray(sc.beforeAfterHistory) ? sc.beforeAfterHistory : [];
+
+    lw.innerHTML = list.map((p, i) => `
+      <div style="display:flex;gap:10px;align-items:center;border:1px solid var(--border);border-radius:10px;padding:8px;flex-wrap:wrap;">
+        <img src="${esc(p.beforeImg)}" alt="" style="width:68px;height:48px;object-fit:cover;border-radius:6px;" />
+        <img src="${esc(p.afterImg)}" alt="" style="width:68px;height:48px;object-fit:cover;border-radius:6px;" />
+        <div style="flex:1;min-width:160px;">
+          <div style="font-weight:700;">${esc(p.title || 'Без названия')}</div>
+          <div class="muted" style="font-size:12px;">${esc(p.beforeLabel || 'Было')} → ${esc(p.afterLabel || 'Стало')}</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn btn-outline btn-sm" data-ba-edit="${i}">Изменить</button>
+          <button type="button" class="btn btn-outline btn-sm" style="color:#dc2626;" data-ba-del="${i}">Удалить</button>
+        </div>
+      </div>`).join('');
+
+    hw.innerHTML = hist.length
+      ? hist.map((h, i) => `
+          <div style="border:1px solid var(--border);border-radius:10px;padding:8px;font-size:12px;">
+            <div style="display:flex;gap:4px;margin-bottom:6px;">
+              <img src="${esc(h.beforeImg)}" alt="" style="width:50%;height:56px;object-fit:cover;border-radius:6px;" />
+              <img src="${esc(h.afterImg)}" alt="" style="width:50%;height:56px;object-fit:cover;border-radius:6px;" />
+            </div>
+            <div style="font-weight:700;">${esc(h.title || 'Старое фото')}</div>
+            <div class="muted" style="font-size:11px;margin-bottom:6px;">${esc(h.savedAt || '')}</div>
+            <button type="button" class="btn btn-outline btn-sm" style="width:100%;" data-ba-restore="${i}">Восстановить</button>
+          </div>`).join('')
+      : '<div class="muted" style="font-size:12.5px;">История пока пуста — при первой замене фотографии старая пара сохранится здесь.</div>';
+
+    lw.querySelectorAll('[data-ba-edit]').forEach(b => b.addEventListener('click', () => {
+      const idx = Number(b.dataset.baEdit);
+      const p = list[idx];
+      if (!p) return;
+      document.getElementById('admBaEditIdx').value = String(idx);
+      document.getElementById('admBaTitle').value = p.title || '';
+      document.getElementById('admBaDesc').value = p.desc || '';
+      document.getElementById('admBaBeforeLbl').value = p.beforeLabel || 'Было';
+      document.getElementById('admBaAfterLbl').value = p.afterLabel || 'Стало';
+      document.getElementById('admBaBeforeUrl').value = p.beforeImg || '';
+      document.getElementById('admBaAfterUrl').value = p.afterImg || '';
+      document.getElementById('admBaFormTitle').textContent = 'Редактирование пары #' + (idx + 1);
+      document.getElementById('admBaCancelBtn').classList.remove('hidden');
+    }));
+
+    lw.querySelectorAll('[data-ba-del]').forEach(b => b.addEventListener('click', async () => {
+      if (!confirm('Удалить пару с витрины? (Фотографии останутся в архиве истории ниже.)')) return;
+      const idx = Number(b.dataset.baDel);
+      const cur = await pullSt();
+      if (!cur.siteContent) cur.siteContent = {};
+      if (!Array.isArray(cur.siteContent.beforeAfterShowcase)) cur.siteContent.beforeAfterShowcase = list.slice();
+      if (!Array.isArray(cur.siteContent.beforeAfterHistory)) cur.siteContent.beforeAfterHistory = [];
+      const removed = cur.siteContent.beforeAfterShowcase.splice(idx, 1)[0];
+      if (removed) cur.siteContent.beforeAfterHistory.unshift({ ...removed, savedAt: new Date().toLocaleString('ru-RU') });
+      cur.siteContent.beforeAfterHistory = cur.siteContent.beforeAfterHistory.slice(0, 30);
+      await pushSt(cur);
+      renderBA(cur);
+    }));
+
+    hw.querySelectorAll('[data-ba-restore]').forEach(b => b.addEventListener('click', async () => {
+      const idx = Number(b.dataset.baRestore);
+      const cur = await pullSt();
+      if (!cur.siteContent) cur.siteContent = {};
+      const item = (cur.siteContent.beforeAfterHistory || [])[idx];
+      if (!item) return;
+      if (!Array.isArray(cur.siteContent.beforeAfterShowcase)) cur.siteContent.beforeAfterShowcase = [];
+      cur.siteContent.beforeAfterShowcase.unshift({
+        title: item.title, desc: item.desc, beforeLabel: item.beforeLabel, afterLabel: item.afterLabel,
+        beforeImg: item.beforeImg, afterImg: item.afterImg
+      });
+      await pushSt(cur);
+      renderBA(cur);
+      alert('Фотографии восстановлены на витрину!');
+    }));
+  }
+
+  document.getElementById('admBaCancelBtn')?.addEventListener('click', () => {
+    document.getElementById('admBaEditIdx').value = '-1';
+    document.getElementById('admBaFormTitle').textContent = 'Добавить / изменить пару «Было — Стало»';
+    document.getElementById('admBaCancelBtn').classList.add('hidden');
+    ['admBaTitle','admBaDesc','admBaBeforeUrl','admBaAfterUrl'].forEach(id => document.getElementById(id).value = '');
+  });
+
+  document.getElementById('admBaSaveBtn')?.addEventListener('click', async () => {
+    const idx = Number(document.getElementById('admBaEditIdx').value || -1);
+    const title = (document.getElementById('admBaTitle').value || '').trim() || 'Козлов — Мичуринск';
+    const desc = (document.getElementById('admBaDesc').value || '').trim();
+    const beforeLabel = (document.getElementById('admBaBeforeLbl').value || '').trim() || 'Было';
+    const afterLabel = (document.getElementById('admBaAfterLbl').value || '').trim() || 'Стало';
+    const bf = document.getElementById('admBaBeforeFile').files[0];
+    const af = document.getElementById('admBaAfterFile').files[0];
+    let beforeImg = bf ? await compressImg(bf) : (document.getElementById('admBaBeforeUrl').value || '').trim();
+    let afterImg = af ? await compressImg(af) : (document.getElementById('admBaAfterUrl').value || '').trim();
+    if (!beforeImg || !afterImg) { alert('Укажите обе фотографии («Было» и «Стало»).'); return; }
+
+    const st = await pullSt();
+    if (!st.siteContent) st.siteContent = {};
+    if (!Array.isArray(st.siteContent.beforeAfterShowcase)) st.siteContent.beforeAfterShowcase = [];
+    if (!Array.isArray(st.siteContent.beforeAfterHistory)) st.siteContent.beforeAfterHistory = [];
+
+    if (idx >= 0 && st.siteContent.beforeAfterShowcase[idx]) {
+      const old = st.siteContent.beforeAfterShowcase[idx];
+      if (old.beforeImg !== beforeImg || old.afterImg !== afterImg) {
+        st.siteContent.beforeAfterHistory.unshift({ ...old, savedAt: new Date().toLocaleString('ru-RU') });
+        st.siteContent.beforeAfterHistory = st.siteContent.beforeAfterHistory.slice(0, 30);
+      }
+      st.siteContent.beforeAfterShowcase[idx] = { title, desc, beforeLabel, afterLabel, beforeImg, afterImg };
+    } else {
+      st.siteContent.beforeAfterShowcase.unshift({ title, desc, beforeLabel, afterLabel, beforeImg, afterImg });
+    }
+    if (!Array.isArray(st.siteContent.adminLog)) st.siteContent.adminLog = [];
+    st.siteContent.adminLog.unshift({ t: new Date().toLocaleString('ru-RU'), text: `Обновлена витрина «Было — Стало»: ${title}` });
+    await pushSt(st);
+    document.getElementById('admBaBeforeFile').value = '';
+    document.getElementById('admBaAfterFile').value = '';
+    document.getElementById('admBaCancelBtn').click();
+    renderBA(st);
+    renderLog(st);
+    alert('Витрина обновлена! Предыдущие фотографии сохранены в архиве истории.');
+  });
+
+  // Backup / Restore JSON
+  document.getElementById('admExportJsonBackupBtn')?.addEventListener('click', async () => {
+    const st = await pullSt();
+    const blob = new Blob([JSON.stringify(st, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `goroda-arhivy-backup-${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+  });
+  document.getElementById('admImportJsonBackupInp')?.addEventListener('change', (e) => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    if (!confirm('Восстановить базу из выбранного JSON-файла?')) return;
+    const rd = new FileReader();
+    rd.onload = async () => {
+      try {
+        const parsed = JSON.parse(String(rd.result || '{}'));
+        if (typeof parsed !== 'object' || !parsed) throw new Error('bad');
+        await pushSt(parsed);
+        alert('База восстановлена из бэкапа! Перезагрузите страницу.');
+        location.reload();
+      } catch (_) { alert('Не удалось прочитать JSON-файл.'); }
+    };
+    rd.readAsText(f);
+  });
+
+  pullSt().then(st => { renderBA(st); renderLog(st); });
+})();
+</script>
+
 </body>
 </html>

@@ -2746,7 +2746,7 @@
             { q: 'Кто входил в круг наставников Герасимова в МУЖВЗ?', options: ['А. Архипов и Н. Касаткин', 'К. Малевич и В. Кандинский', 'И. Айвазовский и И. Шишкин', 'К. Брюллов и О. Кипренский'], correct: 0, note: 'Среди его учителей также отмечают влияние русского импрессионизма.' },
             { q: 'Где похоронен Александр Михайлович Герасимов?', options: ['Новодевичье кладбище (участок № 8)', 'В Мичуринске у драмтеатра', 'На Ваганьковском кладбище', 'В Санкт-Петербурге'], correct: 0, note: 'В 1976 году на могиле установили памятник работы скульптора Е. В. Вучетича.' },
             { q: 'В каком музее Мичуринска хранится коллекция ранних и мемориальных работ мастера?', options: ['Музей-усадьба А. М. Герасимова', 'Музей почвоведения', 'Планетарий', 'Дом-музей И. В. Мичурина'], correct: 0, note: 'В усадьбе бережно сохранена атмосфера мастерской художника.' },
-            { q: 'Какое здание в Мичуринске было построено в 1913 году по проекту А. М. Герасимова?', options: ['Мичуринский драматический театр', 'Здание горадминистрации', 'Новое депо', 'Корпус МичГАУ'], correct: 0, note: 'Герасимов проявлял талант не только в живописи, но и в архитектуре.' },
+            { q: 'Какое здание в Мичуринске было построено в 1913 году по проекту А. М. Герасимова?', options: ['Мичуринский драматический театр', 'Здание горадминистрации', 'Новое депо', 'Главпочтамт'], correct: 0, note: 'Герасимов проявлял талант не только в живописи, но и в архитектуре.' },
             { q: 'В каком году художник получил звание Народного художника СССР?', options: ['1943', '1925', '1960', '1917'], correct: 0, note: 'А академиком АХ СССР он стал в 1947 году.' },
             { q: 'Сколько лет прожил Александр Михайлович Герасимов (1881–1963)?', options: ['81 год', '65 лет', '95 лет', '72 года'], correct: 0, note: 'Он скончался в Москве 23 июля 1963 года.' },
             { q: 'В каком году А. М. Герасимов окончил Московское училище живописи, ваяния и зодчества?', options: ['1915', '1900', '1929', '1938'], correct: 0, note: 'Учёба проходила в период с 1903 по 1915 годы.' }
@@ -2807,7 +2807,21 @@
           : _kmFallbackQuizTopics;
       }
 
+      let _shuffledQuizList = [];
+      function shuffleQuizQuestions(list) {
+        return (list || []).map(item => {
+          const opts = (item.options || []).map((text, idx) => ({ text, isRight: idx === Number(item.correct) }));
+          for (let i = opts.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            const tmp = opts[i]; opts[i] = opts[j]; opts[j] = tmp;
+          }
+          const newCorrect = Math.max(0, opts.findIndex(o => o.isRight));
+          return { ...item, options: opts.map(o => o.text), correct: newCorrect };
+        });
+      }
+
       function getQuizList(key) {
+        if (key === _activeQuizKey && _shuffledQuizList.length) return _shuffledQuizList;
         const topics = getLiveQuizTopics();
         const t = topics[key] || topics.general;
         return t.questions;
@@ -2899,19 +2913,21 @@
       };
 
       window._openQuizModal = function(topicKey) {
-        _activeQuizKey = (topicKey && getLiveQuizTopics()[topicKey]) ? topicKey : 'general';
+        const topics = getLiveQuizTopics();
+        _activeQuizKey = (topicKey && topics[topicKey]) ? topicKey : 'general';
         _quizIdx = 0;
         _quizScore = 0;
         _quizLocked = false;
         _lastCertData = null;
-        document.getElementById('quizModalTitle').textContent = getLiveQuizTopics()[_activeQuizKey].title;
+        _shuffledQuizList = shuffleQuizQuestions((topics[_activeQuizKey] || topics.general).questions || []);
+        document.getElementById('quizModalTitle').textContent = (topics[_activeQuizKey] || topics.general).title;
         renderQuizStep();
         document.getElementById('quizModal')?.classList.remove('hidden');
       };
 
       function renderQuizStep() {
         const topic = getLiveQuizTopics()[_activeQuizKey] || getLiveQuizTopics().general;
-        const list = topic.questions;
+        const list = _shuffledQuizList.length ? _shuffledQuizList : topic.questions;
         const body = document.getElementById('quizBody');
         const tag = document.getElementById('quizProgressTag');
         if (!body || !tag) return;
@@ -3431,8 +3447,23 @@ if ('serviceWorker' in navigator) {
 
         const pairs = [];
         try {
-          const st = JSON.parse(localStorage.getItem('kozlov_michurinsk_archive_v4') || '{}');
-          (st.ideas || []).forEach(it => {
+          const liveSt = (typeof window._getArchiveState === 'function' ? window._getArchiveState() : null)
+            || JSON.parse(localStorage.getItem('kozlov_michurinsk_archive_v4') || '{}');
+          const adminPairs = (liveSt && liveSt.siteContent && Array.isArray(liveSt.siteContent.beforeAfterShowcase))
+            ? liveSt.siteContent.beforeAfterShowcase : [];
+          adminPairs.forEach(it => {
+            if (it && it.beforeImg && it.afterImg) {
+              pairs.push({
+                label: it.title || 'Было — Стало',
+                b: it.beforeImg,
+                a: it.afterImg,
+                bl: it.beforeLabel || 'Было',
+                al: it.afterLabel || 'Стало',
+                desc: it.desc || it.title || ''
+              });
+            }
+          });
+          (liveSt.ideas || []).forEach(it => {
             if (it.beforeImg && it.afterImg) {
               pairs.push({ label: it.title || 'Идея', b: it.beforeImg, a: it.afterImg, bl: 'Было', al: 'Станет', desc: it.desc || '' });
             }
@@ -6742,4 +6773,119 @@ window._syncHeaderAvatar = function () {
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
+})();
+
+
+/* === v96: Пользовательские темы викторин, «Этот день в истории» и квест-маршруты === */
+(function () {
+  function getLiveSt() {
+    try {
+      if (typeof window._getArchiveState === 'function') {
+        const s = window._getArchiveState();
+        if (s && typeof s === 'object') return s;
+      }
+      return JSON.parse(localStorage.getItem('kozlov_michurinsk_archive_v4') || '{}');
+    } catch (_) { return {}; }
+  }
+
+  function renderCustomQuizCards() {
+    const grid = document.querySelector('.quiz-topics-grid, .quiz-grid');
+    if (!grid || typeof window.KM_GET_QUIZ_TOPICS !== 'function') return;
+    const defKeys = new Set(Object.keys(window.KM_DEFAULT_QUIZ_TOPICS || {}));
+    const live = window.KM_GET_QUIZ_TOPICS(getLiveSt().siteContent || {});
+    grid.querySelectorAll('.km-custom-quiz-card').forEach(el => el.remove());
+    Object.keys(live).forEach(k => {
+      if (defKeys.has(k)) return;
+      const t = live[k];
+      const card = document.createElement('div');
+      card.className = 'quiz-topic-card km-custom-quiz-card';
+      card.innerHTML = `<div class="qt-title">${(t.baseTitle || t.title).replace(/</g,'&lt;')}</div>`
+        + `<div class="qt-desc" style="font-size:0.84rem;opacity:.8;margin:4px 0 8px;">Авторская викторина • ${t.questions.length} вопр.</div>`
+        + `<button type="button" class="btn btn-primary btn-sm" onclick="window._openQuizModal && window._openQuizModal('${k.replace(/'/g,"\'")}')">Пройти тест</button>`;
+      grid.appendChild(card);
+    });
+  }
+
+  const HISTORY_EVENTS = [
+    { md: '02-10', date: '10 февраля 1915', title: 'Родился Владимир Михайлович Зельдин', text: 'В Козлове родился будущий народный артист СССР, выходивший на сцену Театра Армии даже в 101 год.' },
+    { md: '08-12', date: '12 августа 1881', title: 'Родился Александр Михайлович Герасимов', text: 'В купеческой семье Козлова родился будущий первый президент Академии художеств СССР и автор «Мокрой террасы».' },
+    { md: '10-27', date: '27 октября 1855', title: 'Родился Иван Владимирович Мичурин', text: 'Выдающийся биолог-селекционер, подаривший миру свыше 300 сортов плодово-ягодных культур.' },
+    { md: '11-04', date: '4 ноября 2003', title: 'Статус наукограда России', text: 'Мичуринск стал первым и единственным наукоградом Российской Федерации в сфере АПК.' },
+    { md: '09-05', date: '5 сентября 1635', title: 'Основание крепости Козлов', text: 'По указу царя Михаила Фёдоровича на Белгородской черте заложили укреплённый форпост Козлов.' },
+    { md: '12-30', date: 'Козлов — Мичуринск', title: 'Мост между эпохами (1635–2045)', text: 'Изучайте архивные снимки, сравнивайте «Было — Стало» и добавляйте свои истории на Карту памяти.' }
+  ];
+
+  function renderDayInHistory() {
+    if (document.getElementById('kmDayHistoryCard')) return;
+    const path = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+    if (path !== 'index.html' && path !== '') return;
+    const ba = document.getElementById('ovBaRange');
+    const anchor = ba ? ba.closest('section, .card') : null;
+    if (!anchor) return;
+    const now = new Date();
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const dd = String(now.getDate()).padStart(2, '0');
+    const todayKey = `${mm}-${dd}`;
+    const ev = HISTORY_EVENTS.find(e => e.md === todayKey)
+      || HISTORY_EVENTS[now.getDate() % HISTORY_EVENTS.length];
+    const card = document.createElement('div');
+    card.id = 'kmDayHistoryCard';
+    card.className = 'card';
+    card.style.cssText = 'margin:16px 0;padding:16px 18px;border-left:4px solid var(--accent,#2f5d50);';
+    card.innerHTML = `<div style="font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--accent,#2f5d50);margin-bottom:4px;">Этот день в истории • ${ev.date}</div>`
+      + `<div style="font-size:1.05rem;font-weight:800;margin-bottom:4px;">${ev.title}</div>`
+      + `<div style="font-size:0.9rem;opacity:.88;line-height:1.45;">${ev.text}</div>`;
+    anchor.insertAdjacentElement('afterend', card);
+  }
+
+  function renderQuestRoutes() {
+    if (document.getElementById('kmQuestCard')) return;
+    const path = (location.pathname.split('/').pop() || '').toLowerCase();
+    if (path !== 'memory.html') return;
+    const mapWrap = document.querySelector('#map, .map-container');
+    if (!mapWrap) return;
+    const QKEY = 'km_quest_done_v1';
+    const done = (() => { try { return new Set(JSON.parse(localStorage.getItem(QKEY) || '[]')); } catch(_) { return new Set(); } })();
+    const stops = [
+      { id: 'q1', name: 'Боголюбский кафедральный собор', route: 'Купеческий Козлов' },
+      { id: 'q2', name: 'Ильинская церковь (1781)', route: 'Купеческий Козлов' },
+      { id: 'q3', name: 'Дом-музей И. В. Мичурина', route: 'Тропами Мичурина' },
+      { id: 'q4', name: 'Музей-усадьба А. М. Герасимова', route: 'Культурный маршрут' },
+      { id: 'q5', name: 'Мичуринский драматический театр', route: 'Культурный маршрут' }
+    ];
+    const card = document.createElement('div');
+    card.id = 'kmQuestCard';
+    card.className = 'card';
+    card.style.cssText = 'margin:14px 0;padding:14px 16px;';
+    const paint = () => {
+      const n = stops.filter(s => done.has(s.id)).length;
+      card.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">`
+        + `<strong>Прогулочный квест-маршрут</strong>`
+        + `<span style="font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(47,93,80,.12);color:var(--accent,#2f5d50);">Пройдено: ${n}/${stops.length}</span>`
+        + `</div>`
+        + `<div style="display:flex;flex-wrap:wrap;gap:6px;">`
+        + stops.map(s => {
+            const on = done.has(s.id);
+            return `<button type="button" data-qid="${s.id}" style="border:1px solid ${on ? '#16a34a' : 'var(--border,#cbd5e1)'};background:${on ? 'rgba(22,163,74,.14)' : 'transparent'};color:inherit;border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:600;cursor:pointer;">${on ? '✓ ' : '○ '}${s.name}</button>`;
+          }).join('')
+        + `</div>`;
+      card.querySelectorAll('button[data-qid]').forEach(b => b.addEventListener('click', () => {
+        const id = b.getAttribute('data-qid');
+        done.has(id) ? done.delete(id) : done.add(id);
+        try { localStorage.setItem(QKEY, JSON.stringify(Array.from(done))); } catch (_) {}
+        paint();
+      }));
+    };
+    paint();
+    mapWrap.insertAdjacentElement('afterend', card);
+  }
+
+  function runV96() {
+    renderCustomQuizCards();
+    renderDayInHistory();
+    renderQuestRoutes();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(runV96, 350));
+  else setTimeout(runV96, 350);
+  setInterval(renderCustomQuizCards, 2500);
 })();

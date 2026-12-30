@@ -336,9 +336,9 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
     body.dark .ava-corner-badge, body.dark-theme .ava-corner-badge { border-color: #161c19; }
 
   </style>
-  <link rel="stylesheet" href="./mobile.css?v=95" />
-  <script src="./badges-data.js?v=95"></script>
-  <script src="./quiz-bank.js?v=95"></script>
+  <link rel="stylesheet" href="./mobile.css?v=96" />
+  <script src="./badges-data.js?v=96"></script>
+  <script src="./quiz-bank.js?v=96"></script>
 </head>
 <body>
   <header class="site-header">
@@ -1687,7 +1687,7 @@ document.addEventListener('click', function(e) {
 })();
 </script>
 
-  <script src="./site-guard.js?v=95"></script>
+  <script src="./site-guard.js?v=96"></script>
 
 <div class="modal-backdrop" id="kmBadgeInfoBd" style="display:none;position:fixed;inset:0;z-index:9900;background:rgba(15,23,20,.55);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:14px;">
   <div style="width:100%;max-width:390px;background:var(--surface,#fff);color:var(--ink,#18201d);border-radius:20px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.28);text-align:center;position:relative;">
@@ -1772,6 +1772,35 @@ document.addEventListener('click', function(e) {
       if (item) { e.preventDefault(); openBadgeCard(item); }
     }
   });
+})();
+</script>
+
+
+<script id="kmStreakV96">
+(function() {
+  try {
+    const K = 'km_activity_streak_v1';
+    const today = new Date().toISOString().slice(0, 10);
+    const yest = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+    const cur = JSON.parse(localStorage.getItem(K) || '{"days":0,"last":""}');
+    let days = Number(cur.days) || 0;
+    if (cur.last !== today) {
+      days = (cur.last === yest) ? (days + 1) : 1;
+      localStorage.setItem(K, JSON.stringify({ days, last: today }));
+    }
+    const mount = () => {
+      if (document.getElementById('kmStreakPill')) return;
+      const meta = document.querySelector('.profile-id-block, .fio-row');
+      if (!meta) return;
+      const pill = document.createElement('span');
+      pill.id = 'kmStreakPill';
+      pill.style.cssText = 'display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;background:rgba(245,158,11,.15);color:#b45309;margin-left:6px;';
+      pill.textContent = `Серия: ${days} дн.`;
+      meta.appendChild(pill);
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(mount, 400));
+    else setTimeout(mount, 400);
+  } catch (_) {}
 })();
 </script>
 

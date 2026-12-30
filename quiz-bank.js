@@ -5,7 +5,7 @@
   /* 1. Подробные описания всех 20 значков: за что их можно получить */
   window.KM_BADGE_INFO = {
     keeper: {
-      how: 'Опубликуйте на «Карте памяти» не менее 3 подтверждённых исторических воспоминаний или архивных точек (порог настраивается в панели управления).',
+      how: 'Опубликуйте на «Карте памяти» не менее 3 подтверждённых исторических воспоминаний или архивных точек.',
       cat: 'Активность • Карта памяти'
     },
     archivist: {
@@ -364,9 +364,11 @@
     const defs = window.KM_DEFAULT_QUIZ_TOPICS || {};
     const custom = (siteContent && siteContent.quizBank && typeof siteContent.quizBank === 'object')
       ? siteContent.quizBank : {};
-    Object.keys(defs).forEach((k) => {
-      const defTopic = defs[k];
+    const allKeys = Array.from(new Set([...Object.keys(defs), ...Object.keys(custom)]));
+    allKeys.forEach((k) => {
+      const defTopic = defs[k] || { title: k, questions: [] };
       const custTopic = custom[k];
+      if (!defs[k] && (!custTopic || !Array.isArray(custTopic.questions) || !custTopic.questions.length)) return;
       const questions = (custTopic && Array.isArray(custTopic.questions) && custTopic.questions.length)
         ? custTopic.questions.map((it) => ({
             q: String(it.q || ''),
