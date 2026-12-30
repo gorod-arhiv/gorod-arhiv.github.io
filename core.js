@@ -456,6 +456,7 @@
           badge.textContent = `В сети: ${user.fio} (${user.phone})`;
           regBtn.classList.add('hidden');
           logBtn.classList.add('hidden');
+          profBtn.textContent = 'Личный кабинет';
           profBtn.classList.remove('hidden');
           outBtn.classList.remove('hidden');
         } else {
@@ -554,6 +555,7 @@
       }
 
       function openAuthModal(mode) {
+        if (mode === 'profile') { window.location.href = './profile.html'; return; }
         document.getElementById('accountMenu').classList.remove('open');
         document.getElementById('authModal').classList.remove('hidden');
         document.getElementById('authRegisterView').classList.toggle('hidden', mode !== 'register');
@@ -1368,7 +1370,7 @@
 
         document.getElementById('menuRegisterBtn').addEventListener('click', () => openAuthModal('register'));
         document.getElementById('menuLoginBtn').addEventListener('click', () => openAuthModal('login'));
-        document.getElementById('menuProfileBtn').addEventListener('click', () => openAuthModal('profile'));
+        document.getElementById('menuProfileBtn').addEventListener('click', () => { window.location.href = './profile.html'; });
         document.getElementById('menuLogoutBtn').addEventListener('click', () => {
           kmClearSession();
           saveState();
@@ -5904,7 +5906,7 @@ window._syncHeaderAvatar = function () {
       a.href = './profile.html';
       a.className = 'btn btn-primary btn-sm';
       a.style.textDecoration = 'none';
-      a.textContent = 'Полный профиль';
+      a.textContent = 'Личный кабинет';
       photoRow.appendChild(a);
     }
   }

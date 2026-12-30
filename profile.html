@@ -463,12 +463,12 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
     body.dark .ava-corner-badge, body.dark-theme .ava-corner-badge { border-color: #161c19; }
 
   </style>
-  <link rel="stylesheet" href="./mobile.css?v=112" />
-  <script src="./badges-data.js?v=112"></script>
-  <script src="./quiz-bank.js?v=112"></script>
-  <script src="./extras-v97.js?v=112"></script>
-  <script src="./features-v109.js?v=112"></script>
-  <script src="./features-v112.js?v=112"></script>
+  <link rel="stylesheet" href="./mobile.css?v=113" />
+  <script src="./badges-data.js?v=113"></script>
+  <script src="./quiz-bank.js?v=113"></script>
+  <script src="./extras-v97.js?v=113"></script>
+  <script src="./features-v109.js?v=113"></script>
+  <script src="./features-v112.js?v=113"></script>
 </head>
 <body>
   <header class="site-header">
@@ -529,7 +529,7 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
         </div>
 
         <div class="profile-actions">
-          <a class="btn" href="./index.html?openProfile=1" style="text-decoration:none;">← Личный кабинет</a>
+          <a class="btn" href="./index.html" style="text-decoration:none;">← На главную</a>
           <button type="button" class="btn" id="profNotifBtn" title="Уведомления" style="position:relative;display:inline-flex;align-items:center;gap:6px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Уведомления</span><span id="profNotifBadge" class="friends-badge-pill hidden" style="background:#dc2626;color:#fff;">0</span></button>
           <span id="publicFriendActions" class="hidden" style="display:inline-flex; gap:8px; flex-wrap:wrap; align-items:center;"></span>
           <a class="btn hidden" id="publicMsgBtn" href="./chat.html" style="text-decoration:none;">Написать</a>
@@ -538,11 +538,13 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
           <button type="button" class="btn" id="verifyOpenBtn">Верификация</button>
           <button type="button" class="btn" id="moreBtn" aria-expanded="false">Ещё ▾</button>
           <div class="dropdown" id="moreMenu" role="menu">
-            <button type="button" id="copyIdMenuBtn">Скопировать ID</button>
-            <button type="button" id="settingsMenuBtn">Настройки профиля</button>
-            <a href="./admin.html" id="adminLinkMenu" class="hidden">Панель управления</a>
-            <button type="button" id="exportJsonMenuBtn">Скачать мои данные (JSON)</button>
-            <button type="button" class="danger" id="resetAvatarMenuBtn">Убрать фото профиля</button>
+            <button type="button" id="accInfoMenuBtn">👤 Информация об аккаунте</button>
+            <button type="button" id="settingsMenuBtn">⚙️ Настройки</button>
+            <button type="button" id="copyIdMenuBtn">📋 Скопировать ID</button>
+            <a href="./admin.html" id="adminLinkMenu" class="hidden">🛠 Панель управления</a>
+            <button type="button" id="exportJsonMenuBtn">💾 Скачать мои данные (JSON)</button>
+            <button type="button" class="danger" id="resetAvatarMenuBtn">🗑 Убрать фото профиля</button>
+            <button type="button" class="danger" id="logoutMenuBtn" style="border-top:1px solid rgba(128,128,128,.2);margin-top:4px;padding-top:9px;font-weight:700;">🚪 Выйти из аккаунта</button>
           </div>
         </div>
         <div id="vkBlockBannerWrap" class="hidden"></div>
@@ -606,6 +608,7 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
           <ul id="certsList" style="margin:0; padding-left:18px; line-height:1.7;"></ul>
         </div>
         <div class="tab-pane" id="tab-settings">
+          <label class="check-row"><input type="checkbox" id="profSetDark" /> Тёмная тема оформления</label>
           <label class="check-row"><input type="checkbox" id="profSetSound" /> Звуковые уведомления в чате</label>
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
             <label class="btn btn-sm" style="cursor:pointer;">
@@ -1821,7 +1824,7 @@ document.addEventListener('click', function(e) {
 })();
 </script>
 
-  <script src="./site-guard.js?v=112"></script>
+  <script src="./site-guard.js?v=113"></script>
 
 <div class="modal-backdrop" id="kmBadgeInfoBd" style="display:none;position:fixed;inset:0;z-index:9900;background:rgba(15,23,20,.55);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:14px;">
   <div style="width:100%;max-width:390px;background:var(--surface,#fff);color:var(--ink,#18201d);border-radius:20px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.28);text-align:center;position:relative;">
@@ -1937,6 +1940,165 @@ document.addEventListener('click', function(e) {
   } catch (_) {}
 })();
 </script>
+
+
+  <!-- Account Info Modal (merged from old Личный кабинет modal) -->
+  <div class="modal-backdrop" id="kmAccInfoModal">
+    <div class="modal" style="max-width:460px;">
+      <div class="modal-head">
+        <h3>Личный кабинет — аккаунт</h3>
+        <button type="button" class="btn btn-sm" id="kmAccInfoClose">✕</button>
+      </div>
+      <div id="kmAccVerifyBanner" style="padding:11px 14px;border-radius:12px;margin-bottom:12px;font-size:13.5px;font-weight:600;text-align:center;border:1px solid rgba(44,94,59,.3);background:rgba(44,94,59,.1);"></div>
+      <div style="display:flex;align-items:center;gap:14px;padding:12px;border-radius:14px;border:1px solid rgba(128,128,128,.25);margin-bottom:12px;flex-wrap:wrap;">
+        <img id="kmAccAvaImg" src="" alt="Аватар" style="width:68px;height:68px;border-radius:50%;object-fit:cover;border:2px solid var(--accent,#2c5e3b);display:none;" />
+        <div id="kmAccAvaInit" style="width:68px;height:68px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:22px;background:var(--accent,#2c5e3b);color:#fff;">У</div>
+        <div style="flex:1;min-width:170px;">
+          <div id="kmAccFio" style="font-size:17px;font-weight:700;line-height:1.25;">Участник</div>
+          <div style="margin:6px 0;">
+            <span id="kmAccIdPill" class="pill" style="cursor:pointer;" title="Нажмите, чтобы скопировать">ID: US-10000 📋</span>
+          </div>
+          <div style="font-size:12px;opacity:.75;margin-bottom:8px;">Участник проекта «Города-Архивы»</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" id="kmAccUploadBtn">📷 Загрузить фото</button>
+            <button type="button" class="btn btn-sm" id="kmAccRemoveBtn">Убрать</button>
+          </div>
+        </div>
+      </div>
+      <div style="padding:12px 14px;border-radius:14px;border:1px solid rgba(128,128,128,.25);font-size:14px;line-height:1.75;margin-bottom:12px;">
+        <div><b>Email:</b> <span id="kmAccEmail">—</span></div>
+        <div><b>Телефон:</b> <span id="kmAccPhone">—</span></div>
+        <div><b>Дата рождения:</b> <span id="kmAccBirth">—</span></div>
+      </div>
+      <div class="modal-foot" style="justify-content:space-between;">
+        <button type="button" class="btn btn-danger" id="kmAccLogoutBtn">🚪 Выйти из аккаунта</button>
+        <button type="button" class="btn" id="kmAccSettingsBtn">⚙️ Настройки</button>
+      </div>
+    </div>
+  </div>
+  <script id="kmV113ProfileAccountJs">
+  (function(){
+    const ROLE_META = {
+      admin: { label: 'Администратор (синяя галочка)', color: '#2563eb' },
+      city_admin: { label: 'Администратор города (красная галочка)', color: '#dc2626' },
+      teacher: { label: 'Преподаватель (зелёная галочка)', color: '#16a34a' },
+      user: { label: 'Подтверждённый пользователь (серая галочка)', color: '#64748b' }
+    };
+    function getMe() {
+      try {
+        const raw = localStorage.getItem('kozlov_michurinsk_archive_v4');
+        const st = raw ? JSON.parse(raw) : null;
+        const users = st && Array.isArray(st.users) ? st.users : [];
+        const cid = localStorage.getItem('km_current_user_id_v1');
+        const phone = localStorage.getItem('km_session_phone_v1') || (st && st.currentUserPhone) || '';
+        const email = (localStorage.getItem('km_session_email_v1') || '').toLowerCase();
+        return users.find(u => u && (
+          (cid && (String(u.id||'')===cid || String(u.userId||'')===cid || String(u.seqId||'')===cid)) ||
+          (email && String(u.email||'').toLowerCase()===email) ||
+          (phone && String(u.phone||'').replace(/\D/g,'')===String(phone).replace(/\D/g,''))
+        )) || null;
+      } catch (_) { return null; }
+    }
+    function doLogout() {
+      try {
+        localStorage.removeItem('km_current_user_id_v1');
+        localStorage.removeItem('km_session_phone_v1');
+        localStorage.removeItem('km_session_email_v1');
+        localStorage.removeItem('km_session_user_v1');
+        localStorage.removeItem('km_sb_access_token');
+        const raw = localStorage.getItem('kozlov_michurinsk_archive_v4');
+        if (raw) {
+          const st = JSON.parse(raw);
+          if (st && typeof st === 'object') {
+            st.currentUserPhone = null;
+            localStorage.setItem('kozlov_michurinsk_archive_v4', JSON.stringify(st));
+          }
+        }
+      } catch (_) {}
+      window.location.href = './index.html';
+    }
+    function openAccModal() {
+      const m = document.getElementById('kmAccInfoModal');
+      if (!m) return;
+      const u = getMe() || {};
+      const fio = u.fio || u.fullName || u.name || localStorage.getItem('km_session_user_v1') || 'Участник';
+      const vt = u.verifyType || u.role || '';
+      const rm = ROLE_META[vt];
+      const banner = document.getElementById('kmAccVerifyBanner');
+      if (rm) {
+        banner.textContent = '✓ Статус подтверждён: ' + rm.label;
+        banner.style.borderColor = rm.color;
+        banner.style.color = rm.color;
+      } else {
+        banner.textContent = u.verified ? '✓ Аккаунт подтверждён' : 'Статус не подтверждён — пройдите верификацию';
+        banner.style.borderColor = 'rgba(128,128,128,.35)';
+        banner.style.color = 'inherit';
+      }
+      document.getElementById('kmAccFio').textContent = fio;
+      const idStr = document.getElementById('userIdPill')?.textContent?.trim() || ('ID: ' + (u.userId || u.id || 'US-10000'));
+      const pill = document.getElementById('kmAccIdPill');
+      pill.textContent = idStr + ' 📋';
+      pill.onclick = () => {
+        const clean = idStr.replace(/^ID:\s*/i, '').trim();
+        navigator.clipboard?.writeText(clean).catch(() => {});
+        pill.textContent = 'Скопировано: ' + clean + ' ✓';
+        setTimeout(() => { pill.textContent = idStr + ' 📋'; }, 1600);
+      };
+      document.getElementById('kmAccEmail').textContent = u.email || localStorage.getItem('km_session_email_v1') || '—';
+      document.getElementById('kmAccPhone').textContent = u.phone || localStorage.getItem('km_session_phone_v1') || '—';
+      document.getElementById('kmAccBirth').textContent = u.birthDate || u.birthdate || u.dob || '—';
+
+      const srcImg = document.getElementById('profAvatarImg');
+      const imgEl = document.getElementById('kmAccAvaImg');
+      const initEl = document.getElementById('kmAccAvaInit');
+      if (srcImg && srcImg.src && !srcImg.classList.contains('hidden')) {
+        imgEl.src = srcImg.src; imgEl.style.display = 'block'; initEl.style.display = 'none';
+      } else if (u.avatar) {
+        imgEl.src = u.avatar; imgEl.style.display = 'block'; initEl.style.display = 'none';
+      } else {
+        imgEl.style.display = 'none'; initEl.style.display = 'flex';
+        initEl.textContent = (fio.trim()[0] || 'У').toUpperCase();
+      }
+      m.classList.add('open');
+      const menu = document.getElementById('moreMenu');
+      if (menu) menu.classList.remove('open');
+    }
+    function closeAccModal() {
+      document.getElementById('kmAccInfoModal')?.classList.remove('open');
+    }
+    function bind() {
+      const accBtn = document.getElementById('accInfoMenuBtn');
+      if (accBtn) accBtn.addEventListener('click', openAccModal);
+      const outBtn = document.getElementById('logoutMenuBtn');
+      if (outBtn) outBtn.addEventListener('click', doLogout);
+      const accOut = document.getElementById('kmAccLogoutBtn');
+      if (accOut) accOut.addEventListener('click', doLogout);
+      const clBtn = document.getElementById('kmAccInfoClose');
+      if (clBtn) clBtn.addEventListener('click', closeAccModal);
+      const modal = document.getElementById('kmAccInfoModal');
+      if (modal) modal.addEventListener('click', (e) => { if (e.target === modal) closeAccModal(); });
+      const upBtn = document.getElementById('kmAccUploadBtn');
+      if (upBtn) upBtn.addEventListener('click', () => document.getElementById('profAvatarInput')?.click());
+      const rmBtn = document.getElementById('kmAccRemoveBtn');
+      if (rmBtn) rmBtn.addEventListener('click', () => { document.getElementById('profAvatarDelBtn')?.click(); closeAccModal(); });
+      const stBtn = document.getElementById('kmAccSettingsBtn');
+      if (stBtn) stBtn.addEventListener('click', () => {
+        closeAccModal();
+        document.getElementById('settingsDrawer')?.scrollIntoView({ behavior: 'smooth' });
+        document.querySelector('.tab-btn[data-tab="settings"]')?.click();
+      });
+      const darkChk = document.getElementById('profSetDark');
+      if (darkChk) {
+        darkChk.checked = document.documentElement.classList.contains('dark');
+        darkChk.addEventListener('change', () => {
+          if (typeof window.KM_SET_THEME === 'function') window.KM_SET_THEME(darkChk.checked);
+        });
+      }
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
+    else bind();
+  })();
+  </script>
 
 </body>
 </html>
