@@ -592,19 +592,10 @@
         return sc.requireModeration === true || sc.requireModeration === '1' ? 'pending' : 'approved';
       }
 
-      const DEFAULT_BADGES = [{"id": "keeper", "name": "Хранитель памяти", "metric": "mems", "threshold": 3, "icon": "🏛", "img": "assets/badges/keeper.png"}, {"id": "archivist", "name": "Летописец Козлова", "metric": "mems", "threshold": 5, "icon": "📜", "img": "assets/badges/archivist.png"}, {"id": "innovator", "name": "Новатор", "metric": "ideas", "threshold": 1, "icon": "💡", "img": "assets/badges/innovator.png"}, {"id": "visionary", "name": "Архитектор 2045", "metric": "ideas", "threshold": 3, "icon": "🚀", "img": "assets/badges/visionary.png"}, {"id": "master", "name": "Мастер традиций", "metric": "craftsDlgs", "threshold": 1, "icon": "🎨", "img": "assets/badges/master.png"}, {"id": "voice", "name": "Голос города", "metric": "votes", "threshold": 5, "icon": "🗳", "img": "assets/badges/voice.png"}, {"id": "elector", "name": "Эксперт голосования", "metric": "votes", "threshold": 10, "icon": "⭐", "img": "assets/badges/elector.png"}, {"id": "speaker", "name": "Собеседник", "metric": "comments", "threshold": 3, "icon": "💬", "img": "assets/badges/speaker.png"}, {"id": "activist", "name": "Активист", "metric": "posts", "threshold": 3, "icon": "🌿", "img": "assets/badges/activist.png"}, {"id": "ambassador", "name": "Амбассадор проекта", "metric": "manual", "threshold": 0, "icon": "🏆", "img": "assets/badges/ambassador.png"}, {"id": "quiz_master", "name": "Знаток истории", "metric": "manual", "threshold": 0, "icon": "🎓", "img": "assets/badges/quiz_master.png"}, {"id": "quiz_general", "name": "Знаток Козлова — Мичуринска", "metric": "manual", "threshold": 0, "icon": "🏛", "img": "assets/badges/quiz_general.png"}, {"id": "quiz_kozlov", "name": "Летописец крепости Козлов", "metric": "manual", "threshold": 0, "icon": "🏰", "img": "assets/badges/quiz_kozlov.png"}, {"id": "quiz_michurin", "name": "Ученик Мичурина", "metric": "manual", "threshold": 0, "icon": "🍎", "img": "assets/badges/quiz_michurin.png"}, {"id": "quiz_gerasimov", "name": "Ценитель живописи", "metric": "manual", "threshold": 0, "icon": "🎨", "img": "assets/badges/quiz_gerasimov.png"}, {"id": "quiz_zeldin", "name": "Почитатель театра", "metric": "manual", "threshold": 0, "icon": "🎭", "img": "assets/badges/quiz_zeldin.png"}, {"id": "quiz_project", "name": "Проводник «Города-архивы»", "metric": "manual", "threshold": 0, "icon": "🧭", "img": "assets/badges/quiz_project.png"}, {"id": "award_participant", "name": "Сертификат участника", "metric": "manual", "threshold": 0, "icon": "📄", "img": "assets/badges/award_participant.png"}, {"id": "award_prize", "name": "Диплом призёра", "metric": "manual", "threshold": 0, "icon": "🥈", "img": "assets/badges/award_prize.png"}, {"id": "award_winner", "name": "Диплом победителя", "metric": "manual", "threshold": 0, "icon": "🥇", "img": "assets/badges/award_winner.png"}]
+      const DEFAULT_BADGES = [{"id": "keeper", "name": "Хранитель памяти", "metric": "mems", "threshold": 3, "icon": "🏛"}, {"id": "archivist", "name": "Летописец Козлова", "metric": "mems", "threshold": 5, "icon": "📜"}, {"id": "innovator", "name": "Новатор", "metric": "ideas", "threshold": 1, "icon": "💡"}, {"id": "visionary", "name": "Архитектор 2045", "metric": "ideas", "threshold": 3, "icon": "🚀"}, {"id": "master", "name": "Мастер традиций", "metric": "craftsDlgs", "threshold": 1, "icon": "🎨"}, {"id": "voice", "name": "Голос города", "metric": "votes", "threshold": 5, "icon": "🗳"}, {"id": "elector", "name": "Эксперт голосования", "metric": "votes", "threshold": 10, "icon": "⭐"}, {"id": "speaker", "name": "Собеседник", "metric": "comments", "threshold": 3, "icon": "💬"}, {"id": "activist", "name": "Активист", "metric": "posts", "threshold": 3, "icon": "🌿"}, {"id": "ambassador", "name": "Амбассадор проекта", "metric": "manual", "threshold": 0, "icon": "🏆"}, {"id": "quiz_master", "name": "Знаток истории", "metric": "manual", "threshold": 0, "icon": "🎓"}, {"id": "quiz_general", "name": "Знаток Козлова — Мичуринска", "metric": "manual", "threshold": 0, "icon": "🏛"}, {"id": "quiz_kozlov", "name": "Летописец крепости Козлов", "metric": "manual", "threshold": 0, "icon": "🏰"}, {"id": "quiz_michurin", "name": "Ученик Мичурина", "metric": "manual", "threshold": 0, "icon": "🍎"}, {"id": "quiz_gerasimov", "name": "Ценитель живописи", "metric": "manual", "threshold": 0, "icon": "🎨"}, {"id": "quiz_zeldin", "name": "Почитатель театра", "metric": "manual", "threshold": 0, "icon": "🎭"}, {"id": "quiz_project", "name": "Проводник «Города-архивы»", "metric": "manual", "threshold": 0, "icon": "🧭"}, {"id": "award_participant", "name": "Сертификат участника", "metric": "manual", "threshold": 0, "icon": "📄"}, {"id": "award_prize", "name": "Диплом призёра", "metric": "manual", "threshold": 0, "icon": "🥈"}, {"id": "award_winner", "name": "Диплом победителя", "metric": "manual", "threshold": 0, "icon": "🥇"}];
 
       function getBadgeConfig() {
         const sc = (state && state.siteContent) || {};
-      function renderBadgeIcon(b, sizeClass) {
-  const cls = sizeClass || 'badge-img';
-  const imgSrc = (b && b.img) || (b && b.id && {"keeper": "assets/badges/keeper.png", "archivist": "assets/badges/archivist.png", "innovator": "assets/badges/innovator.png", "visionary": "assets/badges/visionary.png", "master": "assets/badges/master.png", "voice": "assets/badges/voice.png", "elector": "assets/badges/elector.png", "speaker": "assets/badges/speaker.png", "activist": "assets/badges/activist.png", "ambassador": "assets/badges/ambassador.png", "quiz_master": "assets/badges/quiz_master.png", "quiz_general": "assets/badges/quiz_general.png", "quiz_kozlov": "assets/badges/quiz_kozlov.png", "quiz_michurin": "assets/badges/quiz_michurin.png", "quiz_gerasimov": "assets/badges/quiz_gerasimov.png", "quiz_zeldin": "assets/badges/quiz_zeldin.png", "quiz_project": "assets/badges/quiz_project.png", "award_participant": "assets/badges/award_participant.png", "award_prize": "assets/badges/award_prize.png", "award_winner": "assets/badges/award_winner.png"}[b.id]);
-  if (imgSrc) {
-    return `<img src="./${imgSrc}" alt="${escapeHtml((b && b.name) || '')}" class="${cls}" loading="lazy" />`;
-  }
-  return escapeHtml((b && b.icon) || '🏅');
-}
-
         const custom = sc.badgeThresholds || {};
         return DEFAULT_BADGES.map(b => ({
           ...b,
@@ -755,7 +746,7 @@
         getBadgeConfig().forEach(b => {
           const earnedAuto = b.metric !== 'manual' && (metrics[b.metric] || 0) >= b.threshold;
           const earnedManual = manual.includes(b.id);
-          if (earnedAuto || earnedManual) badges.push(`${renderBadgeIcon(b)} ${escapeHtml(b.name)}`);
+          if (earnedAuto || earnedManual) badges.push(`${b.icon} ${b.name}`);
         });
         return { votes, mems, ideas, crafts, dlgs, comments, posts, score: posts * 3 + votes + comments, badges };
       }
@@ -2935,7 +2926,7 @@
           const allBadgeDefs = getBadgeConfig();
           const earnedLabels = earnedIds.map(id => {
             const b = allBadgeDefs.find(x => x.id === id);
-            return b ? `${renderBadgeIcon(b)} ${escapeHtml(b.name)}` : '';
+            return b ? `${b.icon} ${b.name}` : '';
           }).filter(Boolean);
 
           const profileFio = u ? (u.fio || u.name || u.email || 'Участник проекта').trim() : 'Участник проекта';

@@ -2349,7 +2349,3 @@ body.dark .vovka-chip, body.dark-theme .vovka-chip {
   border: 1.5px solid rgba(255, 255, 255, 0.8);
   flex-shrink: 0;
 }
-
-/* Badge images from Значки с крестами */
-.badge-img { width: 22px; height: 22px; object-fit: contain; vertical-align: middle; border-radius: 4px; display: inline-block; }
-.badge-img-lg { width: 48px; height: 48px; object-fit: contain; vertical-align: middle; border-radius: 8px; display: inline-block; }
