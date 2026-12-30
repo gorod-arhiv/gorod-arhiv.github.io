@@ -751,15 +751,32 @@
     }
   }
 
+  function setDrawerOpen(open) {
+    const bd = document.getElementById('kmMobileDrawerBd');
+    const dr = document.getElementById('kmMobileDrawer');
+    if (bd) bd.classList.toggle('open', Boolean(open));
+    if (dr) dr.classList.toggle('open', Boolean(open));
+  }
+
+  function centerActiveNavTab() {
+    if (!document.body || !document.body.classList.contains('km-mobile-view')) return;
+    const nav = document.querySelector('.nav-tabs');
+    if (!nav) return;
+    const active = nav.querySelector('.active, [aria-current="page"]');
+    if (active && typeof active.scrollIntoView === 'function') {
+      try { active.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'auto' }); } catch (_) {}
+    }
+  }
+
   function ensureMobileTabBar() {
     if (!document.body || document.getElementById('kmMobileTabBar')) return;
     const path = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
-    const isAct = (f) => path === f ? ' active' : '';
+    const isAct = (f) => (path === f || (f === 'index.html' && path === '')) ? ' active' : '';
     const bar = document.createElement('nav');
     bar.id = 'kmMobileTabBar';
     bar.setAttribute('aria-label', 'Мобильная навигация');
     bar.innerHTML = `
-      <a class="km-mtb-item${isAct('index.html') || isAct('')}" href="./index.html">
+      <a class="km-mtb-item${isAct('index.html')}" href="./index.html">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg>
         <span>Обзор</span>
       </a>
@@ -775,28 +792,95 @@
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
         <span>Профиль</span>
       </a>
-      <button type="button" class="km-mtb-item" id="kmMtbNotifBtn">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-        <span>События</span>
+      <button type="button" class="km-mtb-item" id="kmMtbMenuBtn" aria-label="Все разделы">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+        <span>Меню</span>
         <span class="km-mtb-badge hidden" id="kmMtbNotifBadge">0</span>
       </button>
     `;
     document.body.appendChild(bar);
-    bar.querySelector('#kmMtbNotifBtn').addEventListener('click', (e) => {
+
+    // Slide-up drawer with all 9 sections + notifications + theme + desktop toggle
+    const bd = document.createElement('div');
+    bd.id = 'kmMobileDrawerBd';
+    const dr = document.createElement('div');
+    dr.id = 'kmMobileDrawer';
+    dr.setAttribute('role', 'dialog');
+    dr.setAttribute('aria-label', 'Разделы сайта');
+    dr.innerHTML = `
+      <div class="km-md-grab"></div>
+      <div class="km-md-head">
+        <div class="km-md-title">Разделы платформы</div>
+        <button type="button" class="km-md-close" id="kmMdClose" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="km-md-grid">
+        <a class="km-md-link${isAct('index.html')}" href="./index.html">Обзор</a>
+        <a class="km-md-link${isAct('memory.html')}" href="./memory.html">Карта памяти</a>
+        <a class="km-md-link${isAct('crafts.html')}" href="./crafts.html">Ремёсла и смыслы</a>
+        <a class="km-md-link${isAct('future.html')}" href="./future.html">Конструктор будущего</a>
+        <a class="km-md-link${isAct('dialogue.html')}" href="./dialogue.html">Диалог поколений</a>
+        <a class="km-md-link${isAct('chat.html')}" href="./chat.html">Чат</a>
+        <a class="km-md-link${isAct('students.html')}" href="./students.html">Ученикам</a>
+        <a class="km-md-link${isAct('teachers.html')}" href="./teachers.html">Преподавателям</a>
+        <a class="km-md-link full${isAct('podvig.html')}" href="./podvig.html">Подвиг народа</a>
+      </div>
+      <div class="km-md-actions">
+        <button type="button" class="km-md-act" id="kmMdNotifBtn">
+          <span>События</span>
+          <span class="km-md-act-badge hidden" id="kmMdNotifBadge">0</span>
+        </button>
+        <button type="button" class="km-md-act" id="kmMdThemeBtn">
+          <span>Тема</span>
+        </button>
+        <button type="button" class="km-md-act" id="kmMdDesktopBtn">
+          <span>ПК-версия</span>
+        </button>
+      </div>
+    `;
+    document.body.appendChild(bd);
+    document.body.appendChild(dr);
+
+    bar.querySelector('#kmMtbMenuBtn').addEventListener('click', (e) => {
       e.stopPropagation();
+      const pan = document.getElementById('kmNotifPanel');
+      if (pan) pan.classList.remove('open');
+      setDrawerOpen(!dr.classList.contains('open'));
+    });
+    bd.addEventListener('click', () => setDrawerOpen(false));
+    dr.querySelector('#kmMdClose').addEventListener('click', () => setDrawerOpen(false));
+    dr.querySelector('#kmMdNotifBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      setDrawerOpen(false);
       if (typeof window._kmRefreshNotifications === 'function') window._kmRefreshNotifications();
       const pan = document.getElementById('kmNotifPanel');
       if (pan) pan.classList.toggle('open');
     });
+    dr.querySelector('#kmMdThemeBtn').addEventListener('click', () => {
+      const t = document.getElementById('themeToggleBtn');
+      if (t) t.click();
+    });
+    dr.querySelector('#kmMdDesktopBtn').addEventListener('click', () => {
+      setDrawerOpen(false);
+      localStorage.setItem(MODE_KEY, 'desktop');
+      applyViewMode();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') setDrawerOpen(false);
+    });
+
     setInterval(() => {
       const src = document.getElementById('kmNotifBadge');
-      const dst = document.getElementById('kmMtbNotifBadge');
-      if (!src || !dst) return;
+      const dst1 = document.getElementById('kmMtbNotifBadge');
+      const dst2 = document.getElementById('kmMdNotifBadge');
+      if (!src) return;
       const txt = src.textContent || '0';
       const hid = src.classList.contains('hidden') || txt === '0';
-      dst.textContent = txt;
-      dst.classList.toggle('hidden', hid);
+      if (dst1) { dst1.textContent = txt; dst1.classList.toggle('hidden', hid); }
+      if (dst2) { dst2.textContent = txt; dst2.classList.toggle('hidden', hid); }
     }, 1500);
+
+    setTimeout(centerActiveNavTab, 180);
   }
 
   function ensureFooterToggle() {

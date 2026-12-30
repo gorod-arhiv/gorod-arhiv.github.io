@@ -411,7 +411,181 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
 .km-rt-pill.off { background: rgba(245,158,11,0.16); color: #d97706; }
 
 </style>
-  <link rel="stylesheet" href="./mobile.css?v=91" />
+  <link rel="stylesheet" href="./mobile.css?v=94" />
+
+<style id="kmChatV92Styles">
+  .msg-fwd {
+    font-size: 11.5px;
+    font-weight: 700;
+    opacity: .78;
+    margin-bottom: 4px;
+    padding-left: 7px;
+    border-left: 2px solid currentColor;
+    line-height: 1.25;
+  }
+  #feed.km-select-mode .msg {
+    cursor: pointer;
+    position: relative;
+    transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
+  }
+  #feed.km-select-mode .msg::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid rgba(47,93,80,.65);
+    background: rgba(255,255,255,.92);
+    box-shadow: 0 2px 6px rgba(0,0,0,.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 900;
+    color: #fff;
+    pointer-events: none;
+    z-index: 3;
+  }
+  #feed.km-select-mode .msg.in { margin-left: 34px; }
+  #feed.km-select-mode .msg.in::before { left: -32px; }
+  #feed.km-select-mode .msg.out { margin-right: 34px; }
+  #feed.km-select-mode .msg.out::before { right: -32px; }
+  #feed.km-select-mode .msg.km-selected::before {
+    content: "✓";
+    background: #2f5d50;
+    border-color: #2f5d50;
+  }
+  #feed.km-select-mode .msg.km-selected {
+    box-shadow: 0 0 0 2px #2f5d50, 0 4px 14px rgba(47,93,80,.22);
+  }
+  .km-select-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    border-top: 1px solid var(--border, rgba(0,0,0,.1));
+    background: var(--surface, #fff);
+    z-index: 25;
+  }
+  .km-select-bar.open { display: flex; }
+  .km-select-count {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink, #1f2937);
+  }
+  .km-select-actions { display: flex; gap: 8px; align-items: center; }
+  .km-sel-btn {
+    border: 1px solid var(--border, #cbd5e1);
+    border-radius: 10px;
+    padding: 8px 14px;
+    background: transparent;
+    color: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .km-sel-btn.primary {
+    border: 0;
+    background: var(--accent, #2f5d50);
+    color: #fff;
+  }
+  .km-sel-btn.primary:disabled { opacity: .45; cursor: not-allowed; }
+  .km-fwd-list {
+    max-height: 360px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .km-fwd-user {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 9px 11px;
+    border-radius: 12px;
+    border: 1px solid var(--border, rgba(0,0,0,.08));
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    text-align: left;
+    width: 100%;
+    transition: background .12s ease, border-color .12s ease;
+  }
+  .km-fwd-user:hover:not(.disabled) {
+    background: rgba(47,93,80,.08);
+    border-color: rgba(47,93,80,.35);
+  }
+  .km-fwd-user.disabled {
+    opacity: .55;
+    cursor: not-allowed;
+  }
+  .km-fwd-ava {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(47,93,80,.14);
+    color: var(--accent, #2f5d50);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 15px;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .km-fwd-ava img { width: 100%; height: 100%; object-fit: cover; }
+  .km-fwd-info { min-width: 0; flex: 1; }
+  .km-fwd-name {
+    font-weight: 700;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .km-fwd-sub {
+    font-size: 12px;
+    opacity: .72;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .km-fwd-send-pill {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent, #2f5d50);
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(47,93,80,.1);
+    flex-shrink: 0;
+  }
+  body.dark .km-select-bar,
+  body.dark-theme .km-select-bar {
+    background: #1a1f24;
+    border-top-color: rgba(255,255,255,.1);
+    color: #eef2f3;
+  }
+  body.dark .km-select-count,
+  body.dark-theme .km-select-count { color: #eef2f3; }
+  body.dark #feed.km-select-mode .msg::before,
+  body.dark-theme #feed.km-select-mode .msg::before {
+    background: rgba(30,36,42,.92);
+    border-color: rgba(148,163,184,.6);
+  }
+  body.dark #feed.km-select-mode .msg.km-selected::before,
+  body.dark-theme #feed.km-select-mode .msg.km-selected::before {
+    background: #3d7a69;
+    border-color: #3d7a69;
+  }
+</style>
+
+  <script src="./badges-data.js?v=94"></script>
 </head>
 <body>
   <div class="app" id="appRoot">
@@ -455,6 +629,13 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
         </div>
       </div>
 
+      <div class="km-select-bar" id="kmSelectBar">
+        <div class="km-select-count" id="kmSelectCount">Выбрано: 0</div>
+        <div class="km-select-actions">
+          <button type="button" class="km-sel-btn" id="kmSelectCancelBtn">Отмена</button>
+          <button type="button" class="km-sel-btn primary" id="kmSelectForwardBtn" disabled>Переслать</button>
+        </div>
+      </div>
       <form class="composer" id="composerForm" style="display:none;align-items:center;gap:8px;">
         <label class="icon-btn" id="attachBtn" title="Прикрепить фото или файл" style="cursor:pointer;">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
@@ -526,10 +707,38 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
     getMyId: () => myId,
     getUsers: () => users,
     getCache: () => msgCache,
+    getDialogId: () => activeDialogId,
+    getOnlineSet: () => onlineSet,
     dialogIdOf: (a, b) => dialogIdOf(a, b),
     displayNameOf: (u) => displayNameOf(u),
     getAvatarOf: (u) => getAvatarOf(u),
-    checkIconSvg: (u) => checkIconSvg(u)
+    checkIconSvg: (u) => checkIconSvg(u),
+    uidOf: (u) => uidOf(u),
+    isBlocked: (u) => isBlocked(u),
+    isAdminBannedPeer: (u) => isAdminBannedPeer(u),
+    iBlockedPeer: (u) => iBlockedPeer(u),
+    peerBlockedMe: (u) => peerBlockedMe(u),
+    openDialog: (u) => openDialog(u),
+    sendMessage: (msgObj, mediaBlob, mediaExt) => sendMessage(msgObj, mediaBlob, mediaExt),
+    toast: (t) => toast(t),
+    syncComposerLock: () => {
+      if (!activePeer) return;
+      const capLocked = Boolean(window._kmIsCaptchaLocked && window._kmIsCaptchaLocked());
+      const pBanned = isAdminBannedPeer(activePeer);
+      const pIBlk = iBlockedPeer(activePeer);
+      const pBlkMe = peerBlockedMe(activePeer);
+      const blocked = pBanned || pIBlk || pBlkMe || capLocked;
+      msgInput.disabled = blocked;
+      fileInput.disabled = blocked;
+      recBtn.disabled = blocked;
+      sendBtn.disabled = blocked;
+      msgInput.placeholder = capLocked
+        ? 'Сначала пройдите проверку от спама'
+        : pBanned ? 'Аккаунт заблокирован администрацией'
+        : pIBlk ? 'Вы добавили пользователя в чёрный список'
+        : pBlkMe ? 'Пользователь ограничил вам отправку сообщений'
+        : 'Написать сообщение…';
+    }
   };
   let onlineSet = new Set();
   let lastSeenMap = loadJson('km_last_seen_local_v1', {});
@@ -911,7 +1120,9 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
       body = `<div class="msg-text">${esc(msg.text || '')}</div>`;
     }
 
-    el.innerHTML = `${body}<div class="msg-meta"><span>${fmtTime(msg.created_at)}</span>${isOut ? statusHtml(msg) : ''}</div>`;
+    const fwdFrom = msg.raw_meta && msg.raw_meta.forwarded_from ? String(msg.raw_meta.forwarded_from) : '';
+    const fwdHtml = fwdFrom ? `<div class="msg-fwd">↪ Переслано от ${esc(fwdFrom)}</div>` : '';
+    el.innerHTML = `${fwdHtml}${body}<div class="msg-meta"><span>${fmtTime(msg.created_at)}</span>${isOut ? statusHtml(msg) : ''}</div>`;
 
     if (msg.msg_type === 'voice') {
       wireVoiceBubble(el, msg);
@@ -1042,13 +1253,15 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
     hdrSub.classList.remove('typing');
     clearDlgBtn.style.display = 'inline-flex';
 
-    const blocked = pBanned || pIBlk || pBlkMe;
+    const capLocked = Boolean(window._kmIsCaptchaLocked && window._kmIsCaptchaLocked());
+    const blocked = pBanned || pIBlk || pBlkMe || capLocked;
     msgInput.disabled = blocked;
     fileInput.disabled = blocked;
     recBtn.disabled = blocked;
     sendBtn.disabled = blocked;
-    msgInput.placeholder = pBanned
-      ? 'Аккаунт заблокирован администрацией'
+    msgInput.placeholder = capLocked
+      ? 'Сначала пройдите проверку от спама'
+      : pBanned ? 'Аккаунт заблокирован администрацией'
       : pIBlk ? 'Вы добавили пользователя в чёрный список'
       : pBlkMe ? 'Пользователь ограничил вам отправку сообщений'
       : 'Написать сообщение…';
@@ -1173,6 +1386,14 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
   }
 
   async function sendMessage(msgObj, mediaBlob, mediaExt) {
+    if (window._kmIsCaptchaLocked && window._kmIsCaptchaLocked()) {
+      if (window._kmShowCaptcha) window._kmShowCaptcha();
+      toast('Сначала пройдите проверку от спама');
+      return;
+    }
+    if (window._kmCheckSpamLimit && !msgObj._skipSpamCount) {
+      if (!window._kmCheckSpamLimit()) return;
+    }
     // 0 ms optimistic render
     appendMsgIfNew(msgObj, false);
 
@@ -1185,7 +1406,7 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
       }).catch(() => {});
     }
 
-    let mediaUrl = null;
+    let mediaUrl = msgObj.media_url || null;
     if (mediaBlob && sb) {
       try {
         const path = msgObj.id + '.' + (mediaExt || 'bin');
@@ -1213,7 +1434,7 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
       reply_to_id: null,
       read: false,
       hidden_for: [],
-      raw_meta: {},
+      raw_meta: (msgObj.raw_meta && typeof msgObj.raw_meta === 'object') ? msgObj.raw_meta : {},
       created_at: msgObj.created_at
     };
 
@@ -1277,6 +1498,11 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
     const f = fileInput.files && fileInput.files[0];
     fileInput.value = '';
     if (!f || !activePeer || isBlocked(activePeer)) return;
+    if (window._kmIsCaptchaLocked && window._kmIsCaptchaLocked()) {
+      if (window._kmShowCaptcha) window._kmShowCaptcha();
+      toast('Сначала пройдите проверку от спама');
+      return;
+    }
     if (f.size > 9.5 * 1024 * 1024) { toast('Максимум 9,5 МБ'); return; }
     const isImg = f.type.startsWith('image/');
     const isAud = f.type.startsWith('audio/');
@@ -1301,6 +1527,11 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
   // Voice recorder (up to 5 minutes)
   recBtn.addEventListener('click', async () => {
     if (!activePeer || isBlocked(activePeer)) return;
+    if (window._kmIsCaptchaLocked && window._kmIsCaptchaLocked()) {
+      if (window._kmShowCaptcha) window._kmShowCaptcha();
+      toast('Сначала пройдите проверку от спама');
+      return;
+    }
     if (mediaRecorder && mediaRecorder.state === 'recording') {
       mediaRecorder.stop();
       return;
@@ -1587,6 +1818,7 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
 
 <div class="km-ctx-menu" id="kmMsgCtxMenu">
   <button type="button" class="km-ctx-btn" id="msgCtxEditBtn">Изменить сообщение</button>
+  <button type="button" class="km-ctx-btn" id="msgCtxSelectBtn">Выбрать</button>
   <button type="button" class="km-ctx-btn" id="msgCtxForwardBtn">Переслать</button>
   <button type="button" class="km-ctx-btn" id="msgCtxDownloadBtn">Скачать файл</button>
   <button type="button" class="km-ctx-btn danger" id="msgCtxDeleteBtn">Удалить сообщение</button>
@@ -1827,17 +2059,7 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
     a.href = url; a.download = media.getAttribute('download') || 'file'; a.target = '_blank';
     document.body.appendChild(a); a.click(); a.remove();
   });
-  document.getElementById('msgCtxForwardBtn').addEventListener('click', () => {
-    msgMenu.classList.remove('open');
-    if (!ctxMsgEl) return;
-    const text = (ctxMsgEl.innerText || '').trim();
-    const peerNames = (typeof users !== 'undefined' ? users : []).filter(u => uidOf(u) !== myId).map(u => displayNameOf(u)).slice(0, 15).join(', ');
-    const targetName = prompt('Кому переслать? Введите имя или ID:\n' + peerNames);
-    if (!targetName) return;
-    const inp = document.getElementById('msgInput') || document.querySelector('#composerForm input[type="text"]');
-    const fromName = typeof activePeer !== 'undefined' && activePeer ? displayNameOf(activePeer) : 'участника';
-    if (inp) { inp.value = 'Переслано от ' + fromName + ': ' + text; inp.focus(); }
-  });
+  // Forwarding is handled by the multi-select & recipient picker modal in #kmChatV78Features.
   document.getElementById('msgCtxDeleteBtn').addEventListener('click', () => {
     msgMenu.classList.remove('open');
     if (!ctxMsgEl) return;
@@ -1985,16 +2207,27 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
 
 
 <div class="km-peer-modal-bd" id="kmCaptchaBd" style="z-index:10000;">
-  <div class="km-peer-modal" style="max-width:360px;text-align:center;">
+  <div class="km-peer-modal" style="max-width:390px;text-align:center;">
     <h3 style="margin:0 0 8px;">Проверка от спама</h3>
-    <p style="font-size:13.5px;opacity:.85;margin:0 0 12px;">Вы отправили слишком много сообщений подряд (20+ за минуту). Решите пример, чтобы продолжить:</p>
-    <div id="kmCaptchaQ" style="font-size:24px;font-weight:800;margin:10px 0;letter-spacing:2px;"></div>
-    <input type="number" id="kmCaptchaInp" placeholder="Ваш ответ" style="width:140px;padding:8px 12px;border-radius:10px;border:1px solid var(--border,#cbd5e1);background:transparent;color:inherit;text-align:center;font-size:16px;" />
+    <p id="kmCaptchaDesc" style="font-size:13.5px;opacity:.85;margin:0 0 12px;">Вы отправили слишком много сообщений подряд (20+ за минуту). Отправка заблокирована — решите пример на умножение, чтобы продолжить:</p>
+    <div id="kmCaptchaQ" style="font-size:26px;font-weight:800;margin:12px 0;letter-spacing:1.5px;padding:10px 14px;border-radius:12px;background:rgba(47,93,80,.08);"></div>
+    <input type="number" id="kmCaptchaInp" inputmode="numeric" placeholder="Введите произведение" style="width:185px;padding:10px 12px;border-radius:10px;border:1px solid var(--border,#cbd5e1);background:transparent;color:inherit;text-align:center;font-size:17px;font-weight:700;" />
     <div style="margin-top:12px;display:flex;gap:8px;justify-content:center;">
-      <button type="button" id="kmCaptchaOk" style="border:0;border-radius:10px;padding:8px 18px;background:var(--accent,#2f5d50);color:#fff;font-weight:700;cursor:pointer;">Проверить</button>
-      <button type="button" id="kmCaptchaNew" style="border:1px solid var(--border,#cbd5e1);border-radius:10px;padding:8px 12px;background:transparent;color:inherit;cursor:pointer;">↻</button>
+      <button type="button" id="kmCaptchaOk" style="border:0;border-radius:10px;padding:9px 20px;background:var(--accent,#2f5d50);color:#fff;font-weight:700;cursor:pointer;">Проверить</button>
+      <button type="button" id="kmCaptchaNew" title="Другой пример" style="border:1px solid var(--border,#cbd5e1);border-radius:10px;padding:9px 13px;background:transparent;color:inherit;cursor:pointer;font-size:15px;">↻</button>
     </div>
-    <div id="kmCaptchaErr" style="color:#dc2626;font-size:12.5px;margin-top:8px;"></div>
+    <div id="kmCaptchaErr" style="color:#dc2626;font-size:12.5px;margin-top:8px;min-height:18px;font-weight:600;"></div>
+  </div>
+</div>
+
+<div class="km-peer-modal-bd" id="kmForwardBd" style="z-index:9950;">
+  <div class="km-peer-modal" style="max-width:440px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+      <h3 style="margin:0;font-size:1.08rem;" id="kmForwardTitle">Переслать сообщения</h3>
+      <button type="button" class="icon-btn" id="kmForwardClose" aria-label="Закрыть">✕</button>
+    </div>
+    <input type="search" id="kmForwardSearch" placeholder="Поиск пользователя по имени или ID…" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:10px;border:1px solid var(--border,#cbd5e1);background:transparent;color:inherit;font-size:14px;" />
+    <div class="km-fwd-list" id="kmForwardList"></div>
   </div>
 </div>
 
@@ -2052,44 +2285,420 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
     }
   });
 
-  // 2. Anti-spam Captcha (20+ messages within 60 seconds)
+  // 2. Hardened Anti-spam Captcha (multiplication + large numbers, persisted lock blocks ALL sends)
+  const CAP_KEY = 'km_chat_captcha_lock_v1';
   let sentTimes = [];
-  let captchaAns = 0;
-  let captchaLocked = false;
-  const bd = document.getElementById('kmCaptchaBd');
-  function genCaptcha() {
-    const a = 3 + Math.floor(Math.random() * 12);
-    const b = 2 + Math.floor(Math.random() * 11);
-    captchaAns = a + b;
-    document.getElementById('kmCaptchaQ').textContent = `${a} + ${b} = ?`;
-    document.getElementById('kmCaptchaInp').value = '';
-    document.getElementById('kmCaptchaErr').textContent = '';
-  }
-  document.getElementById('kmCaptchaNew')?.addEventListener('click', genCaptcha);
-  document.getElementById('kmCaptchaOk')?.addEventListener('click', () => {
-    const val = Number(document.getElementById('kmCaptchaInp').value);
-    if (val === captchaAns) {
-      captchaLocked = false;
-      sentTimes = [];
-      bd.classList.remove('open');
-    } else {
-      document.getElementById('kmCaptchaErr').textContent = 'Неверный ответ, попробуйте ещё раз.';
-      genCaptcha();
+  let capState = { locked: false, a: 0, b: 0, fails: 0 };
+  try {
+    const saved = JSON.parse(localStorage.getItem(CAP_KEY) || 'null');
+    if (saved && saved.locked && Number(saved.a) > 0 && Number(saved.b) > 0) {
+      capState = { locked: true, a: Number(saved.a), b: Number(saved.b), fails: Number(saved.fails || 0) };
     }
-  });
-  document.getElementById('composerForm')?.addEventListener('submit', (e) => {
+  } catch (_) {}
+
+  const bd = document.getElementById('kmCaptchaBd');
+  const capQ = document.getElementById('kmCaptchaQ');
+  const capInp = document.getElementById('kmCaptchaInp');
+  const capErr = document.getElementById('kmCaptchaErr');
+  const capDesc = document.getElementById('kmCaptchaDesc');
+
+  function saveCapState() {
+    try {
+      if (capState.locked) localStorage.setItem(CAP_KEY, JSON.stringify(capState));
+      else localStorage.removeItem(CAP_KEY);
+    } catch (_) {}
+  }
+
+  function renderCapModal() {
+    if (capQ) capQ.textContent = `${capState.a} × ${capState.b} = ?`;
+    if (capInp) capInp.value = '';
+    if (capDesc) {
+      capDesc.textContent = capState.fails > 0
+        ? `Ошибок: ${capState.fails}. Задача усложнена — решите умножение больших чисел, чтобы разблокировать отправку сообщений:`
+        : 'Вы отправили слишком много сообщений подряд (20+ за минуту). Отправка заблокирована — решите пример на умножение, чтобы продолжить:';
+    }
+  }
+
+  function genCaptcha(keepLock) {
+    const hard = capState.fails >= 1;
+    const mode = Math.random();
+    let a, b;
+    if (hard) {
+      if (mode < 0.55) {
+        a = 124 + Math.floor(Math.random() * 375); // 124..498
+        b = 13 + Math.floor(Math.random() * 35);   // 13..47
+      } else {
+        a = 42 + Math.floor(Math.random() * 57);   // 42..98
+        b = 37 + Math.floor(Math.random() * 61);   // 37..97
+      }
+    } else {
+      if (mode < 0.5) {
+        a = 14 + Math.floor(Math.random() * 36);   // 14..49
+        b = 12 + Math.floor(Math.random() * 28);   // 12..39
+      } else {
+        a = 112 + Math.floor(Math.random() * 268); // 112..379
+        b = 7 + Math.floor(Math.random() * 13);    // 7..19
+      }
+    }
+    capState.a = a;
+    capState.b = b;
+    if (keepLock !== false) capState.locked = true;
+    saveCapState();
+    renderCapModal();
+    if (capErr) capErr.textContent = '';
+  }
+
+  function showCaptchaModal() {
+    if (!capState.a || !capState.b) genCaptcha(true);
+    else renderCapModal();
+    if (bd) bd.classList.add('open');
+    if (window._kmChatState && window._kmChatState.syncComposerLock) window._kmChatState.syncComposerLock();
+    setTimeout(() => capInp && capInp.focus(), 60);
+  }
+
+  window._kmIsCaptchaLocked = () => Boolean(capState.locked);
+  window._kmShowCaptcha = showCaptchaModal;
+  window._kmCheckSpamLimit = () => {
     const now = Date.now();
     sentTimes = sentTimes.filter(t => now - t < 60000);
-    if (captchaLocked || sentTimes.length >= 20) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      captchaLocked = true;
-      genCaptcha();
-      bd.classList.add('open');
+    if (capState.locked || sentTimes.length >= 20) {
+      capState.locked = true;
+      if (!capState.a || !capState.b) genCaptcha(true);
+      showCaptchaModal();
       return false;
     }
     sentTimes.push(now);
+    return true;
+  };
+
+  function submitCaptcha() {
+    const raw = (capInp ? capInp.value : '').trim();
+    const val = Number(raw);
+    const ans = capState.a * capState.b;
+    if (raw !== '' && Number.isFinite(val) && val === ans) {
+      capState = { locked: false, a: 0, b: 0, fails: 0 };
+      sentTimes = [];
+      saveCapState();
+      if (bd) bd.classList.remove('open');
+      if (capErr) capErr.textContent = '';
+      if (window._kmChatState && window._kmChatState.syncComposerLock) window._kmChatState.syncComposerLock();
+      if (window._kmChatState && window._kmChatState.toast) window._kmChatState.toast('Проверка пройдена. Отправка снова доступна.');
+    } else {
+      capState.fails = (capState.fails || 0) + 1;
+      genCaptcha(true);
+      if (capErr) capErr.textContent = 'Неверный ответ! Попробуйте более сложный пример.';
+      if (capInp) capInp.focus();
+    }
+  }
+
+  document.getElementById('kmCaptchaNew')?.addEventListener('click', () => {
+    genCaptcha(true);
+    if (capInp) capInp.focus();
+  });
+  document.getElementById('kmCaptchaOk')?.addEventListener('click', submitCaptcha);
+  capInp?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); submitCaptcha(); }
+  });
+  // Block closing captcha by Escape or clicking outside backdrop
+  bd?.addEventListener('click', (e) => {
+    if (capState.locked && e.target === bd) {
+      e.stopPropagation();
+      if (capErr) capErr.textContent = 'Сначала решите пример, чтобы закрыть окно.';
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && capState.locked) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (capErr) capErr.textContent = 'Сначала решите пример, чтобы продолжить.';
+    }
   }, true);
+
+  document.getElementById('composerForm')?.addEventListener('submit', (e) => {
+    if (capState.locked) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      showCaptchaModal();
+      return false;
+    }
+  }, true);
+
+  // Restore captcha lock immediately on reload
+  if (capState.locked) {
+    setTimeout(showCaptchaModal, 250);
+  }
+
+  // 2b. Multi-select & convenient message forwarding modal
+  let selectMode = false;
+  const selectedIds = new Set();
+  let pendingForwardItems = [];
+
+  const feedEl = document.getElementById('feed');
+  const selectBar = document.getElementById('kmSelectBar');
+  const selectCount = document.getElementById('kmSelectCount');
+  const selectFwdBtn = document.getElementById('kmSelectForwardBtn');
+  const fwdBd = document.getElementById('kmForwardBd');
+  const fwdTitle = document.getElementById('kmForwardTitle');
+  const fwdSearch = document.getElementById('kmForwardSearch');
+  const fwdList = document.getElementById('kmForwardList');
+
+  function escHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  }
+
+  function updateSelectUi() {
+    if (feedEl) feedEl.classList.toggle('km-select-mode', selectMode);
+    if (selectBar) selectBar.classList.toggle('open', selectMode);
+    const cf = document.getElementById('composerForm');
+    if (cf && selectMode) cf.style.display = 'none';
+    if (selectCount) selectCount.textContent = 'Выбрано: ' + selectedIds.size;
+    if (selectFwdBtn) selectFwdBtn.disabled = selectedIds.size === 0;
+    document.querySelectorAll('#feed .msg').forEach(m => {
+      const id = m.getAttribute('data-msg-id') || '';
+      m.classList.toggle('km-selected', selectMode && selectedIds.has(id));
+    });
+  }
+
+  function exitSelectMode() {
+    selectMode = false;
+    selectedIds.clear();
+    updateSelectUi();
+    const cf = document.getElementById('composerForm');
+    const hasPeer = Boolean(window._kmChatState && window._kmChatState.getPeer());
+    if (cf && hasPeer) cf.style.display = 'flex';
+  }
+
+  function collectMsgPayload(msgEl) {
+    const st = window._kmChatState;
+    const mid = msgEl.getAttribute('data-msg-id') || '';
+    const did = st && st.getDialogId ? st.getDialogId() : '';
+    const cache = st && st.getCache ? st.getCache() : {};
+    const cached = (did && Array.isArray(cache[did])) ? cache[did].find(x => String(x.id) === String(mid)) : null;
+    const activeP = st && st.getPeer ? st.getPeer() : null;
+    const my = st && st.getMyId ? String(st.getMyId() || '') : '';
+    const origFromId = cached ? String(cached.from_id || '') : String(msgEl.getAttribute('data-from-id') || '');
+    let origFromName = 'участника';
+    if (cached && cached.raw_meta && cached.raw_meta.forwarded_from) {
+      origFromName = String(cached.raw_meta.forwarded_from);
+    } else if (origFromId && origFromId === my) {
+      const meUser = (st && st.getUsers ? st.getUsers() : []).find(u => String(st.uidOf(u)) === my);
+      origFromName = meUser ? st.displayNameOf(meUser) : 'Вы';
+    } else if (activeP && st && st.displayNameOf) {
+      origFromName = st.displayNameOf(activeP);
+    }
+    if (cached) {
+      return {
+        text: cached.text || '',
+        msg_type: cached.msg_type || 'text',
+        media_url: cached.media_url || null,
+        media_name: cached.media_name || null,
+        duration_sec: cached.duration_sec || null,
+        forwarded_from: origFromName,
+        forwarded_from_id: origFromId
+      };
+    }
+    const textEl = msgEl.querySelector('.msg-text');
+    return {
+      text: (textEl ? textEl.textContent : msgEl.innerText || '').trim(),
+      msg_type: 'text',
+      media_url: null,
+      media_name: null,
+      duration_sec: null,
+      forwarded_from: origFromName,
+      forwarded_from_id: origFromId
+    };
+  }
+
+  function openForwardPicker(items) {
+    if (!items || !items.length) return;
+    if (capState.locked) {
+      showCaptchaModal();
+      return;
+    }
+    pendingForwardItems = items;
+    if (fwdTitle) fwdTitle.textContent = `Переслать сообщений: ${items.length}`;
+    if (fwdSearch) fwdSearch.value = '';
+    renderForwardRecipients('');
+    if (fwdBd) fwdBd.classList.add('open');
+    setTimeout(() => fwdSearch && fwdSearch.focus(), 60);
+  }
+
+  function renderForwardRecipients(query) {
+    if (!fwdList) return;
+    const st = window._kmChatState;
+    if (!st) return;
+    const my = String(st.getMyId() || '');
+    const allUsers = (st.getUsers && st.getUsers()) || [];
+    const online = (st.getOnlineSet && st.getOnlineSet()) || new Set();
+    const q = (query || '').trim().toLowerCase();
+
+    const list = allUsers.filter(u => {
+      const uid = String(st.uidOf(u) || '');
+      if (!uid || uid === my) return false;
+      if (!q) return true;
+      const name = String(st.displayNameOf(u) || '').toLowerCase();
+      const code = String(u.seqId || u.userId || u.userCode || u.id || '').toLowerCase();
+      return name.includes(q) || code.includes(q) || uid.toLowerCase().includes(q);
+    });
+
+    if (!list.length) {
+      fwdList.innerHTML = '<div style="text-align:center;opacity:.65;padding:24px 8px;font-size:13.5px;">Пользователи не найдены</div>';
+      return;
+    }
+
+    fwdList.innerHTML = '';
+    list.forEach(u => {
+      const uid = String(st.uidOf(u) || '');
+      const name = st.displayNameOf(u);
+      const ava = st.getAvatarOf(u);
+      const banned = st.isAdminBannedPeer(u);
+      const iBlk = st.iBlockedPeer(u);
+      const blkMe = st.peerBlockedMe(u);
+      const blocked = banned || iBlk || blkMe;
+      const isOnline = !blocked && online.has(uid);
+      const subText = banned ? 'Заблокирован администрацией'
+        : iBlk ? 'В чёрном списке'
+        : blkMe ? 'Ограничил вам сообщения'
+        : isOnline ? 'в сети'
+        : (u.seqId || u.userId || u.userCode || uid);
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'km-fwd-user' + (blocked ? ' disabled' : '');
+      btn.innerHTML = `
+        <div class="km-fwd-ava">${ava ? `<img src="${escHtml(ava)}" alt="" />` : escHtml((name[0] || 'У').toUpperCase())}</div>
+        <div class="km-fwd-info">
+          <div class="km-fwd-name">${escHtml(name)} ${st.checkIconSvg(u)}</div>
+          <div class="km-fwd-sub"${banned ? ' style="color:#dc2626;font-weight:700;"' : (isOnline ? ' style="color:#16a34a;font-weight:700;"' : '')}>${escHtml(subText)}</div>
+        </div>
+        ${blocked ? '' : '<span class="km-fwd-send-pill">Переслать</span>'}
+      `;
+      btn.addEventListener('click', () => {
+        if (blocked) {
+          if (st.toast) st.toast(subText);
+          return;
+        }
+        performForwardToUser(u);
+      });
+      fwdList.appendChild(btn);
+    });
+  }
+
+  async function performForwardToUser(targetUser) {
+    const st = window._kmChatState;
+    if (!st || !targetUser || !pendingForwardItems.length) return;
+    if (capState.locked) {
+      if (fwdBd) fwdBd.classList.remove('open');
+      showCaptchaModal();
+      return;
+    }
+    const items = pendingForwardItems.slice();
+    pendingForwardItems = [];
+    if (fwdBd) fwdBd.classList.remove('open');
+
+    const my = String(st.getMyId() || '');
+    const targetId = String(st.uidOf(targetUser) || '');
+    const targetDid = st.dialogIdOf(my, targetId);
+
+    // Count spam check once for the batch
+    if (!window._kmCheckSpamLimit()) return;
+
+    exitSelectMode();
+    await st.openDialog(targetUser);
+
+    for (let i = 0; i < items.length; i++) {
+      const it = items[i];
+      const fwdMsg = {
+        id: 'mfwd_' + (Date.now() + i) + '_' + Math.random().toString(36).slice(2, 6),
+        dialog_id: targetDid,
+        from_id: my,
+        to_id: targetId,
+        text: it.text || '',
+        msg_type: it.msg_type || 'text',
+        media_url: it.media_url || null,
+        media_name: it.media_name || null,
+        duration_sec: it.duration_sec || null,
+        raw_meta: {
+          forwarded_from: it.forwarded_from || 'участника',
+          forwarded_from_id: it.forwarded_from_id || ''
+        },
+        created_at: new Date(Date.now() + i * 5).toISOString(),
+        read: false,
+        _pending: true,
+        _skipSpamCount: true
+      };
+      await st.sendMessage(fwdMsg);
+    }
+
+    if (st.toast) st.toast(`Переслано сообщений: ${items.length} → ${st.displayNameOf(targetUser)}`);
+  }
+
+  document.getElementById('msgCtxSelectBtn')?.addEventListener('click', () => {
+    document.getElementById('kmMsgCtxMenu')?.classList.remove('open');
+    if (!_lastCtxMsg) return;
+    const mid = _lastCtxMsg.getAttribute('data-msg-id');
+    if (!mid) return;
+    selectMode = true;
+    selectedIds.add(mid);
+    updateSelectUi();
+  });
+
+  document.getElementById('msgCtxForwardBtn')?.addEventListener('click', () => {
+    document.getElementById('kmMsgCtxMenu')?.classList.remove('open');
+    if (!_lastCtxMsg) return;
+    const mid = _lastCtxMsg.getAttribute('data-msg-id');
+    if (selectMode && selectedIds.size > 0) {
+      if (mid) selectedIds.add(mid);
+      const els = Array.from(document.querySelectorAll('#feed .msg')).filter(m => selectedIds.has(m.getAttribute('data-msg-id') || ''));
+      openForwardPicker(els.map(collectMsgPayload));
+    } else {
+      openForwardPicker([collectMsgPayload(_lastCtxMsg)]);
+    }
+  });
+
+  feedEl?.addEventListener('click', (e) => {
+    if (!selectMode) return;
+    const msgEl = e.target.closest('#feed .msg');
+    if (!msgEl) return;
+    if (e.target.closest('a, button.voice-play')) {
+      e.preventDefault();
+    }
+    const mid = msgEl.getAttribute('data-msg-id');
+    if (!mid) return;
+    if (selectedIds.has(mid)) selectedIds.delete(mid);
+    else selectedIds.add(mid);
+    if (selectedIds.size === 0) exitSelectMode();
+    else updateSelectUi();
+  });
+
+  document.getElementById('kmSelectCancelBtn')?.addEventListener('click', exitSelectMode);
+  selectFwdBtn?.addEventListener('click', () => {
+    const els = Array.from(document.querySelectorAll('#feed .msg')).filter(m => selectedIds.has(m.getAttribute('data-msg-id') || ''));
+    if (!els.length) return;
+    openForwardPicker(els.map(collectMsgPayload));
+  });
+
+  document.getElementById('kmForwardClose')?.addEventListener('click', () => {
+    pendingForwardItems = [];
+    if (fwdBd) fwdBd.classList.remove('open');
+  });
+  fwdBd?.addEventListener('click', (e) => {
+    if (e.target === fwdBd) {
+      pendingForwardItems = [];
+      fwdBd.classList.remove('open');
+    }
+  });
+  fwdSearch?.addEventListener('input', (e) => renderForwardRecipients(e.target.value));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !capState.locked) {
+      if (fwdBd && fwdBd.classList.contains('open')) {
+        pendingForwardItems = [];
+        fwdBd.classList.remove('open');
+      } else if (selectMode) {
+        exitSelectMode();
+      }
+    }
+  });
 
   // 3. Last seen timestamp heartbeat (saved in archive_store lastSeenMap)
   const LS_KEY = 'km_last_seen_local_v1';
@@ -2132,6 +2741,6 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
 })();
 </script>
 
-  <script src="./site-guard.js?v=91"></script>
+  <script src="./site-guard.js?v=94"></script>
 </body>
 </html>

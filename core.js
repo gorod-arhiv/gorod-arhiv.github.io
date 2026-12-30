@@ -749,7 +749,7 @@
           const earnedManual = manual.includes(b.id);
           if (earnedAuto || earnedManual) {
             badges.push(`${b.icon} ${b.name}`);
-            badgeItems.push({ id: b.id, name: b.name, icon: b.icon, img: b.img || `./badges/${b.id}.png` });
+            badgeItems.push({ id: b.id, name: b.name, icon: b.icon, img: (window.KM_BADGE_IMGS && window.KM_BADGE_IMGS[b.id]) || b.img || `./badges/${b.id}.png` });
           }
         });
         return { votes, mems, ideas, crafts, dlgs, comments, posts, score: posts * 3 + votes + comments, badges, badgeItems };
@@ -775,7 +775,7 @@
             <div class="leader-name">${r.code ? `<a href="./profile.html?u=${encodeURIComponent(r.code)}" style="color:inherit;text-decoration:none;border-bottom:1px dotted currentColor;">${escapeHtml(r.name)}</a>` : escapeHtml(r.name)}</div>
             <div class="leader-score">Публикаций: ${r.st.posts} · Голосов: ${r.st.votes}</div>
             <div style="display:flex; gap:5px; flex-wrap:wrap;">
-              ${(r.st.badgeItems || []).map(b => `<span class="badge-chip" style="display:inline-flex;align-items:center;gap:4px;"><img src="${escapeHtml(b.img)}" alt="" style="width:16px;height:20px;object-fit:contain;vertical-align:middle;" onerror="this.style.display='none'" />${escapeHtml(b.name)}</span>`).join('') || '<span class="badge-chip">Участник</span>'}
+              ${(r.st.badgeItems || []).map(b => `<span class="badge-chip" style="display:inline-flex;align-items:center;gap:4px;"><img src="${escapeHtml((window.KM_BADGE_IMGS && window.KM_BADGE_IMGS[b.id]) || b.img)}" alt="" style="width:16px;height:20px;object-fit:contain;vertical-align:middle;" onerror="this.style.display='none'" />${escapeHtml(b.name)}</span>`).join('') || '<span class="badge-chip">Участник</span>'}
             </div>
           </div>
         `).join('');
@@ -2993,7 +2993,7 @@
             pushStateToCloud();
             renderLeaderboard();
             renderProfileStats(u);
-            badgeMsg = `<div style="margin:6px 0; padding:9px; border-radius:10px; background:rgba(22,163,74,0.13); font-size:0.83rem; text-align:center;"><strong>Полученные значки и документ (сохранены в профиль):</strong><br>${earnedObjs.map(b => `<span style="display:inline-flex;align-items:center;gap:5px;margin:3px 4px;padding:3px 8px 3px 5px;border-radius:10px;background:rgba(255,255,255,0.85);color:#1e2420;font-weight:600;"><img src="${escapeHtml(b.img || './badges/' + b.id + '.png')}" alt="" style="width:22px;height:27px;object-fit:contain;" onerror="this.style.display='none'" />${escapeHtml(b.name)}</span>`).join('')}<div style="margin-top:4px;font-size:0.78rem;">📊 Результат <strong>${_quizScore} из ${list.length} (${pct}%)</strong> и документ <strong>№ ${escapeHtml(docNo)}</strong> записаны в ваш личный кабинет.</div></div>`;
+            badgeMsg = `<div style="margin:6px 0; padding:9px; border-radius:10px; background:rgba(22,163,74,0.13); font-size:0.83rem; text-align:center;"><strong>Полученные значки и документ (сохранены в профиль):</strong><br>${earnedObjs.map(b => `<span style="display:inline-flex;align-items:center;gap:5px;margin:3px 4px;padding:3px 8px 3px 5px;border-radius:10px;background:rgba(255,255,255,0.85);color:#1e2420;font-weight:600;"><img src="${escapeHtml((window.KM_BADGE_IMGS && window.KM_BADGE_IMGS[b.id]) || b.img || './badges/' + b.id + '.png')}" alt="" style="width:22px;height:27px;object-fit:contain;" onerror="this.style.display='none'" />${escapeHtml(b.name)}</span>`).join('')}<div style="margin-top:4px;font-size:0.78rem;">📊 Результат <strong>${_quizScore} из ${list.length} (${pct}%)</strong> и документ <strong>№ ${escapeHtml(docNo)}</strong> записаны в ваш личный кабинет.</div></div>`;
           } else {
             badgeMsg = `<div style="margin:6px 0; padding:9px; border-radius:10px; background:rgba(176,128,48,0.12); font-size:0.82rem; text-align:center;">Войдите в аккаунт, чтобы ФИО подставлялись автоматически из профиля, а результат, диплом и значки сохранились навсегда: ${earnedLabels.map(escapeHtml).join(', ')}. <button type="button" class="mini-link-btn" onclick="document.getElementById('quizModal').classList.add('hidden'); document.getElementById('authOpenBtn')?.click();">Войти →</button></div>`;
           }

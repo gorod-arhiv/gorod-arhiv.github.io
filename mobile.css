@@ -1,35 +1,69 @@
-/* === Города-архивы: выделенная мобильная версия (v90) === */
-/* Активируется автоматически на экранах <= 820px или вручную через переключатель в футере */
+/* === Города-архивы: продуманная мобильная версия (v93) === */
+/* Активируется автоматически на экранах <= 820px или вручную через переключатель */
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
 
 body.km-mobile-view {
-  overflow-x: hidden;
-  -webkit-text-size-adjust: 100%;
-  padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+  max-width: 100vw !important;
+  overflow-x: hidden !important;
+  padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+  font-size: 15px;
+  line-height: 1.5;
 }
-body.km-desktop-view #kmMobileTabBar {
+body.km-mobile-view *,
+body.km-mobile-view *::before,
+body.km-mobile-view *::after {
+  box-sizing: border-box;
+}
+body.km-mobile-view img,
+body.km-mobile-view video,
+body.km-mobile-view svg,
+body.km-mobile-view iframe,
+body.km-mobile-view canvas {
+  max-width: 100%;
+}
+body.km-mobile-view table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+body.km-desktop-view #kmMobileTabBar,
+body.km-desktop-view #kmMobileDrawerBd,
+body.km-desktop-view #kmMobileDrawer {
   display: none !important;
 }
 
-/* Нижняя панель навигации как в мобильном приложении */
+/* =========================================================
+   1. НИЖНЯЯ ПАНЕЛЬ НАВИГАЦИИ (APP TAB BAR)
+   ========================================================= */
 #kmMobileTabBar {
   display: none;
   position: fixed;
-  left: 0; right: 0; bottom: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
   z-index: 9700;
-  height: calc(60px + env(safe-area-inset-bottom, 0px));
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-  background: var(--surface, rgba(255,255,255,0.96));
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-top: 1px solid var(--border, rgba(0,0,0,0.1));
-  box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+  height: calc(64px + env(safe-area-inset-bottom, 0px));
+  padding: 4px 6px env(safe-area-inset-bottom, 0px);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-top: 1px solid rgba(47, 93, 80, 0.14);
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.08);
   align-items: center;
   justify-content: space-around;
+  gap: 2px;
 }
 body.dark #kmMobileTabBar,
 body.dark-theme #kmMobileTabBar {
-  background: rgba(20, 30, 26, 0.96);
-  border-top-color: rgba(255,255,255,0.1);
+  background: rgba(18, 27, 23, 0.95);
+  border-top-color: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.35);
 }
 body.km-mobile-view #kmMobileTabBar {
   display: flex;
@@ -40,35 +74,209 @@ body.km-mobile-view.km-in-chat-dialog #kmMobileTabBar {
 }
 
 #kmMobileTabBar .km-mtb-item {
-  flex: 1;
-  height: 100%;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 54px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 3px;
+  padding: 4px 2px;
+  border-radius: 12px;
   text-decoration: none;
   border: 0;
   background: transparent;
   color: var(--ink-muted, var(--muted, #5c6b63));
   font-size: 10.5px;
   font-weight: 600;
+  line-height: 1.1;
   cursor: pointer;
   position: relative;
   -webkit-tap-highlight-color: transparent;
+  transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease;
+}
+#kmMobileTabBar .km-mtb-item:active {
+  transform: scale(0.95);
 }
 #kmMobileTabBar .km-mtb-item.active {
   color: var(--accent, #2f5d50);
+  background: rgba(47, 93, 80, 0.1);
   font-weight: 800;
+}
+body.dark #kmMobileTabBar .km-mtb-item,
+body.dark-theme #kmMobileTabBar .km-mtb-item {
+  color: #a9bdb3;
 }
 body.dark #kmMobileTabBar .km-mtb-item.active,
 body.dark-theme #kmMobileTabBar .km-mtb-item.active {
   color: #7cd4aa;
+  background: rgba(124, 212, 170, 0.14);
 }
 #kmMobileTabBar .km-mtb-badge {
   position: absolute;
-  top: 6px;
-  left: 54%;
+  top: 5px;
+  left: 56%;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #dc2626;
+  color: #fff;
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 17px;
+  text-align: center;
+  box-shadow: 0 2px 6px rgba(220, 38, 38, 0.4);
+}
+#kmMobileTabBar .km-mtb-badge.hidden {
+  display: none !important;
+}
+
+/* =========================================================
+   2. НИЖНЯЯ ШТОРКА «МЕНЮ» (ВСЕ 9 РАЗДЕЛОВ + ДЕЙСТВИЯ)
+   ========================================================= */
+#kmMobileDrawerBd {
+  position: fixed;
+  inset: 0;
+  z-index: 9800;
+  background: rgba(15, 23, 20, 0.46);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+#kmMobileDrawerBd.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+#kmMobileDrawer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9801;
+  background: var(--surface, #ffffff);
+  color: var(--ink, #1f2924);
+  border-radius: 22px 22px 0 0;
+  padding: 10px 16px calc(22px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.2);
+  transform: translateY(105%);
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  max-height: 82vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+#kmMobileDrawer.open {
+  transform: translateY(0);
+}
+body.dark #kmMobileDrawer,
+body.dark-theme #kmMobileDrawer {
+  background: #17231e;
+  color: #edf3ef;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.55);
+}
+.km-md-grab {
+  width: 40px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(100, 116, 139, 0.38);
+  margin: 0 auto 12px;
+}
+.km-md-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.km-md-title {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.km-md-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(100, 116, 139, 0.25);
+  background: transparent;
+  color: inherit;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.km-md-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.km-md-link {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 46px;
+  padding: 10px 12px;
+  border-radius: 13px;
+  border: 1px solid rgba(47, 93, 80, 0.16);
+  background: rgba(47, 93, 80, 0.04);
+  color: inherit;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+.km-md-link.active {
+  background: var(--accent, #2f5d50);
+  border-color: var(--accent, #2f5d50);
+  color: #ffffff;
+}
+.km-md-link.full {
+  grid-column: 1 / -1;
+}
+body.dark .km-md-link,
+body.dark-theme .km-md-link {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+}
+body.dark .km-md-link.active,
+body.dark-theme .km-md-link.active {
+  background: #2f5d50;
+  border-color: #4f947f;
+  color: #ffffff;
+}
+.km-md-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(100, 116, 139, 0.2);
+}
+.km-md-act {
+  min-height: 42px;
+  padding: 8px 6px;
+  border-radius: 12px;
+  border: 1px solid rgba(47, 93, 80, 0.2);
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  position: relative;
+}
+.km-md-act-badge {
+  position: absolute;
+  top: 4px;
+  right: 8px;
   min-width: 16px;
   height: 16px;
   padding: 0 4px;
@@ -78,38 +286,79 @@ body.dark-theme #kmMobileTabBar .km-mtb-item.active {
   font-size: 9.5px;
   font-weight: 800;
   line-height: 16px;
-  text-align: center;
 }
-#kmMobileTabBar .km-mtb-badge.hidden { display: none !important; }
+.km-md-act-badge.hidden {
+  display: none !important;
+}
 
-/* Компактная вёрстка на телефонах */
+/* =========================================================
+   3. ШАПКА, БРЕНД И ПЛАВНАЯ ПОЛОСА РАЗДЕЛОВ
+   ========================================================= */
 body.km-mobile-view header,
 body.km-mobile-view .topbar,
 body.km-mobile-view .site-header {
-  padding-left: 10px !important;
-  padding-right: 10px !important;
+  padding: 10px 12px !important;
+  gap: 8px !important;
 }
-
+body.km-mobile-view .site-header-inner,
+body.km-mobile-view .header-inner {
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 8px !important;
+}
+body.km-mobile-view .brand {
+  gap: 9px !important;
+  align-items: center !important;
+  min-width: 0 !important;
+}
+body.km-mobile-view .brand-icon {
+  width: 34px !important;
+  height: 34px !important;
+  flex-shrink: 0 !important;
+}
+body.km-mobile-view .brand-title {
+  font-size: 15px !important;
+  line-height: 1.2 !important;
+}
+body.km-mobile-view .brand-sub {
+  font-size: 11px !important;
+  line-height: 1.2 !important;
+}
 body.km-mobile-view .nav-tabs {
   display: flex !important;
   flex-wrap: nowrap !important;
   overflow-x: auto !important;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch !important;
+  scroll-snap-type: x proximity !important;
+  scrollbar-width: none !important;
   gap: 6px !important;
-  padding: 6px 4px !important;
+  padding: 4px 2px 6px !important;
+  margin: 0 -2px !important;
   max-width: 100% !important;
+  justify-content: flex-start !important;
 }
-body.km-mobile-view .nav-tabs::-webkit-scrollbar { display: none; }
+body.km-mobile-view .nav-tabs::-webkit-scrollbar {
+  display: none !important;
+}
 body.km-mobile-view .nav-tabs a,
 body.km-mobile-view .nav-tabs button,
 body.km-mobile-view .nav-tab {
   flex: 0 0 auto !important;
+  scroll-snap-align: center !important;
   white-space: nowrap !important;
   font-size: 13px !important;
-  padding: 8px 12px !important;
+  font-weight: 600 !important;
+  padding: 8px 13px !important;
+  min-height: 36px !important;
+  border-radius: 999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
 }
 
+/* =========================================================
+   4. ОСНОВНОЙ КОНТЕНТ, СЕТКИ, КАРТОЧКИ И КНОПКИ
+   ========================================================= */
 body.km-mobile-view main,
 body.km-mobile-view .container,
 body.km-mobile-view .wrap,
@@ -117,17 +366,77 @@ body.km-mobile-view .page-wrap {
   padding-left: 12px !important;
   padding-right: 12px !important;
   max-width: 100% !important;
-  box-sizing: border-box !important;
+  width: 100% !important;
 }
 
+body.km-mobile-view .hero {
+  padding: 20px 16px !important;
+  border-radius: 18px !important;
+}
+body.km-mobile-view .hero h1 {
+  font-size: clamp(22px, 6.2vw, 28px) !important;
+  line-height: 1.2 !important;
+}
+body.km-mobile-view .hero-actions {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 8px !important;
+  width: 100% !important;
+}
+body.km-mobile-view .hero-actions > * {
+  width: 100% !important;
+  justify-content: center !important;
+  text-align: center !important;
+}
+body.km-mobile-view .hero-stats {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+}
+
+/* ВСЕ реальные сетки сайта в одну аккуратную колонку */
 body.km-mobile-view .grid,
+body.km-mobile-view .grid-2,
+body.km-mobile-view .grid-3,
+body.km-mobile-view .grid-4,
 body.km-mobile-view .cards-grid,
 body.km-mobile-view .two-col,
 body.km-mobile-view .stats-grid,
 body.km-mobile-view .hero-grid,
 body.km-mobile-view .leaderboard-grid {
+  display: grid !important;
   grid-template-columns: 1fr !important;
   gap: 12px !important;
+}
+
+body.km-mobile-view .card {
+  padding: 16px 14px !important;
+  border-radius: 16px !important;
+}
+body.km-mobile-view .card-mini-actions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  align-items: center !important;
+}
+body.km-mobile-view .card-mini-actions > * {
+  min-height: 36px !important;
+}
+
+/* Кнопки удобного размера для пальца */
+body.km-mobile-view .btn,
+body.km-mobile-view button.primary,
+body.km-mobile-view a.btn {
+  min-height: 42px;
+  padding-left: 14px;
+  padding-right: 14px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.25;
 }
 
 /* Предотвращаем авто-зум на iPhone при фокусе в поле ввода */
@@ -135,50 +444,89 @@ body.km-mobile-view input:not([type="checkbox"]):not([type="radio"]):not([type="
 body.km-mobile-view textarea,
 body.km-mobile-view select {
   font-size: 16px !important;
+  max-width: 100% !important;
 }
 
-/* Удобные большие кнопки для пальца */
-body.km-mobile-view .btn {
-  min-height: 40px;
-  padding-left: 14px;
-  padding-right: 14px;
+/* Футер — ровный и аккуратный */
+body.km-mobile-view .footer,
+body.km-mobile-view footer {
+  padding: 18px 12px 24px !important;
+  text-align: center !important;
+}
+body.km-mobile-view .footer-links {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+  gap: 8px !important;
+}
+body.km-mobile-view .footer-link-btn,
+body.km-mobile-view .footer-donate-btn {
+  min-height: 38px !important;
+  padding: 8px 12px !important;
 }
 
-/* Модальные окна на весь экран / bottom-sheet на телефоне */
+/* Карта памяти (memory.html) */
+body.km-mobile-view #map,
+body.km-mobile-view .map-container {
+  min-height: 360px !important;
+  height: 58vh !important;
+  border-radius: 16px !important;
+}
+
+/* =========================================================
+   5. МОДАЛЬНЫЕ ОКНА (РОВНО НА ВЕСЬ ЭКРАН С ОТСТУПОМ)
+   ========================================================= */
 body.km-mobile-view .modal-card,
 body.km-mobile-view .modal,
-body.km-mobile-view .km-verify-card {
-  width: calc(100vw - 16px) !important;
-  max-width: calc(100vw - 16px) !important;
-  max-height: 90vh !important;
+body.km-mobile-view .km-verify-card,
+body.km-mobile-view .km-peer-modal {
+  width: calc(100vw - 18px) !important;
+  max-width: calc(100vw - 18px) !important;
+  max-height: 88vh !important;
   border-radius: 18px !important;
   padding: 16px !important;
   overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
 }
 
-/* Профиль (profile.html) на телефоне */
+/* =========================================================
+   6. ПРОФИЛЬ (profile.html) НА ТЕЛЕФОНЕ
+   ========================================================= */
+body.km-mobile-view .profile-card,
 body.km-mobile-view .profile-hero {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  padding: 18px 14px !important;
+  border-radius: 18px !important;
+  gap: 14px !important;
+}
+body.km-mobile-view .profile-left {
   flex-direction: column !important;
   align-items: center !important;
   text-align: center !important;
-  padding: 18px 14px !important;
-  gap: 14px !important;
+  gap: 10px !important;
 }
 body.km-mobile-view .profile-id-block,
-body.km-mobile-view .fio-row {
+body.km-mobile-view .fio-row,
+body.km-mobile-view .profile-badges-inline {
   justify-content: center !important;
   flex-wrap: wrap !important;
 }
 body.km-mobile-view .profile-actions {
   width: 100% !important;
   display: grid !important;
-  grid-template-columns: repeat(2, 1fr) !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   gap: 8px !important;
+  padding-top: 12px !important;
 }
 body.km-mobile-view .profile-actions > * {
   width: 100% !important;
+  min-height: 42px !important;
   justify-content: center !important;
   text-align: center !important;
+  font-size: 13px !important;
+  padding: 8px 10px !important;
 }
 body.km-mobile-view .profile-actions > #publicFriendActions {
   grid-column: 1 / -1 !important;
@@ -188,29 +536,39 @@ body.km-mobile-view .profile-actions > #publicFriendActions {
   gap: 8px !important;
 }
 body.km-mobile-view .badges-grid {
-  grid-template-columns: repeat(3, 1fr) !important;
-  gap: 6px !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 8px !important;
 }
 body.km-mobile-view .tabs {
   flex-wrap: nowrap !important;
   overflow-x: auto !important;
-  -webkit-overflow-scrolling: touch;
-  padding-bottom: 4px;
+  -webkit-overflow-scrolling: touch !important;
+  scrollbar-width: none !important;
+  padding-bottom: 4px !important;
+  gap: 6px !important;
+}
+body.km-mobile-view .tabs::-webkit-scrollbar {
+  display: none !important;
 }
 body.km-mobile-view .tab-btn {
   flex: 0 0 auto !important;
   white-space: nowrap !important;
+  min-height: 38px !important;
 }
 
-/* Чат (chat.html) на телефоне — полноэкранный как Telegram */
+/* =========================================================
+   7. ЧАТ (chat.html) НА ТЕЛЕФОНЕ — КАК TELEGRAM
+   ========================================================= */
 body.km-mobile-view .chat-app {
   height: 100dvh !important;
+  width: 100vw !important;
+  max-width: 100vw !important;
 }
 body.km-mobile-view .chat-app:not(.chat-open) .sidebar {
   width: 100% !important;
   max-width: 100% !important;
   border-right: 0 !important;
-  padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)) !important;
+  padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
 }
 body.km-mobile-view .chat-app:not(.chat-open) .chat-pane {
   display: none !important;
@@ -220,45 +578,59 @@ body.km-mobile-view .chat-app.chat-open .sidebar {
 }
 body.km-mobile-view .chat-app.chat-open .chat-pane {
   width: 100% !important;
+  height: 100dvh !important;
   display: flex !important;
+}
+body.km-mobile-view .chat-hdr {
+  padding: 8px 10px !important;
+  gap: 8px !important;
 }
 body.km-mobile-view .msg {
   max-width: 86% !important;
+  font-size: 14.5px !important;
 }
 body.km-mobile-view .composer {
   padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+  gap: 6px !important;
+}
+body.km-mobile-view .km-select-bar {
+  padding: 10px 10px calc(10px + env(safe-area-inset-bottom, 0px)) !important;
 }
 
-/* Поднимаем Вовку AI и колокольчик выше нижней панели */
-body.km-mobile-view #vovkaFab {
-  bottom: calc(70px + env(safe-area-inset-bottom, 0px)) !important;
-  right: 12px !important;
-  padding: 6px 12px 6px 6px !important;
-}
-body.km-mobile-view #vovkaBox {
-  left: 10px !important;
-  right: 10px !important;
-  bottom: calc(122px + env(safe-area-inset-bottom, 0px)) !important;
-  width: auto !important;
-  max-width: none !important;
-  height: 62vh !important;
-}
+/* =========================================================
+   8. ВОВКА AI И КОЛОКОЛЬЧИК В МОБИЛЬНОЙ ВЕРСИИ
+   ========================================================= */
+/* В мобильной версии уведомления удобно открываются из шторки «Меню» и профиля,
+   поэтому скрываем лишний плавающий колокольчик, чтобы не мешал нажимать кнопки. */
 body.km-mobile-view #kmNotifFab {
-  bottom: calc(70px + env(safe-area-inset-bottom, 0px)) !important;
-  left: 12px !important;
-  width: 44px !important;
-  height: 44px !important;
+  display: none !important;
 }
 body.km-mobile-view #kmNotifPanel {
   left: 10px !important;
   right: 10px !important;
-  bottom: calc(122px + env(safe-area-inset-bottom, 0px)) !important;
+  bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
   width: auto !important;
   max-width: none !important;
-  max-height: 64vh !important;
+  max-height: 68vh !important;
+  border-radius: 18px !important;
 }
-body.km-mobile-view.km-in-chat-dialog #vovkaFab,
-body.km-mobile-view.km-in-chat-dialog #kmNotifFab {
+body.km-mobile-view #vovkaFab {
+  bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+  right: 12px !important;
+  padding: 6px 12px 6px 6px !important;
+  font-size: 12.5px !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2) !important;
+}
+body.km-mobile-view #vovkaBox {
+  left: 10px !important;
+  right: 10px !important;
+  bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+  width: auto !important;
+  max-width: none !important;
+  height: 68vh !important;
+  border-radius: 18px !important;
+}
+body.km-mobile-view.km-in-chat-dialog #vovkaFab {
   display: none !important;
 }
 
@@ -266,14 +638,15 @@ body.km-mobile-view.km-in-chat-dialog #kmNotifFab {
 .km-view-mode-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 5px;
-  padding: 5px 10px;
+  padding: 7px 13px;
   border-radius: 999px;
   border: 1px solid var(--border, #cbd5e1);
   background: var(--surface, transparent);
   color: inherit;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 12.5px;
+  font-weight: 700;
   cursor: pointer;
   margin-left: 6px;
 }

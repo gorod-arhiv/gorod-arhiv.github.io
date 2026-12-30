@@ -336,7 +336,8 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
     body.dark .ava-corner-badge, body.dark-theme .ava-corner-badge { border-color: #161c19; }
 
   </style>
-  <link rel="stylesheet" href="./mobile.css?v=91" />
+  <link rel="stylesheet" href="./mobile.css?v=94" />
+  <script src="./badges-data.js?v=94"></script>
 </head>
 <body>
   <header class="site-header">
@@ -1172,7 +1173,7 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
         const allBadgesToShow = earned.concat(locked);
         document.getElementById('badgesGrid').innerHTML = allBadgesToShow.length
           ? allBadgesToShow.map(b => {
-              const imgSrc = b.img || (b.id && !b.id.includes(' ') ? './badges/' + encodeURIComponent(b.id) + '.png' : '');
+              const imgSrc = (window.KM_BADGE_IMGS && b.id && window.KM_BADGE_IMGS[b.id]) || b.img || (b.id && !b.id.includes(' ') ? './badges/' + encodeURIComponent(b.id) + '.png' : '');
               const titleTip = b.got
                 ? `${b.name || b.id} — ${b.isManual ? 'получен за достижения / награда' : 'получен автоматически (' + b.curVal + '/' + b.th + ')'}`
                 : `${b.name || b.id} — ${b.isManual ? 'за достижения / викторины / награды' : 'прогресс: ' + b.curVal + ' из ' + b.th}`;
@@ -1685,6 +1686,6 @@ document.addEventListener('click', function(e) {
 })();
 </script>
 
-  <script src="./site-guard.js?v=91"></script>
+  <script src="./site-guard.js?v=94"></script>
 </body>
 </html>
