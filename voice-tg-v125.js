@@ -136,12 +136,13 @@
       const bar = ensureMiniBar();
       bar.classList.remove('hidden');
       setTimeout(() => {
-        if (window.activeAudio) {
-          window._kmActiveVoiceAudio = window.activeAudio;
-          try { window.activeAudio.playbackRate = curSpeed; } catch (_) {}
-          if (!window.activeAudio._kmAutoNextWired) {
-            window.activeAudio._kmAutoNextWired = true;
-            window.activeAudio.addEventListener('ended', () => {
+        const au = window._kmActiveVoiceAudio || window.activeAudio;
+        if (au) {
+          window._kmActiveVoiceAudio = au;
+          try { au.playbackRate = curSpeed; } catch (_) {}
+          if (!au._kmAutoNextWired) {
+            au._kmAutoNextWired = true;
+            au.addEventListener('ended', () => {
               const all = Array.from(document.querySelectorAll('.msg.is-voice .voice-play'));
               const curIdx = all.indexOf(playBtn);
               if (curIdx >= 0 && curIdx + 1 < all.length) {
