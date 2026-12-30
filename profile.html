@@ -463,23 +463,57 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
     body.dark .ava-corner-badge, body.dark-theme .ava-corner-badge { border-color: #161c19; }
 
   </style>
-  <link rel="stylesheet" href="./mobile.css?v=115" />
-  <script src="./badges-data.js?v=115"></script>
-  <script src="./quiz-bank.js?v=115"></script>
-  <script src="./extras-v97.js?v=115"></script>
-  <script src="./features-v109.js?v=115"></script>
-  <script src="./features-v112.js?v=115"></script>
+  <link rel="stylesheet" href="./mobile.css?v=116" />
+  <script src="./badges-data.js?v=116"></script>
+  <script src="./quiz-bank.js?v=116"></script>
+  <script src="./extras-v97.js?v=116"></script>
+  <script src="./features-v109.js?v=116"></script>
+  <script src="./features-v112.js?v=116"></script>
+  <style id="kmV116TopbarCss">
+    .km-v115-topbar {
+      position: sticky; top: 0; z-index: 60; width: 100%;
+      background: rgba(255,255,255,0.88);
+      backdrop-filter: blur(16px) saturate(160%);
+      -webkit-backdrop-filter: blur(16px) saturate(160%);
+      border-bottom: 1.5px solid rgba(44,94,59,0.28);
+      padding: 8px 16px; box-sizing: border-box;
+    }
+    html[data-theme="dark"] .km-v115-topbar,
+    body.dark .km-v115-topbar,
+    body.dark-theme .km-v115-topbar {
+      background: rgba(17,24,20,0.92) !important;
+      border-bottom-color: rgba(76,154,99,0.38) !important;
+    }
+    .km-v115-tb-inner {
+      max-width: 1440px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
+    }
+    .km-v115-nav {
+      display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+      background: rgba(44,94,59,0.08); padding: 4px; border-radius: 999px;
+    }
+    html[data-theme="dark"] .km-v115-nav { background: rgba(255,255,255,0.07); }
+    .km-v115-link {
+      text-decoration: none !important; color: inherit !important;
+      font-size: 12.5px; font-weight: 600; padding: 6px 12px;
+      border-radius: 999px; white-space: nowrap; transition: background .15s, color .15s;
+    }
+    .km-v115-link:hover { background: rgba(44,94,59,0.14); }
+    .km-v115-link.active { background: #2c5e3b; color: #fff !important; }
+    html[data-theme="dark"] .km-v115-link.active { background: #4c9a63; color: #0e1510 !important; }
+    .km-v115-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .km-v115-acc {
+      text-decoration: none !important; color: inherit !important;
+      font-size: 12.5px; font-weight: 600; padding: 7px 12px;
+      border-radius: 999px; border: 1px solid rgba(44,94,59,0.38); white-space: nowrap;
+    }
+    .km-v115-acc.active { background: #2c5e3b; color: #fff !important; border-color: #2c5e3b; }
+    .km-v115-brand { display: none !important; }
+  </style>
 </head>
 <body>
   <header class="km-v115-topbar" id="kmUnifiedTopbar">
     <div class="km-v115-tb-inner">
-      <a class="km-v115-brand" href="./index.html">
-        <div class="km-v115-brand-badge">🏛</div>
-        <div>
-          <div class="km-v115-brand-t">Козлов — Мичуринск</div>
-          <div class="km-v115-brand-s">Города-архивы · 2026–2045</div>
-        </div>
-      </a>
       <nav class="km-v115-nav" aria-label="Разделы платформы">
         <a class="km-v115-link" href="./index.html">Обзор</a>
         <a class="km-v115-link" href="./memory.html">Карта памяти</a>
@@ -533,7 +567,10 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
 
         <div class="profile-actions">
           <a class="btn" href="./index.html" style="text-decoration:none;">← На главную</a>
-          <button type="button" class="btn" id="profNotifBtn" title="Уведомления" style="position:relative;display:inline-flex;align-items:center;gap:6px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Уведомления</span><span id="profNotifBadge" class="friends-badge-pill hidden" style="background:#dc2626;color:#fff;">0</span></button>
+          
+          <span style="display:inline-flex;flex-direction:column;gap:6px;align-items:stretch;"><button type="button" class="btn" id="profNotifBtn" title="Уведомления" style="position:relative;display:inline-flex;align-items:center;gap:6px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Уведомления</span><span id="profNotifBadge" class="friends-badge-pill hidden" style="background:#dc2626;color:#fff;">0</span></button>
+          <button type="button" class="btn" id="kmFriendsQuickBtn" title="Друзья" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;">👥 <span>Друзья</span></button>
+          </span>
           <span id="publicFriendActions" class="hidden" style="display:inline-flex; gap:8px; flex-wrap:wrap; align-items:center;"></span>
           <a class="btn hidden" id="publicMsgBtn" href="./chat.html" style="text-decoration:none;">Написать</a>
           <button type="button" class="btn btn-primary" id="editProfileBtn">Редактировать профиль</button>
@@ -1830,7 +1867,7 @@ document.addEventListener('click', function(e) {
 })();
 </script>
 
-  <script src="./site-guard.js?v=115"></script>
+  <script src="./site-guard.js?v=116"></script>
 
 <div class="modal-backdrop" id="kmBadgeInfoBd" style="display:none;position:fixed;inset:0;z-index:9900;background:rgba(15,23,20,.55);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:14px;">
   <div style="width:100%;max-width:390px;background:var(--surface,#fff);color:var(--ink,#18201d);border-radius:20px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.28);text-align:center;position:relative;">
@@ -2204,6 +2241,7 @@ document.addEventListener('click', function(e) {
           openM('settings');
         });
         document.getElementById('openFriendsTabBtn')?.addEventListener('click', () => openM('friends'));
+        document.getElementById('kmFriendsQuickBtn')?.addEventListener('click', () => openM('friends'));
         document.getElementById('kmAccSettingsBtn')?.addEventListener('click', () => openM('settings'));
         window._kmOpenProfileMenuModal = openM;
       }
