@@ -463,12 +463,12 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
     body.dark .ava-corner-badge, body.dark-theme .ava-corner-badge { border-color: #161c19; }
 
   </style>
-  <link rel="stylesheet" href="./mobile.css?v=117" />
-  <script src="./badges-data.js?v=117"></script>
-  <script src="./quiz-bank.js?v=117"></script>
-  <script src="./extras-v97.js?v=117"></script>
-  <script src="./features-v109.js?v=117"></script>
-  <script src="./features-v112.js?v=117"></script>
+  <link rel="stylesheet" href="./mobile.css?v=118" />
+  <script src="./badges-data.js?v=118"></script>
+  <script src="./quiz-bank.js?v=118"></script>
+  <script src="./extras-v97.js?v=118"></script>
+  <script src="./features-v109.js?v=118"></script>
+  <script src="./features-v112.js?v=118"></script>
   <style id="kmV116TopbarCss">
     .km-v115-topbar {
       position: sticky; top: 0; z-index: 60; width: 100%;
@@ -1865,7 +1865,7 @@ document.addEventListener('click', function(e) {
 })();
 </script>
 
-  <script src="./site-guard.js?v=117"></script>
+  <script src="./site-guard.js?v=118"></script>
 
 <div class="modal-backdrop" id="kmBadgeInfoBd" style="display:none;position:fixed;inset:0;z-index:9900;background:rgba(15,23,20,.55);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:14px;">
   <div style="width:100%;max-width:390px;background:var(--surface,#fff);color:var(--ink,#18201d);border-radius:20px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.28);text-align:center;position:relative;">
@@ -2186,34 +2186,41 @@ document.addEventListener('click', function(e) {
       border-color: var(--accent, #2c5e3b) !important;
     }
     #settingsDrawer .tab-btn.active::before { background: rgba(255,255,255,0.22); }
-    /* v117: Polished razor-straight profile action buttons */
+    /* v118: Polished razor-straight profile action buttons (QR never wraps on desktop) */
     .profile-actions {
       display: flex !important;
-      flex-wrap: wrap !important;
+      flex-wrap: nowrap !important;
       align-items: flex-start !important;
-      gap: 8px !important;
+      gap: 7px !important;
       width: 100% !important;
       padding-top: 16px !important;
       border-top: 1px solid var(--border) !important;
+      overflow: visible !important;
     }
     .profile-actions .btn,
     .profile-actions a.btn {
       height: 40px !important;
       min-height: 40px !important;
-      padding: 0 12px !important;
+      padding: 0 11px !important;
       border-radius: 11px !important;
-      font-size: 13px !important;
+      font-size: 12.8px !important;
       font-weight: 600 !important;
       line-height: 1 !important;
       display: inline-flex !important;
       align-items: center !important;
       justify-content: center !important;
-      gap: 7px !important;
+      gap: 6px !important;
       white-space: nowrap !important;
       box-sizing: border-box !important;
       margin: 0 !important;
+      flex: 0 0 auto !important;
       box-shadow: 0 1px 2px rgba(20, 35, 24, 0.06) !important;
       transition: transform .12s ease, border-color .15s ease, background .15s ease, box-shadow .15s ease !important;
+    }
+    @media (max-width: 900px) {
+      .profile-actions {
+        flex-wrap: wrap !important;
+      }
     }
     .profile-actions .btn:hover,
     .profile-actions a.btn:hover {
