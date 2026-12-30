@@ -383,7 +383,8 @@
 
       function renderThemeIcon() {
         const btn = document.getElementById('themeToggleBtn');
-        const isDark = document.body.classList.contains('dark');
+        if (!btn) return;
+        const isDark = document.documentElement.classList.contains('dark');
         btn.innerHTML = isDark ? SUN_SVG : MOON_SVG;
       }
 
@@ -5193,21 +5194,7 @@ window._syncHeaderAvatar = function () {
   const initialDark = (_savedT === 'dark');
   applyUnifiedTheme(initialDark);
 
-  const themeBtn = document.getElementById('themeToggleBtn');
-  if (themeBtn) {
-    themeBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      const nextDark = !(document.body.classList.contains('dark') || document.body.classList.contains('dark-theme'));
-      try {
-        localStorage.setItem('kozlov_theme', nextDark ? 'dark' : 'light');
-        localStorage.setItem('km_theme_v1', nextDark ? 'dark' : 'light');
-        localStorage.setItem('ga_fast_chat_theme_v1', nextDark ? 'dark' : 'light');
-        document.documentElement.setAttribute('data-theme', nextDark ? 'dark' : 'light');
-      } catch (_) {}
-      applyUnifiedTheme(nextDark);
-    }, true);
-  }
+  // duplicate themeBtn click listener removed (managed by kmThemeInit)
 
   // === 2. PUBLIC USER POSTS (ideas, crafts/recipes, memories, dialogues) WITH STRICT OWNERSHIP ===
   const CAT_LABELS = {
@@ -6914,37 +6901,13 @@ window._syncHeaderAvatar = function () {
     if (chk) chk.checked = isDark;
   }
 
-  window.KM_SET_THEME = function(isDark) {
-    var val = isDark ? 'dark' : 'light';
-    try {
-      localStorage.setItem('kozlov_theme', val);
-      localStorage.setItem('km_theme_v1', val);
-      localStorage.setItem('ga_fast_chat_theme_v1', val);
-    } catch (_) {}
-    applyThemeNow(!!isDark);
-  };
-
-  window.KM_TOGGLE_THEME = function() {
-    var curDark = (document.body && (document.body.classList.contains('dark') || document.body.classList.contains('dark-theme'))) || (readTheme() === 'dark');
-    window.KM_SET_THEME(!curDark);
-  };
-
-  // Apply immediately & on DOM ready & on bfcache restore & across tabs
+    if (!window.KM_SET_THEME) {
+    window.KM_SET_THEME = function(isDark) { applyThemeNow(!!isDark); };
+  }
+  if (!window.KM_TOGGLE_THEME) {
+    window.KM_TOGGLE_THEME = function() {
+      applyThemeNow(!document.documentElement.classList.contains('dark'));
+    };
+  }
   applyThemeNow(readTheme() === 'dark');
-  document.addEventListener('DOMContentLoaded', function() { applyThemeNow(readTheme() === 'dark'); });
-  window.addEventListener('pageshow', function() { applyThemeNow(readTheme() === 'dark'); });
-  window.addEventListener('storage', function(e) {
-    if (!e || !e.key || e.key === 'kozlov_theme' || e.key === 'km_theme_v1' || e.key === 'ga_fast_chat_theme_v1') {
-      applyThemeNow(readTheme() === 'dark');
-    }
-  });
-
-  // Single authoritative capture-phase click listener for #themeToggleBtn
-  document.addEventListener('click', function(e) {
-    var t = e.target && e.target.closest && e.target.closest('#themeToggleBtn');
-    if (!t) return;
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    window.KM_TOGGLE_THEME();
-  }, true);
 })();

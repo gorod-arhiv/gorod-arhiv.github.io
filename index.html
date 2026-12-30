@@ -4,41 +4,73 @@
   <script id="kmThemeInit">(function(){
   var SUN='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>';
   var MOON='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
-  function getT(){try{return localStorage.getItem('kozlov_theme')||localStorage.getItem('km_theme_v1')||localStorage.getItem('ga_fast_chat_theme_v1')||'light';}catch(e){return 'light';}}
+  var KEYS=['kozlov_theme','km_theme_v1','ga_fast_chat_theme_v1','km_admin_theme'];
+  function getT(){
+    try{
+      for(var i=0;i<KEYS.length;i++){
+        var v=localStorage.getItem(KEYS[i]);
+        if(v==='dark'||v==='light') return v;
+      }
+    }catch(e){}
+    return 'light';
+  }
+  function updateBtn(d){
+    var isAdm=/admin\.html(?:$|[?#])/i.test(location.pathname||'');
+    var b=document.getElementById('themeToggleBtn')||document.getElementById('themeBtn');
+    if(b){
+      if(isAdm){
+        b.textContent=d?'Светлая тема':'Тёмная тема';
+      }else{
+        b.innerHTML=d?SUN:MOON;
+      }
+      b.setAttribute('aria-pressed',d?'true':'false');
+      b.setAttribute('title',d?'Включить светлую тему':'Включить тёмную тему');
+      b.setAttribute('aria-label',d?'Включить светлую тему':'Включить тёмную тему');
+    }
+    var a11y=document.getElementById('a11yThemeBtn');
+    if(a11y) a11y.textContent=d?'☀️':'🌙';
+    var c=document.getElementById('profSetDark');
+    if(c) c.checked=d;
+    var mc=document.querySelector('meta[name="theme-color"]');
+    if(mc) mc.setAttribute('content',d?'#0f1411':'#2c5e3b');
+  }
   function apply(d){
+    d=!!d;
     var v=d?'dark':'light';
     var h=document.documentElement;
     h.setAttribute('data-theme',v);
     h.classList.toggle('dark',d);
+    h.classList.toggle('dark-theme',d);
+    h.style.colorScheme=v;
     if(document.body){
       document.body.classList.toggle('dark',d);
       document.body.classList.toggle('dark-theme',d);
+      document.body.setAttribute('data-theme',v);
     }
-    var b=document.getElementById('themeToggleBtn');
-    if(b) b.innerHTML=d?SUN:MOON;
-    var c=document.getElementById('profSetDark');
-    if(c) c.checked=d;
+    updateBtn(d);
   }
+  window.KM_GET_THEME=getT;
+  window.KM_APPLY_THEME=apply;
   window.KM_SET_THEME=function(d){
     d=!!d;
     var v=d?'dark':'light';
     try{
-      localStorage.setItem('kozlov_theme',v);
-      localStorage.setItem('km_theme_v1',v);
-      localStorage.setItem('ga_fast_chat_theme_v1',v);
+      for(var i=0;i<KEYS.length;i++) localStorage.setItem(KEYS[i],v);
     }catch(e){}
     apply(d);
   };
   window.KM_TOGGLE_THEME=function(){
-    var cur=document.documentElement.classList.contains('dark')||(document.body&&document.body.classList.contains('dark'));
+    var cur=document.documentElement.classList.contains('dark');
     window.KM_SET_THEME(!cur);
   };
   apply(getT()==='dark');
   document.addEventListener('DOMContentLoaded',function(){apply(getT()==='dark');});
   window.addEventListener('pageshow',function(){apply(getT()==='dark');});
-  window.addEventListener('storage',function(e){if(!e||!e.key||e.key==='kozlov_theme'||e.key==='km_theme_v1'||e.key==='ga_fast_chat_theme_v1')apply(getT()==='dark');});
+  window.addEventListener('storage',function(e){
+    if(!e||!e.key||KEYS.indexOf(e.key)!==-1) apply(getT()==='dark');
+  });
   document.addEventListener('click',function(e){
-    var t=e.target&&e.target.closest&&e.target.closest('#themeToggleBtn, #themeBtn');
+    var t=e.target&&e.target.closest&&e.target.closest('#themeToggleBtn, #themeBtn, #a11yThemeBtn');
     if(!t) return;
     e.preventDefault();
     e.stopImmediatePropagation();
@@ -55,12 +87,12 @@
   
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <link rel="stylesheet" href="./style.css?v=109" />
-  <link rel="stylesheet" href="./mobile.css?v=109" />
-  <script src="./badges-data.js?v=109"></script>
-  <script src="./quiz-bank.js?v=109"></script>
-  <script src="./extras-v97.js?v=109"></script>
-  <script src="./features-v109.js?v=109"></script>
+  <link rel="stylesheet" href="./style.css?v=110" />
+  <link rel="stylesheet" href="./mobile.css?v=110" />
+  <script src="./badges-data.js?v=110"></script>
+  <script src="./quiz-bank.js?v=110"></script>
+  <script src="./extras-v97.js?v=110"></script>
+  <script src="./features-v109.js?v=110"></script>
 </head>
 <body data-tab="overview">
 
@@ -1380,7 +1412,7 @@
 
 
   <script>window.KM_ACTIVE_TAB = "overview";</script>
-  <script src="./core.js?v=109"></script>
-  <script src="./site-guard.js?v=109"></script>
+  <script src="./core.js?v=110"></script>
+  <script src="./site-guard.js?v=110"></script>
 </body>
 </html>

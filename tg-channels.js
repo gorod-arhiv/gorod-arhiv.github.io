@@ -1281,21 +1281,10 @@
     const searchInp = document.getElementById('searchInput');
     if (searchInp) searchInp.addEventListener('input', renderSidebarRooms);
 
-    // Sync chat.html theme with site-wide km_theme_v1 / kozlov_theme
-    const syncGlobalTheme = () => {
-      const isDark = document.body.classList.contains('dark');
-      try {
-        localStorage.setItem('ga_fast_chat_theme_v1', isDark ? 'dark' : 'light');
-        localStorage.setItem('km_theme_v1', isDark ? 'dark' : 'light');
-        localStorage.setItem('kozlov_theme', isDark ? 'dark' : 'light');
-      } catch (_) {}
-      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-    };
-    const savedSiteTheme = localStorage.getItem('kozlov_theme') || localStorage.getItem('km_theme_v1') || localStorage.getItem('ga_fast_chat_theme_v1') || 'light';
-    if (savedSiteTheme === 'dark') document.body.classList.add('dark');
-    else if (savedSiteTheme === 'light') document.body.classList.remove('dark');
-    syncGlobalTheme();
-    new MutationObserver(syncGlobalTheme).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    // Theme sync delegated to kmThemeInit
+    if (window.KM_APPLY_THEME && window.KM_GET_THEME) {
+      window.KM_APPLY_THEME(window.KM_GET_THEME() === 'dark');
+    }
 
     mountHeaderMediaButton();
     renderSidebarRooms();
