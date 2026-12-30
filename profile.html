@@ -463,12 +463,12 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
     body.dark .ava-corner-badge, body.dark-theme .ava-corner-badge { border-color: #161c19; }
 
   </style>
-  <link rel="stylesheet" href="./mobile.css?v=116" />
-  <script src="./badges-data.js?v=116"></script>
-  <script src="./quiz-bank.js?v=116"></script>
-  <script src="./extras-v97.js?v=116"></script>
-  <script src="./features-v109.js?v=116"></script>
-  <script src="./features-v112.js?v=116"></script>
+  <link rel="stylesheet" href="./mobile.css?v=117" />
+  <script src="./badges-data.js?v=117"></script>
+  <script src="./quiz-bank.js?v=117"></script>
+  <script src="./extras-v97.js?v=117"></script>
+  <script src="./features-v109.js?v=117"></script>
+  <script src="./features-v112.js?v=117"></script>
   <style id="kmV116TopbarCss">
     .km-v115-topbar {
       position: sticky; top: 0; z-index: 60; width: 100%;
@@ -568,8 +568,8 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
         <div class="profile-actions">
           <a class="btn" href="./index.html" style="text-decoration:none;">← На главную</a>
           
-          <span style="display:inline-flex;flex-direction:column;gap:6px;align-items:stretch;"><button type="button" class="btn" id="profNotifBtn" title="Уведомления" style="position:relative;display:inline-flex;align-items:center;gap:6px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Уведомления</span><span id="profNotifBadge" class="friends-badge-pill hidden" style="background:#dc2626;color:#fff;">0</span></button>
-          <button type="button" class="btn" id="kmFriendsQuickBtn" title="Друзья" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;">👥 <span>Друзья</span></button>
+          <span class="km-notif-friends-col"><button type="button" class="btn" id="profNotifBtn" title="Уведомления" style="position:relative;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Уведомления</span><span id="profNotifBadge" class="friends-badge-pill hidden" style="background:#dc2626;color:#fff;">0</span></button>
+          <button type="button" class="btn" id="kmFriendsQuickBtn" title="Друзья"><span>👥</span><span>Друзья</span></button>
           </span>
           <span id="publicFriendActions" class="hidden" style="display:inline-flex; gap:8px; flex-wrap:wrap; align-items:center;"></span>
           <a class="btn hidden" id="publicMsgBtn" href="./chat.html" style="text-decoration:none;">Написать</a>
@@ -623,7 +623,7 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
       </div>
 
       <!-- Drawer: Favorites / Certs / Settings -->
-      <section class="panel drawer" id="settingsDrawer">
+      <section class="panel drawer hidden" id="settingsDrawer">
         <div class="tabs">
           <button type="button" class="tab-btn" data-tab="friends">Друзья <span class="friends-badge-pill hidden" id="friendReqTabBadge">0</span></button>
           <button type="button" class="tab-btn" data-tab="blacklist">Чёрный список <span class="friends-badge-pill hidden" id="blTabBadge">0</span></button>
@@ -1094,7 +1094,7 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
         document.getElementById('verifyOpenBtn').classList.toggle('hidden', isViewingOther);
         document.getElementById('moreBtn').classList.toggle('hidden', isViewingOther);
         document.getElementById('openCreatePostBtn').closest('.create-post-bar').classList.toggle('hidden', isViewingOther);
-        document.getElementById('settingsDrawer').classList.toggle('hidden', isViewingOther);
+        if (isViewingOther) document.getElementById('settingsDrawer').classList.add('hidden');
         document.getElementById('openFriendsTabBtn').classList.toggle('hidden', isViewingOther);
 
         const pubActs = document.getElementById('publicFriendActions');
@@ -1475,7 +1475,7 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
         const c = userCode(me); navigator.clipboard?.writeText(c).catch(() => {}); toast('ID скопирован: ' + c);
       });
       document.getElementById('settingsMenuBtn').addEventListener('click', () => {
-        document.getElementById('settingsDrawer').scrollIntoView({ behavior: 'smooth' });
+        if (window._kmOpenProfileMenuModal) { window._kmOpenProfileMenuModal('settings'); return; }
         document.querySelector('.tab-btn[data-tab="settings"]').click();
       });
       document.getElementById('exportJsonMenuBtn').addEventListener('click', () => {
@@ -1777,9 +1777,7 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
         const delBtn = e.target.closest('[data-fr-del]');
         if (delBtn) { delBtn.disabled = true; await removeFriendOrReq(delBtn.dataset.frDel); return; }
         if (e.target.closest('#openFriendsTabBtn')) {
-          const tabBtn = document.querySelector('.tab-btn[data-tab="friends"]');
-          if (tabBtn) tabBtn.click();
-          document.getElementById('settingsDrawer')?.scrollIntoView({ behavior: 'smooth' });
+          if (window._kmOpenProfileMenuModal) window._kmOpenProfileMenuModal('friends');
         }
       });
       document.addEventListener('input', function(e) {
@@ -1867,7 +1865,7 @@ document.addEventListener('click', function(e) {
 })();
 </script>
 
-  <script src="./site-guard.js?v=116"></script>
+  <script src="./site-guard.js?v=117"></script>
 
 <div class="modal-backdrop" id="kmBadgeInfoBd" style="display:none;position:fixed;inset:0;z-index:9900;background:rgba(15,23,20,.55);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:14px;">
   <div style="width:100%;max-width:390px;background:var(--surface,#fff);color:var(--ink,#18201d);border-radius:20px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.28);text-align:center;position:relative;">
@@ -2127,8 +2125,7 @@ document.addEventListener('click', function(e) {
       const stBtn = document.getElementById('kmAccSettingsBtn');
       if (stBtn) stBtn.addEventListener('click', () => {
         closeAccModal();
-        document.getElementById('settingsDrawer')?.scrollIntoView({ behavior: 'smooth' });
-        document.querySelector('.tab-btn[data-tab="settings"]')?.click();
+        if (window._kmOpenProfileMenuModal) window._kmOpenProfileMenuModal('settings');
       });
       const darkChk = document.getElementById('profSetDark');
       if (darkChk) {
@@ -2189,6 +2186,63 @@ document.addEventListener('click', function(e) {
       border-color: var(--accent, #2c5e3b) !important;
     }
     #settingsDrawer .tab-btn.active::before { background: rgba(255,255,255,0.22); }
+    /* v117: Polished razor-straight profile action buttons */
+    .profile-actions {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      align-items: flex-start !important;
+      gap: 8px !important;
+      width: 100% !important;
+      padding-top: 16px !important;
+      border-top: 1px solid var(--border) !important;
+    }
+    .profile-actions .btn,
+    .profile-actions a.btn {
+      height: 40px !important;
+      min-height: 40px !important;
+      padding: 0 12px !important;
+      border-radius: 11px !important;
+      font-size: 13px !important;
+      font-weight: 600 !important;
+      line-height: 1 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 7px !important;
+      white-space: nowrap !important;
+      box-sizing: border-box !important;
+      margin: 0 !important;
+      box-shadow: 0 1px 2px rgba(20, 35, 24, 0.06) !important;
+      transition: transform .12s ease, border-color .15s ease, background .15s ease, box-shadow .15s ease !important;
+    }
+    .profile-actions .btn:hover,
+    .profile-actions a.btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(20, 35, 24, 0.10) !important;
+    }
+    .profile-actions .btn.hidden,
+    .profile-actions a.btn.hidden,
+    .profile-actions span.hidden {
+      display: none !important;
+    }
+    .km-notif-friends-col {
+      display: inline-flex !important;
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 8px !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    .km-notif-friends-col > .btn {
+      width: 100% !important;
+    }
+    /* v117: Hide Friends button inside «Меню и настройки профиля» (opened via profile button instead) */
+    #settingsDrawer .tab-btn[data-tab="friends"] {
+      display: none !important;
+    }
+    #settingsDrawer.km-friends-only .tabs {
+      display: none !important;
+    }
   </style>
   <script id="kmV115ProfileJs">
   (function(){
@@ -2230,7 +2284,11 @@ document.addEventListener('click', function(e) {
         drawer.classList.add('km-fwd-modal', 'hidden');
 
         const closeM = () => drawer.classList.add('hidden');
+        const titleEl = hdr.querySelector('h3');
         const openM = (tab) => {
+          const isFriends = tab === 'friends';
+          drawer.classList.toggle('km-friends-only', isFriends);
+          if (titleEl) titleEl.textContent = isFriends ? 'Друзья' : 'Меню и настройки профиля';
           drawer.classList.remove('hidden');
           if (tab) drawer.querySelector('.tab-btn[data-tab="' + tab + '"]')?.click();
         };
@@ -2243,6 +2301,7 @@ document.addEventListener('click', function(e) {
         document.getElementById('openFriendsTabBtn')?.addEventListener('click', () => openM('friends'));
         document.getElementById('kmFriendsQuickBtn')?.addEventListener('click', () => openM('friends'));
         document.getElementById('kmAccSettingsBtn')?.addEventListener('click', () => openM('settings'));
+        drawer.classList.add('hidden');
         window._kmOpenProfileMenuModal = openM;
       }
     }
