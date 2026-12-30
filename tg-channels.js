@@ -229,11 +229,14 @@
     return Array.isArray(room.members) && room.members.includes(me.myId);
   }
 
+  function isEliteUser(me) {
+    return !!(me && me.isAdmin); // GA- prefix or role/verifyType in ['admin', 'city_admin', 'teacher']
+  }
+
   function canPostInRoom(room) {
     const me = getMe();
     if (room.kind !== 'channel') return true; // Groups: everyone can chat
-    if (me.isAdmin || String(room.createdBy || '') === me.myId) return true;
-    return Array.isArray(room.admins) && room.admins.includes(me.myId);
+    return isEliteUser(me); // Channels: ONLY admin, city_admin, teacher (GA-)
   }
 
   function canManageRoom(room) {
@@ -392,6 +395,10 @@
     const isEdit = !!existingRoom;
     const isChannel = (existingRoom ? existingRoom.kind : kind) === 'channel';
     const me = getMe();
+    if (isChannel && !isEdit && !isEliteUser(me)) {
+      alert('Создавать каналы могут только администраторы, администраторы города и преподаватели. Вы можете создать группу!');
+      return;
+    }
     const bd = getBd();
 
     const draft = {
@@ -450,7 +457,7 @@
           ` : ''}
 
           <div style="font-size:12px;padding:9px 11px;border-radius:10px;background:rgba(47,93,80,.08);margin-bottom:14px;">
-            ${isChannel ? '📢 <strong>Канал:</strong> публиковать посты могут создатель и администраторы. Остальные участники читают и подписываются.' : '👥 <strong>Группа:</strong> писать сообщения могут все участники группы.'}
+            ${isChannel ? '📢 <strong>Канал:</strong> публиковать посты могут только администраторы, администраторы города и преподаватели. Остальные участники читают и подписываются.' : '👥 <strong>Группа:</strong> писать сообщения могут все участники группы.'}
           </div>
 
           <div style="display:flex;justify-content:flex-end;gap:8px;">
@@ -753,6 +760,7 @@
             <div id="kmTgChatStatus" style="font-size:11.5px;opacity:.7;">${room.kind === 'channel' ? 'Канал' : 'Группа'} • подключение…</div>
           </div>
         </button>
+        <button type="button" id="kmTgRoomMediaBtn" title="Медиа, файлы, ссылки, голосовые" class="km-tg-icon-btn" style="font-size:14px;">📎</button>
         <button type="button" id="kmTgChatRefresh" title="Обновить" class="km-tg-icon-btn">↻</button>
         <button type="button" id="kmTgClose" class="km-tg-icon-btn" style="border:0;background:transparent;">✕</button>
       </div>
@@ -763,8 +771,9 @@
           <button type="submit" class="km-tg-btn km-tg-btn-pri" style="white-space:nowrap;">Отправить</button>
         </form>
       ` : `
-        <div class="km-tg-form-bar" style="justify-content:center;">
-          <button type="button" id="kmTgSubBarBtn" class="km-tg-btn ${isSub ? 'km-tg-btn-out' : 'km-tg-btn-pri'}" style="width:100%;max-width:260px;">${isSub ? 'Вы подписаны (отписаться)' : 'Подписаться на канал'}</button>
+        <div class="km-tg-form-bar" style="flex-direction:column;align-items:center;gap:5px;">
+          <button type="button" id="kmTgSubBarBtn" class="km-tg-btn ${isSub ? 'km-tg-btn-out' : 'km-tg-btn-pri'}" style="width:100%;max-width:280px;">${isSub ? 'Вы подписаны (отписаться)' : 'Подписаться на канал'}</button>
+          <div style="font-size:11px;color:var(--muted);text-align:center;">Публиковать в каналах могут только администраторы, администраторы города и преподаватели.</div>
         </div>
       `}
     </div>`;
@@ -832,6 +841,8 @@
       }
     };
 
+    const rmb = bd.querySelector('#kmTgRoomMediaBtn');
+    if (rmb) rmb.onclick = () => openSharedMediaModal(did, room.name);
     bd.querySelector('#kmTgChatRefresh').onclick = () => {
       const stEl = bd.querySelector('#kmTgChatStatus');
       if (stEl) stEl.textContent = 'Обновление…';
@@ -887,6 +898,240 @@
     }
   }
 
+
+  /* ================== TELEGRAM-STYLE SHARED MEDIA (6 TABS) ================== */
+  const FAVS_KEY = 'km_chat_favs_v1';
+  const loadFavs = () => { try { return JSON.parse(localStorage.getItem(FAVS_KEY) || '{}'); } catch (_) { return {}; } };
+  const saveFavs = (o) => { try { localStorage.setItem(FAVS_KEY, JSON.stringify(o)); } catch (_) {} };
+
+  function injectMediaCss() {
+    if (document.getElementById('kmTgMediaCss')) return;
+    const s = document.createElement('style');
+    s.id = 'kmTgMediaCss';
+    s.textContent = `
+      .km-sm-tabs { display:flex; gap:6px; overflow-x:auto; padding:8px 14px 10px; scrollbar-width:none; border-bottom:1px solid var(--border); background:var(--panel); }
+      .km-sm-tabs::-webkit-scrollbar { display:none; }
+      .km-sm-tab { flex:0 0 auto; border:0; background:transparent; color:var(--muted); font-size:13px; font-weight:700; padding:6px 13px; border-radius:999px; cursor:pointer; font-family:inherit; transition:all .15s; white-space:nowrap; }
+      .km-sm-tab:hover { color:var(--ink); background:var(--panel-2); }
+      .km-sm-tab.active { background:rgba(59,130,246,.18); color:#3b82f6; }
+      .km-sm-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:5px; }
+      .km-sm-thumb { position:relative; aspect-ratio:1/1; border-radius:8px; overflow:hidden; background:var(--panel-2); cursor:pointer; display:block; border:1px solid var(--border); }
+      .km-sm-thumb img, .km-sm-thumb video { width:100%; height:100%; object-fit:cover; display:block; }
+      .km-sm-row { display:flex; align-items:center; gap:10px; padding:9px 10px; border-radius:11px; border:1px solid var(--border); background:var(--panel-2); color:var(--ink); text-decoration:none; }
+      .km-sm-row:hover { border-color:var(--accent); }
+      .km-sm-empty { text-align:center; color:var(--muted); padding:34px 14px; font-size:13.5px; }
+      .km-sm-sub { font-size:12px; color:var(--muted); margin-top:2px; }
+    `;
+    document.head.appendChild(s);
+  }
+
+  async function fetchDialogMsgs(did) {
+    // 1. Try local cache first
+    let rows = [];
+    try {
+      const c1 = JSON.parse(localStorage.getItem('ga_fast_chat_cache_v1') || '{}');
+      if (Array.isArray(c1[did])) rows = c1[did];
+    } catch (_) {}
+    try {
+      const c2 = loadMsgCache();
+      if (!rows.length && Array.isArray(c2[did])) rows = c2[did];
+    } catch (_) {}
+    // 2. Refresh from Supabase with timeout
+    try {
+      const r = await fetchTimeout(
+        `${SB_URL}/rest/v1/chat_messages?dialog_id=eq.${encodeURIComponent(did)}&order=created_at.desc&limit=200`,
+        { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY } },
+        6000
+      );
+      if (r.ok) {
+        const fresh = await r.json();
+        if (Array.isArray(fresh) && fresh.length) rows = fresh;
+      }
+    } catch (_) {}
+    return rows;
+  }
+
+  function extractUrls(text) {
+    const m = String(text || '').match(/https?:\/\/[^\s<>"')]+/gi);
+    return m || [];
+  }
+
+  function fmtDateShort(iso) {
+    try { return new Date(iso).toLocaleDateString('ru-RU', { day: '2-digit', month: 'short' }); } catch (_) { return ''; }
+  }
+
+  async function openSharedMediaModal(did, title) {
+    injectMediaCss();
+    if (!did) {
+      alert('Сначала выберите чат или канал.');
+      return;
+    }
+    let bd = document.getElementById('kmSmBd');
+    if (!bd) {
+      bd = document.createElement('div');
+      bd.id = 'kmSmBd';
+      bd.className = 'km-tg-bd';
+      document.body.appendChild(bd);
+      bd.addEventListener('click', e => { if (e.target === bd) bd.classList.remove('open'); });
+    }
+
+    const tabs = [
+      ['media', 'Медиа'],
+      ['favs', 'Избранное'],
+      ['files', 'Файлы'],
+      ['links', 'Ссылки'],
+      ['music', 'Музыка'],
+      ['voice', 'Голосовые']
+    ];
+    let activeTab = 'media';
+    let allRows = [];
+
+    const draw = () => {
+      const media = [], files = [], links = [], music = [], voice = [];
+      const favMap = loadFavs()[did] || {};
+      const favs = [];
+
+      allRows.forEach(m => {
+        const mt = String(m.msg_type || 'text').toLowerCase();
+        const url = m.media_url || '';
+        const name = String(m.media_name || '');
+        const mime = String(m.media_mime || (m.raw_meta && m.raw_meta.mime) || '');
+        if (favMap[m.id]) favs.push(m);
+
+        if (mt === 'image' || (url && /\.(jpe?g|png|webp|gif)$/i.test(name || url))) {
+          media.push(Object.assign({ _kind: 'image', _url: url }, m));
+        } else if (mt === 'video' || (url && /\.(mp4|webm|mov)$/i.test(name || url))) {
+          media.push(Object.assign({ _kind: 'video', _url: url }, m));
+        } else if (mt === 'voice') {
+          voice.push(m);
+        } else if (mt === 'audio' || mime.startsWith('audio/') || (url && /\.(mp3|m4a|wav|ogg|flac)$/i.test(name || url))) {
+          music.push(m);
+        } else if (mt === 'file' || (url && !mime.startsWith('image/') && !mime.startsWith('video/'))) {
+          files.push(m);
+        }
+        extractUrls(m.text).forEach(u => links.push({ url: u, text: m.text, created_at: m.created_at, id: m.id }));
+      });
+
+      const counts = { media: media.length, favs: favs.length, files: files.length, links: links.length, music: music.length, voice: voice.length };
+      const totalMedia = media.length + files.length + music.length + voice.length;
+      const countLbl = activeTab === 'media' ? `${media.length} медиафайлов`
+        : activeTab === 'favs' ? `${favs.length} в избранном`
+        : activeTab === 'files' ? `${files.length} файлов`
+        : activeTab === 'links' ? `${links.length} ссылок`
+        : activeTab === 'music' ? `${music.length} аудиозаписей`
+        : `${voice.length} голосовых`;
+
+      let bodyHtml = '';
+      if (activeTab === 'media') {
+        bodyHtml = media.length
+          ? `<div class="km-sm-grid">${media.map(x => x._kind === 'video'
+              ? `<a class="km-sm-thumb" href="${esc(x._url)}" target="_blank" rel="noopener"><video src="${esc(x._url)}" muted playsinline></video></a>`
+              : `<a class="km-sm-thumb" href="${esc(x._url)}" target="_blank" rel="noopener"><img src="${esc(x._url)}" alt="" loading="lazy" /></a>`
+            ).join('')}</div>`
+          : `<div class="km-sm-empty">Фото и видео в этом чате пока нет.</div>`;
+      } else if (activeTab === 'favs') {
+        bodyHtml = favs.length
+          ? `<div style="display:flex;flex-direction:column;gap:8px;">${favs.map(m => `<div class="km-sm-row" style="justify-content:space-between;">
+              <div style="min-width:0;flex:1;">
+                <div style="font-size:13.5px;word-break:break-word;">${esc(m.text || m.media_name || 'Сообщение')}</div>
+                <div class="km-sm-sub">${fmtDateShort(m.created_at)}</div>
+              </div>
+              <button type="button" class="km-tg-icon-btn" data-unfav="${esc(m.id)}" title="Убрать из избранного">★</button>
+            </div>`).join('')}</div>`
+          : `<div class="km-sm-empty">В избранном пока пусто.</div>`;
+      } else if (activeTab === 'files') {
+        bodyHtml = files.length
+          ? `<div style="display:flex;flex-direction:column;gap:8px;">${files.map(m => `<a class="km-sm-row" href="${esc(m.media_url || '#')}" target="_blank" rel="noopener" download>
+              <span style="font-size:20px;">📄</span>
+              <div style="min-width:0;flex:1;">
+                <div style="font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(m.media_name || 'Файл')}</div>
+                <div class="km-sm-sub">${fmtDateShort(m.created_at)}</div>
+              </div>
+            </a>`).join('')}</div>`
+          : `<div class="km-sm-empty">Файлов в этом чате пока нет.</div>`;
+      } else if (activeTab === 'links') {
+        bodyHtml = links.length
+          ? `<div style="display:flex;flex-direction:column;gap:8px;">${links.map(l => `<a class="km-sm-row" href="${esc(l.url)}" target="_blank" rel="noopener">
+              <span style="font-size:18px;">🔗</span>
+              <div style="min-width:0;flex:1;">
+                <div style="font-weight:700;font-size:13px;color:#3b82f6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(l.url)}</div>
+                <div class="km-sm-sub">${fmtDateShort(l.created_at)}</div>
+              </div>
+            </a>`).join('')}</div>`
+          : `<div class="km-sm-empty">Ссылок в этом чате пока нет.</div>`;
+      } else if (activeTab === 'music') {
+        bodyHtml = music.length
+          ? `<div style="display:flex;flex-direction:column;gap:8px;">${music.map(m => `<div class="km-sm-row" style="flex-direction:column;align-items:stretch;gap:6px;">
+              <div style="font-weight:700;font-size:13px;">🎵 ${esc(m.media_name || 'Аудиозапись')} <span class="km-sm-sub">• ${fmtDateShort(m.created_at)}</span></div>
+              ${m.media_url ? `<audio controls preload="none" src="${esc(m.media_url)}" style="width:100%;height:34px;"></audio>` : ''}
+            </div>`).join('')}</div>`
+          : `<div class="km-sm-empty">Музыки и аудиофайлов пока нет.</div>`;
+      } else {
+        bodyHtml = voice.length
+          ? `<div style="display:flex;flex-direction:column;gap:8px;">${voice.map(m => `<div class="km-sm-row" style="flex-direction:column;align-items:stretch;gap:6px;">
+              <div style="font-weight:700;font-size:13px;">🎤 Голосовое сообщение <span class="km-sm-sub">• ${fmtDateShort(m.created_at)}</span></div>
+              ${m.media_url ? `<audio controls preload="none" src="${esc(m.media_url)}" style="width:100%;height:34px;"></audio>` : ''}
+            </div>`).join('')}</div>`
+          : `<div class="km-sm-empty">Голосовых сообщений пока нет.</div>`;
+      }
+
+      bd.innerHTML = `<div class="km-tg-modal" style="max-width:560px;height:80vh;">
+        <div class="km-tg-mh" style="align-items:flex-start;">
+          <div style="flex:1;min-width:0;">
+            <strong style="display:block;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(title || 'Вложения чата')}</strong>
+            <div class="km-sm-sub">${countLbl}${totalMedia ? ` • всего ${totalMedia}` : ''}</div>
+          </div>
+          <button type="button" id="kmSmClose" class="km-tg-icon-btn" style="border:0;background:transparent;">✕</button>
+        </div>
+        <div class="km-sm-tabs">
+          ${tabs.map(([id, lbl]) => `<button type="button" class="km-sm-tab${id === activeTab ? ' active' : ''}" data-sm-tab="${id}">${lbl}${counts[id] ? ` <span style="opacity:.65;font-size:11px;">${counts[id]}</span>` : ''}</button>`).join('')}
+        </div>
+        <div class="km-tg-mb">${bodyHtml}</div>
+      </div>`;
+
+      bd.querySelector('#kmSmClose').onclick = () => bd.classList.remove('open');
+      bd.querySelectorAll('[data-sm-tab]').forEach(b => {
+        b.onclick = () => { activeTab = b.dataset.smTab; draw(); };
+      });
+      bd.querySelectorAll('[data-unfav]').forEach(b => {
+        b.onclick = () => {
+          const all = loadFavs();
+          if (all[did]) { delete all[did][b.dataset.unfav]; saveFavs(all); }
+          draw();
+        };
+      });
+    };
+
+    bd.classList.add('open');
+    draw();
+    allRows = await fetchDialogMsgs(did);
+    if (bd.classList.contains('open')) draw();
+  }
+
+  function mountHeaderMediaButton() {
+    const hdr = document.getElementById('chatHeader');
+    if (!hdr || document.getElementById('kmHdrMediaBtn')) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'kmHdrMediaBtn';
+    btn.className = 'icon-btn';
+    btn.title = 'Медиа, Избранное, Файлы, Ссылки, Музыка, Голосовые';
+    btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>';
+    const clearBtn = document.getElementById('clearDlgBtn');
+    if (clearBtn) hdr.insertBefore(btn, clearBtn);
+    else hdr.appendChild(btn);
+    btn.onclick = () => {
+      const st = window._kmChatState;
+      const peerId = (st && st.getActivePeerId && st.getActivePeerId()) || '';
+      const myId = (st && st.getMyId && st.getMyId()) || '';
+      let did = (st && st.getActiveDialogId && st.getActiveDialogId()) || '';
+      if (!did && myId && peerId) did = [String(myId), String(peerId)].sort().join('__');
+      const title = (document.getElementById('hdrName') || {}).textContent || 'Вложения чата';
+      openSharedMediaModal(did, title);
+    };
+  }
+  window.KM_OPEN_SHARED_MEDIA = openSharedMediaModal;
+
   function init() {
     injectStyles();
 
@@ -924,6 +1169,8 @@
 
       plus.onclick = (e) => {
         e.stopPropagation();
+        const chItem = menu.querySelector('#kmTgNewChannel');
+        if (chItem) chItem.style.display = isEliteUser(getMe()) ? 'flex' : 'none';
         const r = plus.getBoundingClientRect();
         menu.style.top = (r.bottom + 6) + 'px';
         menu.style.left = Math.max(10, Math.min(window.innerWidth - 220, r.right - 210)) + 'px';
@@ -983,6 +1230,7 @@
     syncGlobalTheme();
     new MutationObserver(syncGlobalTheme).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
+    mountHeaderMediaButton();
     renderSidebarRooms();
     syncRoomsFromCloud();
   }
