@@ -81,8 +81,8 @@
       .km109-inp { width:100%; padding:8px 11px; border-radius:10px; border:1px solid var(--border,#cbd5e1); background:var(--surface-solid,#fff); color:inherit; font-size:13.5px; font-family:inherit; }
       body.dark .km109-inp, body.dark-theme .km109-inp { background:#121c17; border-color:#2f4338; color:#eaf2ec; }
       /* Before-After Slider */
-      .km109-ba-box { position:relative; width:100%; max-width:100%; margin:10px 0 0; height:clamp(320px, 62vh, 720px); border-radius:14px; overflow:hidden; border:1px solid var(--border,#cbd5e1); background:#0f1612; user-select:none; }
-      .km109-ba-box img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; pointer-events:none; }
+      .km109-ba-box { position:relative; width:100%; max-width:100%; margin:10px 0 0; height:clamp(360px, 68vh, 760px); border-radius:14px; overflow:hidden; border:1px solid var(--border,#cbd5e1); background:#141c17; user-select:none; }
+      .km109-ba-box img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; pointer-events:none; }
       .km109-ba-top { position:absolute; inset:0; overflow:hidden; width:100%; clip-path:inset(0 50% 0 0); }
       .km109-ba-line { position:absolute; top:0; bottom:0; left:50%; width:3px; background:#fff; box-shadow:0 0 8px rgba(0,0,0,.6); pointer-events:none; }
       .km109-ba-range { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:ew-resize; margin:0; z-index:4; }
@@ -360,7 +360,7 @@
     card.innerHTML = `<div class="km109-h"><h3>Интерактивное сравнение «Было — Стало»</h3><span style="font-size:12px;opacity:.7;">Потяните шторку влево или вправо</span></div>
       <div class="km109-ba-box">
         <img src="${esc(afterSrc)}" alt="Стало" />
-        <div class="km109-ba-top" id="kmBaTop"><img src="${esc(beforeSrc)}" alt="Было" style="width:100%;height:100%;object-fit:cover;" /></div>
+        <div class="km109-ba-top" id="kmBaTop"><img src="${esc(beforeSrc)}" alt="Было" style="width:100%;height:100%;object-fit:contain;" /></div>
         <div class="km109-ba-line" id="kmBaLine"></div>
         <span class="km109-ba-lbl" style="left:10px;">Было</span>
         <span class="km109-ba-lbl" style="right:10px;">Стало</span>
