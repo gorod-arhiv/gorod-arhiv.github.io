@@ -647,65 +647,309 @@
     });
   }
 
-  // === 6. Паспорт краеведа с печатями (profile.html) ===
+  // === 6. Паспорт краеведа (книжка-разворот с печатями и экспортом в PNG, v114) ===
+  function injectPassportStyles() {
+    if (document.getElementById('km114PassStyle')) return;
+    const st = document.createElement('style');
+    st.id = 'km114PassStyle';
+    st.textContent = `
+      .km-pass-desk {
+        background: linear-gradient(145deg, #b89166 0%, #9b7349 52%, #86603b 100%);
+        padding: 18px; border-radius: 16px; box-shadow: inset 0 2px 14px rgba(0,0,0,.22);
+      }
+      html[data-theme="dark"] .km-pass-desk {
+        background: linear-gradient(145deg, #3c2f23 0%, #2a2018 55%, #1e1711 100%);
+      }
+      .km-pass-book {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 0; max-width: 960px; margin: 0 auto;
+        border-radius: 10px; overflow: hidden;
+        box-shadow: 0 18px 38px rgba(0,0,0,.38), 0 0 0 2px rgba(92,66,42,.45);
+        font-family: Georgia, "Times New Roman", serif;
+      }
+      @media (max-width: 760px) {
+        .km-pass-book { grid-template-columns: 1fr; }
+        .km-pass-page.left { border-right: 0 !important; border-bottom: 2px solid rgba(110,82,52,.35); }
+      }
+      .km-pass-page {
+        position: relative; padding: 22px 24px 20px; color: #2b2218;
+        background:
+          repeating-radial-gradient(circle at 0 0, transparent 0, transparent 14px, rgba(139,109,72,.045) 14.5px, transparent 15px),
+          repeating-radial-gradient(circle at 100% 100%, transparent 0, transparent 16px, rgba(139,109,72,.04) 16.5px, transparent 17px),
+          linear-gradient(180deg, #f8f2e4 0%, #f1e6cf 50%, #f6efe0 100%);
+        border: 3px double rgba(124,96,60,.45);
+      }
+      .km-pass-page.left {
+        border-right: 1px solid rgba(90,65,40,.35);
+        box-shadow: inset -18px 0 28px -14px rgba(60,42,22,.28);
+      }
+      .km-pass-page.right {
+        box-shadow: inset 18px 0 28px -14px rgba(60,42,22,.24);
+        display: flex; flex-direction: column;
+      }
+      .km-pass-emblem {
+        width: 44px; height: 44px; margin: 0 auto 6px; border-radius: 50%;
+        border: 2px solid #8c6d45; display: flex; align-items: center; justify-content: center;
+        font-size: 20px; color: #6e4e2a; background: rgba(255,250,240,.65);
+      }
+      .km-pass-org { text-align:center; font-size:11px; letter-spacing:1.4px; font-weight:700; color:#4f3c26; text-transform:uppercase; }
+      .km-pass-title { text-align:center; font-size:21px; letter-spacing:1.2px; font-weight:700; color:#2b2014; margin-top:4px; line-height:1.1; }
+      .km-pass-sub { text-align:center; font-size:10px; letter-spacing:1.6px; color:#6c563a; text-transform:uppercase; margin-top:2px; }
+      .km-pass-num { text-align:center; font-size:15px; font-weight:700; color:#8f2420; letter-spacing:1px; margin:7px 0 12px; font-family: "Courier New", monospace; }
+      .km-pass-body { display: grid; grid-template-columns: 126px 1fr; gap: 16px; align-items: start; }
+      @media (max-width: 480px) { .km-pass-body { grid-template-columns: 1fr; } }
+      .km-pass-photo-wrap { position: relative; text-align: center; }
+      .km-pass-photo {
+        width: 118px; height: 152px; margin: 0 auto; border: 3px solid #fff;
+        box-shadow: 0 3px 10px rgba(0,0,0,.22); background: #dfd4bd;
+        overflow: hidden; display: flex; align-items: center; justify-content: center;
+        font-size: 40px; font-weight: 700; color: #5b462d;
+      }
+      .km-pass-photo img { width:100%; height:100%; object-fit:cover; filter: sepia(.28) contrast(1.06); }
+      .km-pass-corner-seal {
+        position: absolute; right: -8px; bottom: 26px; width: 64px; height: 64px; border-radius: 50%;
+        border: 2.5px solid rgba(46,64,142,.72); color: rgba(46,64,142,.82);
+        display: flex; align-items: center; justify-content: center; text-align: center;
+        font-size: 8px; font-weight: 700; line-height: 1.1; transform: rotate(-14deg);
+        background: rgba(248,242,228,.22); pointer-events: none; letter-spacing: .4px;
+        box-shadow: inset 0 0 0 2px rgba(46,64,142,.38);
+      }
+      .km-pass-sig-lbl { font-size: 10px; color:#5a4630; margin-top: 12px; line-height:1.25; }
+      .km-pass-sig {
+        font-family: "Brush Script MT", "Segoe Script", Georgia, cursive;
+        font-style: italic; font-size: 19px; color: #1e2d5a; margin-top: 2px;
+        border-bottom: 1px dashed rgba(90,70,48,.4); padding-bottom: 2px;
+      }
+      .km-pass-fields { display: grid; gap: 6px; font-size: 13px; }
+      .km-pass-field { border-bottom: 1px solid rgba(110,85,55,.22); padding-bottom: 3px; }
+      .km-pass-field small { display:block; font-size:9.5px; color:#6d583e; font-family: -apple-system, sans-serif; }
+      .km-pass-field b { font-size: 13.5px; color: #1f1710; letter-spacing: .25px; }
+      .km-pass-stamps-grid {
+        position: relative; flex: 1; display: grid; grid-template-columns: repeat(2, 1fr);
+        gap: 14px 12px; align-content: start; padding: 8px 4px 16px;
+      }
+      .km-ink-stamp {
+        min-height: 78px; padding: 8px 10px; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; text-align: center;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        text-transform: uppercase; letter-spacing: .6px; user-select: none;
+        transition: transform .18s ease;
+      }
+      .km-ink-stamp:hover { transform: scale(1.04) rotate(0deg) !important; }
+      .km-ink-stamp.round { border-radius: 50%; width: 108px; height: 108px; margin: 0 auto; border-width: 3px; border-style: solid; box-shadow: inset 0 0 0 2px currentColor; }
+      .km-ink-stamp.rect { border-radius: 5px; border-width: 3px; border-style: solid; box-shadow: inset 0 0 0 1.5px currentColor; }
+      .km-ink-stamp.oval { border-radius: 50%; border-width: 3px; border-style: solid; box-shadow: inset 0 0 0 1.5px currentColor; padding: 12px 14px; }
+      .km-ink-stamp.c-indigo { color: rgba(54,58,136,.84); border-color: rgba(54,58,136,.84); }
+      .km-ink-stamp.c-navy   { color: rgba(29,59,112,.86); border-color: rgba(29,59,112,.86); }
+      .km-ink-stamp.c-green  { color: rgba(24,112,62,.86); border-color: rgba(24,112,62,.86); }
+      .km-ink-stamp.c-burg   { color: rgba(140,42,40,.85); border-color: rgba(140,42,40,.85); }
+      .km-ink-stamp.c-brown  { color: rgba(94,74,52,.84); border-color: rgba(94,74,52,.84); }
+      .km-ink-stamp.c-teal   { color: rgba(24,104,108,.85); border-color: rgba(24,104,108,.85); }
+      .km-ink-stamp.locked {
+        color: rgba(110,92,68,.36) !important; border-color: rgba(110,92,68,.3) !important;
+        border-style: dashed !important; box-shadow: none !important;
+      }
+      .km-ink-stamp .s-top { font-size: 8.5px; font-weight: 700; opacity: .9; }
+      .km-ink-stamp .s-mid { font-size: 11px; font-weight: 800; margin: 2px 0; line-height: 1.1; }
+      .km-ink-stamp .s-dt  { font-size: 8.5px; font-family: "Courier New", monospace; font-weight: 700; opacity: .88; }
+      .km-pass-foot {
+        display:flex; justify-content:space-between; align-items:flex-end;
+        font-size:10px; color:#6c563a; border-top:1px dashed rgba(110,85,55,.28); padding-top:8px; margin-top:auto;
+      }
+      .km-pass-compass { font-size:28px; opacity:.35; line-height:1; }
+    `;
+    document.head.appendChild(st);
+  }
+
   function renderPassport() {
     if (page !== 'profile.html') return;
+    injectPassportStyles();
     earnStamp('visit');
     const stamps = getJson(LS_STAMPS, {});
+    if (getJson('km_reviews_cache_v1', []).length) stamps.review = stamps.review || new Date().toISOString();
+
+    const u = currentUser() || {};
+    const fullFio = (u.fio || u.fullName || u.name || localStorage.getItem('km_session_user_v1') || 'Участник').trim();
+    const parts = fullFio.split(/\s+/);
+    const surname = parts[0] || '—';
+    const givenName = parts[1] || '—';
+    const patronymic = parts.slice(2).join(' ') || '—';
+    const rawId = document.getElementById('userIdPill')?.textContent?.replace(/^ID:\s*/i, '').trim() || (u.userId || u.id || 'US-10000');
+    const roleMap = {
+      admin: 'Администратор',
+      city_admin: 'Администратор города',
+      teacher: 'Преподаватель',
+      user: 'Действительный участник'
+    };
+    const statusLabel = roleMap[u.verifyType || u.role] || 'Исследователь проекта';
+    const issueDate = u.createdAt ? new Date(u.createdAt).toLocaleDateString('ru-RU') : new Date().toLocaleDateString('ru-RU');
+    const sigText = (givenName !== '—' ? givenName[0] + '. ' : '') + surname;
+
+    const srcAva = document.getElementById('profAvatarImg');
+    const avaUrl = (srcAva && srcAva.src && !srcAva.classList.contains('hidden')) ? srcAva.src : (u.avatar || '');
+
     const defs = [
-      { id: 'visit', icon: '🧭', label: 'Первое посещение' },
-      { id: 'streets', icon: '🛣', label: 'Знаток улиц' },
-      { id: 'daily_q', icon: '❓', label: 'Вопрос дня' },
-      { id: 'initiative', icon: '💡', label: 'Участник инициатив' },
-      { id: 'album', icon: '🖼', label: 'Фотохранитель' },
-      { id: 'review', icon: '⭐', label: 'Отзыв о проекте' }
+      { id: 'visit',      shape: 'round', color: 'c-indigo', rot: '-8deg',  top: 'ГОРОДА-АРХИВЫ', mid: 'ПЕРВЫЙ\nВИЗИТ' },
+      { id: 'streets',    shape: 'rect',  color: 'c-navy',   rot: '5deg',   top: 'КОЗЛОВ ↔ МИЧУРИНСК', mid: 'ЗНАТОК УЛИЦ' },
+      { id: 'daily_q',    shape: 'round', color: 'c-green',  rot: '-5deg',  top: 'ИСТОРИЯ ГОРОДА', mid: 'ВОПРОС\nДНЯ' },
+      { id: 'initiative', shape: 'oval',  color: 'c-burg',   rot: '4deg',   top: 'ГОРОДСКАЯ СРЕДА', mid: 'ИНИЦИАТИВА' },
+      { id: 'album',      shape: 'rect',  color: 'c-brown',  rot: '-4deg',  top: 'СТАРЫЙ АЛЬБОМ', mid: 'ФОТОХРАНИТЕЛЬ' },
+      { id: 'review',     shape: 'round', color: 'c-teal',   rot: '7deg',   top: 'ОТЗЫВ 1–5★', mid: 'ОЦЕНКА\nПРОЕКТА' }
     ];
-    if (getJson('km_reviews_cache_v1', []).length) stamps.review = stamps.review || '1';
     const earned = defs.filter(x => !!stamps[x.id]).length;
+    const fmtDate = (iso) => {
+      if (!iso) return '—';
+      const d = new Date(iso);
+      return isNaN(d.getTime()) ? new Date().toLocaleDateString('ru-RU') : d.toLocaleDateString('ru-RU');
+    };
 
     const c = getHost('km112PassportCard');
     c.innerHTML = `
       <div class="km112-head">
         <h3>📕 Паспорт краеведа</h3>
-        <div style="display:flex;gap:8px;align-items:center;">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
           <span class="km112-muted">Печатей: ${earned}/${defs.length}</span>
-          <button type="button" class="km112-btn sec" id="km112PassPng">Скачать PNG</button>
+          <button type="button" class="km112-btn" id="km112PassPng">⬇ Скачать разворот (PNG)</button>
         </div>
       </div>
-      <div class="km112-stamps">
-        ${defs.map(st => `
-          <div class="km112-stamp ${stamps[st.id] ? 'earned' : ''}">
-            <div style="font-size:1.6rem;">${st.icon}</div>
-            <div style="font-weight:600;font-size:.86rem;margin-top:4px;">${st.label}</div>
-            <div class="km112-muted">${stamps[st.id] ? 'Получено' : 'Не открыто'}</div>
+      <div class="km-pass-desk">
+        <div class="km-pass-book">
+          <div class="km-pass-page left">
+            <div class="km-pass-emblem">🏛</div>
+            <div class="km-pass-org">Города-архивы: Козлов — Мичуринск</div>
+            <div class="km-pass-title">ПАСПОРТ КРАЕВЕДА</div>
+            <div class="km-pass-sub">Local Historian Passport</div>
+            <div class="km-pass-num">№ ${esc(rawId)}-КР</div>
+            <div class="km-pass-body">
+              <div class="km-pass-photo-wrap">
+                <div class="km-pass-photo">
+                  ${avaUrl ? `<img src="${esc(avaUrl)}" alt="Фото" />` : esc((surname[0] || 'К').toUpperCase())}
+                </div>
+                <div class="km-pass-corner-seal">ГОРОДА-<br>АРХИВЫ<br>• ПЕЧАТЬ •</div>
+                <div class="km-pass-sig-lbl">Подпись владельца<br><span style="opacity:.75;">Holder's signature</span></div>
+                <div class="km-pass-sig">${esc(sigText)}</div>
+              </div>
+              <div class="km-pass-fields">
+                <div class="km-pass-field"><small>Фамилия / Surname</small><b>${esc(surname.toUpperCase())}</b></div>
+                <div class="km-pass-field"><small>Имя / Given name</small><b>${esc(givenName.toUpperCase())}</b></div>
+                <div class="km-pass-field"><small>Отчество / Patronymic</small><b>${esc(patronymic.toUpperCase())}</b></div>
+                <div class="km-pass-field"><small>Статус / Status</small><b>${esc(statusLabel)}</b></div>
+                <div class="km-pass-field"><small>Регион исследований / Research Region</small><b>Козлов — Мичуринск</b></div>
+                <div class="km-pass-field"><small>Дата выдачи / Date of issue</small><b>${esc(issueDate)}</b></div>
+                <div class="km-pass-field" style="border-bottom:0;"><small>Действителен до / Valid until</small><b>Бессрочно</b></div>
+              </div>
+            </div>
           </div>
-        `).join('')}
+          <div class="km-pass-page right">
+            <div class="km-pass-org" style="margin-bottom:2px;">Отметки о посещениях и экспедициях</div>
+            <div class="km-pass-sub" style="margin-bottom:12px;">Expedition &amp; Visit Stamps</div>
+            <div class="km-pass-stamps-grid">
+              ${defs.map(st => {
+                const ok = !!stamps[st.id];
+                return `<div class="km-ink-stamp ${st.shape} ${st.color} ${ok ? '' : 'locked'}" style="transform:rotate(${st.rot});">
+                  <span class="s-top">${esc(st.top)}</span>
+                  <span class="s-mid">${esc(st.mid).replace(/\n/g, '<br>')}</span>
+                  <span class="s-dt">${ok ? esc(fmtDate(stamps[st.id])) : 'НЕ ОТКРЫТО'}</span>
+                </div>`;
+              }).join('')}
+            </div>
+            <div class="km-pass-foot">
+              <div class="km-pass-compass">🧭</div>
+              <div>Страница / Page 3</div>
+            </div>
+          </div>
+        </div>
       </div>
     `;
+
     c.querySelector('#km112PassPng').onclick = () => {
-      const dark = document.documentElement.classList.contains('dark');
-      const cv = document.createElement('canvas'); cv.width = 760; cv.height = 420;
+      const cv = document.createElement('canvas'); cv.width = 1200; cv.height = 680;
       const ctx = cv.getContext('2d');
-      ctx.fillStyle = dark ? '#111814' : '#f5f2eb'; ctx.fillRect(0, 0, 760, 420);
-      ctx.strokeStyle = dark ? '#4c9a63' : '#2c5e3b'; ctx.lineWidth = 6; ctx.strokeRect(18, 18, 724, 384);
-      ctx.fillStyle = dark ? '#eef3ef' : '#1e2420'; ctx.font = 'bold 28px sans-serif';
-      ctx.fillText('ПАСПОРТ КРАЕВЕДА: КОЗЛОВ — МИЧУРИНСК', 46, 74);
-      ctx.font = '20px sans-serif'; ctx.fillStyle = dark ? '#a6b4aa' : '#566059';
-      ctx.fillText('Владелец: ' + currentUserName(), 46, 112);
-      ctx.fillText('Собрано печатей: ' + earned + ' из ' + defs.length, 46, 144);
-      defs.forEach((st, i) => {
-        const x = 46 + (i % 3) * 230, y = 185 + Math.floor(i / 3) * 102;
-        ctx.strokeStyle = stamps[st.id] ? '#16a34a' : (dark ? '#3b4a42' : '#bbb');
-        ctx.lineWidth = 2; ctx.strokeRect(x, y, 210, 82);
-        ctx.fillStyle = dark ? '#eef3ef' : '#1e2420'; ctx.font = '18px sans-serif';
-        ctx.fillText(st.label, x + 14, y + 36);
-        ctx.font = '14px sans-serif'; ctx.fillStyle = stamps[st.id] ? '#16a34a' : '#888';
-        ctx.fillText(stamps[st.id] ? '✓ ПЕЧАТЬ ПОЛУЧЕНА' : 'Не открыто', x + 14, y + 62);
+      const dg = ctx.createLinearGradient(0, 0, 1200, 680);
+      dg.addColorStop(0, '#b89166'); dg.addColorStop(1, '#86603b');
+      ctx.fillStyle = dg; ctx.fillRect(0, 0, 1200, 680);
+      ctx.fillStyle = 'rgba(0,0,0,0.32)'; ctx.fillRect(66, 48, 1080, 594);
+      const pg = ctx.createLinearGradient(58, 40, 1142, 624);
+      pg.addColorStop(0, '#f8f2e4'); pg.addColorStop(0.5, '#efe4cc'); pg.addColorStop(1, '#f7f0e1');
+      ctx.fillStyle = pg; ctx.fillRect(58, 40, 1084, 584);
+      const sg = ctx.createLinearGradient(575, 0, 625, 0);
+      sg.addColorStop(0, 'rgba(60,42,22,0)'); sg.addColorStop(0.5, 'rgba(60,42,22,0.28)'); sg.addColorStop(1, 'rgba(60,42,22,0)');
+      ctx.fillStyle = sg; ctx.fillRect(575, 40, 50, 584);
+      ctx.strokeStyle = 'rgba(124,96,60,0.55)'; ctx.lineWidth = 3;
+      ctx.strokeRect(72, 54, 514, 556); ctx.strokeRect(614, 54, 514, 556);
+      ctx.fillStyle = '#4f3c26'; ctx.textAlign = 'center'; ctx.font = 'bold 14px Georgia, serif';
+      ctx.fillText('ГОРОДА-АРХИВЫ: КОЗЛОВ — МИЧУРИНСК', 329, 106);
+      ctx.fillStyle = '#2b2014'; ctx.font = 'bold 30px Georgia, serif';
+      ctx.fillText('ПАСПОРТ КРАЕВЕДА', 329, 146);
+      ctx.fillStyle = '#6c563a'; ctx.font = '13px Georgia, serif';
+      ctx.fillText('LOCAL HISTORIAN PASSPORT', 329, 168);
+      ctx.fillStyle = '#8f2420'; ctx.font = 'bold 20px "Courier New", monospace';
+      ctx.fillText('№ ' + rawId + '-КР', 329, 202);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(98, 224, 148, 190);
+      ctx.fillStyle = '#dfd4bd'; ctx.fillRect(104, 230, 136, 178);
+      ctx.fillStyle = '#5b462d'; ctx.font = 'bold 54px Georgia, serif';
+      ctx.fillText((surname[0] || 'К').toUpperCase(), 172, 336);
+      ctx.textAlign = 'left'; ctx.fillStyle = '#5a4630'; ctx.font = '12px sans-serif';
+      ctx.fillText('Подпись владельца', 102, 466);
+      ctx.fillStyle = '#1e2d5a'; ctx.font = 'italic 26px Georgia, serif';
+      ctx.fillText(sigText, 102, 502);
+      const fields = [
+        ['Фамилия / Surname', surname.toUpperCase()],
+        ['Имя / Given name', givenName.toUpperCase()],
+        ['Отчество / Patronymic', patronymic.toUpperCase()],
+        ['Статус / Status', statusLabel],
+        ['Регион исследований', 'Козлов — Мичуринск'],
+        ['Дата выдачи', issueDate],
+        ['Действителен до', 'Бессрочно']
+      ];
+      fields.forEach(([k, v], idx) => {
+        const y = 242 + idx * 50;
+        ctx.fillStyle = '#6d583e'; ctx.font = '11px sans-serif'; ctx.fillText(k, 272, y);
+        ctx.fillStyle = '#1f1710'; ctx.font = 'bold 17px Georgia, serif'; ctx.fillText(v, 272, y + 20);
+        ctx.strokeStyle = 'rgba(110,85,55,0.25)'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(272, y + 28); ctx.lineTo(560, y + 28); ctx.stroke();
       });
-      const a = document.createElement('a');
-      a.download = 'pasport-kraeveda.png';
-      a.href = cv.toDataURL('image/png');
-      a.click();
+      ctx.textAlign = 'center'; ctx.fillStyle = '#4f3c26'; ctx.font = 'bold 14px Georgia, serif';
+      ctx.fillText('ОТМЕТКИ О ПОСЕЩЕНИЯХ И ЭКСПЕДИЦИЯХ', 871, 106);
+      ctx.fillStyle = '#6c563a'; ctx.font = '12px Georgia, serif';
+      ctx.fillText('EXPEDITION & VISIT STAMPS', 871, 126);
+      const colorHex = { 'c-indigo':'#363a88', 'c-navy':'#1d3b70', 'c-green':'#18703e', 'c-burg':'#8c2a28', 'c-brown':'#5e4a34', 'c-teal':'#18686c' };
+      defs.forEach((st, i) => {
+        const ok = !!stamps[st.id];
+        const cx = 746 + (i % 2) * 246, cy = 228 + Math.floor(i / 2) * 140;
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate((parseFloat(st.rot) || 0) * Math.PI / 180);
+        ctx.globalAlpha = ok ? 0.88 : 0.28;
+        ctx.strokeStyle = ok ? (colorHex[st.color] || '#363a88') : '#6e5c44';
+        ctx.fillStyle = ctx.strokeStyle; ctx.lineWidth = 3;
+        if (!ok) ctx.setLineDash([6, 4]);
+        if (st.shape === 'round') {
+          ctx.beginPath(); ctx.arc(0, 0, 56, 0, Math.PI * 2); ctx.stroke();
+          ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, 48, 0, Math.PI * 2); ctx.stroke();
+        } else if (st.shape === 'oval') {
+          ctx.beginPath(); ctx.ellipse(0, 0, 82, 46, 0, 0, Math.PI * 2); ctx.stroke();
+        } else {
+          ctx.strokeRect(-86, -42, 172, 84);
+        }
+        ctx.setLineDash([]);
+        ctx.font = 'bold 10px sans-serif'; ctx.fillText(st.top, 0, -18);
+        ctx.font = 'bold 14px sans-serif'; ctx.fillText(st.mid.replace(/\n/g, ' '), 0, 4);
+        ctx.font = 'bold 11px "Courier New", monospace'; ctx.fillText(ok ? fmtDate(stamps[st.id]) : 'НЕ ОТКРЫТО', 0, 24);
+        ctx.restore();
+      });
+      ctx.fillStyle = '#6c563a'; ctx.font = '12px Georgia, serif'; ctx.textAlign = 'right';
+      ctx.fillText('Страница / Page 3  ·  Печатей: ' + earned + '/' + defs.length, 1106, 594);
+
+      const drawAndSave = () => {
+        const a = document.createElement('a');
+        a.download = 'pasport-kraeveda.png';
+        a.href = cv.toDataURL('image/png');
+        a.click();
+      };
+      if (avaUrl) {
+        const im = new Image(); im.crossOrigin = 'anonymous';
+        im.onload = () => { ctx.drawImage(im, 104, 230, 136, 178); drawAndSave(); };
+        im.onerror = drawAndSave;
+        im.src = avaUrl;
+      } else drawAndSave();
     };
   }
 
