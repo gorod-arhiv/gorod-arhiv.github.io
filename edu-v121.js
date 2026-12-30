@@ -30,7 +30,8 @@
       comments: [],
       quizzes: [],
       quizResults: [],
-      announcements: []
+      announcements: [],
+      lessons: []
     };
   }
   function normEdu(raw) {
@@ -66,18 +67,39 @@
     return loc;
   }
 
-  async function pushEdu(edu) {
+  function saveEduLocal(edu) {
     const clean = normEdu(edu);
     jset(EDU_CACHE_KEY, clean);
     try {
+      const loc = jget(STORE_KEY, {});
+      if (!loc.siteContent) loc.siteContent = {};
+      loc.siteContent.edu = clean;
+      jset(STORE_KEY, loc);
+    } catch (_) {}
+    if (_stateCache) {
+      if (!_stateCache.siteContent) _stateCache.siteContent = {};
+      _stateCache.siteContent.edu = clean;
+    }
+    return clean;
+  }
+
+  async function pushEdu(edu) {
+    const clean = saveEduLocal(edu);
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 6000);
       const r = await fetch(`${SB_URL}/rest/v1/archive_store?id=eq.main&select=data`, {
-        headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY }
+        headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY },
+        signal: ctrl.signal
       });
+      clearTimeout(timer);
       if (r.ok) {
         const rows = await r.json();
         const data = (rows && rows[0] && rows[0].data) || {};
         if (!data.siteContent) data.siteContent = {};
         data.siteContent.edu = clean;
+        const ctrl2 = new AbortController();
+        const timer2 = setTimeout(() => ctrl2.abort(), 6000);
         await fetch(`${SB_URL}/rest/v1/archive_store?id=eq.main`, {
           method: 'PATCH',
           headers: {
@@ -86,17 +108,15 @@
             'Content-Type': 'application/json',
             Prefer: 'return=minimal'
           },
-          body: JSON.stringify({ data })
+          body: JSON.stringify({ data }),
+          signal: ctrl2.signal
         });
+        clearTimeout(timer2);
         _stateCache = data;
       }
-    } catch (_) {}
-    try {
-      const loc = jget(STORE_KEY, {});
-      if (!loc.siteContent) loc.siteContent = {};
-      loc.siteContent.edu = clean;
-      jset(STORE_KEY, loc);
-    } catch (_) {}
+    } catch (err) {
+      console.warn('edu sync fallback local:', err && err.message);
+    }
     return clean;
   }
 
@@ -600,29 +620,69 @@
           </div>
         `).join('') || '<div style="opacity:.7;font-size:13px;">Классы ещё не созданы.</div>'}
       `;
-      el.querySelector('#ecAdd').onclick = async () => {
-        const name = el.querySelector('#ecName').value.trim();
-        if (!name) { toast('Введите название класса'); return; }
+      const doCreateClass = () => {
+        const inp = el.querySelector('#ecName');
+        const name = inp ? inp.value.trim() : '';
+        if (!name) { toast('Введите название класса'); if (inp) inp.focus(); return; }
         edu.classes.unshift({ id: uid(), name, code: randCode('KM'), createdAt: new Date().toLocaleDateString('ru-RU') });
-        await pushEdu(edu);
-        toast('Класс создан');
+        saveEduLocal(edu);
+        toast('Класс создан!');
         render();
+        pushEdu(edu);
       };
+      el.querySelector('#ecAdd').onclick = doCreateClass;
+      el.querySelector('#ecName').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); doCreateClass(); }
+      });
       el.querySelectorAll('[data-cp]').forEach((b) => {
         b.onclick = () => { navigator.clipboard?.writeText(b.dataset.cp).catch(() => {}); toast('Код скопирован: ' + b.dataset.cp); };
       });
       el.querySelectorAll('[data-cdel]').forEach((b) => {
-        b.onclick = async () => { edu.classes = edu.classes.filter((x) => x.id !== b.dataset.cdel); await pushEdu(edu); render(); };
+        b.onclick = () => { edu.classes = edu.classes.filter((x) => x.id !== b.dataset.cdel); saveEduLocal(edu); render(); pushEdu(edu); };
       });
     }
+
+    let draftQuizTitle = '';
+    let draftQuizQs = [
+      { q: '', correct: '', o2: '', o3: '', o4: '' }
+    ];
+    let editingQuizId = null;
 
     function renderTchQuizzes(el) {
       el.innerHTML = `
         <div class="km-edu-item">
-          <div style="font-weight:700;margin-bottom:8px;">Конструктор проверочного теста</div>
-          <input class="km-edu-inp" id="eqTitle" placeholder="Название теста (например, Основание Козлова)" style="margin-bottom:8px;" />
-          <textarea class="km-edu-ta" id="eqRaw" rows="5" placeholder="По одному вопросу на строку в формате:\nВопрос | Верный ответ | Вариант 2 | Вариант 3 | Вариант 4" style="margin-bottom:8px;"></textarea>
-          <button type="button" class="km-edu-btn pri" id="eqSave">Создать тест и получить код</button>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <strong style="font-size:14.5px;">${editingQuizId ? 'Редактирование теста' : 'Конструктор проверочного теста'}</strong>
+            <span class="km-edu-badge">Вопросов: ${draftQuizQs.length}</span>
+          </div>
+          <input class="km-edu-inp" id="eqTitle" value="${esc(draftQuizTitle)}" placeholder="Название теста (например, Основание Козлова)" style="margin-bottom:10px;" />
+          <div id="eqCardsWrap">
+            ${draftQuizQs.map((it, i) => `
+              <div class="km-edu-item" style="background:rgba(44,94,59,0.04);margin-bottom:8px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+                  <strong style="font-size:13px;">Вопрос №${i + 1}</strong>
+                  ${draftQuizQs.length > 1 ? `<button type="button" class="km-edu-btn dng sm" data-qq-del="${i}">Удалить</button>` : ''}
+                </div>
+                <input class="km-edu-inp" data-qq-f="q" data-qq-i="${i}" value="${esc(it.q)}" placeholder="Текст вопроса..." style="margin-bottom:6px;" />
+                <div class="km-edu-grid2">
+                  <input class="km-edu-inp" data-qq-f="correct" data-qq-i="${i}" value="${esc(it.correct)}" placeholder="✅ Верный ответ" />
+                  <input class="km-edu-inp" data-qq-f="o2" data-qq-i="${i}" value="${esc(it.o2)}" placeholder="Вариант ответа 2" />
+                  <input class="km-edu-inp" data-qq-f="o3" data-qq-i="${i}" value="${esc(it.o3)}" placeholder="Вариант ответа 3 (необяз.)" />
+                  <input class="km-edu-inp" data-qq-f="o4" data-qq-i="${i}" value="${esc(it.o4)}" placeholder="Вариант ответа 4 (необяз.)" />
+                </div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="km-edu-row" style="margin-bottom:10px;">
+            <button type="button" class="km-edu-btn" id="eqAddQBtn">+ Добавить вопрос</button>
+            <button type="button" class="km-edu-btn pri" id="eqSave">${editingQuizId ? 'Сохранить изменения теста' : 'Создать тест и получить код'}</button>
+            ${editingQuizId ? `<button type="button" class="km-edu-btn sm" id="eqCancelEdit">Отмена</button>` : ''}
+          </div>
+          <details style="margin-top:8px;">
+            <summary style="cursor:pointer;font-size:12.5px;font-weight:700;opacity:.85;">Массовое добавление вопросов текстом (сразу 5–30 шт.)</summary>
+            <textarea class="km-edu-ta" id="eqRaw" rows="4" placeholder="По одному вопросу на строку:\nВопрос | Верный ответ | Вариант 2 | Вариант 3 | Вариант 4" style="margin:8px 0;"></textarea>
+            <button type="button" class="km-edu-btn sm" id="eqImportRawBtn">+ Добавить вопросы из текста</button>
+          </details>
         </div>
         ${edu.quizzes.map((q) => {
           const res = edu.quizResults.filter((r) => r.quizId === q.id);
@@ -636,6 +696,7 @@
               </div>
               <div style="font-size:12.5px;opacity:.8;margin:4px 0 8px;">Вопросов: ${q.questions.length} · Прохождений: ${res.length} · Средний балл: ${avg}%</div>
               <div class="km-edu-row">
+                <button type="button" class="km-edu-btn sm" data-qedit="${esc(q.id)}">✎ Изменить / добавить вопросы</button>
                 <button type="button" class="km-edu-btn sm" data-qcp="${esc(url)}">Скопировать ссылку</button>
                 <button type="button" class="km-edu-btn dng sm" data-qdel="${esc(q.id)}">Удалить</button>
               </div>
@@ -644,43 +705,160 @@
           `;
         }).join('') || '<div style="opacity:.7;font-size:13px;">Тестов пока нет.</div>'}
       `;
-      el.querySelector('#eqSave').onclick = async () => {
-        const title = el.querySelector('#eqTitle').value.trim();
-        const lines = el.querySelector('#eqRaw').value.split('\n').map((s) => s.trim()).filter(Boolean);
-        const questions = lines.map((ln) => {
-          const parts = ln.split('|').map((s) => s.trim()).filter(Boolean);
-          if (parts.length < 3) return null;
-          return { q: parts[0], correct: parts[1], opts: parts.slice(1) };
-        }).filter(Boolean);
-        if (!title || !questions.length) { toast('Укажите название и хотя бы 1 вопрос'); return; }
-        edu.quizzes.unshift({ id: uid(), code: randCode('QZ'), title, questions, createdAt: new Date().toLocaleDateString('ru-RU') });
-        await pushEdu(edu);
-        toast('Тест создан');
-        render();
+      el.querySelector('#eqTitle').oninput = (e) => { draftQuizTitle = e.target.value; };
+      el.querySelectorAll('[data-qq-f]').forEach((inp) => {
+        inp.oninput = () => { draftQuizQs[Number(inp.dataset.qqI)][inp.dataset.qqF] = inp.value; };
+      });
+      el.querySelectorAll('[data-qq-del]').forEach((b) => {
+        b.onclick = () => { draftQuizQs.splice(Number(b.dataset.qqDel), 1); renderTchQuizzes(el); };
+      });
+      el.querySelector('#eqAddQBtn').onclick = () => {
+        draftQuizQs.push({ q: '', correct: '', o2: '', o3: '', o4: '' });
+        renderTchQuizzes(el);
       };
+      el.querySelector('#eqImportRawBtn').onclick = () => {
+        const lines = el.querySelector('#eqRaw').value.split('\n').map((s) => s.trim()).filter(Boolean);
+        let added = 0;
+        lines.forEach((ln) => {
+          const p = ln.split('|').map((s) => s.trim()).filter(Boolean);
+          if (p.length >= 3) {
+            draftQuizQs.push({ q: p[0], correct: p[1], o2: p[2], o3: p[3] || '', o4: p[4] || '' });
+            added++;
+          }
+        });
+        // drop empty placeholder row if imported real ones
+        if (added > 0 && draftQuizQs.length > added && !draftQuizQs[0].q.trim() && !draftQuizQs[0].correct.trim()) {
+          draftQuizQs.shift();
+        }
+        toast(added ? `Добавлено вопросов: ${added}` : 'Не найдено строк формата Вопрос | Верный | Вариант 2');
+        renderTchQuizzes(el);
+      };
+      const cancelBtn = el.querySelector('#eqCancelEdit');
+      if (cancelBtn) cancelBtn.onclick = () => {
+        editingQuizId = null; draftQuizTitle = ''; draftQuizQs = [{ q: '', correct: '', o2: '', o3: '', o4: '' }];
+        renderTchQuizzes(el);
+      };
+      el.querySelector('#eqSave').onclick = () => {
+        const title = (draftQuizTitle || el.querySelector('#eqTitle').value).trim();
+        const questions = draftQuizQs.map((it) => {
+          const q = it.q.trim(), correct = it.correct.trim();
+          const opts = [correct, it.o2.trim(), it.o3.trim(), it.o4.trim()].filter(Boolean);
+          if (!q || !correct || opts.length < 2) return null;
+          return { q, correct, opts };
+        }).filter(Boolean);
+        if (!title || !questions.length) { toast('Укажите название и хотя бы 1 полный вопрос'); return; }
+        if (editingQuizId) {
+          const ex = edu.quizzes.find((x) => x.id === editingQuizId);
+          if (ex) { ex.title = title; ex.questions = questions; }
+          toast('Тест обновлён!');
+        } else {
+          edu.quizzes.unshift({ id: uid(), code: randCode('QZ'), title, questions, createdAt: new Date().toLocaleDateString('ru-RU') });
+          toast(`Тест создан (${questions.length} вопр.)!`);
+        }
+        editingQuizId = null; draftQuizTitle = ''; draftQuizQs = [{ q: '', correct: '', o2: '', o3: '', o4: '' }];
+        saveEduLocal(edu);
+        render();
+        pushEdu(edu);
+      };
+      el.querySelectorAll('[data-qedit]').forEach((b) => {
+        b.onclick = () => {
+          const ex = edu.quizzes.find((x) => x.id === b.dataset.qedit);
+          if (!ex) return;
+          editingQuizId = ex.id;
+          draftQuizTitle = ex.title;
+          draftQuizQs = ex.questions.map((it) => {
+            const others = (it.opts || []).filter((o) => o !== it.correct);
+            return { q: it.q, correct: it.correct, o2: others[0] || '', o3: others[1] || '', o4: others[2] || '' };
+          });
+          renderTchQuizzes(el);
+        };
+      });
       el.querySelectorAll('[data-qcp]').forEach((b) => {
         b.onclick = () => { navigator.clipboard?.writeText(b.dataset.qcp).catch(() => {}); toast('Ссылка на тест скопирована'); };
       });
       el.querySelectorAll('[data-qdel]').forEach((b) => {
-        b.onclick = async () => { edu.quizzes = edu.quizzes.filter((x) => x.id !== b.dataset.qdel); await pushEdu(edu); render(); };
+        b.onclick = () => { edu.quizzes = edu.quizzes.filter((x) => x.id !== b.dataset.qdel); saveEduLocal(edu); render(); pushEdu(edu); };
       });
     }
 
+    let draftLesson = { title: '', duration: '45 мин', grade: '5–9 классы', slides: [{ h: '', t: '' }] };
+
     function renderTchLessons(el) {
-      el.innerHTML = `<div class="km-edu-grid2">${LESSON_PLANS.map((p) => `
-        <div class="km-edu-item">
-          <div style="font-weight:800;font-size:14.5px;margin-bottom:4px;">${esc(p.title)}</div>
-          <div style="font-size:12px;opacity:.75;margin-bottom:8px;">${esc(p.duration)} · ${esc(p.grade)} · ${p.slides.length} слайдов</div>
+      const allPlans = (edu.lessons || []).map((p) => ({ ...p, custom: true })).concat(LESSON_PLANS);
+      el.innerHTML = `
+        <div class="km-edu-item" style="margin-bottom:14px;">
+          <div style="font-weight:700;margin-bottom:8px;">+ Добавить свой сценарий урока</div>
+          <div class="km-edu-grid2" style="margin-bottom:8px;">
+            <input class="km-edu-inp" id="elTitle" value="${esc(draftLesson.title)}" placeholder="Тема урока..." />
+            <input class="km-edu-inp" id="elDuration" value="${esc(draftLesson.duration)}" placeholder="Длительность (напр. 45 мин)" />
+            <input class="km-edu-inp" id="elGrade" value="${esc(draftLesson.grade)}" placeholder="Классы (напр. 6–8 классы)" />
+          </div>
+          ${draftLesson.slides.map((s, i) => `
+            <div class="km-edu-item" style="margin-bottom:8px;background:rgba(44,94,59,0.04);">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <strong style="font-size:12.5px;">Слайд ${i + 1}</strong>
+                ${draftLesson.slides.length > 1 ? `<button type="button" class="km-edu-btn dng sm" data-sl-del="${i}">Удалить</button>` : ''}
+              </div>
+              <input class="km-edu-inp" data-sl-f="h" data-sl-i="${i}" value="${esc(s.h)}" placeholder="Заголовок слайда" style="margin-bottom:6px;" />
+              <textarea class="km-edu-ta" rows="2" data-sl-f="t" data-sl-i="${i}" placeholder="Текст / задания для слайда...">${esc(s.t)}</textarea>
+            </div>
+          `).join('')}
           <div class="km-edu-row">
-            <button type="button" class="km-edu-btn pri sm" data-proj="${esc(p.id)}">🖥️ Показать на доске</button>
-            <button type="button" class="km-edu-btn sm" onclick="window.print()">🖨️ Печать (PDF)</button>
+            <button type="button" class="km-edu-btn" id="elAddSlide">+ Добавить слайд</button>
+            <button type="button" class="km-edu-btn pri" id="elSaveLesson">Сохранить сценарий</button>
           </div>
         </div>
-      `).join('')}</div>`;
+        <div class="km-edu-grid2">${allPlans.map((p) => `
+          <div class="km-edu-item">
+            <div style="font-weight:800;font-size:14.5px;margin-bottom:4px;">${esc(p.title)} ${p.custom ? '<span class="km-edu-badge">Свой</span>' : ''}</div>
+            <div style="font-size:12px;opacity:.75;margin-bottom:8px;">${esc(p.duration || '45 мин')} · ${esc(p.grade || '')} · ${(p.slides || []).length} слайдов</div>
+            <div class="km-edu-row">
+              <button type="button" class="km-edu-btn pri sm" data-proj="${esc(p.id)}">🖥️ Показать на доске</button>
+              <button type="button" class="km-edu-btn sm" onclick="window.print()">🖨️ Печать (PDF)</button>
+              ${p.custom ? `<button type="button" class="km-edu-btn dng sm" data-ldel="${esc(p.id)}">Удалить</button>` : ''}
+            </div>
+          </div>
+        `).join('')}</div>`;
+      el.querySelector('#elTitle').oninput = (e) => { draftLesson.title = e.target.value; };
+      el.querySelector('#elDuration').oninput = (e) => { draftLesson.duration = e.target.value; };
+      el.querySelector('#elGrade').oninput = (e) => { draftLesson.grade = e.target.value; };
+      el.querySelectorAll('[data-sl-f]').forEach((inp) => {
+        inp.oninput = () => { draftLesson.slides[Number(inp.dataset.slI)][inp.dataset.slF] = inp.value; };
+      });
+      el.querySelectorAll('[data-sl-del]').forEach((b) => {
+        b.onclick = () => { draftLesson.slides.splice(Number(b.dataset.slDel), 1); renderTchLessons(el); };
+      });
+      el.querySelector('#elAddSlide').onclick = () => {
+        draftLesson.slides.push({ h: '', t: '' });
+        renderTchLessons(el);
+      };
+      el.querySelector('#elSaveLesson').onclick = () => {
+        const title = draftLesson.title.trim();
+        const slides = draftLesson.slides.map((s) => ({ h: s.h.trim(), t: s.t.trim() })).filter((s) => s.h || s.t);
+        if (!title || !slides.length) { toast('Укажите тему урока и хотя бы 1 слайд'); return; }
+        if (!Array.isArray(edu.lessons)) edu.lessons = [];
+        edu.lessons.unshift({
+          id: uid(), title, duration: draftLesson.duration.trim() || '45 мин',
+          grade: draftLesson.grade.trim() || '5–11 классы', slides
+        });
+        draftLesson = { title: '', duration: '45 мин', grade: '5–9 классы', slides: [{ h: '', t: '' }] };
+        saveEduLocal(edu);
+        toast('Сценарий урока сохранён!');
+        renderTchLessons(el);
+        pushEdu(edu);
+      };
       el.querySelectorAll('[data-proj]').forEach((b) => {
         b.onclick = () => {
-          const p = LESSON_PLANS.find((x) => x.id === b.dataset.proj);
+          const p = allPlans.find((x) => x.id === b.dataset.proj);
           if (p) openProjector(p);
+        };
+      });
+      el.querySelectorAll('[data-ldel]').forEach((b) => {
+        b.onclick = () => {
+          edu.lessons = (edu.lessons || []).filter((x) => x.id !== b.dataset.ldel);
+          saveEduLocal(edu);
+          renderTchLessons(el);
+          pushEdu(edu);
         };
       });
     }
@@ -924,7 +1102,7 @@
           ${q.questions.map((it, i) => `
             <div class="km-edu-item">
               <div style="font-weight:700;margin-bottom:6px;">${i + 1}. ${esc(it.q)}</div>
-              ${it.opts.map((o) => `<label style="display:block;margin-bottom:4px;cursor:pointer;"><input type="radio" name="sq_${i}" value="${esc(o)}" /> ${esc(o)}</label>`).join('')}
+              ${it.opts.slice().sort(() => Math.random() - 0.5).map((o) => `<label style="display:block;margin-bottom:4px;cursor:pointer;"><input type="radio" name="sq_${i}" value="${esc(o)}" /> ${esc(o)}</label>`).join('')}
             </div>
           `).join('')}
           <button type="button" class="km-edu-btn pri" id="sqSubmit">Завершить и отправить</button>
