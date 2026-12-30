@@ -83,7 +83,18 @@
         font-family: inherit;
       }
       .km-pq-send:hover { background: #38754b; }
-      #feed img, .feed img { cursor: zoom-in; }
+            #feed img, .feed img { cursor: zoom-in; }
+      .km-album-grid {
+        display: grid; gap: 3px; border-radius: 12px; overflow: hidden;
+        margin-bottom: 4px; max-width: 320px;
+      }
+      .km-album-grid.c2 { grid-template-columns: repeat(2, 1fr); }
+      .km-album-grid.c3 { grid-template-columns: repeat(3, 1fr); }
+      .km-album-grid img {
+        width: 100%; height: 118px; object-fit: cover; display: block;
+        border-radius: 4px; cursor: zoom-in;
+      }
+      .km-album-grid.c2 img { height: 140px; }
     `;
     document.head.appendChild(s);
   }
@@ -296,10 +307,75 @@
     }
   }
 
+  function groupPhotoAlbums() {
+    const feed = document.getElementById('feed');
+    if (!feed) return;
+    const msgs = Array.from(feed.querySelectorAll('.msg'));
+    let i = 0;
+    while (i < msgs.length) {
+      const m = msgs[i];
+      if (m.dataset.kmAlbumDone) { i++; continue; }
+      const imgs = m.querySelectorAll('img:not(.avatar):not(.msg-avatar)');
+      if (imgs.length !== 1) { i++; continue; }
+      const dir = m.classList.contains('out') ? 'out' : (m.classList.contains('in') ? 'in' : '');
+      if (!dir) { i++; continue; }
+
+      const group = [m];
+      let j = i + 1;
+      while (j < msgs.length && group.length < 10) {
+        const next = msgs[j];
+        if (next.dataset.kmAlbumDone) break;
+        const ndir = next.classList.contains('out') ? 'out' : (next.classList.contains('in') ? 'in' : '');
+        if (ndir !== dir) break;
+        const nimgs = next.querySelectorAll('img:not(.avatar):not(.msg-avatar)');
+        if (nimgs.length !== 1) break;
+        // Stop grouping if this next bubble has its own non-empty text caption
+        const ntxt = (next.querySelector('.msg-text')?.textContent || '').trim();
+        if (ntxt) break;
+        group.push(next);
+        j++;
+      }
+
+      if (group.length >= 2) {
+        const grid = document.createElement('div');
+        grid.className = 'km-album-grid ' + (group.length <= 4 ? 'c2' : 'c3');
+        group.forEach((el) => {
+          const im = el.querySelector('img:not(.avatar):not(.msg-avatar)');
+          if (im) grid.appendChild(im);
+          el.dataset.kmAlbumDone = '1';
+        });
+        const firstImgWrap = m.querySelector('.msg-media, .media-wrap') || m.firstChild;
+        if (firstImgWrap && firstImgWrap.parentNode === m) {
+          m.insertBefore(grid, firstImgWrap);
+        } else {
+          m.prepend(grid);
+        }
+        // Hide the absorbed duplicate bubbles cleanly
+        for (let k = 1; k < group.length; k++) {
+          group[k].style.display = 'none';
+        }
+      }
+      i = j;
+    }
+  }
+
+  function observeAlbums() {
+    const feed = document.getElementById('feed');
+    if (!feed) return;
+    groupPhotoAlbums();
+    let raf = 0;
+    const mo = new MutationObserver(() => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => { raf = 0; groupPhotoAlbums(); });
+    });
+    mo.observe(feed, { childList: true, subtree: false });
+  }
+
   function boot() {
     injectStyles();
     bindLightbox();
     bindFileQueue();
+    observeAlbums();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
