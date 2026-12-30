@@ -235,6 +235,7 @@
      4. ГРУППОВЫЕ ЧАТЫ И КАНАЛЫ (chat.html)
      ========================================================= */
   function initChatChannels() {
+    return; // Replaced by tg-channels.js (Telegram-style groups & channels)
     if (pageName() !== 'chat.html') return;
     const head = document.querySelector('.sb-top') || document.querySelector('.sidebar-head') || document.querySelector('.sb-search');
     if (!head || document.getElementById('kmChannelsOpenBtn')) return;

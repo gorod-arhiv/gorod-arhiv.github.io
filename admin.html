@@ -737,9 +737,9 @@
     .adm-q-opt { padding: 4px 8px; border-radius: 6px; font-size: 0.84rem; margin-top: 3px; }
     .adm-q-opt.right { background: rgba(22,163,74,0.14); color: #166534; font-weight: 700; }
   </style>
-  <script src="./badges-data.js?v=100"></script>
-  <script src="./quiz-bank.js?v=100"></script>
-  <script src="./extras-v97.js?v=100"></script>
+  <script src="./badges-data.js?v=102"></script>
+  <script src="./quiz-bank.js?v=102"></script>
+  <script src="./extras-v97.js?v=102"></script>
 </head>
 <body>
 
@@ -4205,6 +4205,85 @@
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden && isCloudConfigured()) pullFromCloud(true);
       });
+    
+
+      function openModerationModal(mode, u) {
+    let bd = document.getElementById('kmModModalBd');
+    if (!bd) {
+      bd = document.createElement('div');
+      bd.id = 'kmModModalBd';
+      bd.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;padding:16px;';
+      document.body.appendChild(bd);
+      bd.addEventListener('click', (e) => { if (e.target === bd) bd.style.display = 'none'; });
+    }
+    const isFreeze = mode === 'freeze';
+    const previewAva = (window.KM_STATUS_AVATARS && (isFreeze ? window.KM_STATUS_AVATARS.frozen : window.KM_STATUS_AVATARS.banned)) || '';
+    const title = isFreeze ? 'Заморозка аккаунта' : 'Блокировка аккаунта';
+    const defReason = isFreeze ? 'Нарушение правил сообщества' : 'Грубое нарушение правил сообщества';
+    const userLabel = escapeHtml(u.fio || u.name || u.email || u.userId || 'Пользователь');
+    bd.innerHTML = `
+      <div style="width:100%;max-width:420px;background:var(--surface,#fff);color:var(--ink,#1e293b);border:1px solid var(--border,#cbd5e1);border-radius:18px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.25);">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+          ${previewAva ? `<img src="${previewAva}" alt="" style="width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--border,#cbd5e1);flex-shrink:0;" />` : ''}
+          <div style="min-width:0;">
+            <h3 style="margin:0;font-size:1.1rem;">${title}</h3>
+            <div style="font-size:0.84rem;color:var(--ink-muted,#64748b);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${userLabel}</div>
+          </div>
+          <button type="button" id="kmModClose" style="margin-left:auto;border:0;background:transparent;font-size:20px;cursor:pointer;color:inherit;">✕</button>
+        </div>
+        ${isFreeze ? `
+          <div style="margin-bottom:12px;">
+            <label style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:6px;">Срок заморозки (дней)</label>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+              ${[1,3,7,14,30].map(d => `<button type="button" class="btn btn-outline btn-sm" data-km-days="${d}">${d} дн.</button>`).join('')}
+            </div>
+            <input type="number" id="kmModDays" min="1" max="3650" value="7" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--border,#cbd5e1);background:var(--surface,#fff);color:inherit;" />
+          </div>
+        ` : `<div style="font-size:0.84rem;color:#b91c1c;background:rgba(220,38,38,.08);padding:8px 10px;border-radius:10px;margin-bottom:12px;">Аккаунт будет заблокирован до ручной разблокировки. Аватарка автоматически сменится на яблоко блокировки.</div>`}
+        <div style="margin-bottom:14px;">
+          <label style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:6px;">Причина</label>
+          <input type="text" id="kmModReason" value="${escapeHtml(defReason)}" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--border,#cbd5e1);background:var(--surface,#fff);color:inherit;" />
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button type="button" id="kmModCancel" class="btn btn-outline btn-sm">Отмена</button>
+          <button type="button" id="kmModConfirm" class="btn ${isFreeze ? 'btn-warn' : 'btn-danger'} btn-sm">${isFreeze ? 'Заморозить' : 'Заблокировать'}</button>
+        </div>
+      </div>`;
+    bd.style.display = 'flex';
+    const close = () => { bd.style.display = 'none'; };
+    bd.querySelector('#kmModClose').onclick = close;
+    bd.querySelector('#kmModCancel').onclick = close;
+    bd.querySelectorAll('[data-km-days]').forEach(b => {
+      b.onclick = () => { const inp = bd.querySelector('#kmModDays'); if (inp) inp.value = b.dataset.kmDays; };
+    });
+    bd.querySelector('#kmModConfirm').onclick = async () => {
+      const reason = (bd.querySelector('#kmModReason').value || '').trim() || defReason;
+      if (isFreeze) {
+        const days = Math.max(1, parseInt(bd.querySelector('#kmModDays').value, 10) || 7);
+        u.status = 'frozen';
+        u.frozenUntil = Date.now() + days * 24 * 60 * 60 * 1000;
+        u.banReason = reason;
+        close();
+        saveState(true);
+        renderUsers();
+        if (typeof isCloudConfigured === 'function' && isCloudConfigured()) {
+          await pushToCloud(false);
+        }
+        showToast(`Аккаунт заморожен на ${days} дн. — аватарка обновлена`);
+      } else {
+        u.status = 'banned';
+        u.frozenUntil = 0;
+        u.banReason = reason;
+        close();
+        saveState(true);
+        renderUsers();
+        if (typeof isCloudConfigured === 'function' && isCloudConfigured()) {
+          await pushToCloud(false);
+        }
+        showToast('Пользователь заблокирован — аватарка обновлена');
+      }
+    };
+  }
     })();
   </script>
 
@@ -4892,87 +4971,6 @@ window._kmAdmPushNotif = async function(u, type, title, text, link) {
   pullSt().then(st => { renderBA(st); renderLog(st); });
 })();
 </script>
-
-<script id="kmModerationModalJs">
-  function openModerationModal(mode, u) {
-    let bd = document.getElementById('kmModModalBd');
-    if (!bd) {
-      bd = document.createElement('div');
-      bd.id = 'kmModModalBd';
-      bd.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;padding:16px;';
-      document.body.appendChild(bd);
-      bd.addEventListener('click', (e) => { if (e.target === bd) bd.style.display = 'none'; });
-    }
-    const isFreeze = mode === 'freeze';
-    const previewAva = (window.KM_STATUS_AVATARS && (isFreeze ? window.KM_STATUS_AVATARS.frozen : window.KM_STATUS_AVATARS.banned)) || '';
-    const title = isFreeze ? 'Заморозка аккаунта' : 'Блокировка аккаунта';
-    const defReason = isFreeze ? 'Нарушение правил сообщества' : 'Грубое нарушение правил сообщества';
-    const userLabel = escapeHtml(u.fio || u.name || u.email || u.userId || 'Пользователь');
-    bd.innerHTML = `
-      <div style="width:100%;max-width:420px;background:var(--surface,#fff);color:var(--ink,#1e293b);border:1px solid var(--border,#cbd5e1);border-radius:18px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.25);">
-        <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
-          ${previewAva ? `<img src="${previewAva}" alt="" style="width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--border,#cbd5e1);flex-shrink:0;" />` : ''}
-          <div style="min-width:0;">
-            <h3 style="margin:0;font-size:1.1rem;">${title}</h3>
-            <div style="font-size:0.84rem;color:var(--ink-muted,#64748b);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${userLabel}</div>
-          </div>
-          <button type="button" id="kmModClose" style="margin-left:auto;border:0;background:transparent;font-size:20px;cursor:pointer;color:inherit;">✕</button>
-        </div>
-        ${isFreeze ? `
-          <div style="margin-bottom:12px;">
-            <label style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:6px;">Срок заморозки (дней)</label>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
-              ${[1,3,7,14,30].map(d => `<button type="button" class="btn btn-outline btn-sm" data-km-days="${d}">${d} дн.</button>`).join('')}
-            </div>
-            <input type="number" id="kmModDays" min="1" max="3650" value="7" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--border,#cbd5e1);background:var(--surface,#fff);color:inherit;" />
-          </div>
-        ` : `<div style="font-size:0.84rem;color:#b91c1c;background:rgba(220,38,38,.08);padding:8px 10px;border-radius:10px;margin-bottom:12px;">Аккаунт будет заблокирован до ручной разблокировки. Аватарка автоматически сменится на яблоко блокировки.</div>`}
-        <div style="margin-bottom:14px;">
-          <label style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:6px;">Причина</label>
-          <input type="text" id="kmModReason" value="${escapeHtml(defReason)}" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--border,#cbd5e1);background:var(--surface,#fff);color:inherit;" />
-        </div>
-        <div style="display:flex;gap:8px;justify-content:flex-end;">
-          <button type="button" id="kmModCancel" class="btn btn-outline btn-sm">Отмена</button>
-          <button type="button" id="kmModConfirm" class="btn ${isFreeze ? 'btn-warn' : 'btn-danger'} btn-sm">${isFreeze ? 'Заморозить' : 'Заблокировать'}</button>
-        </div>
-      </div>`;
-    bd.style.display = 'flex';
-    const close = () => { bd.style.display = 'none'; };
-    bd.querySelector('#kmModClose').onclick = close;
-    bd.querySelector('#kmModCancel').onclick = close;
-    bd.querySelectorAll('[data-km-days]').forEach(b => {
-      b.onclick = () => { const inp = bd.querySelector('#kmModDays'); if (inp) inp.value = b.dataset.kmDays; };
-    });
-    bd.querySelector('#kmModConfirm').onclick = async () => {
-      const reason = (bd.querySelector('#kmModReason').value || '').trim() || defReason;
-      if (isFreeze) {
-        const days = Math.max(1, parseInt(bd.querySelector('#kmModDays').value, 10) || 7);
-        u.status = 'frozen';
-        u.frozenUntil = Date.now() + days * 24 * 60 * 60 * 1000;
-        u.banReason = reason;
-        close();
-        saveState(true);
-        renderUsers();
-        if (typeof isCloudConfigured === 'function' && isCloudConfigured()) {
-          await pushToCloud(false);
-        }
-        showToast(`Аккаунт заморожен на ${days} дн. — аватарка обновлена`);
-      } else {
-        u.status = 'banned';
-        u.frozenUntil = 0;
-        u.banReason = reason;
-        close();
-        saveState(true);
-        renderUsers();
-        if (typeof isCloudConfigured === 'function' && isCloudConfigured()) {
-          await pushToCloud(false);
-        }
-        showToast('Пользователь заблокирован — аватарка обновлена');
-      }
-    };
-  }
-</script>
-
 
 </body>
 </html>
