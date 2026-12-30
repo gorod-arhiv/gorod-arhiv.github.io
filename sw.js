@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kozlov-michurinsk-v78';
+const CACHE_NAME = 'kozlov-michurinsk-v81';
 const ASSETS = [
   './',
   './index.html',
@@ -12,7 +12,8 @@ const ASSETS = [
   './teachers.html',
   './podvig.html',
   './style.css?v=63',
-  './core.js?v=63',
+  './core.js?v=81',
+  './site-guard.js?v=81',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
@@ -20,7 +21,27 @@ const ASSETS = [
   './m2.jpg',
   './m3.jpg',
   './m4.jpg',
-  './vovka-ai-logo.png'
+  './vovka-ai-logo.png',
+  './badges/keeper.png',
+  './badges/archivist.png',
+  './badges/innovator.png',
+  './badges/visionary.png',
+  './badges/master.png',
+  './badges/voice.png',
+  './badges/elector.png',
+  './badges/speaker.png',
+  './badges/activist.png',
+  './badges/ambassador.png',
+  './badges/quiz_master.png',
+  './badges/quiz_general.png',
+  './badges/quiz_kozlov.png',
+  './badges/quiz_michurin.png',
+  './badges/quiz_gerasimov.png',
+  './badges/quiz_zeldin.png',
+  './badges/quiz_project.png',
+  './badges/award_participant.png',
+  './badges/award_prize.png',
+  './badges/award_winner.png'
 ];
 
 self.addEventListener('install', (event) => {

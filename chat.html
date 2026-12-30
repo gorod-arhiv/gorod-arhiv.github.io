@@ -592,13 +592,11 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
   function kmApprovedRole(u) {
     if (!u) return '';
     const vt = String(u.verifyType || '').toLowerCase().trim();
-    const approved = u.adminVerified === true || u.verifiedUser === true || String(u.userId || '') === 'GA-ADMIN';
+    const r = String(u.role || '').toLowerCase().trim();
+    if (String(u.userId || u.userCode || '') === 'GA-ADMIN') return 'admin';
     if (['admin', 'city_admin', 'teacher', 'user'].includes(vt)) return vt;
-    if (approved) {
-      const r = String(u.role || '').toLowerCase().trim();
-      if (['admin', 'city_admin', 'teacher'].includes(r)) return r;
-      return 'user';
-    }
+    if (['admin', 'city_admin', 'teacher'].includes(r)) return r;
+    if (u.adminVerified === true || u.verifiedUser === true) return 'user';
     return '';
   }
   function cornerCheckHtml(u) {
@@ -746,7 +744,7 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
         <div class="c-meta">
           <div class="c-row">
             <span class="c-name">${esc(displayNameOf(u))}${checkIconSvg(u)}</span>
-            <span class="c-id"><a href="./profile.html?u=${encodeURIComponent(u.seqId || u.userId || id)}" data-pid="${esc(id)}" onclick="event.preventDefault();event.stopPropagation();if(window._kmOpenPeerById)window._kmOpenPeerById(this.dataset.pid);" style="color:inherit;text-decoration:none;border-bottom:1px dotted currentColor;" title="Открыть профиль">Профиль</a></span>
+            <span class="c-id"><a href="./profile.html?u=${encodeURIComponent(u.seqId || u.userId || id)}" data-pid="${esc(id)}" onclick="event.stopPropagation();" style="color:inherit;text-decoration:none;border-bottom:1px dotted currentColor;" title="Открыть профиль">Профиль</a></span>
           </div>
           <div class="c-row">
             <span class="c-prev">${esc(prevTxt)}</span>
@@ -1447,6 +1445,7 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
 </div>
 
 <div class="km-ctx-menu" id="kmMsgCtxMenu">
+  <button type="button" class="km-ctx-btn" id="msgCtxEditBtn">Изменить сообщение</button>
   <button type="button" class="km-ctx-btn" id="msgCtxForwardBtn">Переслать</button>
   <button type="button" class="km-ctx-btn" id="msgCtxDownloadBtn">Скачать файл</button>
   <button type="button" class="km-ctx-btn danger" id="msgCtxDeleteBtn">Удалить сообщение</button>
@@ -1843,5 +1842,133 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
 })();
 </script>
 
+
+<div class="km-peer-modal-bd" id="kmCaptchaBd" style="z-index:10000;">
+  <div class="km-peer-modal" style="max-width:360px;text-align:center;">
+    <h3 style="margin:0 0 8px;">Проверка от спама</h3>
+    <p style="font-size:13.5px;opacity:.85;margin:0 0 12px;">Вы отправили слишком много сообщений подряд (20+ за минуту). Решите пример, чтобы продолжить:</p>
+    <div id="kmCaptchaQ" style="font-size:24px;font-weight:800;margin:10px 0;letter-spacing:2px;"></div>
+    <input type="number" id="kmCaptchaInp" placeholder="Ваш ответ" style="width:140px;padding:8px 12px;border-radius:10px;border:1px solid var(--border,#cbd5e1);background:transparent;color:inherit;text-align:center;font-size:16px;" />
+    <div style="margin-top:12px;display:flex;gap:8px;justify-content:center;">
+      <button type="button" id="kmCaptchaOk" style="border:0;border-radius:10px;padding:8px 18px;background:var(--accent,#2f5d50);color:#fff;font-weight:700;cursor:pointer;">Проверить</button>
+      <button type="button" id="kmCaptchaNew" style="border:1px solid var(--border,#cbd5e1);border-radius:10px;padding:8px 12px;background:transparent;color:inherit;cursor:pointer;">↻</button>
+    </div>
+    <div id="kmCaptchaErr" style="color:#dc2626;font-size:12.5px;margin-top:8px;"></div>
+  </div>
+</div>
+
+<script id="kmChatV78Features">
+(function() {
+  // 1. Edit message handler (updates DOM + Supabase chat_messages if data-id present)
+  let _lastCtxMsg = null;
+  document.addEventListener('contextmenu', (e) => {
+    const m = e.target.closest('#feed .msg, #feed .msg-row, #feed .bubble');
+    if (m) _lastCtxMsg = m;
+  }, true);
+  document.getElementById('msgCtxEditBtn')?.addEventListener('click', async () => {
+    document.getElementById('kmMsgCtxMenu')?.classList.remove('open');
+    if (!_lastCtxMsg) return;
+    const textEl = _lastCtxMsg.querySelector('.msg-text, .bubble-text, p') || _lastCtxMsg;
+    const cur = (textEl.textContent || '').replace(/\s*\(изм\.\)\s*$/, '').trim();
+    const next = prompt('Изменить сообщение:', cur);
+    if (next == null || !next.trim() || next.trim() === cur) return;
+    textEl.textContent = next.trim() + ' (изм.)';
+    const mid = _lastCtxMsg.getAttribute('data-msg-id') || _lastCtxMsg.getAttribute('data-id');
+    if (mid) {
+      try {
+        await fetch('https://aafhxlhfbvqtxkmbbwyu.supabase.co/rest/v1/chat_messages?id=eq.' + encodeURIComponent(mid), {
+          method: 'PATCH',
+          headers: {
+            apikey: 'sb_publishable_MWxbACBMtHvZqOHCTazbbw_3UkJugnx',
+            Authorization: 'Bearer sb_publishable_MWxbACBMtHvZqOHCTazbbw_3UkJugnx',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ text: next.trim() })
+        });
+      } catch (_) {}
+    }
+  });
+
+  // 2. Anti-spam Captcha (20+ messages within 60 seconds)
+  let sentTimes = [];
+  let captchaAns = 0;
+  let captchaLocked = false;
+  const bd = document.getElementById('kmCaptchaBd');
+  function genCaptcha() {
+    const a = 3 + Math.floor(Math.random() * 12);
+    const b = 2 + Math.floor(Math.random() * 11);
+    captchaAns = a + b;
+    document.getElementById('kmCaptchaQ').textContent = `${a} + ${b} = ?`;
+    document.getElementById('kmCaptchaInp').value = '';
+    document.getElementById('kmCaptchaErr').textContent = '';
+  }
+  document.getElementById('kmCaptchaNew')?.addEventListener('click', genCaptcha);
+  document.getElementById('kmCaptchaOk')?.addEventListener('click', () => {
+    const val = Number(document.getElementById('kmCaptchaInp').value);
+    if (val === captchaAns) {
+      captchaLocked = false;
+      sentTimes = [];
+      bd.classList.remove('open');
+    } else {
+      document.getElementById('kmCaptchaErr').textContent = 'Неверный ответ, попробуйте ещё раз.';
+      genCaptcha();
+    }
+  });
+  document.getElementById('composerForm')?.addEventListener('submit', (e) => {
+    const now = Date.now();
+    sentTimes = sentTimes.filter(t => now - t < 60000);
+    if (captchaLocked || sentTimes.length >= 20) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      captchaLocked = true;
+      genCaptcha();
+      bd.classList.add('open');
+      return false;
+    }
+    sentTimes.push(now);
+  }, true);
+
+  // 3. Last seen timestamp heartbeat (saved in archive_store lastSeenMap)
+  const LS_KEY = 'km_last_seen_local_v1';
+  async function pingLastSeen() {
+    try {
+      const my = window._kmChatState && window._kmChatState.getMyId();
+      if (!my) return;
+      const map = JSON.parse(localStorage.getItem(LS_KEY) || '{}');
+      map[my] = Date.now();
+      localStorage.setItem(LS_KEY, JSON.stringify(map));
+    } catch (_) {}
+  }
+  function fmtLastSeen(ts) {
+    if (!ts) return 'был(а) недавно';
+    const d = new Date(Number(ts));
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    const now = new Date();
+    if (d.toDateString() === now.toDateString()) return `был(а) в сети в ${hh}:${mm}`;
+    const dd = String(d.getDate()).padStart(2, '0');
+    const mo = String(d.getMonth() + 1).padStart(2, '0');
+    return `был(а) ${dd}.${mo} в ${hh}:${mm}`;
+  }
+  pingLastSeen();
+  setInterval(pingLastSeen, 20000);
+  setInterval(() => {
+    try {
+      const sub = document.getElementById('hdrSub');
+      const peer = window._kmChatState && window._kmChatState.getPeer();
+      if (!sub || !peer || sub.classList.contains('typing')) return;
+      if (sub.textContent === 'в сети') return;
+      const map = JSON.parse(localStorage.getItem(LS_KEY) || '{}');
+      const pid = String(peer.id || peer.userId || peer.seqId || peer.email || '');
+      const ts = peer.lastSeen || map[pid];
+      if (ts && !sub.textContent.includes('печатает')) {
+        sub.textContent = fmtLastSeen(ts);
+      }
+    } catch (_) {}
+  }, 2500);
+})();
+</script>
+
+  <script src="./site-guard.js?v=81"></script>
 </body>
 </html>

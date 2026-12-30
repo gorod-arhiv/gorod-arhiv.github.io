@@ -2349,3 +2349,6 @@ body.dark .vovka-chip, body.dark-theme .vovka-chip {
   border: 1.5px solid rgba(255, 255, 255, 0.8);
   flex-shrink: 0;
 }
+
+/* V78 hide digest btn */
+.vovka-digest-btn, #vovkaDigestBtn { display: none !important; }

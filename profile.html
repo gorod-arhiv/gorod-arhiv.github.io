@@ -180,11 +180,22 @@
     .badges-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
     .badges-title { font-family: var(--font-serif); font-size: 1.08rem; font-weight: 700; }
     .badges-count { color: var(--muted); margin-left: 4px; font-weight: 500; font-size: 0.9rem; }
-    .badges-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .badges-grid { display: grid !important; grid-template-columns: repeat(3, 1fr); gap: 8px; min-height: 60px; }
     .badge-item {
       background: var(--card-2); border: 1px solid var(--border);
-      border-radius: 11px; padding: 10px 6px; text-align: center;
+      border-radius: 11px; padding: 7px 5px 6px; text-align: center;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: transform .15s ease, box-shadow .15s ease;
     }
+    .badge-item:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,.10); }
+    .badge-item.locked { opacity: .44; filter: grayscale(1); }
+    .badge-item.locked:hover { opacity: .7; filter: grayscale(.4); }
+    .badge-img {
+      width: 100%; max-width: 88px; height: auto; aspect-ratio: 900 / 1120;
+      object-fit: contain; display: block; margin: 0 auto;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,.14));
+    }
+    .badge-prog { margin-top: 2px; font-size: 10.5px; color: var(--muted); font-weight: 600; line-height: 1.2; }
     .badge-name { margin-top: 4px; font-size: 11px; color: var(--muted); line-height: 1.25; }
 
     .drawer { margin-top: 16px; padding: 18px 20px; }
@@ -365,7 +376,10 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
           <a class="btn" href="./index.html?openProfile=1" style="text-decoration:none;">← Личный кабинет</a>
           <span id="publicFriendActions" class="hidden" style="display:inline-flex; gap:8px; flex-wrap:wrap; align-items:center;"></span>
           <a class="btn hidden" id="publicMsgBtn" href="./chat.html" style="text-decoration:none;">Написать</a>
-          <button type="button" class="btn btn-primary" id="editProfileBtn">Редактировать профиль</button>
+          <div style="display:inline-flex;flex-direction:column;gap:6px;align-items:stretch;">
+            <button type="button" class="btn btn-primary" id="editProfileBtn">Редактировать профиль</button>
+            <button type="button" class="btn" id="allPostsFeedBtn" style="border-color:var(--accent,#2f5d50);color:var(--accent,#2f5d50);font-weight:700;">Лента постов</button>
+          </div>
           <button type="button" class="btn" id="verifyOpenBtn">Верификация</button>
           <button type="button" class="btn" id="moreBtn" aria-expanded="false">Ещё ▾</button>
           <div class="dropdown" id="moreMenu" role="menu">
@@ -639,7 +653,9 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
       }
       function verifyRoleOf(u) {
         if (!u) return '';
-        const vt = String(u.verifyType || ''), r = String(u.role || '');
+        const vt = String(u.verifyType || '').toLowerCase().trim();
+        const r = String(u.role || '').toLowerCase().trim();
+        if (String(u.userId || u.userCode || '') === 'GA-ADMIN') return 'admin';
         if (['admin','city_admin','teacher','user'].includes(vt)) return vt;
         if (['admin','city_admin','teacher'].includes(r)) return r;
         if (u.verifiedUser === true || u.adminVerified === true) return 'user';
@@ -869,14 +885,30 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
           document.getElementById('friendsPeopleWrap').innerHTML = `<div class="friends-section-title">Участники проекта (${otherPeople.length})</div><div class="col-stack">${otherPeople.slice(0, 50).map(u => rowHtml(u, friendActionHtml(me, u))).join('')}</div>`;
         }
 
-        document.getElementById('profFio').innerHTML = esc(nm) + checkSvg(me);
+        document.getElementById('profFio').innerHTML = esc(nm) + checkSvg(profileUser);
         document.getElementById('userIdPill').textContent = 'ID: ' + code;
         document.getElementById('verifyChip').classList.toggle('hidden', !vr);
         if (vr) document.getElementById('verifyChip').textContent = ROLE_NAMES[vr] || 'Верифицирован';
 
         const reqs = Array.isArray(curSt.verificationRequests) ? curSt.verificationRequests : [];
-        const hasPending = !isViewingOther && reqs.some(r => String(r.userId) === String(me.id) && r.status === 'pending');
+        const meIdLow = String(me.id || '').trim().toLowerCase();
+        const meCodeLow = String(userCode(me) || '').trim().toLowerCase();
+        const meEmailLow = String(me.email || '').trim().toLowerCase();
+        const mePhoneNorm = String(me.phone || '').replace(/\D+/g, '').replace(/^8(\d{10})$/, '7$1');
+        const isMyReq = (r) => {
+          if (!r) return false;
+          const rid = String(r.userId || '').trim().toLowerCase();
+          const rcode = String(r.userCode || '').trim().toLowerCase();
+          const rem = String(r.userEmail || '').trim().toLowerCase();
+          const rph = String(r.userPhone || '').replace(/\D+/g, '').replace(/^8(\d{10})$/, '7$1');
+          return (meIdLow && rid === meIdLow) || (meCodeLow && rcode === meCodeLow) || (meEmailLow && rem === meEmailLow) || (mePhoneNorm && rph && rph === mePhoneNorm);
+        };
+        const hasPending = !isViewingOther && reqs.some(r => isMyReq(r) && r.status === 'pending');
         document.getElementById('pendingChip').classList.toggle('hidden', !(hasPending && !vr));
+        const vOpenBtn = document.getElementById('verifyOpenBtn');
+        if (vOpenBtn && !isViewingOther) {
+          vOpenBtn.textContent = vr ? '✓ Верифицирован' : (hasPending ? '⏳ На модерации' : 'Верификация');
+        }
         document.getElementById('adminLinkMenu').classList.toggle('hidden', !isAdmin(me));
 
         const avaBox = document.getElementById('avatarBox');
@@ -890,26 +922,26 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
 
         // Badges: ALL 20 badges (auto-earned by real actions + manual/quiz/award admin-granted)
         const DEFAULT_BADGES = [
-          { id: 'keeper', name: 'Хранитель памяти', metric: 'mems', threshold: 3, icon: '🏛' },
-          { id: 'archivist', name: 'Летописец Козлова', metric: 'mems', threshold: 5, icon: '📜' },
-          { id: 'innovator', name: 'Новатор', metric: 'ideas', threshold: 1, icon: '💡' },
-          { id: 'visionary', name: 'Архитектор 2045', metric: 'ideas', threshold: 3, icon: '🚀' },
-          { id: 'master', name: 'Мастер традиций', metric: 'craftsDlgs', threshold: 1, icon: '🎨' },
-          { id: 'voice', name: 'Голос города', metric: 'votes', threshold: 5, icon: '🗳' },
-          { id: 'elector', name: 'Эксперт голосования', metric: 'votes', threshold: 10, icon: '⭐' },
-          { id: 'speaker', name: 'Собеседник', metric: 'comments', threshold: 3, icon: '💬' },
-          { id: 'activist', name: 'Активист', metric: 'posts', threshold: 3, icon: '🌿' },
-          { id: 'ambassador', name: 'Амбассадор проекта', metric: 'manual', threshold: 0, icon: '🏆' },
-          { id: 'quiz_master', name: 'Знаток истории', metric: 'manual', threshold: 0, icon: '🎓' },
-          { id: 'quiz_general', name: 'Знаток Козлова — Мичуринска', metric: 'manual', threshold: 0, icon: '🏛' },
-          { id: 'quiz_kozlov', name: 'Летописец крепости Козлов', metric: 'manual', threshold: 0, icon: '🏰' },
-          { id: 'quiz_michurin', name: 'Ученик Мичурина', metric: 'manual', threshold: 0, icon: '🍎' },
-          { id: 'quiz_gerasimov', name: 'Ценитель живописи', metric: 'manual', threshold: 0, icon: '🎨' },
-          { id: 'quiz_zeldin', name: 'Почитатель театра', metric: 'manual', threshold: 0, icon: '🎭' },
-          { id: 'quiz_project', name: 'Проводник «Города-архивы»', metric: 'manual', threshold: 0, icon: '🧭' },
-          { id: 'award_participant', name: 'Сертификат участника', metric: 'manual', threshold: 0, icon: '📄' },
-          { id: 'award_prize', name: 'Диплом призёра', metric: 'manual', threshold: 0, icon: '🥈' },
-          { id: 'award_winner', name: 'Диплом победителя', metric: 'manual', threshold: 0, icon: '🥇' }
+          { id: 'keeper', name: 'Хранитель памяти', metric: 'mems', threshold: 3, icon: '🏛', img: './badges/keeper.png' },
+          { id: 'archivist', name: 'Летописец Козлова', metric: 'mems', threshold: 5, icon: '📜', img: './badges/archivist.png' },
+          { id: 'innovator', name: 'Новатор', metric: 'ideas', threshold: 1, icon: '💡', img: './badges/innovator.png' },
+          { id: 'visionary', name: 'Архитектор 2045', metric: 'ideas', threshold: 3, icon: '🚀', img: './badges/visionary.png' },
+          { id: 'master', name: 'Мастер традиций', metric: 'craftsDlgs', threshold: 1, icon: '🎨', img: './badges/master.png' },
+          { id: 'voice', name: 'Голос города', metric: 'votes', threshold: 5, icon: '🗳', img: './badges/voice.png' },
+          { id: 'elector', name: 'Эксперт голосования', metric: 'votes', threshold: 10, icon: '⭐', img: './badges/elector.png' },
+          { id: 'speaker', name: 'Собеседник', metric: 'comments', threshold: 3, icon: '💬', img: './badges/speaker.png' },
+          { id: 'activist', name: 'Активист', metric: 'posts', threshold: 3, icon: '🌿', img: './badges/activist.png' },
+          { id: 'ambassador', name: 'Амбассадор проекта', metric: 'manual', threshold: 0, icon: '🏆', img: './badges/ambassador.png' },
+          { id: 'quiz_master', name: 'Знаток истории', metric: 'manual', threshold: 0, icon: '🎓', img: './badges/quiz_master.png' },
+          { id: 'quiz_general', name: 'Знаток Козлова — Мичуринска', metric: 'manual', threshold: 0, icon: '🏛', img: './badges/quiz_general.png' },
+          { id: 'quiz_kozlov', name: 'Летописец крепости Козлов', metric: 'manual', threshold: 0, icon: '🏰', img: './badges/quiz_kozlov.png' },
+          { id: 'quiz_michurin', name: 'Ученик Мичурина', metric: 'manual', threshold: 0, icon: '🍎', img: './badges/quiz_michurin.png' },
+          { id: 'quiz_gerasimov', name: 'Ценитель живописи', metric: 'manual', threshold: 0, icon: '🎨', img: './badges/quiz_gerasimov.png' },
+          { id: 'quiz_zeldin', name: 'Почитатель театра', metric: 'manual', threshold: 0, icon: '🎭', img: './badges/quiz_zeldin.png' },
+          { id: 'quiz_project', name: 'Проводник «Города-архивы»', metric: 'manual', threshold: 0, icon: '🧭', img: './badges/quiz_project.png' },
+          { id: 'award_participant', name: 'Сертификат участника', metric: 'manual', threshold: 0, icon: '📄', img: './badges/award_participant.png' },
+          { id: 'award_prize', name: 'Диплом призёра', metric: 'manual', threshold: 0, icon: '🥈', img: './badges/award_prize.png' },
+          { id: 'award_winner', name: 'Диплом победителя', metric: 'manual', threshold: 0, icon: '🥇', img: './badges/award_winner.png' }
         ];
         const scCfg = (curSt.siteContent && Array.isArray(curSt.siteContent.badgeConfig) && curSt.siteContent.badgeConfig.length)
           ? curSt.siteContent.badgeConfig : [];
@@ -1003,10 +1035,17 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
         document.getElementById('badgesCount').textContent = `${earned.length} / ${totalPossible}`;
         const allBadgesToShow = earned.concat(locked);
         document.getElementById('badgesGrid').innerHTML = allBadgesToShow.length
-          ? allBadgesToShow.map(b => b.got
-              ? `<div class="badge-item" title="${b.isManual ? 'Получен за достижения / награда' : 'Получен автоматически (' + b.curVal + '/' + b.th + ')'}"><div style="font-size:24px;">${esc(b.icon || '★')}</div><div class="badge-name" style="color:var(--ink,#18201d);font-weight:600;">${esc(b.name || b.id)}</div></div>`
-              : `<div class="badge-item" style="opacity:.42;filter:grayscale(1);" title="${b.isManual ? 'За достижения / викторины / награды' : 'Прогресс: ' + b.curVal + ' из ' + b.th}"><div style="font-size:22px;">${esc(b.icon || '★')}</div><div class="badge-name">${esc(b.name || b.id)}${b.isManual ? '' : `<br/><span>${b.curVal}/${b.th}</span>`}</div></div>`
-            ).join('')
+          ? allBadgesToShow.map(b => {
+              const imgSrc = b.img || (b.id && !b.id.includes(' ') ? './badges/' + encodeURIComponent(b.id) + '.png' : '');
+              const titleTip = b.got
+                ? `${b.name || b.id} — ${b.isManual ? 'получен за достижения / награда' : 'получен автоматически (' + b.curVal + '/' + b.th + ')'}`
+                : `${b.name || b.id} — ${b.isManual ? 'за достижения / викторины / награды' : 'прогресс: ' + b.curVal + ' из ' + b.th}`;
+              const visual = imgSrc
+                ? `<img class="badge-img" src="${esc(imgSrc)}" alt="${esc(b.name || b.id)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" /><div style="display:none;font-size:24px;">${esc(b.icon || '★')}</div>`
+                : `<div style="font-size:24px;">${esc(b.icon || '★')}</div>`;
+              const progHtml = (!b.got && !b.isManual) ? `<div class="badge-prog">${b.curVal}/${b.th}</div>` : (!imgSrc ? `<div class="badge-name"${b.got ? ' style="color:var(--ink,#18201d);font-weight:600;"' : ''}>${esc(b.name || b.id)}</div>` : '');
+              return `<div class="badge-item${b.got ? '' : ' locked'}" title="${esc(titleTip)}">${visual}${progHtml}</div>`;
+            }).join('')
           : '<div style="grid-column:1/-1;font-size:12.5px;color:var(--muted);">Пока нет полученных значков.</div>';
 
         // Favorites & Certs
@@ -1029,11 +1068,17 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
             all.push({ cat, id: String(item.id || `${cat}_${idx}`), item, ts: Number(item.createdAt || 0) });
           });
         });
+        const showAllFeed = Boolean(window._kmShowAllPostsFeed);
+        const feedBtnEl = document.getElementById('allPostsFeedBtn');
+        if (feedBtnEl) feedBtnEl.textContent = showAllFeed ? '← Моя стена' : 'Лента постов';
+        if (!showAllFeed) {
+          all = all.filter(x => isOwner(x.item, profileUser));
+        }
         all.sort((a, b) => b.ts - a.ts);
 
         const feed = document.getElementById('feedList');
         if (!all.length) {
-          feed.innerHTML = '<div class="panel post-card" style="color:var(--muted);">Публикаций пока нет — создайте первую!</div>';
+          feed.innerHTML = '<div class="panel post-card" style="color:var(--muted);">' + (window._kmShowAllPostsFeed ? 'В общей ленте пока нет публикаций.' : 'На этой стене пока нет публикаций.') + '</div>';
           return;
         }
         feed.innerHTML = all.slice(0, 40).map(({ cat, id, item }) => {
@@ -1259,7 +1304,7 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
         document.getElementById('camStartBtn').classList.remove('hidden');
         document.getElementById('camSnapBtn').classList.add('hidden');
         document.getElementById('camRetakeBtn').classList.add('hidden');
-        document.getElementById('verifySubmitBtn').disabled = true;
+        const _vsb = document.getElementById('verifySubmitBtn'); _vsb.disabled = true; _vsb.textContent = 'Отправить на модерацию';
         document.getElementById('camWarn').classList.add('hidden');
         document.getElementById('verifyErr').classList.add('hidden');
         document.getElementById('verifyOk').classList.add('hidden');
@@ -1295,10 +1340,10 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
       document.getElementById('camSnapBtn').addEventListener('click', () => {
         const v = document.getElementById('camVideo'); if (!v.videoWidth) return;
         const c = document.getElementById('camCanvas');
-        const s = Math.min(1, 640 / v.videoWidth);
-        c.width = Math.round(v.videoWidth * s); c.height = Math.round(v.videoHeight * s);
+        const s = Math.min(1, 480 / v.videoWidth);
+        c.width = Math.max(1, Math.round(v.videoWidth * s)); c.height = Math.max(1, Math.round(v.videoHeight * s));
         const ctx = c.getContext('2d'); ctx.save(); ctx.translate(c.width, 0); ctx.scale(-1, 1); ctx.drawImage(v, 0, 0, c.width, c.height); ctx.restore();
-        snapUrl = c.toDataURL('image/jpeg', 0.78);
+        snapUrl = c.toDataURL('image/jpeg', 0.68);
         const img = document.getElementById('camPreview'); img.src = snapUrl; img.classList.remove('hidden');
         stopCam();
         document.getElementById('camSnapBtn').classList.add('hidden');
@@ -1307,20 +1352,99 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
       });
       document.getElementById('camRetakeBtn').addEventListener('click', () => { snapUrl = ''; document.getElementById('verifySubmitBtn').disabled = true; document.getElementById('camStartBtn').click(); });
       document.getElementById('verifySubmitBtn').addEventListener('click', async () => {
-        const me = getMe(curSt); if (!me || !snapUrl) return;
-        if (!Array.isArray(curSt.verificationRequests)) curSt.verificationRequests = [];
-        curSt.verificationRequests.unshift({
-          id: 'vr_' + Date.now(),
-          userId: String(me.id), userCode: userCode(me),
-          userName: realName(me), userEmail: String(me.email || ''), userPhone: String(me.phone || ''),
-          requestedRole: vRole, note: document.getElementById('verifyNoteInput').value.trim(),
-          photoDataUrl: snapUrl, isVirtualCam: isVirt, camLabel,
-          status: 'pending', createdAt: Date.now()
-        });
-        document.getElementById('verifySubmitBtn').disabled = true;
-        await pushCloud(curSt);
-        document.getElementById('verifyOk').classList.remove('hidden');
-        render();
+        const btn = document.getElementById('verifySubmitBtn');
+        const errEl = document.getElementById('verifyErr');
+        const okEl = document.getElementById('verifyOk');
+        errEl.classList.add('hidden');
+        okEl.classList.add('hidden');
+        const me = getMe(curSt);
+        if (!me) { errEl.textContent = 'Войдите в аккаунт, чтобы отправить заявку.'; errEl.classList.remove('hidden'); return; }
+        if (!snapUrl) { errEl.textContent = 'Сначала сделайте живой снимок с камеры.'; errEl.classList.remove('hidden'); return; }
+
+        btn.disabled = true;
+        btn.textContent = 'Отправка...';
+        const req = {
+          id: 'vr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          userId: String(me.id || userCode(me) || me.email || me.phone || ''),
+          userCode: userCode(me),
+          userName: realName(me),
+          userEmail: String(me.email || ''),
+          userPhone: String(me.phone || ''),
+          requestedRole: vRole,
+          note: String(document.getElementById('verifyNoteInput').value || '').trim(),
+          photoDataUrl: snapUrl,
+          isVirtualCam: isVirt,
+          camLabel,
+          status: 'pending',
+          createdAt: Date.now()
+        };
+
+        try {
+          // 1. Pull latest cloud state first so we never overwrite other requests or users
+          let payload = curSt;
+          try {
+            const g = await fetch(`${SB_URL}/rest/v1/archive_store?id=eq.main&select=data`, {
+              headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY },
+              cache: 'no-store'
+            });
+            if (g.ok) {
+              const rows = await g.json();
+              if (rows && rows[0] && rows[0].data && typeof rows[0].data === 'object') {
+                payload = rows[0].data;
+              }
+            }
+          } catch (_) {}
+
+          if (!Array.isArray(payload.verificationRequests)) payload.verificationRequests = [];
+          const existingIds = new Set(payload.verificationRequests.map(r => r && r.id).filter(Boolean));
+          if (!existingIds.has(req.id)) payload.verificationRequests.unshift(req);
+          if (payload.verificationRequests.length > 50) payload.verificationRequests = payload.verificationRequests.slice(0, 50);
+
+          // 2. Push to Supabase (PATCH, fallback to POST upsert) and verify HTTP success
+          let ok = false;
+          let statusInfo = '';
+          const pr = await fetch(`${SB_URL}/rest/v1/archive_store?id=eq.main`, {
+            method: 'PATCH',
+            headers: {
+              'apikey': SB_KEY,
+              'Authorization': 'Bearer ' + SB_KEY,
+              'Content-Type': 'application/json',
+              'Prefer': 'return=minimal'
+            },
+            body: JSON.stringify({ data: payload, updated_at: new Date().toISOString() })
+          });
+          if (pr.ok) {
+            ok = true;
+          } else {
+            statusInfo = 'HTTP ' + pr.status;
+            const cr = await fetch(`${SB_URL}/rest/v1/archive_store`, {
+              method: 'POST',
+              headers: {
+                'apikey': SB_KEY,
+                'Authorization': 'Bearer ' + SB_KEY,
+                'Content-Type': 'application/json',
+                'Prefer': 'resolution=merge-duplicates,return=minimal'
+              },
+              body: JSON.stringify({ id: 'main', data: payload, updated_at: new Date().toISOString() })
+            });
+            if (cr.ok) ok = true;
+            else statusInfo = 'HTTP ' + cr.status;
+          }
+          if (!ok) throw new Error('Cloud write failed: ' + statusInfo);
+
+          curSt = payload;
+          saveSt(curSt);
+          document.getElementById('verifyNoteInput').value = '';
+          btn.textContent = 'Отправлено ✓';
+          okEl.classList.remove('hidden');
+          render();
+        } catch (err) {
+          console.error('Verification submit error:', err);
+          errEl.textContent = 'Не удалось отправить заявку в панель управления. Проверьте интернет и попробуйте снова.';
+          errEl.classList.remove('hidden');
+          btn.disabled = false;
+          btn.textContent = 'Отправить на модерацию';
+        }
       });
 
 
@@ -1341,6 +1465,11 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
         if (e.target && e.target.id === 'friendsSearchInput') render();
       });
 
+      document.getElementById('allPostsFeedBtn')?.addEventListener('click', () => {
+        window._kmShowAllPostsFeed = !window._kmShowAllPostsFeed;
+        render();
+        document.getElementById('feedList')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
       render();
       pullCloud().then(st => { curSt = st; render(); });
     })();
@@ -1385,5 +1514,6 @@ document.addEventListener('click', function(e) {
 })();
 </script>
 
+  <script src="./site-guard.js?v=81"></script>
 </body>
 </html>

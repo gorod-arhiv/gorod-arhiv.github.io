@@ -592,7 +592,7 @@
         return sc.requireModeration === true || sc.requireModeration === '1' ? 'pending' : 'approved';
       }
 
-      const DEFAULT_BADGES = [{"id": "keeper", "name": "Хранитель памяти", "metric": "mems", "threshold": 3, "icon": "🏛"}, {"id": "archivist", "name": "Летописец Козлова", "metric": "mems", "threshold": 5, "icon": "📜"}, {"id": "innovator", "name": "Новатор", "metric": "ideas", "threshold": 1, "icon": "💡"}, {"id": "visionary", "name": "Архитектор 2045", "metric": "ideas", "threshold": 3, "icon": "🚀"}, {"id": "master", "name": "Мастер традиций", "metric": "craftsDlgs", "threshold": 1, "icon": "🎨"}, {"id": "voice", "name": "Голос города", "metric": "votes", "threshold": 5, "icon": "🗳"}, {"id": "elector", "name": "Эксперт голосования", "metric": "votes", "threshold": 10, "icon": "⭐"}, {"id": "speaker", "name": "Собеседник", "metric": "comments", "threshold": 3, "icon": "💬"}, {"id": "activist", "name": "Активист", "metric": "posts", "threshold": 3, "icon": "🌿"}, {"id": "ambassador", "name": "Амбассадор проекта", "metric": "manual", "threshold": 0, "icon": "🏆"}, {"id": "quiz_master", "name": "Знаток истории", "metric": "manual", "threshold": 0, "icon": "🎓"}, {"id": "quiz_general", "name": "Знаток Козлова — Мичуринска", "metric": "manual", "threshold": 0, "icon": "🏛"}, {"id": "quiz_kozlov", "name": "Летописец крепости Козлов", "metric": "manual", "threshold": 0, "icon": "🏰"}, {"id": "quiz_michurin", "name": "Ученик Мичурина", "metric": "manual", "threshold": 0, "icon": "🍎"}, {"id": "quiz_gerasimov", "name": "Ценитель живописи", "metric": "manual", "threshold": 0, "icon": "🎨"}, {"id": "quiz_zeldin", "name": "Почитатель театра", "metric": "manual", "threshold": 0, "icon": "🎭"}, {"id": "quiz_project", "name": "Проводник «Города-архивы»", "metric": "manual", "threshold": 0, "icon": "🧭"}, {"id": "award_participant", "name": "Сертификат участника", "metric": "manual", "threshold": 0, "icon": "📄"}, {"id": "award_prize", "name": "Диплом призёра", "metric": "manual", "threshold": 0, "icon": "🥈"}, {"id": "award_winner", "name": "Диплом победителя", "metric": "manual", "threshold": 0, "icon": "🥇"}];
+      const DEFAULT_BADGES = [{"id": "keeper", "name": "Хранитель памяти", "metric": "mems", "threshold": 3, "icon": "🏛", "img": "./badges/keeper.png"}, {"id": "archivist", "name": "Летописец Козлова", "metric": "mems", "threshold": 5, "icon": "📜", "img": "./badges/archivist.png"}, {"id": "innovator", "name": "Новатор", "metric": "ideas", "threshold": 1, "icon": "💡", "img": "./badges/innovator.png"}, {"id": "visionary", "name": "Архитектор 2045", "metric": "ideas", "threshold": 3, "icon": "🚀", "img": "./badges/visionary.png"}, {"id": "master", "name": "Мастер традиций", "metric": "craftsDlgs", "threshold": 1, "icon": "🎨", "img": "./badges/master.png"}, {"id": "voice", "name": "Голос города", "metric": "votes", "threshold": 5, "icon": "🗳", "img": "./badges/voice.png"}, {"id": "elector", "name": "Эксперт голосования", "metric": "votes", "threshold": 10, "icon": "⭐", "img": "./badges/elector.png"}, {"id": "speaker", "name": "Собеседник", "metric": "comments", "threshold": 3, "icon": "💬", "img": "./badges/speaker.png"}, {"id": "activist", "name": "Активист", "metric": "posts", "threshold": 3, "icon": "🌿", "img": "./badges/activist.png"}, {"id": "ambassador", "name": "Амбассадор проекта", "metric": "manual", "threshold": 0, "icon": "🏆", "img": "./badges/ambassador.png"}, {"id": "quiz_master", "name": "Знаток истории", "metric": "manual", "threshold": 0, "icon": "🎓", "img": "./badges/quiz_master.png"}, {"id": "quiz_general", "name": "Знаток Козлова — Мичуринска", "metric": "manual", "threshold": 0, "icon": "🏛", "img": "./badges/quiz_general.png"}, {"id": "quiz_kozlov", "name": "Летописец крепости Козлов", "metric": "manual", "threshold": 0, "icon": "🏰", "img": "./badges/quiz_kozlov.png"}, {"id": "quiz_michurin", "name": "Ученик Мичурина", "metric": "manual", "threshold": 0, "icon": "🍎", "img": "./badges/quiz_michurin.png"}, {"id": "quiz_gerasimov", "name": "Ценитель живописи", "metric": "manual", "threshold": 0, "icon": "🎨", "img": "./badges/quiz_gerasimov.png"}, {"id": "quiz_zeldin", "name": "Почитатель театра", "metric": "manual", "threshold": 0, "icon": "🎭", "img": "./badges/quiz_zeldin.png"}, {"id": "quiz_project", "name": "Проводник «Города-архивы»", "metric": "manual", "threshold": 0, "icon": "🧭", "img": "./badges/quiz_project.png"}, {"id": "award_participant", "name": "Сертификат участника", "metric": "manual", "threshold": 0, "icon": "📄", "img": "./badges/award_participant.png"}, {"id": "award_prize", "name": "Диплом призёра", "metric": "manual", "threshold": 0, "icon": "🥈", "img": "./badges/award_prize.png"}, {"id": "award_winner", "name": "Диплом победителя", "metric": "manual", "threshold": 0, "icon": "🥇", "img": "./badges/award_winner.png"}];
 
       function getBadgeConfig() {
         const sc = (state && state.siteContent) || {};
@@ -743,12 +743,16 @@
         const metrics = { mems, ideas, craftsDlgs: crafts + dlgs, votes, comments, posts };
         const manual = Array.isArray(u.manualBadges) ? u.manualBadges : [];
         const badges = [];
+        const badgeItems = [];
         getBadgeConfig().forEach(b => {
           const earnedAuto = b.metric !== 'manual' && (metrics[b.metric] || 0) >= b.threshold;
           const earnedManual = manual.includes(b.id);
-          if (earnedAuto || earnedManual) badges.push(`${b.icon} ${b.name}`);
+          if (earnedAuto || earnedManual) {
+            badges.push(`${b.icon} ${b.name}`);
+            badgeItems.push({ id: b.id, name: b.name, icon: b.icon, img: b.img || `./badges/${b.id}.png` });
+          }
         });
-        return { votes, mems, ideas, crafts, dlgs, comments, posts, score: posts * 3 + votes + comments, badges };
+        return { votes, mems, ideas, crafts, dlgs, comments, posts, score: posts * 3 + votes + comments, badges, badgeItems };
       }
 
       function renderLeaderboard() {
@@ -771,7 +775,7 @@
             <div class="leader-name">${r.code ? `<a href="./profile.html?u=${encodeURIComponent(r.code)}" style="color:inherit;text-decoration:none;border-bottom:1px dotted currentColor;">${escapeHtml(r.name)}</a>` : escapeHtml(r.name)}</div>
             <div class="leader-score">Публикаций: ${r.st.posts} · Голосов: ${r.st.votes}</div>
             <div style="display:flex; gap:5px; flex-wrap:wrap;">
-              ${r.st.badges.map(b => `<span class="badge-chip">${escapeHtml(b)}</span>`).join('') || '<span class="badge-chip">Участник</span>'}
+              ${(r.st.badgeItems || []).map(b => `<span class="badge-chip" style="display:inline-flex;align-items:center;gap:4px;"><img src="${escapeHtml(b.img)}" alt="" style="width:16px;height:20px;object-fit:contain;vertical-align:middle;" onerror="this.style.display='none'" />${escapeHtml(b.name)}</span>`).join('') || '<span class="badge-chip">Участник</span>'}
             </div>
           </div>
         `).join('');
@@ -2924,10 +2928,8 @@
           const earnedIds = [topicBadgeMap[_activeQuizKey], tierBadgeMap[tier.key]].filter(Boolean);
           if (tier.key === 'winner') earnedIds.push('quiz_master');
           const allBadgeDefs = getBadgeConfig();
-          const earnedLabels = earnedIds.map(id => {
-            const b = allBadgeDefs.find(x => x.id === id);
-            return b ? `${b.icon} ${b.name}` : '';
-          }).filter(Boolean);
+          const earnedObjs = earnedIds.map(id => allBadgeDefs.find(x => x.id === id)).filter(Boolean);
+          const earnedLabels = earnedObjs.map(b => `${b.icon} ${b.name}`);
 
           const profileFio = u ? (u.fio || u.name || u.email || 'Участник проекта').trim() : 'Участник проекта';
           const recipientDefault = profileFio;
@@ -2989,7 +2991,7 @@
             pushStateToCloud();
             renderLeaderboard();
             renderProfileStats(u);
-            badgeMsg = `<div style="margin:6px 0; padding:9px; border-radius:10px; background:rgba(22,163,74,0.13); font-size:0.83rem; text-align:center;"><strong>Полученные значки и документ (сохранены в профиль):</strong><br>${earnedLabels.map(x => `<span style="display:inline-block;margin:3px 4px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,0.75);color:#1e2420;font-weight:600;">${escapeHtml(x)}</span>`).join('')}<div style="margin-top:4px;font-size:0.78rem;">📊 Результат <strong>${_quizScore} из ${list.length} (${pct}%)</strong> и документ <strong>№ ${escapeHtml(docNo)}</strong> записаны в ваш личный кабинет.</div></div>`;
+            badgeMsg = `<div style="margin:6px 0; padding:9px; border-radius:10px; background:rgba(22,163,74,0.13); font-size:0.83rem; text-align:center;"><strong>Полученные значки и документ (сохранены в профиль):</strong><br>${earnedObjs.map(b => `<span style="display:inline-flex;align-items:center;gap:5px;margin:3px 4px;padding:3px 8px 3px 5px;border-radius:10px;background:rgba(255,255,255,0.85);color:#1e2420;font-weight:600;"><img src="${escapeHtml(b.img || './badges/' + b.id + '.png')}" alt="" style="width:22px;height:27px;object-fit:contain;" onerror="this.style.display='none'" />${escapeHtml(b.name)}</span>`).join('')}<div style="margin-top:4px;font-size:0.78rem;">📊 Результат <strong>${_quizScore} из ${list.length} (${pct}%)</strong> и документ <strong>№ ${escapeHtml(docNo)}</strong> записаны в ваш личный кабинет.</div></div>`;
           } else {
             badgeMsg = `<div style="margin:6px 0; padding:9px; border-radius:10px; background:rgba(176,128,48,0.12); font-size:0.82rem; text-align:center;">Войдите в аккаунт, чтобы ФИО подставлялись автоматически из профиля, а результат, диплом и значки сохранились навсегда: ${earnedLabels.map(escapeHtml).join(', ')}. <button type="button" class="mini-link-btn" onclick="document.getElementById('quizModal').classList.add('hidden'); document.getElementById('authOpenBtn')?.click();">Войти →</button></div>`;
           }
@@ -4546,19 +4548,22 @@ window._syncHeaderAvatar = function () {
             },
             body: JSON.stringify({ data: st, updated_at: new Date().toISOString() })
           });
-          if (!res.ok) {
-            await fetch(`${SB_URL}/rest/v1/${SB_TABLE}`, {
-              method: 'POST',
-              headers: {
-                'apikey': SB_KEY,
-                'Authorization': 'Bearer ' + SB_KEY,
-                'Content-Type': 'application/json',
-                'Prefer': 'resolution=merge-duplicates,return=minimal'
-              },
-              body: JSON.stringify({ id: SB_ROW_ID, data: st, updated_at: new Date().toISOString() })
-            });
-          }
-        } catch (e) { console.warn('Cloud push warning:', e); }
+          if (res.ok) return true;
+          const res2 = await fetch(`${SB_URL}/rest/v1/${SB_TABLE}`, {
+            method: 'POST',
+            headers: {
+              'apikey': SB_KEY,
+              'Authorization': 'Bearer ' + SB_KEY,
+              'Content-Type': 'application/json',
+              'Prefer': 'resolution=merge-duplicates,return=minimal'
+            },
+            body: JSON.stringify({ id: SB_ROW_ID, data: st, updated_at: new Date().toISOString() })
+          });
+          return res2.ok;
+        } catch (e) {
+          console.warn('Cloud push warning:', e);
+          return false;
+        }
       }
 
       const settingsJump = document.getElementById('profSettingsJumpBtn');
@@ -4771,13 +4776,25 @@ window._syncHeaderAvatar = function () {
           submitBtn.disabled = true;
           submitBtn.textContent = 'Отправка...';
           try {
-            if (!Array.isArray(st.verificationRequests)) st.verificationRequests = [];
+            let payload = st;
+            try {
+              const g = await fetch(`${SB_URL}/rest/v1/${SB_TABLE}?id=eq.${SB_ROW_ID}&select=data`, {
+                headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY },
+                cache: 'no-store'
+              });
+              if (g.ok) {
+                const rows = await g.json();
+                if (rows && rows[0] && rows[0].data && typeof rows[0].data === 'object') payload = rows[0].data;
+              }
+            } catch (_) {}
+            if (!Array.isArray(payload.verificationRequests)) payload.verificationRequests = [];
             const req = {
               id: 'vr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-              userId: String(u.id),
+              userId: String(u.id || u.userCode || u.email || u.phone || ''),
               userCode: String(u.userCode || u.id || ''),
               userName: String(u.fio || u.name || u.email || 'Пользователь'),
               userEmail: String(u.email || ''),
+              userPhone: String(u.phone || ''),
               requestedRole: selectedRole,
               note: String((noteInput && noteInput.value) || '').trim(),
               photoDataUrl: capturedDataUrl,
@@ -4786,10 +4803,11 @@ window._syncHeaderAvatar = function () {
               status: 'pending',
               createdAt: Date.now()
             };
-            st.verificationRequests.unshift(req);
-            if (st.verificationRequests.length > 50) st.verificationRequests = st.verificationRequests.slice(0, 50);
-            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch (_) {}
-            await pushStateToCloud(st);
+            payload.verificationRequests.unshift(req);
+            if (payload.verificationRequests.length > 50) payload.verificationRequests = payload.verificationRequests.slice(0, 50);
+            const pushed = await pushStateToCloud(payload);
+            if (!pushed) throw new Error('Cloud write failed');
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(payload)); } catch (_) {}
             if (okBox) okBox.classList.remove('hidden');
             if (errBox) errBox.classList.add('hidden');
             if (noteInput) noteInput.value = '';
@@ -5690,8 +5708,9 @@ window._syncHeaderAvatar = function () {
 
   function getVerifyRole(u) {
     if (!u) return '';
-    const vt = String(u.verifyType || '').trim();
-    const r = String(u.role || '').trim();
+    const vt = String(u.verifyType || '').trim().toLowerCase();
+    const r = String(u.role || '').trim().toLowerCase();
+    if (String(u.userId || u.userCode || '') === 'GA-ADMIN') return 'admin';
     if (['admin', 'city_admin', 'teacher', 'user'].includes(vt)) return vt;
     if (['admin', 'city_admin', 'teacher'].includes(r)) return r;
     if (u.verifiedUser === true || u.adminVerified === true) return 'user';
@@ -6074,14 +6093,16 @@ window._syncHeaderAvatar = function () {
     try {
       const u = typeof getCurrentUser === 'function' ? getCurrentUser() : null;
       if (!u) return false;
+      const id = String(u.userId || u.userCode || u.seqId || u.id || '').trim().toUpperCase();
+      if (id.startsWith('GA-')) return true;
       const r = String(u.role || '').toLowerCase();
       const vt = String(u.verifyType || '').toLowerCase();
-      const id = String(u.userId || u.userCode || '');
-      return id === 'GA-ADMIN' || r === 'admin' || vt === 'admin';
+      return !id.startsWith('US-') && (['admin','city_admin','teacher'].includes(r) || ['admin','city_admin','teacher'].includes(vt));
     } catch (_) { return false; }
   }
 
   function kmCheckMaintenance() {
+    if (typeof window._kmSiteGuardCheck === 'function') { window._kmSiteGuardCheck(); return; }
     try {
       const st = (typeof state === 'object' && state) ? state : JSON.parse(localStorage.getItem('kozlov_michurinsk_archive_v4') || '{}');
       const m = st && st.siteContent && st.siteContent.maintenance;
@@ -6451,7 +6472,7 @@ window._syncHeaderAvatar = function () {
     btn.id = 'vovkaDigestBtn';
     btn.type = 'button';
     btn.className = 'vovka-digest-btn';
-    btn.textContent = '📄 Дайджест PDF';
+    btn.style.display = 'none'; btn.textContent = '';
     btn.title = 'Скачать краеведческий дайджест / печатную версию раздела';
     btn.addEventListener('click', () => {
       const activeSection = document.querySelector('section:not(.hidden), main');
@@ -6589,6 +6610,7 @@ window._syncHeaderAvatar = function () {
     window._vovkaSend = sendToVovka;
 
     fab.addEventListener('click', () => {
+      if (typeof window._kmIsAllowedVovka === 'function' && !window._kmIsAllowedVovka()) { alert('Чат с ИИ-помощником Вовкой доступен только зарегистрированным пользователям.'); return; }
       box.classList.toggle('open');
       if (box.classList.contains('open')) document.getElementById('vovkaInput')?.focus();
     });
@@ -6641,7 +6663,7 @@ window._syncHeaderAvatar = function () {
 
   const start = () => {
     initVovka();
-    initDigestExport();
+    /* digest removed */
     initAboutModal();
     initCacheRefreshButton();
     initAdminBackupButton();
