@@ -715,3 +715,120 @@
   }
   setInterval(() => { if (!document.hidden) updateBadge(); }, 5000);
 })();
+
+
+/* === Dual Mobile / Desktop View Mode (v90) === */
+(function() {
+  if (window.__KM_MOBILE_MODE_V90__) return;
+  window.__KM_MOBILE_MODE_V90__ = true;
+  if (/\/admin\.html(\?|$|#)/i.test(location.pathname + location.search)) return;
+
+  const MODE_KEY = 'km_view_mode_v1'; // 'auto' | 'mobile' | 'desktop'
+
+  function isDevicePhone() {
+    const ua = navigator.userAgent || '';
+    const phoneUA = /Android|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+    const narrow = window.innerWidth <= 820;
+    return narrow || (phoneUA && window.innerWidth <= 960);
+  }
+
+  function applyViewMode() {
+    if (!document.body) return;
+    const saved = localStorage.getItem(MODE_KEY) || 'auto';
+    const useMobile = saved === 'mobile' ? true : (saved === 'desktop' ? false : isDevicePhone());
+    document.body.classList.toggle('km-mobile-view', useMobile);
+    document.body.classList.toggle('km-desktop-view', !useMobile);
+
+    // Sync active chat dialog flag so mobile bottom bar hides during typing
+    const chatApp = document.querySelector('.chat-app');
+    const inDlg = Boolean(chatApp && chatApp.classList.contains('chat-open'));
+    document.body.classList.toggle('km-in-chat-dialog', inDlg);
+
+    const btn = document.getElementById('kmViewModeSwitch');
+    if (btn) {
+      btn.textContent = useMobile ? 'Версия для ПК' : 'Мобильная версия';
+      btn.title = useMobile ? 'Переключить на полную версию для компьютера' : 'Переключить на удобную версию для телефона';
+    }
+  }
+
+  function ensureMobileTabBar() {
+    if (!document.body || document.getElementById('kmMobileTabBar')) return;
+    const path = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+    const isAct = (f) => path === f ? ' active' : '';
+    const bar = document.createElement('nav');
+    bar.id = 'kmMobileTabBar';
+    bar.setAttribute('aria-label', 'Мобильная навигация');
+    bar.innerHTML = `
+      <a class="km-mtb-item${isAct('index.html') || isAct('')}" href="./index.html">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg>
+        <span>Обзор</span>
+      </a>
+      <a class="km-mtb-item${isAct('memory.html')}" href="./memory.html">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        <span>Карта</span>
+      </a>
+      <a class="km-mtb-item${isAct('chat.html')}" href="./chat.html">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span>Чат</span>
+      </a>
+      <a class="km-mtb-item${isAct('profile.html')}" href="./profile.html">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Профиль</span>
+      </a>
+      <button type="button" class="km-mtb-item" id="kmMtbNotifBtn">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span>События</span>
+        <span class="km-mtb-badge hidden" id="kmMtbNotifBadge">0</span>
+      </button>
+    `;
+    document.body.appendChild(bar);
+    bar.querySelector('#kmMtbNotifBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (typeof window._kmRefreshNotifications === 'function') window._kmRefreshNotifications();
+      const pan = document.getElementById('kmNotifPanel');
+      if (pan) pan.classList.toggle('open');
+    });
+    setInterval(() => {
+      const src = document.getElementById('kmNotifBadge');
+      const dst = document.getElementById('kmMtbNotifBadge');
+      if (!src || !dst) return;
+      const txt = src.textContent || '0';
+      const hid = src.classList.contains('hidden') || txt === '0';
+      dst.textContent = txt;
+      dst.classList.toggle('hidden', hid);
+    }, 1500);
+  }
+
+  function ensureFooterToggle() {
+    if (document.getElementById('kmViewModeSwitch')) return;
+    const footer = document.querySelector('.footer-links, footer');
+    if (!footer) return;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.id = 'kmViewModeSwitch';
+    b.className = 'km-view-mode-btn';
+    b.addEventListener('click', () => {
+      const isMob = document.body.classList.contains('km-mobile-view');
+      localStorage.setItem(MODE_KEY, isMob ? 'desktop' : 'mobile');
+      applyViewMode();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    footer.appendChild(b);
+    applyViewMode();
+  }
+
+  function init() {
+    ensureMobileTabBar();
+    ensureFooterToggle();
+    applyViewMode();
+    const chatApp = document.querySelector('.chat-app');
+    if (chatApp && typeof MutationObserver !== 'undefined') {
+      const mo = new MutationObserver(() => applyViewMode());
+      mo.observe(chatApp, { attributes: true, attributeFilter: ['class'] });
+    }
+  }
+
+  window.addEventListener('resize', applyViewMode);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();

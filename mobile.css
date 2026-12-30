@@ -1,0 +1,279 @@
+/* === Города-архивы: выделенная мобильная версия (v90) === */
+/* Активируется автоматически на экранах <= 820px или вручную через переключатель в футере */
+
+body.km-mobile-view {
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+  padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+}
+body.km-desktop-view #kmMobileTabBar {
+  display: none !important;
+}
+
+/* Нижняя панель навигации как в мобильном приложении */
+#kmMobileTabBar {
+  display: none;
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 9700;
+  height: calc(60px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--surface, rgba(255,255,255,0.96));
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid var(--border, rgba(0,0,0,0.1));
+  box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+  align-items: center;
+  justify-content: space-around;
+}
+body.dark #kmMobileTabBar,
+body.dark-theme #kmMobileTabBar {
+  background: rgba(20, 30, 26, 0.96);
+  border-top-color: rgba(255,255,255,0.1);
+}
+body.km-mobile-view #kmMobileTabBar {
+  display: flex;
+}
+body.km-mobile-view.km-guard-locked #kmMobileTabBar,
+body.km-mobile-view.km-in-chat-dialog #kmMobileTabBar {
+  display: none !important;
+}
+
+#kmMobileTabBar .km-mtb-item {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  text-decoration: none;
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted, var(--muted, #5c6b63));
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+}
+#kmMobileTabBar .km-mtb-item.active {
+  color: var(--accent, #2f5d50);
+  font-weight: 800;
+}
+body.dark #kmMobileTabBar .km-mtb-item.active,
+body.dark-theme #kmMobileTabBar .km-mtb-item.active {
+  color: #7cd4aa;
+}
+#kmMobileTabBar .km-mtb-badge {
+  position: absolute;
+  top: 6px;
+  left: 54%;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #dc2626;
+  color: #fff;
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 16px;
+  text-align: center;
+}
+#kmMobileTabBar .km-mtb-badge.hidden { display: none !important; }
+
+/* Компактная вёрстка на телефонах */
+body.km-mobile-view header,
+body.km-mobile-view .topbar,
+body.km-mobile-view .site-header {
+  padding-left: 10px !important;
+  padding-right: 10px !important;
+}
+
+body.km-mobile-view .nav-tabs {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  gap: 6px !important;
+  padding: 6px 4px !important;
+  max-width: 100% !important;
+}
+body.km-mobile-view .nav-tabs::-webkit-scrollbar { display: none; }
+body.km-mobile-view .nav-tabs a,
+body.km-mobile-view .nav-tabs button,
+body.km-mobile-view .nav-tab {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+  font-size: 13px !important;
+  padding: 8px 12px !important;
+}
+
+body.km-mobile-view main,
+body.km-mobile-view .container,
+body.km-mobile-view .wrap,
+body.km-mobile-view .page-wrap {
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+body.km-mobile-view .grid,
+body.km-mobile-view .cards-grid,
+body.km-mobile-view .two-col,
+body.km-mobile-view .stats-grid,
+body.km-mobile-view .hero-grid,
+body.km-mobile-view .leaderboard-grid {
+  grid-template-columns: 1fr !important;
+  gap: 12px !important;
+}
+
+/* Предотвращаем авто-зум на iPhone при фокусе в поле ввода */
+body.km-mobile-view input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+body.km-mobile-view textarea,
+body.km-mobile-view select {
+  font-size: 16px !important;
+}
+
+/* Удобные большие кнопки для пальца */
+body.km-mobile-view .btn {
+  min-height: 40px;
+  padding-left: 14px;
+  padding-right: 14px;
+}
+
+/* Модальные окна на весь экран / bottom-sheet на телефоне */
+body.km-mobile-view .modal-card,
+body.km-mobile-view .modal,
+body.km-mobile-view .km-verify-card {
+  width: calc(100vw - 16px) !important;
+  max-width: calc(100vw - 16px) !important;
+  max-height: 90vh !important;
+  border-radius: 18px !important;
+  padding: 16px !important;
+  overflow-y: auto !important;
+}
+
+/* Профиль (profile.html) на телефоне */
+body.km-mobile-view .profile-hero {
+  flex-direction: column !important;
+  align-items: center !important;
+  text-align: center !important;
+  padding: 18px 14px !important;
+  gap: 14px !important;
+}
+body.km-mobile-view .profile-id-block,
+body.km-mobile-view .fio-row {
+  justify-content: center !important;
+  flex-wrap: wrap !important;
+}
+body.km-mobile-view .profile-actions {
+  width: 100% !important;
+  display: grid !important;
+  grid-template-columns: repeat(2, 1fr) !important;
+  gap: 8px !important;
+}
+body.km-mobile-view .profile-actions > * {
+  width: 100% !important;
+  justify-content: center !important;
+  text-align: center !important;
+}
+body.km-mobile-view .profile-actions > #publicFriendActions {
+  grid-column: 1 / -1 !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+  gap: 8px !important;
+}
+body.km-mobile-view .badges-grid {
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 6px !important;
+}
+body.km-mobile-view .tabs {
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 4px;
+}
+body.km-mobile-view .tab-btn {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+}
+
+/* Чат (chat.html) на телефоне — полноэкранный как Telegram */
+body.km-mobile-view .chat-app {
+  height: 100dvh !important;
+}
+body.km-mobile-view .chat-app:not(.chat-open) .sidebar {
+  width: 100% !important;
+  max-width: 100% !important;
+  border-right: 0 !important;
+  padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)) !important;
+}
+body.km-mobile-view .chat-app:not(.chat-open) .chat-pane {
+  display: none !important;
+}
+body.km-mobile-view .chat-app.chat-open .sidebar {
+  display: none !important;
+}
+body.km-mobile-view .chat-app.chat-open .chat-pane {
+  width: 100% !important;
+  display: flex !important;
+}
+body.km-mobile-view .msg {
+  max-width: 86% !important;
+}
+body.km-mobile-view .composer {
+  padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+/* Поднимаем Вовку AI и колокольчик выше нижней панели */
+body.km-mobile-view #vovkaFab {
+  bottom: calc(70px + env(safe-area-inset-bottom, 0px)) !important;
+  right: 12px !important;
+  padding: 6px 12px 6px 6px !important;
+}
+body.km-mobile-view #vovkaBox {
+  left: 10px !important;
+  right: 10px !important;
+  bottom: calc(122px + env(safe-area-inset-bottom, 0px)) !important;
+  width: auto !important;
+  max-width: none !important;
+  height: 62vh !important;
+}
+body.km-mobile-view #kmNotifFab {
+  bottom: calc(70px + env(safe-area-inset-bottom, 0px)) !important;
+  left: 12px !important;
+  width: 44px !important;
+  height: 44px !important;
+}
+body.km-mobile-view #kmNotifPanel {
+  left: 10px !important;
+  right: 10px !important;
+  bottom: calc(122px + env(safe-area-inset-bottom, 0px)) !important;
+  width: auto !important;
+  max-width: none !important;
+  max-height: 64vh !important;
+}
+body.km-mobile-view.km-in-chat-dialog #vovkaFab,
+body.km-mobile-view.km-in-chat-dialog #kmNotifFab {
+  display: none !important;
+}
+
+/* Переключатель режима «Мобильная / ПК версия» */
+.km-view-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border, #cbd5e1);
+  background: var(--surface, transparent);
+  color: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-left: 6px;
+}
