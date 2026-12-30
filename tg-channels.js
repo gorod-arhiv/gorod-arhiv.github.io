@@ -67,6 +67,33 @@
     return COLORS[Math.abs(h) % COLORS.length];
   };
 
+
+  function chkColor(v) {
+    if (v === 'city_admin') return '#dc2626';
+    if (v === 'admin') return '#2563eb';
+    if (v === 'teacher') return '#16a34a';
+    if (v === 'user') return '#64748b';
+    return '';
+  }
+  function chkLabel(v) {
+    if (v === 'city_admin') return 'Красная (администрация города)';
+    if (v === 'admin') return 'Синяя (официальный)';
+    if (v === 'teacher') return 'Зелёная (образовательный)';
+    if (v === 'user') return 'Серая (подтверждённый)';
+    return 'Без галочки';
+  }
+  function chkSvg(v, sz) {
+    const col = chkColor(v);
+    if (!col) return '';
+    const s = sz || 15;
+    return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${col}" style="vertical-align:middle;flex-shrink:0;" title="${esc(chkLabel(v))}"><path d="M12 2l2.39 1.75 2.94-.37 1.24 2.69 2.69 1.24-.37 2.94L22.64 12l-1.75 2.39.37 2.94-2.69 1.24-1.24 2.69-2.94-.37L12 22.64l-2.39-1.75-2.94.37-1.24-2.69-2.69-1.24.37-2.94L1.36 12l1.75-2.39-.37-2.94 2.69-1.24 1.24-2.69 2.94.37L12 2zm-1.1 14.3l6.1-6.1-1.4-1.4-4.7 4.7-2.3-2.3-1.4 1.4 3.7 3.7z"/></svg>`;
+  }
+  function getRoomBadge(room) {
+    if (room.verifyType && chkColor(room.verifyType)) return room.verifyType;
+    if (room.id === 'news') return 'admin';
+    return '';
+  }
+
   async function fetchTimeout(url, opts, ms) {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), ms || 6000);
@@ -229,37 +256,47 @@
     const st = document.createElement('style');
     st.id = 'kmTgChanCss';
     st.textContent = `
-      .km-tg-folders { display:flex; gap:5px; padding:6px 12px 8px; overflow-x:auto; scrollbar-width:none; border-bottom:1px solid var(--border,rgba(0,0,0,.08)); }
+      .km-tg-folders { display:flex; gap:5px; padding:6px 12px 8px; overflow-x:auto; scrollbar-width:none; border-bottom:1px solid var(--border); background:var(--panel); }
       .km-tg-folders::-webkit-scrollbar { display:none; }
-      .km-tg-tab { flex:0 0 auto; border:1px solid var(--border,rgba(47,93,80,.2)); background:transparent; color:inherit; border-radius:999px; padding:4px 10px; font-size:12px; font-weight:700; cursor:pointer; transition:all .15s; opacity:.8; }
-      .km-tg-tab.active { background:var(--accent,#2f5d50); border-color:var(--accent,#2f5d50); color:#fff; opacity:1; }
-      .km-tg-rooms { display:flex; flex-direction:column; border-bottom:1px solid var(--border,rgba(0,0,0,.08)); }
-      .km-tg-room-item { display:flex; align-items:center; gap:10px; padding:9px 12px; cursor:pointer; transition:background .12s; border:0; background:transparent; width:100%; text-align:left; color:inherit; font-family:inherit; }
-      .km-tg-room-item:hover { background:rgba(47,93,80,.08); }
+      .km-tg-tab { flex:0 0 auto; border:1px solid var(--border); background:var(--panel-2); color:var(--ink); border-radius:999px; padding:4px 11px; font-size:12px; font-weight:700; cursor:pointer; transition:all .15s; opacity:.85; }
+      .km-tg-tab:hover { opacity:1; }
+      .km-tg-tab.active { background:var(--accent); border-color:var(--accent); color:#fff; opacity:1; }
+      .km-tg-rooms { display:flex; flex-direction:column; border-bottom:1px solid var(--border); background:var(--panel); }
+      .km-tg-room-item { display:flex; align-items:center; gap:10px; padding:9px 12px; cursor:pointer; transition:background .12s; border:0; background:transparent; width:100%; text-align:left; color:var(--ink); font-family:inherit; }
+      .km-tg-room-item:hover { background:var(--accent-soft); }
       .km-tg-room-meta { flex:1; min-width:0; }
-      .km-tg-room-name { font-weight:700; font-size:13.5px; display:flex; align-items:center; gap:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-      .km-tg-room-sub { font-size:11.5px; opacity:.7; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:1px; }
+      .km-tg-room-name { font-weight:700; font-size:13.5px; color:var(--ink); display:flex; align-items:center; gap:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .km-tg-room-sub { font-size:11.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:1px; }
       .km-tg-badge { font-size:10px; font-weight:800; padding:1px 5px; border-radius:5px; text-transform:uppercase; flex-shrink:0; }
-      .km-tg-badge.ch { background:rgba(37,99,235,.14); color:#1d4ed8; }
-      .km-tg-badge.gr { background:rgba(47,93,80,.14); color:#2f5d50; }
-      .km-tg-menu { position:fixed; z-index:99990; background:var(--surface,#fff); color:var(--ink,#1e293b); border:1px solid var(--border,#cbd5e1); border-radius:14px; padding:6px; box-shadow:0 12px 32px rgba(0,0,0,.18); min-width:210px; display:none; flex-direction:column; gap:2px; }
+      .km-tg-badge.ch { background:rgba(37,99,235,.15); color:#3b82f6; }
+      .km-tg-badge.gr { background:var(--accent-soft); color:var(--accent); }
+      .km-tg-menu { position:fixed; z-index:99990; background:var(--panel); color:var(--ink); border:1px solid var(--border); border-radius:14px; padding:6px; box-shadow:0 12px 32px rgba(0,0,0,.28); min-width:215px; display:none; flex-direction:column; gap:2px; }
       .km-tg-menu.open { display:flex; }
-      .km-tg-menu button { display:flex; align-items:center; gap:9px; padding:9px 11px; border-radius:9px; border:0; background:transparent; color:inherit; font-size:13.5px; font-weight:600; cursor:pointer; text-align:left; font-family:inherit; }
-      .km-tg-menu button:hover { background:rgba(47,93,80,.1); }
-      .km-tg-bd { position:fixed; inset:0; z-index:99995; background:rgba(15,23,42,.55); display:none; align-items:center; justify-content:center; padding:14px; backdrop-filter:blur(2px); }
+      .km-tg-menu button { display:flex; align-items:center; gap:9px; padding:9px 11px; border-radius:9px; border:0; background:transparent; color:var(--ink); font-size:13.5px; font-weight:600; cursor:pointer; text-align:left; font-family:inherit; }
+      .km-tg-menu button:hover { background:var(--accent-soft); }
+      .km-tg-bd { position:fixed; inset:0; z-index:99995; background:rgba(8,14,10,.62); display:none; align-items:center; justify-content:center; padding:14px; backdrop-filter:blur(3px); }
       .km-tg-bd.open { display:flex; }
-      .km-tg-modal { width:100%; max-width:500px; max-height:90vh; background:var(--surface,#fff); color:var(--ink,#1e293b); border:1px solid var(--border,#cbd5e1); border-radius:18px; box-shadow:0 24px 60px rgba(0,0,0,.28); display:flex; flex-direction:column; overflow:hidden; }
-      .km-tg-mh { display:flex; align-items:center; gap:10px; padding:12px 14px; border-bottom:1px solid var(--border,rgba(0,0,0,.08)); }
-      .km-tg-mb { padding:14px; overflow-y:auto; flex:1; }
-      .km-tg-inp { width:100%; padding:9px 11px; border-radius:10px; border:1px solid var(--border,#cbd5e1); background:transparent; color:inherit; font-size:13.5px; font-family:inherit; }
-      .km-tg-member-row { display:flex; align-items:center; gap:9px; padding:7px 8px; border-radius:10px; cursor:pointer; }
-      .km-tg-member-row:hover { background:rgba(47,93,80,.07); }
-      .km-tg-msg-feed { flex:1; overflow-y:auto; padding:12px; display:flex; flex-direction:column; gap:8px; background:rgba(47,93,80,.03); }
-      .km-tg-bubble { max-width:82%; padding:8px 11px; border-radius:13px; font-size:13.5px; line-height:1.4; word-break:break-word; }
-      .km-tg-bubble.mine { align-self:flex-end; background:rgba(47,93,80,.18); border-bottom-right-radius:4px; }
-      .km-tg-bubble.other { align-self:flex-start; background:var(--surface,#fff); border:1px solid var(--border,rgba(0,0,0,.08)); border-bottom-left-radius:4px; }
-      body.dark-theme .km-tg-modal, body.dark-theme .km-tg-menu { background:#18241f; border-color:rgba(255,255,255,.12); color:#ecf3ee; }
-      body.dark-theme .km-tg-bubble.other { background:#203029; border-color:rgba(255,255,255,.1); }
+      .km-tg-modal { width:100%; max-width:520px; max-height:90vh; background:var(--panel); color:var(--ink); border:1px solid var(--border); border-radius:18px; box-shadow:0 24px 64px rgba(0,0,0,.38); display:flex; flex-direction:column; overflow:hidden; }
+      .km-tg-mh { display:flex; align-items:center; gap:10px; padding:12px 14px; background:var(--panel); border-bottom:1px solid var(--border); color:var(--ink); }
+      .km-tg-mh strong, .km-tg-mh button { color:var(--ink); }
+      .km-tg-mb { padding:14px; overflow-y:auto; flex:1; background:var(--panel); color:var(--ink); }
+      .km-tg-inp { width:100%; padding:9px 11px; border-radius:10px; border:1px solid var(--border); background:var(--panel-2); color:var(--ink); font-size:13.5px; font-family:inherit; outline:none; }
+      .km-tg-inp::placeholder { color:var(--muted); }
+      .km-tg-inp:focus { border-color:var(--accent); }
+      .km-tg-btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; border-radius:10px; padding:8px 13px; font-size:13px; font-weight:700; cursor:pointer; font-family:inherit; transition:opacity .15s, background .15s; border:1px solid transparent; white-space:nowrap; }
+      .km-tg-btn:hover { opacity:.9; }
+      .km-tg-btn-pri { background:var(--accent); color:#fff; border-color:var(--accent); }
+      .km-tg-btn-out { background:var(--panel-2); color:var(--ink); border-color:var(--border); }
+      .km-tg-btn-dan { background:rgba(220,38,38,.12); color:#ef4444; border-color:rgba(220,38,38,.35); }
+      .km-tg-member-row { display:flex; align-items:center; gap:9px; padding:7px 8px; border-radius:10px; cursor:pointer; color:var(--ink); }
+      .km-tg-member-row:hover { background:var(--accent-soft); }
+      .km-tg-msg-feed { flex:1; overflow-y:auto; padding:12px; display:flex; flex-direction:column; gap:8px; background:var(--bg); }
+      .km-tg-bubble { max-width:82%; padding:8px 12px; border-radius:14px; font-size:13.5px; line-height:1.42; word-break:break-word; box-shadow:0 1px 2px rgba(0,0,0,.08); }
+      .km-tg-bubble.mine { align-self:flex-end; background:var(--bubble-out); color:var(--bubble-out-ink); border-bottom-right-radius:4px; }
+      .km-tg-bubble.other { align-self:flex-start; background:var(--bubble-in); color:var(--bubble-in-ink); border:1px solid var(--border); border-bottom-left-radius:4px; }
+      .km-tg-form-bar { display:flex; gap:8px; padding:10px 12px; background:var(--panel); border-top:1px solid var(--border); }
+      .km-tg-icon-btn { border:1px solid var(--border); background:var(--panel-2); color:var(--ink); border-radius:8px; width:34px; height:34px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; font-size:15px; flex-shrink:0; }
+      .km-tg-icon-btn:hover { background:var(--accent-soft); }
     `;
     document.head.appendChild(st);
   }
@@ -298,7 +335,7 @@
         <div class="km-tg-room-meta">
           <div class="km-tg-room-name">
             <span class="km-tg-badge ${r.kind === 'channel' ? 'ch' : 'gr'}">${r.kind === 'channel' ? 'Канал' : 'Группа'}</span>
-            <span style="overflow:hidden;text-overflow:ellipsis;">${esc(r.name)}</span>
+            <span style="overflow:hidden;text-overflow:ellipsis;">${esc(r.name)}</span>${chkSvg(getRoomBadge(r), 14)}
           </div>
           <div class="km-tg-room-sub">${esc(sub)}</div>
         </div>
@@ -372,7 +409,7 @@
       bd.innerHTML = `<div class="km-tg-modal">
         <div class="km-tg-mh">
           <strong style="flex:1;font-size:15.5px;">${isEdit ? (isChannel ? 'Настройки канала' : 'Настройки группы') : (isChannel ? 'Новый канал' : 'Новая группа')}</strong>
-          <button type="button" id="kmTgClose" style="border:0;background:transparent;font-size:20px;cursor:pointer;color:inherit;">✕</button>
+          <button type="button" id="kmTgClose" class="km-tg-icon-btn" style="border:0;background:transparent;">✕</button>
         </div>
         <div class="km-tg-mb">
           <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;">
@@ -394,8 +431,8 @@
           <div style="margin-bottom:12px;">
             <label style="display:block;font-size:12px;font-weight:700;margin-bottom:6px;">Тип доступа</label>
             <div style="display:flex;gap:8px;">
-              <button type="button" id="kmTgPubBtn" class="btn btn-sm ${draft.isPublic ? 'btn-primary' : 'btn-outline'}" style="flex:1;">Публичный</button>
-              <button type="button" id="kmTgPrivBtn" class="btn btn-sm ${!draft.isPublic ? 'btn-primary' : 'btn-outline'}" style="flex:1;">Частный</button>
+              <button type="button" id="kmTgPubBtn" class="km-tg-btn ${draft.isPublic ? 'km-tg-btn-pri' : 'km-tg-btn-out'}" style="flex:1;">Публичный</button>
+              <button type="button" id="kmTgPrivBtn" class="km-tg-btn ${!draft.isPublic ? 'km-tg-btn-pri' : 'km-tg-btn-out'}" style="flex:1;">Частный</button>
             </div>
             <div style="font-size:11.5px;opacity:.7;margin-top:5px;">
               ${draft.isPublic ? 'Виден всем пользователям в списке каналов/групп.' : 'Виден только создателю, администраторам и выбранным участникам.'}
@@ -417,8 +454,8 @@
           </div>
 
           <div style="display:flex;justify-content:flex-end;gap:8px;">
-            <button type="button" id="kmTgCancel" class="btn btn-outline btn-sm">Отмена</button>
-            <button type="button" id="kmTgNext" class="btn btn-primary btn-sm">${isEdit ? 'Далее (участники) →' : 'Далее: участники →'}</button>
+            <button type="button" id="kmTgCancel" class="km-tg-btn km-tg-btn-out">Отмена</button>
+            <button type="button" id="kmTgNext" class="km-tg-btn km-tg-btn-pri">${isEdit ? 'Далее (участники) →' : 'Далее: участники →'}</button>
           </div>
         </div>
       </div>`;
@@ -460,17 +497,17 @@
       const users = getAllUsers();
       bd.innerHTML = `<div class="km-tg-modal">
         <div class="km-tg-mh">
-          <button type="button" id="kmTgBack1" class="btn btn-outline btn-sm">←</button>
+          <button type="button" id="kmTgBack1" class="km-tg-btn km-tg-btn-out">←</button>
           <strong style="flex:1;font-size:15px;">Добавить участников</strong>
           <span id="kmTgSelCnt" style="font-size:12px;font-weight:700;opacity:.7;">${draft.members.length}</span>
-          <button type="button" id="kmTgClose" style="border:0;background:transparent;font-size:20px;cursor:pointer;color:inherit;">✕</button>
+          <button type="button" id="kmTgClose" class="km-tg-icon-btn" style="border:0;background:transparent;">✕</button>
         </div>
         <div class="km-tg-mb">
           <input type="search" id="kmTgUserSearch" class="km-tg-inp" placeholder="Поиск пользователей…" style="margin-bottom:10px;" />
           <div id="kmTgUsersBox" style="display:flex;flex-direction:column;gap:2px;max-height:300px;overflow-y:auto;"></div>
           <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:8px;">
             <span id="kmTgSaveHint" style="font-size:11.5px;opacity:.7;">Синхронизация с облаком</span>
-            <button type="button" id="kmTgCreateDone" class="btn btn-primary btn-sm">${isEdit ? 'Сохранить' : (isChannel ? 'Создать канал' : 'Создать группу')}</button>
+            <button type="button" id="kmTgCreateDone" class="km-tg-btn km-tg-btn-pri">${isEdit ? 'Сохранить' : (isChannel ? 'Создать канал' : 'Создать группу')}</button>
           </div>
         </div>
       </div>`;
@@ -591,23 +628,25 @@
 
     bd.innerHTML = `<div class="km-tg-modal">
       <div class="km-tg-mh">
-        <button type="button" id="kmTgInfoBack" class="btn btn-outline btn-sm">←</button>
+        <button type="button" id="kmTgInfoBack" class="km-tg-btn km-tg-btn-out">←</button>
         <strong style="flex:1;">${room.kind === 'channel' ? 'О канале' : 'О группе'}</strong>
-        <button type="button" id="kmTgClose" style="border:0;background:transparent;font-size:20px;cursor:pointer;color:inherit;">✕</button>
+        <button type="button" id="kmTgClose" class="km-tg-icon-btn" style="border:0;background:transparent;">✕</button>
       </div>
       <div class="km-tg-mb">
         <div style="display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:14px;">
           ${avatarNode(room, 76)}
-          <div style="font-size:18px;font-weight:800;margin-top:8px;">${esc(room.name)}</div>
+          <div style="font-size:18px;font-weight:800;margin-top:8px;display:flex;align-items:center;gap:6px;justify-content:center;">${esc(room.name)}${chkSvg(getRoomBadge(room), 18)}</div>
           <div style="font-size:12.5px;opacity:.72;">${room.kind === 'channel' ? 'Канал' : 'Группа'}${room.username ? ' • @' + esc(room.username) : ''} • ${room.isPublic === false ? 'Частный' : 'Публичный'}</div>
           ${room.desc ? `<div style="font-size:13.5px;margin-top:8px;opacity:.9;max-width:90%;">${esc(room.desc)}</div>` : ''}
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:14px;">
-          <button type="button" id="kmTgSubBtn" class="btn btn-sm ${isSub ? 'btn-outline' : 'btn-primary'}">${isSub ? (room.kind === 'channel' ? 'Отписаться' : 'Выйти') : (room.kind === 'channel' ? 'Подписаться' : 'Вступить')}</button>
-          ${room.username ? `<button type="button" id="kmTgCopyLink" class="btn btn-outline btn-sm">Копировать @${esc(room.username)}</button>` : ''}
-          ${canEdit ? `<button type="button" id="kmTgEditRoom" class="btn btn-outline btn-sm">Изменить</button>` : ''}
-          ${canEdit ? `<button type="button" id="kmTgDelRoom" class="btn btn-danger btn-sm">Удалить</button>` : ''}
+          <button type="button" id="kmTgSubBtn" class="km-tg-btn ${isSub ? 'km-tg-btn-out' : 'km-tg-btn-pri'}">${isSub ? (room.kind === 'channel' ? 'Отписаться' : 'Выйти') : (room.kind === 'channel' ? 'Подписаться' : 'Вступить')}</button>
+          ${room.username ? `<button type="button" id="kmTgCopyLink" class="km-tg-btn km-tg-btn-out">Копировать @${esc(room.username)}</button>` : ''}
+          ${canEdit ? `<button type="button" id="kmTgEditRoom" class="km-tg-btn km-tg-btn-out">Изменить</button>` : ''}
+          ${canEdit && !getRoomBadge(room) ? `<button type="button" id="kmTgVerifyReq" class="km-tg-btn km-tg-btn-out">${room.verifyStatus === 'pending' ? 'Заявка на проверке…' : 'Подать на верификацию'}</button>` : ''}
+          ${canEdit ? `<button type="button" id="kmTgDelRoom" class="km-tg-btn km-tg-btn-dan">Удалить</button>` : ''}
         </div>
+        ${getRoomBadge(room) ? `<div style="text-align:center;font-size:12px;color:var(--muted);margin-bottom:10px;">Статус: <strong>${esc(chkLabel(getRoomBadge(room)))}</strong></div>` : (room.verifyStatus === 'pending' ? `<div style="text-align:center;font-size:12px;color:#b08030;margin-bottom:10px;">Заявка на верификацию ожидает решения администратора.</div>` : (room.verifyStatus === 'rejected' && room.verifyReason ? `<div style="text-align:center;font-size:12px;color:#ef4444;margin-bottom:10px;">Заявка отклонена: ${esc(room.verifyReason)}</div>` : ''))}
         <div style="font-size:11.5px;font-weight:800;opacity:.65;text-transform:uppercase;margin-bottom:6px;">Участники (${memIds.length || 'все'})</div>
         <div style="display:flex;flex-direction:column;gap:2px;max-height:220px;overflow-y:auto;">${memHtml}</div>
       </div>
@@ -629,6 +668,59 @@
     };
     const ed = bd.querySelector('#kmTgEditRoom');
     if (ed) ed.onclick = () => openCreateWizard(room.kind, room);
+    const vr = bd.querySelector('#kmTgVerifyReq');
+    if (vr) vr.onclick = async () => {
+      if (room.verifyStatus === 'pending') {
+        alert('Заявка на верификацию уже отправлена и ожидает проверки в панели управления.');
+        return;
+      }
+      const note = prompt(`Подать «${room.name}» на верификацию?\nКоротко опишите, для чего это сообщество (например: официальный чат класса, краеведческий клуб):`, room.desc || '');
+      if (note === null) return;
+      vr.disabled = true;
+      vr.textContent = 'Отправка…';
+      try {
+        const r = await fetchTimeout(`${SB_URL}/rest/v1/archive_store?id=eq.main&select=data`, {
+          headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY }
+        }, 6000);
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const arr = await r.json();
+        const data = (arr && arr[0] && arr[0].data && typeof arr[0].data === 'object') ? arr[0].data : {};
+        if (!data.siteContent || typeof data.siteContent !== 'object') data.siteContent = {};
+        if (!Array.isArray(data.siteContent.channelVerifications)) data.siteContent.channelVerifications = [];
+        data.siteContent.channelVerifications = data.siteContent.channelVerifications.filter(x => x.roomId !== room.id || x.status !== 'pending');
+        data.siteContent.channelVerifications.unshift({
+          id: 'cv_' + Date.now().toString(36),
+          roomId: room.id,
+          roomName: room.name,
+          roomKind: room.kind,
+          username: room.username || '',
+          requesterId: me.myId,
+          requesterName: me.myName,
+          note: String(note || '').trim(),
+          status: 'pending',
+          createdAt: Date.now()
+        });
+        if (!Array.isArray(data.siteContent.chatChannels)) data.siteContent.chatChannels = [];
+        const ci = data.siteContent.chatChannels.findIndex(x => x.id === room.id);
+        if (ci !== -1) { data.siteContent.chatChannels[ci].verifyStatus = 'pending'; data.siteContent.chatChannels[ci].verifyReason = ''; }
+        const p = await fetchTimeout(`${SB_URL}/rest/v1/archive_store?on_conflict=id`, {
+          method: 'POST',
+          headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
+          body: JSON.stringify({ id: 'main', data, updated_at: new Date().toISOString() })
+        }, 7000);
+        if (!p.ok) throw new Error('HTTP ' + p.status);
+        room.verifyStatus = 'pending';
+        room.verifyReason = '';
+        const local = loadLocalRooms();
+        const li = local.findIndex(x => x.id === room.id);
+        if (li !== -1) { local[li].verifyStatus = 'pending'; saveLocalRooms(local); }
+        openRoomInfo(room);
+      } catch (err) {
+        alert('Не удалось отправить заявку: ' + (err && err.message || 'нет связи'));
+        vr.disabled = false;
+        vr.textContent = 'Подать на верификацию';
+      }
+    };
     const dl = bd.querySelector('#kmTgDelRoom');
     if (dl) dl.onclick = async () => {
       if (!confirm(`Удалить ${room.kind === 'channel' ? 'канал' : 'группу'} «${room.name}»?`)) return;
@@ -657,22 +749,22 @@
         <button type="button" id="kmTgChatInfo" style="display:flex;align-items:center;gap:9px;border:0;background:transparent;color:inherit;cursor:pointer;flex:1;min-width:0;text-align:left;padding:0;">
           ${avatarNode(room, 40)}
           <div style="min-width:0;">
-            <div style="font-weight:800;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(room.name)}</div>
+            <div style="font-weight:800;font-size:14.5px;display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><span style="overflow:hidden;text-overflow:ellipsis;">${esc(room.name)}</span>${chkSvg(getRoomBadge(room), 15)}</div>
             <div id="kmTgChatStatus" style="font-size:11.5px;opacity:.7;">${room.kind === 'channel' ? 'Канал' : 'Группа'} • подключение…</div>
           </div>
         </button>
-        <button type="button" id="kmTgChatRefresh" title="Обновить" style="border:1px solid var(--border,#cbd5e1);background:transparent;border-radius:8px;padding:4px 8px;cursor:pointer;color:inherit;">↻</button>
-        <button type="button" id="kmTgClose" style="border:0;background:transparent;font-size:20px;cursor:pointer;color:inherit;">✕</button>
+        <button type="button" id="kmTgChatRefresh" title="Обновить" class="km-tg-icon-btn">↻</button>
+        <button type="button" id="kmTgClose" class="km-tg-icon-btn" style="border:0;background:transparent;">✕</button>
       </div>
       <div id="kmTgFeed" class="km-tg-msg-feed"></div>
       ${canPost ? `
-        <form id="kmTgForm" style="display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--border,rgba(0,0,0,.08));">
+        <form id="kmTgForm" class="km-tg-form-bar">
           <input type="text" id="kmTgInp" class="km-tg-inp" placeholder="${room.kind === 'channel' ? 'Написать пост в канал…' : 'Сообщение…'}" autocomplete="off" />
-          <button type="submit" class="btn btn-primary btn-sm" style="white-space:nowrap;">Отправить</button>
+          <button type="submit" class="km-tg-btn km-tg-btn-pri" style="white-space:nowrap;">Отправить</button>
         </form>
       ` : `
-        <div style="padding:10px 12px;border-top:1px solid var(--border,rgba(0,0,0,.08));display:flex;align-items:center;justify-content:center;">
-          <button type="button" id="kmTgSubBarBtn" class="btn ${isSub ? 'btn-outline' : 'btn-primary'} btn-sm" style="width:100%;max-width:260px;">${isSub ? 'Вы подписаны (отписаться)' : 'Подписаться на канал'}</button>
+        <div class="km-tg-form-bar" style="justify-content:center;">
+          <button type="button" id="kmTgSubBarBtn" class="km-tg-btn ${isSub ? 'km-tg-btn-out' : 'km-tg-btn-pri'}" style="width:100%;max-width:260px;">${isSub ? 'Вы подписаны (отписаться)' : 'Подписаться на канал'}</button>
         </div>
       `}
     </div>`;
@@ -874,6 +966,22 @@
 
     const searchInp = document.getElementById('searchInput');
     if (searchInp) searchInp.addEventListener('input', renderSidebarRooms);
+
+    // Sync chat.html theme with site-wide km_theme_v1 / kozlov_theme
+    const syncGlobalTheme = () => {
+      const isDark = document.body.classList.contains('dark');
+      try {
+        localStorage.setItem('ga_fast_chat_theme_v1', isDark ? 'dark' : 'light');
+        localStorage.setItem('km_theme_v1', isDark ? 'dark' : 'light');
+        localStorage.setItem('kozlov_theme', isDark ? 'dark' : 'light');
+      } catch (_) {}
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    };
+    const savedSiteTheme = localStorage.getItem('ga_fast_chat_theme_v1') || localStorage.getItem('km_theme_v1') || localStorage.getItem('kozlov_theme');
+    if (savedSiteTheme === 'dark') document.body.classList.add('dark');
+    else if (savedSiteTheme === 'light') document.body.classList.remove('dark');
+    syncGlobalTheme();
+    new MutationObserver(syncGlobalTheme).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
     renderSidebarRooms();
     syncRoomsFromCloud();

@@ -737,9 +737,9 @@
     .adm-q-opt { padding: 4px 8px; border-radius: 6px; font-size: 0.84rem; margin-top: 3px; }
     .adm-q-opt.right { background: rgba(22,163,74,0.14); color: #166534; font-weight: 700; }
   </style>
-  <script src="./badges-data.js?v=102"></script>
-  <script src="./quiz-bank.js?v=102"></script>
-  <script src="./extras-v97.js?v=102"></script>
+  <script src="./badges-data.js?v=103"></script>
+  <script src="./quiz-bank.js?v=103"></script>
+  <script src="./extras-v97.js?v=103"></script>
 </head>
 <body>
 
@@ -4969,6 +4969,197 @@ window._kmAdmPushNotif = async function(u, type, title, text, link) {
   });
 
   pullSt().then(st => { renderBA(st); renderLog(st); });
+})();
+</script>
+
+
+<script id="kmAdminChannelVerify">
+(function() {
+  const SB_URL = 'https://aafhxlhfbvqtxkmbbwyu.supabase.co';
+  const SB_KEY = 'sb_publishable_MWxbACBMtHvZqOHCTazbbw_3UkJugnx';
+  const DEF_ROOMS = [
+    { id: 'news', kind: 'channel', name: 'Объявления и турниры', username: 'gorod_arhiv_news', system: true, verifyType: 'admin' },
+    { id: 'kraevedy', kind: 'group', name: 'Краеведы Козлова', username: 'kraevedy_kozlov', system: true },
+    { id: 'future2045', kind: 'group', name: 'Команда будущего 2045', username: 'future_2045', system: true }
+  ];
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  const chkColor = (v) => v === 'city_admin' ? '#dc2626' : v === 'admin' ? '#2563eb' : v === 'teacher' ? '#16a34a' : v === 'user' ? '#64748b' : '';
+  const chkSvg = (v) => {
+    const c = chkColor(v);
+    if (!c) return '';
+    return `<svg width="15" height="15" viewBox="0 0 24 24" fill="${c}" style="vertical-align:middle;margin-left:3px;"><path d="M12 2l2.39 1.75 2.94-.37 1.24 2.69 2.69 1.24-.37 2.94L22.64 12l-1.75 2.39.37 2.94-2.69 1.24-1.24 2.69-2.94-.37L12 22.64l-2.39-1.75-2.94.37-1.24-2.69-2.69-1.24.37-2.94L1.36 12l1.75-2.39-.37-2.94 2.69-1.24 1.24-2.69 2.94.37L12 2zm-1.1 14.3l6.1-6.1-1.4-1.4-4.7 4.7-2.3-2.3-1.4 1.4 3.7 3.7z"/></svg>`;
+  };
+  const optsHtml = (cur) => [
+    ['none', 'Без галочки'],
+    ['user', 'Серая (подтверждённый)'],
+    ['teacher', 'Зелёная (образовательный)'],
+    ['admin', 'Синяя (официальный)'],
+    ['city_admin', 'Красная (город)']
+  ].map(([v, l]) => `<option value="${v}" ${(cur || 'none') === v ? 'selected' : ''}>${l}</option>`).join('');
+
+  async function fetchData() {
+    const r = await fetch(`${SB_URL}/rest/v1/archive_store?id=eq.main&select=data`, {
+      headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY }
+    });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const arr = await r.json();
+    const d = (arr && arr[0] && arr[0].data && typeof arr[0].data === 'object') ? arr[0].data : {};
+    if (!d.siteContent || typeof d.siteContent !== 'object') d.siteContent = {};
+    return d;
+  }
+  async function saveData(d) {
+    const r = await fetch(`${SB_URL}/rest/v1/archive_store?on_conflict=id`, {
+      method: 'POST',
+      headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify({ id: 'main', data: d, updated_at: new Date().toISOString() })
+    });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+  }
+
+  function ensureCard() {
+    const sec = document.getElementById('sec-moderation');
+    if (!sec) return null;
+    let card = document.getElementById('admChanVerifyCard');
+    if (!card) {
+      card = document.createElement('div');
+      card.id = 'admChanVerifyCard';
+      card.className = 'card';
+      card.style.marginTop = '18px';
+      sec.appendChild(card);
+    }
+    return card;
+  }
+
+  async function render() {
+    const card = ensureCard();
+    if (!card) return;
+    card.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+      <h3 style="margin:0;">Верификация каналов и групп</h3>
+      <button type="button" id="admCvRefresh" class="btn btn-outline btn-sm">↻ Обновить</button>
+    </div><div style="font-size:0.86rem;opacity:.7;">Загрузка списка каналов и заявок…</div>`;
+    card.querySelector('#admCvRefresh').onclick = render;
+
+    try {
+      const data = await fetchData();
+      const sc = data.siteContent;
+      const custom = Array.isArray(sc.chatChannels) ? sc.chatChannels : [];
+      const reqs = Array.isArray(sc.channelVerifications) ? sc.channelVerifications : [];
+      const pending = reqs.filter(x => x.status === 'pending');
+
+      const map = new Map();
+      DEF_ROOMS.forEach(r => map.set(r.id, Object.assign({}, r)));
+      custom.forEach(r => { if (r && r.id) map.set(r.id, Object.assign({}, map.get(r.id) || {}, r)); });
+      const allRooms = Array.from(map.values());
+
+      card.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
+          <h3 style="margin:0;">Верификация каналов и групп</h3>
+          <button type="button" id="admCvRefresh" class="btn btn-outline btn-sm">↻ Обновить</button>
+        </div>
+        <div style="font-size:0.8rem;font-weight:700;text-transform:uppercase;color:var(--ink-muted);margin-bottom:6px;">Заявки на верификацию (${pending.length})</div>
+        ${pending.length ? pending.map(q => `
+          <div style="border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
+            <div style="min-width:200px;flex:1;">
+              <div style="font-weight:700;">${q.roomKind === 'channel' ? '📢' : '👥'} ${esc(q.roomName || q.roomId)} ${q.username ? `<span style="opacity:.65;font-size:0.82rem;">@${esc(q.username)}</span>` : ''}</div>
+              <div style="font-size:0.8rem;color:var(--ink-muted);">От: ${esc(q.requesterName || q.requesterId || '—')}${q.note ? ' · ' + esc(q.note) : ''}</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              <select data-cv-sel="${esc(q.id)}" style="padding:5px 7px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:inherit;font-size:0.78rem;">${optsHtml('user')}</select>
+              <button type="button" class="btn btn-primary btn-sm" data-cv-approve="${esc(q.id)}">Одобрить</button>
+              <button type="button" class="btn btn-danger btn-sm" data-cv-reject="${esc(q.id)}">Отклонить</button>
+            </div>
+          </div>
+        `).join('') : '<div style="font-size:0.85rem;color:var(--ink-muted);margin-bottom:14px;">Новых заявок нет.</div>'}
+
+        <div style="font-size:0.8rem;font-weight:700;text-transform:uppercase;color:var(--ink-muted);margin:12px 0 6px;">Все каналы и группы (${allRooms.length})</div>
+        <div style="display:flex;flex-direction:column;gap:7px;">
+          ${allRooms.map(r => `
+            <div style="border:1px solid var(--border);border-radius:12px;padding:9px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
+              <div style="min-width:190px;flex:1;">
+                <div style="font-weight:700;">${r.kind === 'channel' ? '📢' : '👥'} ${esc(r.name)}${chkSvg(r.verifyType)} ${r.username ? `<span style="opacity:.6;font-size:0.8rem;">@${esc(r.username)}</span>` : ''}</div>
+                <div style="font-size:0.76rem;color:var(--ink-muted);">${r.kind === 'channel' ? 'Канал' : 'Группа'}${r.system ? ' · системный' : ''}</div>
+              </div>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <select data-rm-sel="${esc(r.id)}" style="padding:5px 7px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:inherit;font-size:0.78rem;">${optsHtml(r.verifyType)}</select>
+                <button type="button" class="btn btn-outline btn-sm" data-rm-apply="${esc(r.id)}">OK</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>`;
+
+      card.querySelector('#admCvRefresh').onclick = render;
+
+      const applyRoomBadge = async (roomId, val, reqId, rejectReason) => {
+        const d = await fetchData();
+        const s = d.siteContent;
+        if (!Array.isArray(s.chatChannels)) s.chatChannels = [];
+        if (!Array.isArray(s.channelVerifications)) s.channelVerifications = [];
+        let rm = s.chatChannels.find(x => x.id === roomId);
+        if (!rm) {
+          const def = DEF_ROOMS.find(x => x.id === roomId);
+          rm = def ? Object.assign({}, def) : { id: roomId, name: roomId, kind: 'group' };
+          s.chatChannels.push(rm);
+        }
+        if (rejectReason !== undefined) {
+          rm.verifyStatus = 'rejected';
+          rm.verifyReason = rejectReason;
+        } else {
+          rm.verifyType = val === 'none' ? '' : val;
+          rm.verifyStatus = val === 'none' ? '' : 'approved';
+          rm.verifyReason = '';
+        }
+        if (reqId) {
+          const rq = s.channelVerifications.find(x => x.id === reqId);
+          if (rq) { rq.status = rejectReason !== undefined ? 'rejected' : 'approved'; rq.verifyType = rm.verifyType || ''; rq.resolvedAt = Date.now(); }
+        }
+        await saveData(d);
+        render();
+      };
+
+      card.querySelectorAll('[data-cv-approve]').forEach(b => {
+        b.onclick = async () => {
+          const id = b.dataset.cvApprove;
+          const req = reqs.find(x => x.id === id);
+          const sel = card.querySelector(`[data-cv-sel="${id}"]`);
+          if (!req || !sel) return;
+          b.disabled = true; b.textContent = '…';
+          await applyRoomBadge(req.roomId, sel.value === 'none' ? 'user' : sel.value, id);
+        };
+      });
+      card.querySelectorAll('[data-cv-reject]').forEach(b => {
+        b.onclick = async () => {
+          const id = b.dataset.cvReject;
+          const req = reqs.find(x => x.id === id);
+          if (!req) return;
+          const reason = prompt('Причина отклонения заявки:', 'Недостаточно данных о сообществе');
+          if (reason === null) return;
+          b.disabled = true; b.textContent = '…';
+          await applyRoomBadge(req.roomId, 'none', id, reason.trim());
+        };
+      });
+      card.querySelectorAll('[data-rm-apply]').forEach(b => {
+        b.onclick = async () => {
+          const id = b.dataset.rmApply;
+          const sel = card.querySelector(`[data-rm-sel="${id}"]`);
+          if (!sel) return;
+          b.disabled = true; b.textContent = '…';
+          await applyRoomBadge(id, sel.value);
+        };
+      });
+    } catch (e) {
+      card.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <h3 style="margin:0;">Верификация каналов и групп</h3>
+        <button type="button" id="admCvRefresh" class="btn btn-outline btn-sm">↻ Повторить</button>
+      </div><div style="font-size:0.85rem;color:#dc2626;margin-top:8px;">Не удалось загрузить: ${esc(e.message)}</div>`;
+      card.querySelector('#admCvRefresh').onclick = render;
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => setTimeout(render, 400));
+  document.addEventListener('click', (e) => {
+    const nb = e.target && e.target.closest && e.target.closest('[data-section="moderation"]');
+    if (nb) setTimeout(render, 120);
+  });
 })();
 </script>
 
