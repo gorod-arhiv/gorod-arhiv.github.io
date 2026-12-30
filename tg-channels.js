@@ -1029,12 +1029,12 @@
         const mime = String(m.media_mime || (m.raw_meta && m.raw_meta.mime) || '');
         if (favMap[m.id]) favs.push(m);
 
-        if (mt === 'image' || (url && /\.(jpe?g|png|webp|gif)$/i.test(name || url))) {
-          media.push(Object.assign({ _kind: 'image', _url: url }, m));
-        } else if (mt === 'video' || (url && /\.(mp4|webm|mov)$/i.test(name || url))) {
-          media.push(Object.assign({ _kind: 'video', _url: url }, m));
-        } else if (mt === 'voice') {
+        if (mt === 'voice' || /^voice_/i.test(name) || (mime.startsWith('audio/webm') && mt !== 'audio')) {
           voice.push(m);
+        } else if (mt === 'image' || (url && /\.(jpe?g|png|webp|gif)$/i.test(name || url))) {
+          media.push(Object.assign({ _kind: 'image', _url: url }, m));
+        } else if (mt === 'video' || (url && /\.(mp4|webm|mov)$/i.test(name || url) && !mime.startsWith('audio/'))) {
+          media.push(Object.assign({ _kind: 'video', _url: url }, m));
         } else if (mt === 'audio' || mime.startsWith('audio/') || (url && /\.(mp3|m4a|wav|ogg|flac)$/i.test(name || url))) {
           music.push(m);
         } else if (mt === 'file' || (url && !mime.startsWith('image/') && !mime.startsWith('video/'))) {

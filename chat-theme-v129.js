@@ -127,7 +127,7 @@
     }
     const preset = PRESETS.find((p) => p.id === cfg.preset) || PRESETS[0];
     const bgCss = cfg.customBg
-      ? `background-color: transparent !important; background-image: url("${cfg.customBg}") !important; background-size: cover !important; background-position: center !important; background-repeat: no-repeat !important; background-attachment: local !important;`
+      ? `background-color: #141c17 !important; background-image: url("${cfg.customBg}") !important; background-size: cover !important; background-position: center center !important; background-repeat: no-repeat !important; background-attachment: fixed !important;`
       : (preset.bg ? `background: ${preset.bg} !important;` : '');
     const outBg = cfg.accent || preset.outBg || '#2c5e3b';
     const inBgCss = preset.inBg ? `background: ${preset.inBg} !important; color: ${preset.id === 'forest' || preset.id === 'cathedral' || preset.id === 'night' ? '#eaf2ec' : '#1e2420'} !important;` : '';
