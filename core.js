@@ -596,6 +596,15 @@
 
       function getBadgeConfig() {
         const sc = (state && state.siteContent) || {};
+      function renderBadgeIcon(b, sizeClass) {
+  const cls = sizeClass || 'badge-img';
+  const imgSrc = (b && b.img) || (b && b.id && {"keeper": "assets/badges/keeper.png", "archivist": "assets/badges/archivist.png", "innovator": "assets/badges/innovator.png", "visionary": "assets/badges/visionary.png", "master": "assets/badges/master.png", "voice": "assets/badges/voice.png", "elector": "assets/badges/elector.png", "speaker": "assets/badges/speaker.png", "activist": "assets/badges/activist.png", "ambassador": "assets/badges/ambassador.png", "quiz_master": "assets/badges/quiz_master.png", "quiz_general": "assets/badges/quiz_general.png", "quiz_kozlov": "assets/badges/quiz_kozlov.png", "quiz_michurin": "assets/badges/quiz_michurin.png", "quiz_gerasimov": "assets/badges/quiz_gerasimov.png", "quiz_zeldin": "assets/badges/quiz_zeldin.png", "quiz_project": "assets/badges/quiz_project.png", "award_participant": "assets/badges/award_participant.png", "award_prize": "assets/badges/award_prize.png", "award_winner": "assets/badges/award_winner.png"}[b.id]);
+  if (imgSrc) {
+    return `<img src="./${imgSrc}" alt="${escapeHtml((b && b.name) || '')}" class="${cls}" loading="lazy" />`;
+  }
+  return escapeHtml((b && b.icon) || '🏅');
+}
+
         const custom = sc.badgeThresholds || {};
         return DEFAULT_BADGES.map(b => ({
           ...b,
