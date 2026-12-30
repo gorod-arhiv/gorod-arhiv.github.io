@@ -2,8 +2,6 @@
 <html lang="ru">
 <head>
   <script id="kmThemeInit">(function(){
-  var SUN='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>';
-  var MOON='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
   var KEYS=['kozlov_theme','km_theme_v1','ga_fast_chat_theme_v1','km_admin_theme'];
   function getT(){
     try{
@@ -15,20 +13,20 @@
     return 'light';
   }
   function updateBtn(d){
-    var isAdm=/admin\.html(?:$|[?#])/i.test(location.pathname||'');
+    var isChat=/chat\.html(?:$|[?#])/i.test(location.pathname||'');
     var b=document.getElementById('themeToggleBtn')||document.getElementById('themeBtn');
     if(b){
-      if(isAdm){
-        b.textContent=d?'Светлая тема':'Тёмная тема';
-      }else{
-        b.innerHTML=d?SUN:MOON;
-      }
+      b.classList.add('km-theme-pill');
+      b.classList.toggle('is-dark',d);
+      b.innerHTML=isChat
+        ? ('<span class="km-tp-dot">'+(d?'🌙':'☀️')+'</span>')
+        : ('<span class="km-tp-dot">'+(d?'🌙':'☀️')+'</span><span class="km-tp-lbl">'+(d?'Тёмная':'Светлая')+'</span>');
       b.setAttribute('aria-pressed',d?'true':'false');
-      b.setAttribute('title',d?'Включить светлую тему':'Включить тёмную тему');
-      b.setAttribute('aria-label',d?'Включить светлую тему':'Включить тёмную тему');
+      b.setAttribute('title',d?'Переключить на светлую тему':'Переключить на тёмную тему');
+      b.setAttribute('aria-label',d?'Переключить на светлую тему':'Переключить на тёмную тему');
     }
     var a11y=document.getElementById('a11yThemeBtn');
-    if(a11y) a11y.textContent=d?'☀️':'🌙';
+    if(a11y) a11y.textContent=d?'🌙 Тёмная':'☀️ Светлая';
     var c=document.getElementById('profSetDark');
     if(c) c.checked=d;
     var mc=document.querySelector('meta[name="theme-color"]');
@@ -90,6 +88,44 @@
       color-scheme: dark !important;
       background-color: #111814 !important;
       color: #eef3ef !important;
+    }
+    .km-theme-pill {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 6px !important;
+      width: auto !important;
+      min-width: 38px !important;
+      height: 36px !important;
+      padding: 0 12px 0 8px !important;
+      border-radius: 999px !important;
+      border: 1.5px solid rgba(44,94,59,0.45) !important;
+      background: #ffffff !important;
+      color: #1e2420 !important;
+      font: 600 13px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+      cursor: pointer !important;
+      white-space: nowrap !important;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08) !important;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease !important;
+    }
+    .km-theme-pill .km-tp-dot {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 22px !important;
+      height: 22px !important;
+      border-radius: 50% !important;
+      background: #f5f2eb !important;
+      font-size: 13px !important;
+    }
+    .km-theme-pill.is-dark,
+    html[data-theme="dark"] .km-theme-pill {
+      background: #1a2620 !important;
+      color: #eef3ef !important;
+      border-color: #4c9a63 !important;
+    }
+    .km-theme-pill.is-dark .km-tp-dot,
+    html[data-theme="dark"] .km-theme-pill .km-tp-dot {
+      background: #0f1411 !important;
     }
   </style>
   <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
@@ -828,9 +864,9 @@
     .adm-q-opt { padding: 4px 8px; border-radius: 6px; font-size: 0.84rem; margin-top: 3px; }
     .adm-q-opt.right { background: rgba(22,163,74,0.14); color: #166534; font-weight: 700; }
   </style>
-  <script src="./badges-data.js?v=111"></script>
-  <script src="./quiz-bank.js?v=111"></script>
-  <script src="./extras-v97.js?v=111"></script>
+  <script src="./badges-data.js?v=112"></script>
+  <script src="./quiz-bank.js?v=112"></script>
+  <script src="./extras-v97.js?v=112"></script>
 </head>
 <body>
 
@@ -5368,6 +5404,263 @@ window._kmAdmPushNotif = async function(u, type, title, text, link) {
   document.addEventListener('click', (e) => {
     if (e.target && e.target.closest && e.target.closest('[data-section="dashboard"]')) setTimeout(render, 120);
   });
+})();
+</script>
+
+
+<script id="kmAdminV112Panel">
+(function() {
+  const SB_URL = 'https://aafhxlhfbvqtxkmbbwyu.supabase.co';
+  const SB_KEY = 'sb_publishable_MWxbACBMtHvZqOHCTazbbw_3UkJugnx';
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  const uid = (p) => p + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+
+  async function fetchData() {
+    const r = await fetch(`${SB_URL}/rest/v1/archive_store?id=eq.main&select=data`, {
+      headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY }, cache: 'no-store'
+    });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const arr = await r.json();
+    const d = (arr && arr[0] && arr[0].data && typeof arr[0].data === 'object') ? arr[0].data : {};
+    if (!d.siteContent || typeof d.siteContent !== 'object') d.siteContent = {};
+    return d;
+  }
+  async function saveData(d) {
+    const r = await fetch(`${SB_URL}/rest/v1/archive_store?on_conflict=id`, {
+      method: 'POST',
+      headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify({ id: 'main', data: d, updated_at: new Date().toISOString() })
+    });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+  }
+
+  let tab = 'summary';
+  let albFilter = 'pending';
+  let cache = null;
+
+  function ensureCard() {
+    const sec = document.getElementById('sec-dashboard') || document.getElementById('sec-moderation');
+    if (!sec) return null;
+    let card = document.getElementById('admV112Card');
+    if (!card) {
+      card = document.createElement('div');
+      card.id = 'admV112Card';
+      card.className = 'card';
+      card.style.marginTop = '18px';
+      sec.appendChild(card);
+    }
+    return card;
+  }
+
+  function renderBody(card) {
+    if (!cache) return;
+    const sc = cache.siteContent;
+    const streets = Array.isArray(sc.streets) ? sc.streets : [];
+    const album = Array.isArray(sc.oldAlbum) ? sc.oldAlbum : [];
+    const inits = Array.isArray(sc.initiatives) ? sc.initiatives : [];
+    const dqs = Array.isArray(sc.dailyQuestions) ? sc.dailyQuestions : [];
+    const revs = Array.isArray(sc.projectReviews) ? sc.projectReviews : [];
+    const pubRevs = revs.filter(r => r && r.status === 'approved');
+    const avgRev = pubRevs.length ? (pubRevs.reduce((a, b) => a + (Number(b.rating) || 0), 0) / pubRevs.length).toFixed(1) : '—';
+    const spam = Object.assign({ enabled: true, cooldownSec: 20, stopWords: [] }, sc.antispam || {});
+    const usersCount = Array.isArray(cache.users) ? cache.users.length : 0;
+
+    const tabs = [
+      ['summary', '📊 Сводка'],
+      ['streets', '🛣 Улицы (' + streets.length + ')'],
+      ['album', '🖼 Альбом (' + album.filter(x => x && x.status === 'pending').length + ')'],
+      ['inits', '💡 Инициативы (' + inits.length + ')'],
+      ['dailyq', '❓ Вопрос дня (' + dqs.length + ')'],
+      ['spam', '🛡 Антиспам']
+    ];
+
+    let inner = '';
+    if (tab === 'summary') {
+      inner = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;">
+        <div style="padding:12px;border-radius:10px;border:1px solid rgba(128,128,128,.25);text-align:center;"><b style="font-size:1.35rem;">${usersCount}</b><div style="font-size:.8rem;opacity:.7;">Участников</div></div>
+        <div style="padding:12px;border-radius:10px;border:1px solid rgba(128,128,128,.25);text-align:center;"><b style="font-size:1.35rem;">${streets.length}</b><div style="font-size:.8rem;opacity:.7;">Улиц</div></div>
+        <div style="padding:12px;border-radius:10px;border:1px solid rgba(128,128,128,.25);text-align:center;"><b style="font-size:1.35rem;">${album.filter(x=>x&&x.status==='pending').length} / ${album.filter(x=>x&&x.status==='approved').length}</b><div style="font-size:.8rem;opacity:.7;">Альбом: ждёт / опубл.</div></div>
+        <div style="padding:12px;border-radius:10px;border:1px solid rgba(128,128,128,.25);text-align:center;"><b style="font-size:1.35rem;">${inits.length}</b><div style="font-size:.8rem;opacity:.7;">Инициатив</div></div>
+        <div style="padding:12px;border-radius:10px;border:1px solid rgba(128,128,128,.25);text-align:center;"><b style="font-size:1.35rem;">${avgRev} ★</b><div style="font-size:.8rem;opacity:.7;">Отзывы (${pubRevs.length})</div></div>
+        <div style="padding:12px;border-radius:10px;border:1px solid rgba(128,128,128,.25);text-align:center;"><b style="font-size:1.1rem;">${spam.enabled ? 'Вкл.' : 'Выкл.'}</b><div style="font-size:.8rem;opacity:.7;">Антиспам (${spam.cooldownSec}с)</div></div>
+      </div>`;
+    } else if (tab === 'streets') {
+      inner = `<form id="admStForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:12px;">
+        <input id="admStOld" class="input" placeholder="Старое название" required />
+        <input id="admStNew" class="input" placeholder="Новое название" required />
+        <input id="admStYear" class="input" placeholder="Год" />
+        <input id="admStNote" class="input" placeholder="Краткая история" />
+        <button class="btn btn-primary btn-sm" type="submit">+ Добавить</button>
+      </form>` + (streets.length ? streets.map(s => `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid rgba(128,128,128,.18);">
+          <div><b>${esc(s.oldName)} → ${esc(s.newName)}</b> <span style="opacity:.7;">(${esc(s.year || '—')})</span><div style="font-size:.82rem;opacity:.8;">${esc(s.note || '')}</div></div>
+          <button type="button" class="btn btn-outline btn-sm adm-st-del" data-id="${esc(s.id)}">Удалить</button>
+        </div>`).join('') : '<div style="opacity:.7;">Список улиц в облаке пока пуст (на сайте показаны базовые).</div>');
+    } else if (tab === 'album') {
+      const filt = album.filter(p => p && (albFilter === 'all' || p.status === albFilter));
+      inner = `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+        ${[['pending','На модерации'],['approved','Опубликованы'],['rejected','Скрыты'],['all','Все']].map(([k,lbl]) =>
+          `<button type="button" class="btn btn-sm ${albFilter===k?'btn-primary':'btn-outline'} adm-alb-f" data-f="${k}">${lbl}</button>`
+        ).join('')}
+      </div>` + (filt.length ? filt.map(p => `
+        <div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(128,128,128,.18);flex-wrap:wrap;">
+          ${p.img ? `<img src="${esc(p.img)}" style="width:72px;height:52px;object-fit:cover;border-radius:6px;" />` : ''}
+          <div style="flex:1;min-width:160px;"><b>${esc(p.title)}</b> (${esc(p.year)})<div style="font-size:.8rem;opacity:.75;">${esc(p.street || '')} · ${esc(p.author || 'Житель')} · статус: ${esc(p.status)}</div></div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-primary btn-sm adm-alb-st" data-id="${esc(p.id)}" data-st="approved">Одобрить</button>
+            <button type="button" class="btn btn-outline btn-sm adm-alb-st" data-id="${esc(p.id)}" data-st="rejected">Скрыть</button>
+            <button type="button" class="btn btn-outline btn-sm adm-alb-del" data-id="${esc(p.id)}">Удалить</button>
+          </div>
+        </div>`).join('') : '<div style="opacity:.7;">Нет фотографий в этом фильтре.</div>');
+    } else if (tab === 'inits') {
+      inner = inits.length ? inits.map(it => `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid rgba(128,128,128,.18);flex-wrap:wrap;">
+          <div style="flex:1;min-width:180px;"><b>${esc(it.title)}</b> · 👍 ${Number(it.votes)||0}<div style="font-size:.82rem;opacity:.8;">${esc(it.desc||'')} (${esc(it.author||'Житель')})</div></div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <select class="select adm-init-st" data-id="${esc(it.id)}" style="width:auto;">
+              <option value="new" ${it.status==='new'?'selected':''}>На рассмотрении</option>
+              <option value="work" ${it.status==='work'?'selected':''}>В работе</option>
+              <option value="done" ${it.status==='done'?'selected':''}>Реализовано</option>
+            </select>
+            <button type="button" class="btn btn-outline btn-sm adm-init-del" data-id="${esc(it.id)}">Удалить</button>
+          </div>
+        </div>`).join('') : '<div style="opacity:.7;">Инициатив пока нет.</div>';
+    } else if (tab === 'dailyq') {
+      inner = `<form id="admDqForm" style="display:grid;gap:8px;margin-bottom:12px;">
+        <input id="admDqQ" class="input" placeholder="Текст вопроса" required />
+        <input id="admDqOpts" class="input" placeholder="4 варианта ответа через | (напр. 1635|1652|1701|1779)" required />
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input id="admDqAns" class="input" type="number" min="0" max="3" value="0" style="max-width:120px;" />
+          <span style="font-size:.82rem;opacity:.75;">Индекс верного (0–3)</span>
+          <button class="btn btn-primary btn-sm" type="submit">+ Добавить вопрос</button>
+        </div>
+      </form>` + (dqs.length ? dqs.map(q => `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid rgba(128,128,128,.18);">
+          <div><b>${esc(q.q)}</b> ${sc.pinnedDailyId===q.id?'<span style="color:#16a34a;font-size:.78rem;">📌 Закреплён</span>':''}
+            <div style="font-size:.8rem;opacity:.75;">${esc((q.options||[]).join(' | '))} · ответ #${q.answer}</div></div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-outline btn-sm adm-dq-pin" data-id="${esc(q.id)}">${sc.pinnedDailyId===q.id?'Открепить':'Закрепить'}</button>
+            <button type="button" class="btn btn-outline btn-sm adm-dq-del" data-id="${esc(q.id)}">Удалить</button>
+          </div>
+        </div>`).join('') : '<div style="opacity:.7;">Вопросы в облаке не заданы (на сайте используются базовые).</div>');
+    } else if (tab === 'spam') {
+      inner = `<form id="admSpamForm" style="display:grid;gap:10px;">
+        <label style="display:flex;align-items:center;gap:8px;"><input id="admSpEn" type="checkbox" ${spam.enabled?'checked':''} /> Включить фильтр антиспама</label>
+        <label>Лимит частоты отправки (секунд между сообщениями/отзывами):
+          <input id="admSpCd" class="input" type="number" min="0" max="600" value="${Number(spam.cooldownSec)||0}" style="max-width:140px;" />
+        </label>
+        <label>Стоп-слова (через запятую):
+          <textarea id="admSpWords" class="textarea" rows="3">${esc((spam.stopWords||[]).join(', '))}</textarea>
+        </label>
+        <div><button class="btn btn-primary btn-sm" type="submit">Сохранить настройки антиспама</button></div>
+      </form>`;
+    }
+
+    card.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <h3 style="margin:0;">Управление разделом v112 (улицы, альбом, инициативы, вопрос дня, антиспам)</h3>
+        <button type="button" id="admV112Ref" class="btn btn-outline btn-sm">↻ Обновить</button>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
+        ${tabs.map(([k, lbl]) => `<button type="button" class="btn btn-sm ${tab===k?'btn-primary':'btn-outline'} adm-v112-tab" data-t="${k}">${lbl}</button>`).join('')}
+      </div>
+      <div>${inner}</div>
+    `;
+
+    card.querySelector('#admV112Ref').onclick = load;
+    card.querySelectorAll('.adm-v112-tab').forEach(b => b.onclick = () => { tab = b.dataset.t; renderBody(card); });
+
+    const persist = async (msg) => {
+      await saveData(cache);
+      renderBody(card);
+      if (typeof window.showToast === 'function') window.showToast(msg || 'Сохранено');
+    };
+
+    const stForm = card.querySelector('#admStForm');
+    if (stForm) stForm.onsubmit = async (e) => {
+      e.preventDefault();
+      if (!Array.isArray(sc.streets)) sc.streets = [];
+      sc.streets.unshift({
+        id: uid('st'),
+        oldName: card.querySelector('#admStOld').value.trim(),
+        newName: card.querySelector('#admStNew').value.trim(),
+        year: card.querySelector('#admStYear').value.trim(),
+        note: card.querySelector('#admStNote').value.trim()
+      });
+      await persist('Улица добавлена');
+    };
+    card.querySelectorAll('.adm-st-del').forEach(b => b.onclick = async () => {
+      sc.streets = (sc.streets || []).filter(x => x && x.id !== b.dataset.id);
+      await persist('Улица удалена');
+    });
+
+    card.querySelectorAll('.adm-alb-f').forEach(b => b.onclick = () => { albFilter = b.dataset.f; renderBody(card); });
+    card.querySelectorAll('.adm-alb-st').forEach(b => b.onclick = async () => {
+      const p = (sc.oldAlbum || []).find(x => x && x.id === b.dataset.id);
+      if (p) { p.status = b.dataset.st; await persist('Статус фото обновлён'); }
+    });
+    card.querySelectorAll('.adm-alb-del').forEach(b => b.onclick = async () => {
+      sc.oldAlbum = (sc.oldAlbum || []).filter(x => x && x.id !== b.dataset.id);
+      await persist('Фото удалено');
+    });
+
+    card.querySelectorAll('.adm-init-st').forEach(sel => sel.onchange = async () => {
+      const it = (sc.initiatives || []).find(x => x && x.id === sel.dataset.id);
+      if (it) { it.status = sel.value; await persist('Статус инициативы обновлён'); }
+    });
+    card.querySelectorAll('.adm-init-del').forEach(b => b.onclick = async () => {
+      sc.initiatives = (sc.initiatives || []).filter(x => x && x.id !== b.dataset.id);
+      await persist('Инициатива удалена');
+    });
+
+    const dqForm = card.querySelector('#admDqForm');
+    if (dqForm) dqForm.onsubmit = async (e) => {
+      e.preventDefault();
+      if (!Array.isArray(sc.dailyQuestions)) sc.dailyQuestions = [];
+      const opts = card.querySelector('#admDqOpts').value.split('|').map(x => x.trim()).filter(Boolean).slice(0, 4);
+      sc.dailyQuestions.unshift({
+        id: uid('dq'),
+        q: card.querySelector('#admDqQ').value.trim(),
+        options: opts,
+        answer: Math.max(0, Math.min(opts.length - 1, Number(card.querySelector('#admDqAns').value) || 0))
+      });
+      await persist('Вопрос дня добавлен');
+    };
+    card.querySelectorAll('.adm-dq-pin').forEach(b => b.onclick = async () => {
+      sc.pinnedDailyId = sc.pinnedDailyId === b.dataset.id ? '' : b.dataset.id;
+      await persist('Закрепление обновлено');
+    });
+    card.querySelectorAll('.adm-dq-del').forEach(b => b.onclick = async () => {
+      sc.dailyQuestions = (sc.dailyQuestions || []).filter(x => x && x.id !== b.dataset.id);
+      if (sc.pinnedDailyId === b.dataset.id) sc.pinnedDailyId = '';
+      await persist('Вопрос удалён');
+    });
+
+    const spForm = card.querySelector('#admSpamForm');
+    if (spForm) spForm.onsubmit = async (e) => {
+      e.preventDefault();
+      sc.antispam = {
+        enabled: !!card.querySelector('#admSpEn').checked,
+        cooldownSec: Math.max(0, Number(card.querySelector('#admSpCd').value) || 0),
+        stopWords: card.querySelector('#admSpWords').value.split(',').map(x => x.trim()).filter(Boolean)
+      };
+      await persist('Настройки антиспама сохранены');
+    };
+  }
+
+  async function load() {
+    const card = ensureCard();
+    if (!card) return;
+    try {
+      cache = await fetchData();
+      renderBody(card);
+    } catch (e) {
+      card.innerHTML = `<div style="opacity:.8;">Ошибка загрузки панели v112: ${esc(e.message)}</div>`;
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(load, 400));
+  else setTimeout(load, 400);
 })();
 </script>
 

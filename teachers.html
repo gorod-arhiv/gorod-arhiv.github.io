@@ -2,8 +2,6 @@
 <html lang="ru">
 <head>
   <script id="kmThemeInit">(function(){
-  var SUN='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>';
-  var MOON='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
   var KEYS=['kozlov_theme','km_theme_v1','ga_fast_chat_theme_v1','km_admin_theme'];
   function getT(){
     try{
@@ -15,20 +13,20 @@
     return 'light';
   }
   function updateBtn(d){
-    var isAdm=/admin\.html(?:$|[?#])/i.test(location.pathname||'');
+    var isChat=/chat\.html(?:$|[?#])/i.test(location.pathname||'');
     var b=document.getElementById('themeToggleBtn')||document.getElementById('themeBtn');
     if(b){
-      if(isAdm){
-        b.textContent=d?'Светлая тема':'Тёмная тема';
-      }else{
-        b.innerHTML=d?SUN:MOON;
-      }
+      b.classList.add('km-theme-pill');
+      b.classList.toggle('is-dark',d);
+      b.innerHTML=isChat
+        ? ('<span class="km-tp-dot">'+(d?'🌙':'☀️')+'</span>')
+        : ('<span class="km-tp-dot">'+(d?'🌙':'☀️')+'</span><span class="km-tp-lbl">'+(d?'Тёмная':'Светлая')+'</span>');
       b.setAttribute('aria-pressed',d?'true':'false');
-      b.setAttribute('title',d?'Включить светлую тему':'Включить тёмную тему');
-      b.setAttribute('aria-label',d?'Включить светлую тему':'Включить тёмную тему');
+      b.setAttribute('title',d?'Переключить на светлую тему':'Переключить на тёмную тему');
+      b.setAttribute('aria-label',d?'Переключить на светлую тему':'Переключить на тёмную тему');
     }
     var a11y=document.getElementById('a11yThemeBtn');
-    if(a11y) a11y.textContent=d?'☀️':'🌙';
+    if(a11y) a11y.textContent=d?'🌙 Тёмная':'☀️ Светлая';
     var c=document.getElementById('profSetDark');
     if(c) c.checked=d;
     var mc=document.querySelector('meta[name="theme-color"]');
@@ -90,6 +88,44 @@
       color-scheme: dark !important;
       background-color: #111814 !important;
       color: #eef3ef !important;
+    }
+    .km-theme-pill {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 6px !important;
+      width: auto !important;
+      min-width: 38px !important;
+      height: 36px !important;
+      padding: 0 12px 0 8px !important;
+      border-radius: 999px !important;
+      border: 1.5px solid rgba(44,94,59,0.45) !important;
+      background: #ffffff !important;
+      color: #1e2420 !important;
+      font: 600 13px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+      cursor: pointer !important;
+      white-space: nowrap !important;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08) !important;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease !important;
+    }
+    .km-theme-pill .km-tp-dot {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 22px !important;
+      height: 22px !important;
+      border-radius: 50% !important;
+      background: #f5f2eb !important;
+      font-size: 13px !important;
+    }
+    .km-theme-pill.is-dark,
+    html[data-theme="dark"] .km-theme-pill {
+      background: #1a2620 !important;
+      color: #eef3ef !important;
+      border-color: #4c9a63 !important;
+    }
+    .km-theme-pill.is-dark .km-tp-dot,
+    html[data-theme="dark"] .km-theme-pill .km-tp-dot {
+      background: #0f1411 !important;
     }
   </style>
   <meta charset="UTF-8" />
@@ -225,11 +261,12 @@
     .container { padding: 16px 12px 36px; }
   }
 </style>
-  <link rel="stylesheet" href="./mobile.css?v=111" />
-  <script src="./badges-data.js?v=111"></script>
-  <script src="./quiz-bank.js?v=111"></script>
-  <script src="./extras-v97.js?v=111"></script>
-  <script src="./features-v109.js?v=111"></script>
+  <link rel="stylesheet" href="./mobile.css?v=112" />
+  <script src="./badges-data.js?v=112"></script>
+  <script src="./quiz-bank.js?v=112"></script>
+  <script src="./extras-v97.js?v=112"></script>
+  <script src="./features-v109.js?v=112"></script>
+  <script src="./features-v112.js?v=112"></script>
 </head>
 <body>
   <header class="site-header">
@@ -489,6 +526,6 @@ document.addEventListener('click', function(e) {
   } catch(_) {}
 }, true);
 </script>
-  <script src="./site-guard.js?v=111"></script>
+  <script src="./site-guard.js?v=112"></script>
 </body>
 </html>
