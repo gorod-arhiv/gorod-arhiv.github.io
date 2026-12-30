@@ -127,13 +127,13 @@
     }
     const preset = PRESETS.find((p) => p.id === cfg.preset) || PRESETS[0];
     const bgCss = cfg.customBg
-      ? `background-image: url("${cfg.customBg}") !important; background-size: cover !important; background-position: center !important;`
+      ? `background-color: transparent !important; background-image: url("${cfg.customBg}") !important; background-size: cover !important; background-position: center !important; background-repeat: no-repeat !important; background-attachment: local !important;`
       : (preset.bg ? `background: ${preset.bg} !important;` : '');
     const outBg = cfg.accent || preset.outBg || '#2c5e3b';
     const inBgCss = preset.inBg ? `background: ${preset.inBg} !important; color: ${preset.id === 'forest' || preset.id === 'cathedral' || preset.id === 'night' ? '#eaf2ec' : '#1e2420'} !important;` : '';
 
     dyn.textContent = `
-      .messages, #messages, .chat-messages { ${bgCss} }
+      #feed, .feed, .messages, #messages, .chat-messages { ${bgCss} }
       .msg.out:not(.is-voice) { background: ${outBg} !important; color: #fff !important; }
       .msg.in:not(.is-voice) { ${inBgCss} }
       .msg .msg-text { font-size: ${Number(cfg.fontSize) || 15}px !important; }
@@ -189,6 +189,7 @@
           </div>
           <div class="km-cc-row">
             <label class="km-cc-btn pri" style="cursor:pointer;">🖼️ Свои обои (фото)<input type="file" accept="image/*" id="kmCcFile" style="display:none;" /></label>
+            <button type="button" class="km-cc-btn pri" id="kmCcSaveBtn">✓ Сохранить</button>
             ${cfg.customBg ? `<button type="button" class="km-cc-btn" id="kmCcClearBg">Убрать своё фото</button>` : ''}
           </div>
         </div>
@@ -265,6 +266,20 @@
       };
       const clr = ov.querySelector('#kmCcClearBg');
       if (clr) clr.onclick = () => { cfg.customBg = ''; save(cfg); applyTheme(); render(); };
+
+      const saveBtn = ov.querySelector('#kmCcSaveBtn');
+      if (saveBtn) {
+        saveBtn.onclick = () => {
+          save(cfg);
+          applyTheme();
+          ov.classList.add('hidden');
+          const t = document.createElement('div');
+          t.textContent = '✓ Обои и настройки чата сохранены';
+          t.style.cssText = 'position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#2c5e3b;color:#fff;padding:10px 16px;border-radius:999px;font-weight:700;font-size:13px;z-index:2000;box-shadow:0 8px 24px rgba(0,0,0,0.3);';
+          document.body.appendChild(t);
+          setTimeout(() => t.remove(), 2200);
+        };
+      }
 
       ov.querySelector('#kmCcExport').onclick = () => {
         const a = document.createElement('a');
