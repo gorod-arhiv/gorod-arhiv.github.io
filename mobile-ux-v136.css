@@ -1,0 +1,156 @@
+/* mobile-ux-v136.css — Нативный мобильный интерфейс ТОЛЬКО для экранов <= 768px.
+ * На ПК (> 768px) не меняет ни одного пикселя.
+ */
+@media (max-width: 768px) {
+  html, body {
+    overflow-x: hidden !important;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  body.km-chat-page {
+    padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+  }
+
+  /* Предотвращаем авто-зум iOS при фокусе на полях ввода */
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="search"],
+  input[type="number"],
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+
+  /* Комфортные зоны нажатия */
+  button,
+  .btn,
+  .icon-btn,
+  .km-cc-btn {
+    min-height: 40px;
+  }
+
+  /* Адаптивные контейнеры и сетки */
+  .container,
+  .wrap,
+  .page,
+  main {
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+    max-width: 100vw !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Горизонтальная прокрутка для рядов вкладок/чипов без обрезания */
+  .tabs,
+  .tab-row,
+  .filter-row,
+  .profile-actions,
+  .km-peer-tabs,
+  .km-sm-tabs {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    flex-wrap: nowrap !important;
+  }
+  .tabs::-webkit-scrollbar,
+  .tab-row::-webkit-scrollbar,
+  .filter-row::-webkit-scrollbar,
+  .profile-actions::-webkit-scrollbar,
+  .km-peer-tabs::-webkit-scrollbar,
+  .km-sm-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Модальные окна в стиле нижней шторки (bottom sheet) */
+  .km-cc-box,
+  .modal-card,
+  .modal-box {
+    width: 100% !important;
+    max-width: 100vw !important;
+    max-height: 90dvh !important;
+    border-radius: 22px 22px 0 0 !important;
+    padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  #kmChatCfgOverlay {
+    align-items: flex-end !important;
+    padding: 0 !important;
+  }
+
+  /* Удобные пузыри и композер в чате */
+  #feed .msg,
+  .feed .msg {
+    max-width: 86% !important;
+  }
+  .composer,
+  #composer {
+    padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .km-album-grid {
+    max-width: 100% !important;
+  }
+
+  /* Нижняя панель навигации как в нативном приложении */
+  #kmMobileNav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1200;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid rgba(44, 94, 59, 0.18);
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.08);
+  }
+  body.dark-theme #kmMobileNav,
+  html[data-theme="dark"] #kmMobileNav {
+    background: rgba(18, 26, 21, 0.94);
+    border-top-color: rgba(126, 212, 157, 0.16);
+    box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.35);
+  }
+  #kmMobileNav a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    text-decoration: none;
+    color: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 6px 4px;
+    border-radius: 12px;
+    opacity: 0.68;
+    transition: opacity .15s ease, background .15s ease;
+  }
+  #kmMobileNav a .mn-ico {
+    font-size: 18px;
+    line-height: 1;
+  }
+  #kmMobileNav a.active {
+    opacity: 1;
+    color: #2c5e3b;
+    background: rgba(44, 94, 59, 0.12);
+  }
+  body.dark-theme #kmMobileNav a.active,
+  html[data-theme="dark"] #kmMobileNav a.active {
+    color: #7ed49d;
+    background: rgba(126, 212, 157, 0.14);
+  }
+}
+
+/* На ПК нижняя панель всегда полностью скрыта */
+@media (min-width: 769px) {
+  #kmMobileNav {
+    display: none !important;
+  }
+}
