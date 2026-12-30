@@ -204,27 +204,38 @@
     renderQueue();
     if (msgInput) msgInput.value = '';
 
+    const ctx = typeof window._kmGetChatCtx === 'function' ? window._kmGetChatCtx() : {
+      dialog_id: window.activeDialogId || '',
+      from_id: window.myId || '',
+      to_id: window.activePeer ? peerFn(window.activePeer) : ''
+    };
+    const sender = typeof window._kmChatSendBridge === 'function' ? window._kmChatSendBridge
+      : (typeof window.sendMessage === 'function' ? window.sendMessage : null);
+
+    if (!sender || !ctx.to_id) {
+      showToast('Выберите чат перед отправкой фото');
+      return;
+    }
+
     items.forEach((q, idx) => {
       const f = q.file;
       const ext = (f.name.split('.').pop() || 'jpg').toLowerCase().slice(0, 8);
       const isImg = f.type.startsWith('image/');
       const isAud = f.type.startsWith('audio/');
-      if (typeof window.sendMessage === 'function') {
-        const msg = {
-          id: 'mf_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 6),
-          dialog_id: window.activeDialogId || '',
-          from_id: window.myId || '',
-          to_id: window.activePeer ? peerFn(window.activePeer) : '',
-          text: idx === 0 ? caption : '',
-          msg_type: isImg ? 'image' : (isAud ? 'voice' : 'file'),
-          media_name: f.name,
-          _localUrl: q.url,
-          created_at: new Date().toISOString(),
-          read: false,
-          _pending: true
-        };
-        window.sendMessage(msg, f, ext);
-      }
+      const msg = {
+        id: 'mf_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 6),
+        dialog_id: ctx.dialog_id,
+        from_id: ctx.from_id,
+        to_id: ctx.to_id,
+        text: idx === 0 ? caption : '',
+        msg_type: isImg ? 'image' : (isAud ? 'voice' : 'file'),
+        media_name: f.name,
+        _localUrl: q.url,
+        created_at: new Date().toISOString(),
+        read: false,
+        _pending: true
+      };
+      sender(msg, f, ext);
     });
   }
 
