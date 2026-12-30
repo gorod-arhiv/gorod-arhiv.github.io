@@ -5866,12 +5866,14 @@ window._syncHeaderAvatar = function () {
 })();
 ;
 (function () {
+  if (/\/profile\.html/i.test(location.pathname)) return;
   const delBtn = document.getElementById('profAvatarDelBtn');
   const photoRow = delBtn && delBtn.parentElement;
   const existing = document.getElementById('kmOpenFullProfileLink');
   if (photoRow) {
+    photoRow.style.justifyContent = 'center';
     if (existing) {
-      photoRow.appendChild(existing);
+      if (existing.parentElement !== photoRow) photoRow.appendChild(existing);
     } else {
       const a = document.createElement('a');
       a.id = 'kmOpenFullProfileLink';

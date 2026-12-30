@@ -387,6 +387,7 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
 
         <div class="profile-actions">
           <a class="btn" href="./index.html?openProfile=1" style="text-decoration:none;">← Личный кабинет</a>
+          <button type="button" class="btn" id="profNotifBtn" title="Уведомления" style="position:relative;display:inline-flex;align-items:center;gap:6px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Уведомления</span><span id="profNotifBadge" class="friends-badge-pill hidden" style="background:#dc2626;color:#fff;">0</span></button>
           <span id="publicFriendActions" class="hidden" style="display:inline-flex; gap:8px; flex-wrap:wrap; align-items:center;"></span>
           <a class="btn hidden" id="publicMsgBtn" href="./chat.html" style="text-decoration:none;">Написать</a>
           <div style="display:inline-flex;flex-direction:column;gap:6px;align-items:stretch;">
@@ -1196,7 +1197,7 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
         });
         const showAllFeed = Boolean(window._kmShowAllPostsFeed);
         const feedBtnEl = document.getElementById('allPostsFeedBtn');
-        if (feedBtnEl) feedBtnEl.textContent = showAllFeed ? '← Моя стена' : 'Лента постов';
+        if (feedBtnEl) feedBtnEl.textContent = (isViewingOther || showAllFeed) ? '← Моя стена' : 'Лента постов';
         if (!showAllFeed) {
           if (targetBlockedMe) all = [];
           else all = all.filter(x => isOwner(x.item, profileUser));
@@ -1595,10 +1596,42 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
       });
 
       document.getElementById('allPostsFeedBtn')?.addEventListener('click', () => {
+        const me = getMe(curSt);
+        const tgt = urlProfileParam ? findUserByParam(curSt, urlProfileParam) : null;
+        const onOther = Boolean(me && tgt && fKey(tgt) !== fKey(me));
+        if (onOther) {
+          window.location.href = './profile.html';
+          return;
+        }
         window._kmShowAllPostsFeed = !window._kmShowAllPostsFeed;
         render();
         document.getElementById('feedList')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
+
+      // Wire header Notification bell inside full-screen profile
+      document.getElementById('profNotifBtn')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (typeof window._kmRefreshNotifications === 'function') window._kmRefreshNotifications();
+        const pan = document.getElementById('kmNotifPanel');
+        const fab = document.getElementById('kmNotifFab');
+        if (pan) {
+          pan.classList.toggle('open');
+          if (pan.classList.contains('open') && typeof window._kmRefreshNotifications === 'function') {
+            window._kmRefreshNotifications();
+          }
+        } else if (fab) {
+          fab.click();
+        }
+      });
+      setInterval(() => {
+        const src = document.getElementById('kmNotifBadge');
+        const dst = document.getElementById('profNotifBadge');
+        if (!src || !dst) return;
+        const txt = src.textContent || '0';
+        const hid = src.classList.contains('hidden') || txt === '0';
+        dst.textContent = txt;
+        dst.classList.toggle('hidden', hid);
+      }, 1500);
       render();
       pullCloud().then(st => { curSt = st; render(); });
     })();
@@ -1643,6 +1676,6 @@ document.addEventListener('click', function(e) {
 })();
 </script>
 
-  <script src="./site-guard.js?v=87"></script>
+  <script src="./site-guard.js?v=89"></script>
 </body>
 </html>
