@@ -101,6 +101,18 @@
       font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px;
       background: var(--card-2); border: 1px solid var(--border); color: var(--text);
     }
+    .pill.banned { background: rgba(220,38,38,0.14); color: #b91c1c; border-color: rgba(220,38,38,0.35); }
+    .vk-block-banner {
+      margin: 12px 0 0; padding: 14px 16px; border-radius: 14px;
+      border: 1px solid rgba(220,38,38,0.28); background: rgba(220,38,38,0.08);
+      color: var(--ink, #1f2421); font-size: 13.5px; line-height: 1.45;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .vk-block-banner.bl {
+      border-color: var(--border, #cbd5e1); background: var(--card-2, #f1f5f3);
+    }
+    .vk-block-banner strong { color: #b91c1c; }
+    .vk-block-banner.bl strong { color: var(--ink, #1f2421); }
     .pill.ok { background: rgba(22, 163, 74, 0.14); border-color: rgba(22, 163, 74, 0.4); color: #15803d; }
     .pill.pend { background: rgba(217, 119, 6, 0.14); border-color: rgba(217, 119, 6, 0.4); color: #b45309; }
     body.dark .pill.ok { color: #86efac; }
@@ -367,6 +379,7 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
               <span class="pill" id="userIdPill">ID: US-10000</span>
               <span class="pill ok hidden" id="verifyChip">Верифицирован</span>
               <span class="pill pend hidden" id="pendingChip">На модерации</span>
+              <span class="pill banned hidden" id="bannedChip">Заблокирован администрацией</span>
             </div>
             <button type="button" class="details-btn" id="detailsBtn">Подробнее об участнике</button>
           </div>
@@ -390,6 +403,7 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
             <button type="button" class="danger" id="resetAvatarMenuBtn">Убрать фото профиля</button>
           </div>
         </div>
+        <div id="vkBlockBannerWrap" class="hidden"></div>
       </section>
 
       <!-- Two-column layout: Feed + Badges -->
@@ -425,9 +439,16 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
       <section class="panel drawer" id="settingsDrawer">
         <div class="tabs">
           <button type="button" class="tab-btn" data-tab="friends">Друзья <span class="friends-badge-pill hidden" id="friendReqTabBadge">0</span></button>
+          <button type="button" class="tab-btn" data-tab="blacklist">Чёрный список <span class="friends-badge-pill hidden" id="blTabBadge">0</span></button>
           <button type="button" class="tab-btn active" data-tab="favorites">Избранное</button>
           <button type="button" class="tab-btn" data-tab="certs">Дипломы и викторины</button>
           <button type="button" class="tab-btn" data-tab="settings">Настройки и фото</button>
+        </div>
+        <div class="tab-pane" id="tab-blacklist">
+          <div style="font-size:13px; color:var(--muted); margin-bottom:10px;">
+            Пользователи из чёрного списка не могут писать вам в чате, отправлять заявки в друзья и просматривать вашу стену.
+          </div>
+          <div id="blacklistListWrap"></div>
         </div>
         <div class="tab-pane" id="tab-friends">
           <input type="search" class="friends-search" id="friendsSearchInput" placeholder="Поиск участников по ФИО или ID (US- / GA-)..." />
@@ -767,6 +788,7 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
         if (existing) return;
         list.push({ from: myKey, to: targetKey, status: 'pending', createdAt: Date.now(), updatedAt: Date.now() });
         await pushCloud(curSt); render(); toast('Заявка в друзья отправлена');
+        if (typeof window._kmPushNotification === 'function') { const tu = findUserByParam(curSt, targetKey); if (tu) window._kmPushNotification({ toKeys: [tu.id, tu.userId, tu.userCode, tu.seqId, tu.email, String(tu.phone||'').replace(/\D+/g,'').replace(/^8(\d{10})$/,'7$1')], type: 'friend', title: 'Новая заявка в друзья', text: realName(me) + ' отправил(а) вам заявку в друзья.', link: './profile.html' }); }
       }
       async function acceptFriendReq(fromKey) {
         const me = getMe(curSt); if (!me) return;
@@ -774,6 +796,7 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
         if (!rel) return;
         rel.status = 'accepted'; rel.updatedAt = Date.now();
         await pushCloud(curSt); render(); toast('Заявка принята — теперь вы друзья!');
+        if (typeof window._kmPushNotification === 'function') { const fu = findUserByParam(curSt, fromKey); if (fu) window._kmPushNotification({ toKeys: [fu.id, fu.userId, fu.userCode, fu.seqId, fu.email, String(fu.phone||'').replace(/\D+/g,'').replace(/^8(\d{10})$/,'7$1')], type: 'friend', title: 'Заявка в друзья принята', text: realName(me) + ' теперь ваш друг!', link: './profile.html?u=' + encodeURIComponent(fKey(me)) }); }
       }
       async function removeFriendOrReq(otherKey) {
         const me = getMe(curSt); if (!me) return;
@@ -784,6 +807,9 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
       function friendActionHtml(me, target) {
         const myK = fKey(me), tk = fKey(target);
         if (!myK || !tk || myK === tk) return '';
+        if (isAdminBanned(target)) return `<span class="pill banned">Заблокирован</span>`;
+        if (isInBlacklist(curSt, me, target)) return `<button type="button" class="btn btn-sm" data-bl-toggle="${esc(tk)}">Убрать из ЧС</button>`;
+        if (isInBlacklist(curSt, target, me)) return `<span class="pill">Доступ ограничен</span>`;
         const rel = getRel(curSt, myK, tk);
         if (!rel) return `<button type="button" class="btn btn-primary btn-sm" data-fr-add="${esc(tk)}">Добавить в друзья</button>`;
         if (rel.status === 'accepted') return `<span class="pill ok">В друзьях</span> <button type="button" class="btn btn-sm btn-danger-outline" data-fr-del="${esc(tk)}">Удалить</button>`;
@@ -798,6 +824,67 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
         return `<div class="${cls}">${av ? `<img src="${av}" alt="" />` : esc(ini)}${cornerCheckSvg(u, 'sm')}</div>`;
       }
 
+      function isAdminBanned(u) {
+        if (!u) return false;
+        const code = String(u.userId || u.userCode || u.seqId || u.id || '').trim().toUpperCase();
+        if (code === 'GA-ADMIN') return false;
+        const st = String(u.status || '').toLowerCase().trim();
+        return st === 'banned' || u.banned === true || u.blocked === true;
+      }
+      function userMatchKeys(u) {
+        if (!u) return [];
+        return [u.id, u.userId, u.userCode, u.seqId, fKey(u)].filter(Boolean).map(x => String(x).trim().toLowerCase());
+      }
+      function getBlacklistArr(st, u) {
+        const arr = [];
+        if (u && Array.isArray(u.blacklist)) arr.push(...u.blacklist);
+        const k = fKey(u);
+        if (st && st.blacklists && k && Array.isArray(st.blacklists[k])) arr.push(...st.blacklists[k]);
+        return arr.map(x => String(x || '').trim().toLowerCase()).filter(Boolean);
+      }
+      function isInBlacklist(st, ownerU, targetU) {
+        if (!ownerU || !targetU) return false;
+        const bl = new Set(getBlacklistArr(st, ownerU));
+        if (!bl.size) return false;
+        return userMatchKeys(targetU).some(k => bl.has(k));
+      }
+      async function toggleBlacklist(targetKey) {
+        const me = getMe(curSt); if (!me) return;
+        const target = findUserByParam(curSt, targetKey);
+        if (!target) return;
+        const tk = fKey(target);
+        const mk = fKey(me);
+        if (!tk || !mk || tk === mk) return;
+        const _tCode = String(target.userId || target.userCode || target.seqId || '').toUpperCase();
+        const _tRole = String(target.role || '').toLowerCase();
+        const _tVt = String(target.verifyType || '').toLowerCase();
+        if (_tCode === 'GA-ADMIN' || ['admin', 'city_admin'].includes(_tRole) || ['admin', 'city_admin'].includes(_tVt)) {
+          toast('Администрацию нельзя добавить в чёрный список');
+          return;
+        }
+        if (!Array.isArray(me.blacklist)) me.blacklist = [];
+        if (!curSt.blacklists || typeof curSt.blacklists !== 'object') curSt.blacklists = {};
+        if (!Array.isArray(curSt.blacklists[mk])) curSt.blacklists[mk] = [];
+
+        const tKeys = userMatchKeys(target);
+        const already = isInBlacklist(curSt, me, target);
+        if (already) {
+          me.blacklist = me.blacklist.filter(x => !tKeys.includes(String(x || '').trim().toLowerCase()));
+          curSt.blacklists[mk] = curSt.blacklists[mk].filter(x => !tKeys.includes(String(x || '').trim().toLowerCase()));
+          await pushCloud(curSt);
+          render();
+          toast('Пользователь удалён из чёрного списка');
+        } else {
+          if (!me.blacklist.includes(tk)) me.blacklist.push(tk);
+          if (!curSt.blacklists[mk].includes(tk)) curSt.blacklists[mk].push(tk);
+          // Also remove any friendship or pending request between users (like VK)
+          const a = mk.toLowerCase(), b = tk.toLowerCase();
+          curSt.friendships = ensureFriendships(curSt).filter(r => !r || !((String(r.from).toLowerCase() === a && String(r.to).toLowerCase() === b) || (String(r.from).toLowerCase() === b && String(r.to).toLowerCase() === a)));
+          await pushCloud(curSt);
+          render();
+          toast('Пользователь добавлен в чёрный список');
+        }
+      }
       const urlProfileParam = (() => { try { return new URLSearchParams(window.location.search).get('u') || ''; } catch(_) { return ''; } })();
 
       function render() {
@@ -820,11 +907,36 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
 
         const pubActs = document.getElementById('publicFriendActions');
         const pubMsg = document.getElementById('publicMsgBtn');
+        const banBanner = document.getElementById('vkBlockBannerWrap');
+        const targetBanned = isAdminBanned(profileUser);
+        const iBlockedTarget = isViewingOther && isInBlacklist(curSt, me, profileUser);
+        const targetBlockedMe = isViewingOther && isInBlacklist(curSt, profileUser, me);
+        const isSuperTarget = (String(profileUser.userId || profileUser.userCode || profileUser.seqId || '').toUpperCase() === 'GA-ADMIN') || ['admin', 'city_admin'].includes(String(profileUser.role || '').toLowerCase()) || ['admin', 'city_admin'].includes(String(profileUser.verifyType || '').toLowerCase());
+
         pubActs.classList.toggle('hidden', !isViewingOther);
-        pubMsg.classList.toggle('hidden', !isViewingOther);
+        pubMsg.classList.toggle('hidden', !isViewingOther || targetBanned || iBlockedTarget || targetBlockedMe);
         if (isViewingOther) {
-          pubActs.innerHTML = friendActionHtml(me, profileUser);
+          const blBtn = isSuperTarget ? '' : (iBlockedTarget
+            ? `<button type="button" class="btn btn-sm" data-bl-toggle="${esc(fKey(profileUser))}">Разблокировать</button>`
+            : `<button type="button" class="btn btn-sm btn-danger-outline" data-bl-toggle="${esc(fKey(profileUser))}">Заблокировать</button>`);
+          pubActs.innerHTML = (targetBanned ? '<span class="pill banned">Заблокирован администрацией</span>' : friendActionHtml(me, profileUser)) + ' ' + blBtn;
           pubMsg.href = './chat.html?peer=' + encodeURIComponent(fKey(profileUser));
+        }
+        document.getElementById('bannedChip').classList.toggle('hidden', !targetBanned);
+        if (banBanner) {
+          if (targetBanned) {
+            banBanner.className = 'vk-block-banner';
+            banBanner.innerHTML = `<div><strong>Страница заблокирована администрацией.</strong>${profileUser.banReason ? '<br/>Причина: ' + esc(profileUser.banReason) : ''}</div>`;
+          } else if (targetBlockedMe) {
+            banBanner.className = 'vk-block-banner bl';
+            banBanner.innerHTML = '<div><strong>Пользователь ограничил вам доступ к своей странице.</strong> Вы не можете отправлять сообщения или добавлять его в друзья.</div>';
+          } else if (iBlockedTarget) {
+            banBanner.className = 'vk-block-banner bl';
+            banBanner.innerHTML = `<div><strong>Пользователь в вашем чёрном списке.</strong></div><button type="button" class="btn btn-sm" data-bl-toggle="${esc(fKey(profileUser))}">Разблокировать</button>`;
+          } else {
+            banBanner.className = 'hidden';
+            banBanner.innerHTML = '';
+          }
         }
 
         const nm = realName(profileUser);
@@ -883,6 +995,20 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
             : '';
           const otherPeople = allUsers.filter(u => fKey(u) !== pKey && (!sq || realName(u).toLowerCase().includes(sq) || fKey(u).toLowerCase().includes(sq)));
           document.getElementById('friendsPeopleWrap').innerHTML = `<div class="friends-section-title">Участники проекта (${otherPeople.length})</div><div class="col-stack">${otherPeople.slice(0, 50).map(u => rowHtml(u, friendActionHtml(me, u))).join('')}</div>`;
+
+          // Render Blacklist tab
+          const blUsers = allUsers.filter(u => fKey(u) !== pKey && isInBlacklist(curSt, me, u));
+          const blBadge = document.getElementById('blTabBadge');
+          if (blBadge) {
+            blBadge.textContent = String(blUsers.length);
+            blBadge.classList.toggle('hidden', blUsers.length === 0);
+          }
+          const blWrap = document.getElementById('blacklistListWrap');
+          if (blWrap) {
+            blWrap.innerHTML = blUsers.length
+              ? `<div class="col-stack">${blUsers.map(u => rowHtml(u, `<button type="button" class="btn btn-sm" data-bl-toggle="${esc(fKey(u))}">Разблокировать</button>`)).join('')}</div>`
+              : '<div style="font-size:13px;color:var(--muted);">Чёрный список пуст.</div>';
+          }
         }
 
         document.getElementById('profFio').innerHTML = esc(nm) + checkSvg(profileUser);
@@ -1072,7 +1198,8 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
         const feedBtnEl = document.getElementById('allPostsFeedBtn');
         if (feedBtnEl) feedBtnEl.textContent = showAllFeed ? '← Моя стена' : 'Лента постов';
         if (!showAllFeed) {
-          all = all.filter(x => isOwner(x.item, profileUser));
+          if (targetBlockedMe) all = [];
+          else all = all.filter(x => isOwner(x.item, profileUser));
         }
         all.sort((a, b) => b.ts - a.ts);
 
@@ -1453,6 +1580,8 @@ html.km-modal-open, body.km-modal-open { overflow: hidden !important; overscroll
         if (addBtn) { addBtn.disabled = true; await sendFriendReq(addBtn.dataset.frAdd); return; }
         const accBtn = e.target.closest('[data-fr-acc]');
         if (accBtn) { accBtn.disabled = true; await acceptFriendReq(accBtn.dataset.frAcc); return; }
+        const blBtn = e.target.closest('[data-bl-toggle]');
+        if (blBtn) { blBtn.disabled = true; await toggleBlacklist(blBtn.dataset.blToggle); return; }
         const delBtn = e.target.closest('[data-fr-del]');
         if (delBtn) { delBtn.disabled = true; await removeFriendOrReq(delBtn.dataset.frDel); return; }
         if (e.target.closest('#openFriendsTabBtn')) {
@@ -1514,6 +1643,6 @@ document.addEventListener('click', function(e) {
 })();
 </script>
 
-  <script src="./site-guard.js?v=81"></script>
+  <script src="./site-guard.js?v=87"></script>
 </body>
 </html>

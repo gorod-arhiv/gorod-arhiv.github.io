@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kozlov-michurinsk-v81';
+const CACHE_NAME = 'kozlov-michurinsk-v87';
 const ASSETS = [
   './',
   './index.html',
@@ -12,8 +12,8 @@ const ASSETS = [
   './teachers.html',
   './podvig.html',
   './style.css?v=63',
-  './core.js?v=81',
-  './site-guard.js?v=81',
+  './core.js?v=87',
+  './site-guard.js?v=87',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',

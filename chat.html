@@ -531,6 +531,62 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
     checkIconSvg: (u) => checkIconSvg(u)
   };
   let onlineSet = new Set();
+  let lastSeenMap = loadJson('km_last_seen_local_v1', {});
+  function fmtLastSeenTime(ts) {
+    if (!ts) return 'был(а) недавно';
+    const d = new Date(Number(ts));
+    if (isNaN(d.getTime())) return 'не в сети';
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    const now = new Date();
+    if (d.toDateString() === now.toDateString()) return `был(а) в сети в ${hh}:${mm}`;
+    const dd = String(d.getDate()).padStart(2, '0');
+    const mo = String(d.getMonth() + 1).padStart(2, '0');
+    return `был(а) в сети ${dd}.${mo} в ${hh}:${mm}`;
+  }
+  function isProtectedAdminPeer(u) {
+    if (!u) return false;
+    const c = String(u.seqId || u.userId || u.userCode || u.id || '').toUpperCase();
+    return c === 'GA-ADMIN' || ['admin', 'city_admin'].includes(String(u.role || '').toLowerCase()) || ['admin', 'city_admin'].includes(String(u.verifyType || '').toLowerCase());
+  }
+  function peerStatusText(peer) {
+    if (!peer) return '';
+    if (isAdminBannedPeer(peer)) return 'Аккаунт заблокирован администрацией';
+    if (iBlockedPeer(peer)) return 'В вашем чёрном списке';
+    if (peerBlockedMe(peer)) return 'Пользователь ограничил доступ';
+    const pid = uidOf(peer);
+    if (onlineSet.has(pid)) return 'в сети';
+    const ts = lastSeenMap[pid] || lastSeenMap[peer.seqId] || lastSeenMap[peer.userId] || peer.lastSeen;
+    if (ts) return fmtLastSeenTime(ts);
+    return 'не в сети';
+  }
+  async function syncLastSeenCloud(pushMine) {
+    try {
+      const g = await fetch(`${SB_URL}/rest/v1/archive_store?id=eq.main&select=data`, {
+        headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY }, cache: 'no-store'
+      });
+      if (!g.ok) return;
+      const rows = await g.json();
+      const payload = (rows && rows[0] && rows[0].data) || {};
+      if (!payload.lastSeenMap || typeof payload.lastSeenMap !== 'object') payload.lastSeenMap = {};
+      Object.assign(lastSeenMap, payload.lastSeenMap);
+      try { localStorage.setItem('km_last_seen_local_v1', JSON.stringify(lastSeenMap)); } catch (_) {}
+      if (pushMine && myId) {
+        const now = Date.now();
+        lastSeenMap[myId] = now;
+        payload.lastSeenMap[myId] = now;
+        fetch(`${SB_URL}/rest/v1/archive_store?id=eq.main`, {
+          method: 'PATCH',
+          headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+          body: JSON.stringify({ data: payload, updated_at: new Date().toISOString() }),
+          keepalive: true
+        }).catch(() => {});
+      }
+      if (activePeer && !hdrSub.classList.contains('typing')) {
+        hdrSub.textContent = peerStatusText(activePeer);
+      }
+    } catch (_) {}
+  }
   let unreadByPeer = {};
   let msgCache = loadJson(CACHE_KEY, {});
   let renderedIds = new Set();
@@ -693,11 +749,49 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
     return false;
   }
 
-  function isBlocked(peer) {
+  function isAdminBannedPeer(peer) {
+    if (!peer) return false;
+    const code = String(peer.seqId || peer.userId || peer.userCode || peer.id || '').toUpperCase();
+    if (code === 'GA-ADMIN') return false;
+    return String(peer.status || '').toLowerCase() === 'banned' || peer.banned === true || peer.blocked === true;
+  }
+  function peerMatchKeys(u) {
+    if (!u) return [];
+    return [uidOf(u), u.id, u.userId, u.userCode, u.seqId, u.email, u.phone].filter(Boolean).map(x => String(x).trim().toLowerCase());
+  }
+  function iBlockedPeer(peer) {
+    if (!me || !peer || isProtectedAdminPeer(peer)) return false;
+    const bl = Array.isArray(me.blacklist) ? me.blacklist.map(x => String(x || '').trim().toLowerCase()) : [];
+    const stBl = (() => {
+      try {
+        const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        const map = s.blacklists || {};
+        const out = [];
+        peerMatchKeys(me).forEach(k => { if (Array.isArray(map[k])) out.push(...map[k]); });
+        Object.keys(map).forEach(k => { if (peerMatchKeys(me).includes(k.toLowerCase()) && Array.isArray(map[k])) out.push(...map[k]); });
+        return out.map(x => String(x || '').trim().toLowerCase());
+      } catch (_) { return []; }
+    })();
+    const all = new Set(bl.concat(stBl));
+    return peerMatchKeys(peer).some(k => all.has(k));
+  }
+  function peerBlockedMe(peer) {
     if (!me || !peer) return false;
-    const myBl = Array.isArray(me.blacklist) ? me.blacklist : [];
-    const peerBl = Array.isArray(peer.blacklist) ? peer.blacklist : [];
-    return myBl.includes(uidOf(peer)) || peerBl.includes(myId);
+    const bl = Array.isArray(peer.blacklist) ? peer.blacklist.map(x => String(x || '').trim().toLowerCase()) : [];
+    const stBl = (() => {
+      try {
+        const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        const map = s.blacklists || {};
+        const out = [];
+        Object.keys(map).forEach(k => { if (peerMatchKeys(peer).includes(k.toLowerCase()) && Array.isArray(map[k])) out.push(...map[k]); });
+        return out.map(x => String(x || '').trim().toLowerCase());
+      } catch (_) { return []; }
+    })();
+    const all = new Set(bl.concat(stBl));
+    return peerMatchKeys(me).some(k => all.has(k));
+  }
+  function isBlocked(peer) {
+    return isAdminBannedPeer(peer) || iBlockedPeer(peer) || peerBlockedMe(peer);
   }
 
   function renderContacts() {
@@ -743,7 +837,7 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
         <div class="avatar">${av}${cornerCheckHtml(u)}<span class="online-dot"></span></div>
         <div class="c-meta">
           <div class="c-row">
-            <span class="c-name">${esc(displayNameOf(u))}${checkIconSvg(u)}</span>
+            <span class="c-name">${esc(displayNameOf(u))}${checkIconSvg(u)}${isAdminBannedPeer(u) ? '<span style="margin-left:5px;font-size:10px;padding:1px 5px;border-radius:6px;background:rgba(220,38,38,0.16);color:#dc2626;font-weight:700;">Заблокирован</span>' : (iBlockedPeer(u) ? '<span style="margin-left:5px;font-size:10px;padding:1px 5px;border-radius:6px;background:rgba(100,116,139,0.18);color:#475569;font-weight:700;">ЧС</span>' : '')}</span>
             <span class="c-id"><a href="./profile.html?u=${encodeURIComponent(u.seqId || u.userId || id)}" data-pid="${esc(id)}" onclick="event.stopPropagation();" style="color:inherit;text-decoration:none;border-bottom:1px dotted currentColor;" title="Открыть профиль">Профиль</a></span>
           </div>
           <div class="c-row">
@@ -790,6 +884,7 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
     const el = document.createElement('div');
     el.className = 'msg ' + (isOut ? 'out' : 'in') + (msg.msg_type === 'voice' ? ' is-voice' : '');
     el.setAttribute('data-msg-id', msg.id);
+    el.setAttribute('data-from-id', String(msg.from_id || ''));
 
     let body = '';
     if (msg.msg_type === 'voice') {
@@ -938,17 +1033,24 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
 
     hdrAvatar.style.display = 'flex';
     hdrAvatar.innerHTML = getAvatarOf(peer) ? `<img src="${getAvatarOf(peer)}" alt="" />` : initialsOf(displayNameOf(peer));
-    hdrName.innerHTML = esc(displayNameOf(peer)) + checkIconSvg(peer);
-    hdrSub.textContent = onlineSet.has(pid) ? 'в сети' : (isBlocked(peer) ? 'Чёрный список' : (peer.seqId || 'не в сети'));
+    const pBanned = isAdminBannedPeer(peer);
+    const pIBlk = iBlockedPeer(peer);
+    const pBlkMe = peerBlockedMe(peer);
+    hdrName.innerHTML = esc(displayNameOf(peer)) + checkIconSvg(peer) + (pBanned ? ' <span style="font-size:11px;padding:2px 7px;border-radius:8px;background:rgba(220,38,38,0.16);color:#dc2626;font-weight:700;vertical-align:middle;">Заблокирован администрацией</span>' : '');
+    hdrSub.textContent = peerStatusText(peer);
     hdrSub.classList.remove('typing');
     clearDlgBtn.style.display = 'inline-flex';
 
-    const blocked = isBlocked(peer);
+    const blocked = pBanned || pIBlk || pBlkMe;
     msgInput.disabled = blocked;
     fileInput.disabled = blocked;
     recBtn.disabled = blocked;
     sendBtn.disabled = blocked;
-    msgInput.placeholder = blocked ? 'Переписка заблокирована (ЧС)' : 'Написать сообщение…';
+    msgInput.placeholder = pBanned
+      ? 'Аккаунт заблокирован администрацией'
+      : pIBlk ? 'Вы добавили пользователя в чёрный список'
+      : pBlkMe ? 'Пользователь ограничил вам отправку сообщений'
+      : 'Написать сообщение…';
 
     // 1. Instant render from local cache (~10ms)
     feed.innerHTML = '';
@@ -1306,7 +1408,7 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
           clearTimeout(typingTimer);
           typingTimer = setTimeout(() => {
             hdrSub.classList.remove('typing');
-            hdrSub.textContent = onlineSet.has(uidOf(activePeer)) ? 'в сети' : (activePeer.seqId || 'не в сети');
+            hdrSub.textContent = peerStatusText(activePeer);
           }, 2600);
         }
       })
@@ -1314,19 +1416,57 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
         if (!payload || !Array.isArray(payload.ids)) return;
         payload.ids.forEach(id => updateMsgStatusDom(id, 'read'));
       })
+      .on('broadcast', { event: 'bye' }, ({ payload }) => {
+        if (!payload || !payload.id) return;
+        const bid = String(payload.id);
+        onlineSet.delete(bid);
+        lastSeenMap[bid] = payload.at || Date.now();
+        try { localStorage.setItem('km_last_seen_local_v1', JSON.stringify(lastSeenMap)); } catch (_) {}
+        renderContacts();
+        if (activePeer && uidOf(activePeer) === bid && !hdrSub.classList.contains('typing')) {
+          hdrSub.textContent = peerStatusText(activePeer);
+        }
+      })
       .on('presence', { event: 'sync' }, () => {
         const st = liveChan.presenceState() || {};
-        onlineSet = new Set(Object.keys(st));
+        const nextSet = new Set(Object.keys(st));
+        // Stamp lastSeen for anyone who just went offline
+        onlineSet.forEach(prevId => {
+          if (!nextSet.has(prevId)) lastSeenMap[prevId] = Date.now();
+        });
+        onlineSet = nextSet;
         renderContacts();
         if (activePeer && !hdrSub.classList.contains('typing')) {
-          hdrSub.textContent = onlineSet.has(uidOf(activePeer)) ? 'в сети' : (activePeer.seqId || 'не в сети');
+          hdrSub.textContent = peerStatusText(activePeer);
         }
       })
       .subscribe((st) => {
         if (st === 'SUBSCRIBED' && myId) {
           liveChan.track({ id: myId, at: Date.now() }).catch(() => {});
+          syncLastSeenCloud(true);
         }
       });
+    setInterval(() => {
+      if (!document.hidden && myId) {
+        if (liveChan) liveChan.track({ id: myId, at: Date.now() }).catch(() => {});
+        syncLastSeenCloud(true);
+      }
+    }, 35000);
+    const onLeaveChat = () => {
+      if (!myId) return;
+      const now = Date.now();
+      lastSeenMap[myId] = now;
+      try { localStorage.setItem('km_last_seen_local_v1', JSON.stringify(lastSeenMap)); } catch (_) {}
+      try {
+        if (liveChan) {
+          liveChan.send({ type: 'broadcast', event: 'bye', payload: { id: myId, at: now } }).catch(() => {});
+          liveChan.untrack().catch(() => {});
+        }
+      } catch (_) {}
+      syncLastSeenCloud(true);
+    };
+    window.addEventListener('pagehide', onLeaveChat);
+    window.addEventListener('beforeunload', onLeaveChat);
   }
 
   async function init() {
@@ -1859,24 +1999,46 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
 
 <script id="kmChatV78Features">
 (function() {
-  // 1. Edit message handler (updates DOM + Supabase chat_messages if data-id present)
+  // 1. Edit message handler — STRICTLY own messages only (DOM + Supabase filter)
   let _lastCtxMsg = null;
+  function isOwnMsgEl(el) {
+    if (!el) return false;
+    const row = el.closest ? (el.closest('#feed .msg') || el) : el;
+    if (!row.classList.contains('out')) return false;
+    const fid = row.getAttribute('data-from-id');
+    const stMyId = window._kmChatState && typeof window._kmChatState.getMyId === 'function'
+      ? String(window._kmChatState.getMyId() || '') : '';
+    if (fid && stMyId && fid !== stMyId) return false;
+    return true;
+  }
   document.addEventListener('contextmenu', (e) => {
-    const m = e.target.closest('#feed .msg, #feed .msg-row, #feed .bubble');
-    if (m) _lastCtxMsg = m;
+    const m = e.target.closest('#feed .msg');
+    if (m) {
+      _lastCtxMsg = m;
+      const editBtn = document.getElementById('msgCtxEditBtn');
+      if (editBtn) {
+        const canEdit = isOwnMsgEl(m) && !m.classList.contains('is-voice');
+        editBtn.style.display = canEdit ? '' : 'none';
+      }
+    }
   }, true);
   document.getElementById('msgCtxEditBtn')?.addEventListener('click', async () => {
     document.getElementById('kmMsgCtxMenu')?.classList.remove('open');
-    if (!_lastCtxMsg) return;
+    if (!_lastCtxMsg || !isOwnMsgEl(_lastCtxMsg)) {
+      alert('Можно изменять только свои сообщения.');
+      return;
+    }
     const textEl = _lastCtxMsg.querySelector('.msg-text, .bubble-text, p') || _lastCtxMsg;
     const cur = (textEl.textContent || '').replace(/\s*\(изм\.\)\s*$/, '').trim();
     const next = prompt('Изменить сообщение:', cur);
     if (next == null || !next.trim() || next.trim() === cur) return;
     textEl.textContent = next.trim() + ' (изм.)';
     const mid = _lastCtxMsg.getAttribute('data-msg-id') || _lastCtxMsg.getAttribute('data-id');
+    const fid = _lastCtxMsg.getAttribute('data-from-id') || '';
     if (mid) {
       try {
-        await fetch('https://aafhxlhfbvqtxkmbbwyu.supabase.co/rest/v1/chat_messages?id=eq.' + encodeURIComponent(mid), {
+        const filter = 'id=eq.' + encodeURIComponent(mid) + (fid ? '&from_id=eq.' + encodeURIComponent(fid) : '');
+        await fetch('https://aafhxlhfbvqtxkmbbwyu.supabase.co/rest/v1/chat_messages?' + filter, {
           method: 'PATCH',
           headers: {
             apikey: 'sb_publishable_MWxbACBMtHvZqOHCTazbbw_3UkJugnx',
@@ -1969,6 +2131,6 @@ body.dark .km-peer-modal, body.dark-theme .km-peer-modal { background: #161c19; 
 })();
 </script>
 
-  <script src="./site-guard.js?v=81"></script>
+  <script src="./site-guard.js?v=87"></script>
 </body>
 </html>

@@ -368,3 +368,350 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) pullAndCheck(); });
   window.addEventListener('storage', () => applyGuards(readLocalState()));
 })();
+
+
+/* === VK-Style Notifications Center (v84) === */
+(function() {
+  if (window.__KM_NOTIF_V84__) return;
+  window.__KM_NOTIF_V84__ = true;
+
+  const STORAGE_KEY = 'kozlov_michurinsk_archive_v4';
+  const SESSION_KEY = 'km_current_user_id_v1';
+  const SESSION_PHONE_KEY = 'km_session_phone_v1';
+  const SESSION_EMAIL_KEY = 'km_session_email_v1';
+  const SESSION_USER_KEY = 'km_session_user_v1';
+  const SB_URL = 'https://aafhxlhfbvqtxkmbbwyu.supabase.co';
+  const SB_KEY = 'sb_publishable_MWxbACBMtHvZqOHCTazbbw_3UkJugnx';
+  const isAdminPage = /\/admin\.html(\?|$|#)/i.test(location.pathname + location.search);
+
+  let filterMode = 'all';
+
+  function normPhone(p) {
+    const d = String(p || '').replace(/\D+/g, '');
+    return d.length === 11 && (d[0] === '8' || d[0] === '7') ? '7' + d.slice(1) : d;
+  }
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function readSt() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {}; } catch (_) { return {}; }
+  }
+  function saveSt(st) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch (_) {}
+  }
+  function userKeys(u) {
+    if (!u) return [];
+    const arr = [u.id, u.userId, u.userCode, u.seqId, u.email, normPhone(u.phone)].filter(Boolean);
+    return Array.from(new Set(arr.map(x => String(x).trim().toLowerCase()).filter(Boolean)));
+  }
+  function getMe(st) {
+    const users = (st && Array.isArray(st.users)) ? st.users.filter(Boolean) : [];
+    const sid = String(localStorage.getItem(SESSION_KEY) || '').trim().toLowerCase();
+    const sph = normPhone(localStorage.getItem(SESSION_PHONE_KEY) || '');
+    const sem = String(localStorage.getItem(SESSION_EMAIL_KEY) || '').trim().toLowerCase();
+    let snap = null;
+    try { snap = JSON.parse(localStorage.getItem(SESSION_USER_KEY) || 'null'); } catch (_) {}
+    if (!sid && !sph && !sem && !snap) return null;
+    const found = users.find(u => {
+      const ks = userKeys(u);
+      if (sid && ks.includes(sid)) return true;
+      if (sem && sem !== '—' && ks.includes(sem)) return true;
+      if (sph && ks.includes(sph)) return true;
+      if (snap) {
+        const sk = userKeys(snap);
+        if (sk.some(k => ks.includes(k))) return true;
+      }
+      return false;
+    });
+    return found || snap || null;
+  }
+  function fmtRel(ts) {
+    const diff = Math.max(0, Math.floor((Date.now() - Number(ts || 0)) / 1000));
+    if (diff < 45) return 'только что';
+    if (diff < 3600) return Math.floor(diff / 60) + ' мин назад';
+    if (diff < 86400) return Math.floor(diff / 3600) + ' ч назад';
+    const d = new Date(Number(ts || 0));
+    return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + ' в ' +
+      String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
+  const TYPE_META = {
+    verify:  { bg: '#2563eb', icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' },
+    like:    { bg: '#e11d48', icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M12 21s-7-4.5-9.2-8.4C1.2 9.6 2.8 5.5 6.8 5.5c2 0 3.6 1.1 5.2 2.8 1.6-1.7 3.2-2.8 5.2-2.8 4 0 5.6 4.1 4 7.1C19 16.5 12 21 12 21z"/></svg>' },
+    comment: { bg: '#0ea5e9', icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>' },
+    message: { bg: '#16a34a', icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><polyline points="22,6 12,13 2,6"/></svg>' },
+    friend:  { bg: '#7c3aed', icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>' },
+    badge:   { bg: '#d97706', icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 7.1-1.01L12 2z"/></svg>' },
+    system:  { bg: '#475569', icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>' }
+  };
+
+  function ensureUI() {
+    if (isAdminPage || !document.body) return;
+    if (!document.getElementById('kmNotifStyles')) {
+      const s = document.createElement('style');
+      s.id = 'kmNotifStyles';
+      s.textContent = `
+        #kmNotifFab {
+          position: fixed; left: 18px; bottom: 18px; z-index: 9800;
+          width: 48px; height: 48px; border-radius: 50%;
+          border: 1px solid var(--border, rgba(0,0,0,0.12));
+          background: var(--surface, #ffffff); color: var(--ink, #1e2420);
+          box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+          display: flex; align-items: center; justify-content: center;
+          cursor: pointer; transition: transform .15s ease;
+        }
+        body.dark #kmNotifFab, body.dark-theme #kmNotifFab {
+          background: #1b2722; color: #f0f5f2; border-color: rgba(255,255,255,0.14);
+        }
+        #kmNotifFab:hover { transform: scale(1.06); }
+        #kmNotifBadge {
+          position: absolute; top: -4px; right: -4px;
+          min-width: 20px; height: 20px; padding: 0 5px;
+          border-radius: 999px; background: #dc2626; color: #fff;
+          font-size: 11px; font-weight: 800; line-height: 20px; text-align: center;
+          border: 2px solid #fff; box-sizing: border-box;
+        }
+        #kmNotifBadge.hidden { display: none !important; }
+        #kmNotifPanel {
+          position: fixed; left: 18px; bottom: 76px; z-index: 9810;
+          width: 350px; max-width: calc(100vw - 32px); max-height: 480px;
+          border-radius: 18px; overflow: hidden;
+          background: var(--surface, #ffffff); color: var(--ink, #18201d);
+          border: 1px solid var(--border, #d8dfd9);
+          box-shadow: 0 18px 46px rgba(0,0,0,0.24);
+          display: none; flex-direction: column;
+          font-family: system-ui, -apple-system, sans-serif;
+        }
+        body.dark #kmNotifPanel, body.dark-theme #kmNotifPanel {
+          background: #16211d; color: #edf3ef; border-color: rgba(255,255,255,0.12);
+        }
+        #kmNotifPanel.open { display: flex; }
+        .km-np-head {
+          padding: 12px 14px; display: flex; align-items: center; justify-content: space-between;
+          border-bottom: 1px solid var(--border, #e2e8e4); gap: 8px;
+        }
+        .km-np-head strong { font-size: 15px; }
+        .km-np-actions { display: flex; gap: 6px; }
+        .km-np-btn {
+          border: 0; background: transparent; color: #2f5d50; font-size: 12px; font-weight: 700;
+          cursor: pointer; padding: 3px 6px; border-radius: 6px;
+        }
+        body.dark .km-np-btn, body.dark-theme .km-np-btn { color: #7cd4aa; }
+        .km-np-btn:hover { background: rgba(47,93,80,0.1); }
+        .km-np-tabs { display: flex; gap: 6px; padding: 8px 12px; border-bottom: 1px solid var(--border, #e2e8e4); }
+        .km-np-tab {
+          border: 1px solid var(--border, #d1d9d4); background: transparent; color: inherit;
+          border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+        }
+        .km-np-tab.active { background: #2f5d50; border-color: #2f5d50; color: #fff; }
+        .km-np-list { overflow-y: auto; max-height: 360px; padding: 4px 0; }
+        .km-np-item {
+          display: flex; gap: 10px; align-items: flex-start; padding: 10px 14px;
+          border-bottom: 1px solid rgba(128,128,128,0.12); cursor: pointer;
+          text-decoration: none; color: inherit; transition: background .12s;
+        }
+        .km-np-item:hover { background: rgba(47,93,80,0.07); }
+        .km-np-item.unread { background: rgba(37,99,235,0.08); }
+        .km-np-ico {
+          width: 34px; height: 34px; border-radius: 50%; flex: 0 0 34px;
+          display: flex; align-items: center; justify-content: center;
+        }
+        .km-np-body { flex: 1; min-width: 0; }
+        .km-np-title { font-size: 13px; font-weight: 700; line-height: 1.3; }
+        .km-np-txt { font-size: 12.5px; opacity: .85; line-height: 1.35; margin-top: 2px; word-break: break-word; }
+        .km-np-time { font-size: 11px; opacity: .6; margin-top: 4px; }
+        .km-np-dot { width: 8px; height: 8px; border-radius: 50%; background: #2563eb; flex: 0 0 8px; margin-top: 6px; }
+        .km-np-empty { padding: 28px 16px; text-align: center; font-size: 13px; opacity: .7; }
+        body.km-vovka-locked #kmNotifFab, body.km-vovka-locked #kmNotifPanel,
+        body.km-guard-locked #kmNotifFab, body.km-guard-locked #kmNotifPanel {
+          display: none !important;
+        }
+      `;
+      (document.head || document.documentElement).appendChild(s);
+    }
+
+    if (!document.getElementById('kmNotifFab')) {
+      const fab = document.createElement('button');
+      fab.id = 'kmNotifFab';
+      fab.type = 'button';
+      fab.title = 'Уведомления';
+      fab.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span id="kmNotifBadge" class="hidden">0</span>';
+      fab.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const pan = document.getElementById('kmNotifPanel');
+        if (pan) {
+          pan.classList.toggle('open');
+          if (pan.classList.contains('open')) renderList();
+        }
+      });
+      document.body.appendChild(fab);
+    }
+
+    if (!document.getElementById('kmNotifPanel')) {
+      const pan = document.createElement('div');
+      pan.id = 'kmNotifPanel';
+      pan.innerHTML = `
+        <div class="km-np-head">
+          <strong>Уведомления</strong>
+          <div class="km-np-actions">
+            <button type="button" class="km-np-btn" id="kmNotifReadAll">Прочитать все</button>
+            <button type="button" class="km-np-btn" id="kmNotifClearAll" style="color:#dc2626;">Очистить</button>
+          </div>
+        </div>
+        <div class="km-np-tabs">
+          <button type="button" class="km-np-tab active" data-nf="all">Все</button>
+          <button type="button" class="km-np-tab" data-nf="unread">Непрочитанные</button>
+        </div>
+        <div class="km-np-list" id="kmNotifList"></div>
+      `;
+      pan.addEventListener('click', (e) => e.stopPropagation());
+      document.body.appendChild(pan);
+
+      pan.querySelectorAll('[data-nf]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          filterMode = btn.getAttribute('data-nf');
+          pan.querySelectorAll('[data-nf]').forEach(b => b.classList.toggle('active', b === btn));
+          renderList();
+        });
+      });
+      document.getElementById('kmNotifReadAll').addEventListener('click', async () => {
+        await markMyNotifs(true, false);
+      });
+      document.getElementById('kmNotifClearAll').addEventListener('click', async () => {
+        await markMyNotifs(false, true);
+      });
+      document.addEventListener('click', () => pan.classList.remove('open'));
+    }
+  }
+
+  function myNotifs(st) {
+    const me = getMe(st);
+    if (!me) return [];
+    const ks = new Set(userKeys(me));
+    const all = Array.isArray(st.notifications) ? st.notifications : [];
+    return all
+      .filter(n => n && Array.isArray(n.toKeys) && n.toKeys.some(k => ks.has(String(k || '').trim().toLowerCase())))
+      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  }
+
+  function updateBadge() {
+    const badge = document.getElementById('kmNotifBadge');
+    if (!badge) return;
+    const list = myNotifs(readSt());
+    const unread = list.filter(n => !n.read).length;
+    badge.textContent = unread > 99 ? '99+' : String(unread);
+    badge.classList.toggle('hidden', unread === 0);
+  }
+
+  function renderList() {
+    const wrap = document.getElementById('kmNotifList');
+    if (!wrap) return;
+    const all = myNotifs(readSt());
+    const list = filterMode === 'unread' ? all.filter(n => !n.read) : all;
+    if (!list.length) {
+      wrap.innerHTML = '<div class="km-np-empty">' + (filterMode === 'unread' ? 'Нет непрочитанных уведомлений.' : 'Уведомлений пока нет.') + '</div>';
+      return;
+    }
+    wrap.innerHTML = list.slice(0, 60).map(n => {
+      const m = TYPE_META[n.type] || TYPE_META.system;
+      return `<div class="km-np-item${n.read ? '' : ' unread'}" data-nid="${esc(n.id)}" data-nlink="${esc(n.link || '')}">
+        <div class="km-np-ico" style="background:${m.bg};">${m.icon}</div>
+        <div class="km-np-body">
+          <div class="km-np-title">${esc(n.title || 'Уведомление')}</div>
+          ${n.text ? `<div class="km-np-txt">${esc(n.text)}</div>` : ''}
+          <div class="km-np-time">${fmtRel(n.createdAt)}</div>
+        </div>
+        ${n.read ? '' : '<div class="km-np-dot"></div>'}
+      </div>`;
+    }).join('');
+    wrap.querySelectorAll('.km-np-item').forEach(el => {
+      el.addEventListener('click', async () => {
+        const nid = el.getAttribute('data-nid');
+        const link = el.getAttribute('data-nlink');
+        await markSingleRead(nid);
+        if (link) location.href = link;
+      });
+    });
+  }
+
+  async function patchCloudNotifs(mutator) {
+    try {
+      const g = await fetch(`${SB_URL}/rest/v1/archive_store?id=eq.main&select=data`, {
+        headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY },
+        cache: 'no-store'
+      });
+      let payload = readSt();
+      if (g.ok) {
+        const rows = await g.json();
+        if (rows && rows[0] && rows[0].data && typeof rows[0].data === 'object') payload = rows[0].data;
+      }
+      if (!Array.isArray(payload.notifications)) payload.notifications = [];
+      mutator(payload);
+      if (payload.notifications.length > 250) payload.notifications = payload.notifications.slice(0, 250);
+      saveSt(payload);
+      await fetch(`${SB_URL}/rest/v1/archive_store?id=eq.main`, {
+        method: 'PATCH',
+        headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify({ data: payload, updated_at: new Date().toISOString() })
+      });
+      updateBadge();
+      if (document.getElementById('kmNotifPanel')?.classList.contains('open')) renderList();
+    } catch (_) {}
+  }
+
+  async function markSingleRead(nid) {
+    if (!nid) return;
+    await patchCloudNotifs((payload) => {
+      const item = payload.notifications.find(n => n && n.id === nid);
+      if (item) item.read = true;
+    });
+  }
+
+  async function markMyNotifs(readAll, clearAll) {
+    const me = getMe(readSt());
+    if (!me) return;
+    const ks = new Set(userKeys(me));
+    await patchCloudNotifs((payload) => {
+      if (clearAll) {
+        payload.notifications = payload.notifications.filter(n => !n || !Array.isArray(n.toKeys) || !n.toKeys.some(k => ks.has(String(k || '').trim().toLowerCase())));
+      } else if (readAll) {
+        payload.notifications.forEach(n => {
+          if (n && Array.isArray(n.toKeys) && n.toKeys.some(k => ks.has(String(k || '').trim().toLowerCase()))) n.read = true;
+        });
+      }
+    });
+  }
+
+  // Public helper callable from core.js, profile.html, chat.html, admin.html
+  window._kmPushNotification = async function(opts) {
+    if (!opts || !Array.isArray(opts.toKeys) || !opts.toKeys.length) return;
+    const cleanKeys = Array.from(new Set(opts.toKeys.map(k => String(k || '').trim().toLowerCase()).filter(Boolean)));
+    if (!cleanKeys.length) return;
+    const n = {
+      id: 'nt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      toKeys: cleanKeys,
+      type: String(opts.type || 'system'),
+      title: String(opts.title || 'Уведомление').slice(0, 120),
+      text: String(opts.text || '').slice(0, 260),
+      link: String(opts.link || ''),
+      fromName: String(opts.fromName || ''),
+      read: false,
+      createdAt: Date.now()
+    };
+    await patchCloudNotifs((payload) => {
+      payload.notifications.unshift(n);
+    });
+  };
+
+  window._kmRefreshNotifications = function() {
+    ensureUI();
+    updateBadge();
+    if (document.getElementById('kmNotifPanel')?.classList.contains('open')) renderList();
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => { ensureUI(); updateBadge(); });
+  } else {
+    ensureUI(); updateBadge();
+  }
+  setInterval(() => { if (!document.hidden) updateBadge(); }, 5000);
+})();

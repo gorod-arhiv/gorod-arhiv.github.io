@@ -3425,6 +3425,7 @@
         } catch (err) { console.warn('Direct badge sync error:', err); }
         renderUsers();
         const labelMap = { none: 'Без галочки', user: 'Серая (US-)', teacher: 'Зелёная (GA-)', admin: 'Синяя (GA-)', city_admin: 'Красная (GA-)' };
+        if (typeof window._kmAdmPushNotif === 'function') window._kmAdmPushNotif(u, 'verify', 'Статус обновлён администрацией', 'Новый статус: ' + (labelMap[val] || val) + ' · ID: ' + (u.userId || ''), './profile.html');
         alert('Готово: ' + (u.fio || u.name || u.email || 'участник') + ' → ' + (labelMap[val] || val) + ' · ID: ' + (u.userId || ''));
       };
 
@@ -4093,6 +4094,7 @@
                   u.seqId = nextCode;
                 }
                 if (typeof showToast === 'function') showToast(`Подтверждено: ${u.fio || u.email || 'участник'} → ${vRole} (${u.userId})`);
+                if (typeof window._kmAdmPushNotif === 'function') window._kmAdmPushNotif(u, 'verify', 'Верификация пройдена!', 'Вам присвоен статус «' + (ROLE_META[vRole]?.label || vRole) + '» (ID: ' + (u.userId || '') + ').', './profile.html');
               } else {
                 alert('Не удалось найти пользователя в базе для этой заявки. Проверьте ФИО/Email.');
               }
@@ -4105,6 +4107,7 @@
                   ru.verifiedUser = false;
                   ru.adminVerified = false;
                   delete ru.verifyType;
+                  if (typeof window._kmAdmPushNotif === 'function') window._kmAdmPushNotif(ru, 'verify', 'Заявка на верификацию отклонена', 'Модератор отклонил заявку. Вы можете отправить новое живое фото в профиле.', './profile.html');
                 }
               }
             } else if (act === 'delete') {
@@ -4312,5 +4315,37 @@ document.addEventListener('click', function(e) {
 });
 </script>
 
+<script id="kmAdminNotifHelper">
+window._kmAdmPushNotif = async function(u, type, title, text, link) {
+  if (!u) return;
+  const SB_URL = 'https://aafhxlhfbvqtxkmbbwyu.supabase.co';
+  const SB_KEY = 'sb_publishable_MWxbACBMtHvZqOHCTazbbw_3UkJugnx';
+  const normP = (p) => { const d = String(p||'').replace(/\D+/g,''); return d.length===11 && (d[0]==='8'||d[0]==='7') ? '7'+d.slice(1) : d; };
+  const toKeys = Array.from(new Set([u.id, u.userId, u.userCode, u.seqId, u.email, normP(u.phone)].filter(Boolean).map(x => String(x).trim().toLowerCase())));
+  if (!toKeys.length) return;
+  try {
+    const g = await fetch(SB_URL + '/rest/v1/archive_store?id=eq.main&select=data', {
+      headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY }, cache: 'no-store'
+    });
+    if (!g.ok) return;
+    const rows = await g.json();
+    const payload = (rows && rows[0] && rows[0].data) || {};
+    if (!Array.isArray(payload.notifications)) payload.notifications = [];
+    payload.notifications.unshift({
+      id: 'nt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      toKeys, type: type || 'system',
+      title: String(title || 'Уведомление').slice(0, 120),
+      text: String(text || '').slice(0, 260),
+      link: link || './profile.html', read: false, createdAt: Date.now()
+    });
+    if (payload.notifications.length > 250) payload.notifications = payload.notifications.slice(0, 250);
+    await fetch(SB_URL + '/rest/v1/archive_store?id=eq.main', {
+      method: 'PATCH',
+      headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify({ data: payload, updated_at: new Date().toISOString() })
+    });
+  } catch (_) {}
+};
+</script>
 </body>
 </html>
