@@ -81,9 +81,9 @@
       .km109-inp { width:100%; padding:8px 11px; border-radius:10px; border:1px solid var(--border,#cbd5e1); background:var(--surface-solid,#fff); color:inherit; font-size:13.5px; font-family:inherit; }
       body.dark .km109-inp, body.dark-theme .km109-inp { background:#121c17; border-color:#2f4338; color:#eaf2ec; }
       /* Before-After Slider */
-      .km109-ba-box { position:relative; width:100%; max-width:780px; margin:10px auto 0; aspect-ratio:16/10; border-radius:14px; overflow:hidden; border:1px solid var(--border,#cbd5e1); background:#0f1612; user-select:none; }
+      .km109-ba-box { position:relative; width:100%; max-width:100%; margin:10px 0 0; height:clamp(320px, 62vh, 720px); border-radius:14px; overflow:hidden; border:1px solid var(--border,#cbd5e1); background:#0f1612; user-select:none; }
       .km109-ba-box img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; pointer-events:none; }
-      .km109-ba-top { position:absolute; inset:0; overflow:hidden; width:50%; }
+      .km109-ba-top { position:absolute; inset:0; overflow:hidden; width:100%; clip-path:inset(0 50% 0 0); }
       .km109-ba-line { position:absolute; top:0; bottom:0; left:50%; width:3px; background:#fff; box-shadow:0 0 8px rgba(0,0,0,.6); pointer-events:none; }
       .km109-ba-range { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:ew-resize; margin:0; z-index:4; }
       .km109-ba-lbl { position:absolute; top:10px; padding:3px 9px; border-radius:999px; background:rgba(0,0,0,.62); color:#fff; font-size:11.5px; font-weight:700; z-index:3; pointer-events:none; }
@@ -372,9 +372,9 @@
     const top = card.querySelector('#kmBaTop');
     const line = card.querySelector('#kmBaLine');
     rng.oninput = () => {
-      const v = rng.value + '%';
-      top.style.width = v;
-      line.style.left = v;
+      const pct = Number(rng.value);
+      top.style.clipPath = 'inset(0 ' + (100 - pct) + '% 0 0)';
+      line.style.left = pct + '%';
     };
   }
 
