@@ -441,7 +441,7 @@
                   <strong>${esc(s.name)}</strong><span class="km124-pill">${esc(s.era)}</span>
                 </div>
                 <div style="font-size:13px;opacity:.85;margin:6px 0;">${esc(s.story)}</div>
-                ${s.audioUrl ? `<audio controls src="${esc(s.audioUrl)}" style="width:100%;height:32px;"></audio>` : `<div style="font-size:11.5px;opacity:.65;">🎧 Текстовый гид (аудио можно добавить в админке)</div>`}
+                ${s.audioUrl ? `<audio controls preload="metadata" src="${esc(s.audioUrl)}" style="width:100%;height:34px;"></audio>` : `<div style="font-size:11.5px;opacity:.65;">🎧 Текстовый гид (аудио можно добавить в админке)</div>`}
               </div>
             `).join('') || '<div style="opacity:.7;">Для этой эпохи пока нет отметок.</div>'}
           </div>

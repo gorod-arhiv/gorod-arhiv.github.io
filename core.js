@@ -630,18 +630,40 @@
         });
       }
 
-      function readAudioFile(file) {
-        return new Promise((resolve, reject) => {
-          if (!file) { resolve(''); return; }
-          if (file.size > 1024 * 1024) {
-            reject(new Error('Аудиофайл слишком большой (максимум 1 МБ).'));
-            return;
+      async function readAudioFile(file) {
+        if (!file) return '';
+        const MAX_AUDIO = 100 * 1024 * 1024;
+        if (file.size > MAX_AUDIO) {
+          throw new Error('Аудиофайл слишком большой (максимум 100 МБ).');
+        }
+        // Try uploading directly to Supabase Storage (chat-media) for streamable Range playback
+        try {
+          const ext = (file.name.split('.').pop() || 'mp3').toLowerCase().slice(0, 8);
+          const safePath = `audio/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
+          const upRes = await fetch(`${SB_URL}/storage/v1/object/chat-media/${safePath}`, {
+            method: 'POST',
+            headers: {
+              'apikey': SB_KEY,
+              'Authorization': 'Bearer ' + SB_KEY,
+              'Content-Type': file.type || 'audio/mpeg',
+              'x-upsert': 'true'
+            },
+            body: file
+          });
+          if (upRes.ok) {
+            return `${SB_URL}/storage/v1/object/public/chat-media/${safePath}`;
           }
-          const reader = new FileReader();
-          reader.onload = () => resolve(String(reader.result || ''));
-          reader.onerror = () => resolve('');
-          reader.readAsDataURL(file);
-        });
+        } catch (_) {}
+        // Fallback for small files (< 3 MB): base64; for larger files: local Blob URL (never truncates at 12s)
+        if (file.size <= 3 * 1024 * 1024) {
+          return await new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result || ''));
+            reader.onerror = () => resolve('');
+            reader.readAsDataURL(file);
+          });
+        }
+        return URL.createObjectURL(file);
       }
 
       async function notifyAdminTg(text) {
@@ -1179,7 +1201,7 @@
           const imgHtml = m.img ? `<img src="${m.img}" alt="${escapeHtml(m.title)}" style="width:100%;height:150px;object-fit:cover;border-radius:10px;margin-bottom:4px;" />` : '';
           return `
             <article class="card" data-post-id="${escapeHtml(m.id)}">
-              ${imgHtml}${m.audio ? `<audio class="card-audio" controls src="${m.audio}"></audio>` : ''}
+              ${imgHtml}${m.audio ? `<audio class="card-audio" controls preload="metadata" src="${m.audio}"></audio>` : ''}
               <div class="tag-row"><span class="${tagCls}">${ERA_LABELS[m.era] || m.era}</span><span class="tag-muted">${escapeHtml(m.year)}</span></div>
               <h3>${escapeHtml(m.title)}</h3>
               <p>${escapeHtml(m.desc)}</p>
@@ -1245,7 +1267,7 @@
           const groupTag = d.group ? `<span class="tag-muted">${escapeHtml(d.group)}</span>` : '';
           return `
             <article class="card" data-post-id="${escapeHtml(d.id)}">
-              ${imgHtml}${d.audio ? `<audio class="card-audio" controls src="${d.audio}"></audio>` : ''}
+              ${imgHtml}${d.audio ? `<audio class="card-audio" controls preload="metadata" src="${d.audio}"></audio>` : ''}
               <div class="tag-row"><span class="${tagCls}">${escapeHtml(d.tag || 'Рукопись')}</span>${groupTag}</div>
               <h3>${escapeHtml(d.title)}</h3>
               <p>${escapeHtml(d.desc)}</p>
