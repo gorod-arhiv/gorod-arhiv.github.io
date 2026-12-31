@@ -235,34 +235,68 @@
       };
     }
 
+    function _getEduClasses() {
+      try {
+        const st = JSON.parse(localStorage.getItem('archive_store_cache_v1') || localStorage.getItem('km_edu_cache_v1') || '{}');
+        if (st.siteContent && st.siteContent.edu && Array.isArray(st.siteContent.edu.classes)) return st.siteContent.edu.classes;
+        if (Array.isArray(st.classes)) return st.classes;
+      } catch (_) {}
+      return [];
+    }
+
+    function _getJournalBucket(clsKey) {
+      if (!_ext.journalsByClass || typeof _ext.journalsByClass !== 'object') _ext.journalsByClass = {};
+      if (!clsKey || clsKey === '__all__') {
+        if (!_ext.attendance) _ext.attendance = { lessons: ['Урок 1', 'Урок 2', 'Урок 3'], marks: {} };
+        return { roster: _ext.roster, lessons: _ext.attendance.lessons, marks: _ext.attendance.marks, key: '__all__' };
+      }
+      if (!_ext.journalsByClass[clsKey]) {
+        const cls = _getEduClasses().find((c) => (c.code || c.id) === clsKey);
+        const mems = cls && Array.isArray(cls.members) ? cls.members.filter((m) => m && m.role !== 'teacher' && m.name).map((m) => m.name) : [];
+        _ext.journalsByClass[clsKey] = {
+          roster: mems.slice(),
+          lessons: ['Урок 1', 'Урок 2', 'Урок 3'],
+          marks: {}
+        };
+      }
+      const b = _ext.journalsByClass[clsKey];
+      if (!Array.isArray(b.roster)) b.roster = [];
+      if (!Array.isArray(b.lessons) || !b.lessons.length) b.lessons = ['Урок 1'];
+      if (!b.marks || typeof b.marks !== 'object') b.marks = {};
+      return { roster: b.roster, lessons: b.lessons, marks: b.marks, key: clsKey };
+    }
+
+    let _activeJournalClass = localStorage.getItem('km_active_journal_cls') || '__all__';
+
     function drawJournal(el) {
-      const lessons = _ext.attendance.lessons;
-      const marks = _ext.attendance.marks;
-      const pullFromClasses = () => {
-        try {
-          const st = JSON.parse(localStorage.getItem('archive_store_cache_v1') || localStorage.getItem('km_edu_cache_v1') || '{}');
-          const classes = (st.siteContent && st.siteContent.edu && Array.isArray(st.siteContent.edu.classes))
-            ? st.siteContent.edu.classes
-            : (Array.isArray(st.classes) ? st.classes : []);
-          const added = [];
-          classes.forEach((c) => {
-            (Array.isArray(c.members) ? c.members : []).forEach((m) => {
-              if (m && m.role !== 'teacher' && m.name && !_ext.roster.includes(m.name)) {
-                _ext.roster.push(m.name);
-                added.push(m.name);
-              }
-            });
-          });
-          if (added.length) { syncRemote(); drawJournal(el); toast(`Добавлено из классов: ${added.length}`); }
-          else toast('Новых учеников из классов нет');
-        } catch (_) { toast('Не удалось загрузить участников классов'); }
-      };
+      const classes = _getEduClasses();
+      if (_activeJournalClass !== '__all__' && !classes.some((c) => (c.code || c.id) === _activeJournalClass)) {
+        _activeJournalClass = '__all__';
+      }
+      const j = _getJournalBucket(_activeJournalClass);
+      const roster = j.roster;
+      const lessons = j.lessons;
+      const marks = j.marks;
+      const activeClsObj = classes.find((c) => (c.code || c.id) === _activeJournalClass);
+      const activeClsLabel = activeClsObj ? activeClsObj.name : 'Общий журнал';
+
       el.innerHTML = `
+        <div class="km-edu-row" style="margin-bottom:8px;flex-wrap:wrap;gap:6px;align-items:center;">
+          <strong style="font-size:12.5px;">Класс:</strong>
+          <select class="km-edu-sel" id="xjClassSel" style="max-width:240px;">
+            <option value="__all__" ${_activeJournalClass==='__all__'?'selected':''}>Общий журнал</option>
+            ${classes.map((c) => {
+              const k = c.code || c.id;
+              return `<option value="${esc(k)}" ${_activeJournalClass===k?'selected':''}>${esc(c.name)} (${esc(c.code || '')})</option>`;
+            }).join('')}
+          </select>
+          <span class="km-edu-badge">${roster.length} уч. · ${lessons.length} ур.</span>
+        </div>
         <div class="km-edu-row" style="margin-bottom:8px;flex-wrap:wrap;gap:6px;">
           <input class="km-edu-inp" id="xjNewStudent" placeholder="ФИО нового ученика..." style="max-width:220px;" />
           <button type="button" class="km-edu-btn pri sm" id="xjAddStudent">+ Ученик</button>
-          <button type="button" class="km-edu-btn sm" id="xjPullClasses" title="Подтянуть учеников, вступивших по коду класса">↻ Из классов</button>
-          <button type="button" class="km-edu-btn dng sm" id="xjClearDemo" title="Очистить список">🧹 Очистить</button>
+          <button type="button" class="km-edu-btn sm" id="xjPullClasses" title="Подтянуть учеников, вступивших по коду класса">↻ Из класса</button>
+          <button type="button" class="km-edu-btn dng sm" id="xjClearDemo" title="Очистить список класса">🧹 Очистить</button>
         </div>
         <div class="km-edu-row" style="margin-bottom:10px;flex-wrap:wrap;gap:6px;">
           <input class="km-edu-inp" id="xjNewCol" placeholder="Новый урок/дата (напр. 12.01)" style="max-width:220px;" />
@@ -281,7 +315,7 @@
               <th>Ср. балл</th>
             </tr></thead>
             <tbody>
-              ${_ext.roster.map((st, si) => {
+              ${roster.map((st, si) => {
                 const vals = [];
                 let absCount = 0;
                 const cells = lessons.map((l, li) => {
@@ -304,41 +338,60 @@
                   <td style="text-align:center;opacity:.85;">${absCount || '0'}</td>
                   <td><strong>${avg}</strong></td>
                 </tr>`;
-              }).join('') || `<tr><td colspan="${lessons.length + 3}" style="text-align:center;opacity:.7;padding:14px;">Список пуст — добавьте учеников выше или нажмите «↻ Из классов».</td></tr>`}
+              }).join('') || `<tr><td colspan="${lessons.length + 3}" style="text-align:center;opacity:.7;padding:14px;">В «${esc(activeClsLabel)}» пока нет учеников — добавьте вручную или нажмите «↻ Из класса».</td></tr>`}
             </tbody>
           </table>
         </div>
       `;
+
+      el.querySelector('#xjClassSel').onchange = (e) => {
+        _activeJournalClass = e.target.value;
+        localStorage.setItem('km_active_journal_cls', _activeJournalClass);
+        drawJournal(el);
+      };
       const addStudent = () => {
         const inp = el.querySelector('#xjNewStudent');
         const name = inp ? inp.value.trim() : '';
         if (!name) { toast('Введите ФИО ученика'); if (inp) inp.focus(); return; }
-        _ext.roster.push(name);
+        roster.push(name);
         syncRemote(); drawJournal(el);
-        toast(`Ученик добавлен: ${name}`);
+        toast(`Ученик добавлен в «${activeClsLabel}»`);
       };
       el.querySelector('#xjAddStudent').onclick = addStudent;
       el.querySelector('#xjNewStudent').addEventListener('keydown', (e) => {
         if (e.key === 'Enter') { e.preventDefault(); addStudent(); }
       });
-      el.querySelector('#xjPullClasses').onclick = pullFromClasses;
+      el.querySelector('#xjPullClasses').onclick = () => {
+        const targetClasses = activeClsObj ? [activeClsObj] : classes;
+        let added = 0;
+        targetClasses.forEach((c) => {
+          (Array.isArray(c.members) ? c.members : []).forEach((m) => {
+            if (m && m.role !== 'teacher' && m.name && !roster.includes(m.name)) {
+              roster.push(m.name); added++;
+            }
+          });
+        });
+        if (added) { syncRemote(); drawJournal(el); toast(`Добавлено учеников: ${added}`); }
+        else toast('Новых учеников в классе нет');
+      };
       el.querySelector('#xjClearDemo').onclick = () => {
-        if (!confirm('Очистить весь список учеников в журнале?')) return;
-        _ext.roster = [];
-        _ext.attendance.marks = {};
+        if (!confirm(`Очистить список учеников в «${activeClsLabel}»?`)) return;
+        roster.length = 0;
+        Object.keys(marks).forEach((k) => delete marks[k]);
         syncRemote(); drawJournal(el);
       };
       el.querySelectorAll('[data-stdel]').forEach((b) => {
         b.onclick = () => {
           const idx = Number(b.dataset.stdel);
-          _ext.roster.splice(idx, 1);
-          const nextMarks = {};
-          Object.keys(_ext.attendance.marks).forEach((k) => {
+          roster.splice(idx, 1);
+          const next = {};
+          Object.keys(marks).forEach((k) => {
             const [r, c] = k.split('_').map(Number);
-            if (r < idx) nextMarks[k] = _ext.attendance.marks[k];
-            else if (r > idx) nextMarks[`${r - 1}_${c}`] = _ext.attendance.marks[k];
+            if (r < idx) next[k] = marks[k];
+            else if (r > idx) next[`${r - 1}_${c}`] = marks[k];
           });
-          _ext.attendance.marks = nextMarks;
+          Object.keys(marks).forEach((k) => delete marks[k]);
+          Object.assign(marks, next);
           syncRemote(); drawJournal(el);
         };
       });
@@ -346,34 +399,35 @@
         sp.onclick = () => {
           const li = Number(sp.dataset.lrename);
           const nv = prompt('Новое название урока / даты:', lessons[li]);
-          if (nv && nv.trim()) { _ext.attendance.lessons[li] = nv.trim(); syncRemote(); drawJournal(el); }
+          if (nv && nv.trim()) { lessons[li] = nv.trim(); syncRemote(); drawJournal(el); }
         };
       });
       el.querySelectorAll('[data-ldel]').forEach((b) => {
         b.onclick = () => {
           const li = Number(b.dataset.ldel);
-          _ext.attendance.lessons.splice(li, 1);
-          const nextMarks = {};
-          Object.keys(_ext.attendance.marks).forEach((k) => {
+          lessons.splice(li, 1);
+          const next = {};
+          Object.keys(marks).forEach((k) => {
             const [r, c] = k.split('_').map(Number);
-            if (c < li) nextMarks[k] = _ext.attendance.marks[k];
-            else if (c > li) nextMarks[`${r}_${c - 1}`] = _ext.attendance.marks[k];
+            if (c < li) next[k] = marks[k];
+            else if (c > li) next[`${r}_${c - 1}`] = marks[k];
           });
-          _ext.attendance.marks = nextMarks;
+          Object.keys(marks).forEach((k) => delete marks[k]);
+          Object.assign(marks, next);
           syncRemote(); drawJournal(el);
         };
       });
       el.querySelector('#xjAddCol').onclick = () => {
         const name = el.querySelector('#xjNewCol').value.trim() || `Урок ${lessons.length + 1}`;
-        _ext.attendance.lessons.push(name);
+        lessons.push(name);
         drawJournal(el); syncRemote();
       };
       el.querySelectorAll('[data-mk]').forEach((sel) => {
-        sel.onchange = () => { _ext.attendance.marks[sel.dataset.mk] = sel.value; syncRemote(); drawJournal(el); };
+        sel.onchange = () => { marks[sel.dataset.mk] = sel.value; syncRemote(); drawJournal(el); };
       });
       el.querySelector('#xjCsv').onclick = () => {
         const rows = [['Ученик', ...lessons, 'Н/Б', 'Ср. балл']];
-        _ext.roster.forEach((st, si) => {
+        roster.forEach((st, si) => {
           const vals = []; let absCount = 0;
           const cells = lessons.map((_, li) => {
             const v = marks[`${si}_${li}`] || '';
@@ -385,61 +439,168 @@
           rows.push([st, ...cells, absCount, avg]);
         });
         const csv = '\uFEFF' + rows.map((r) => r.map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(';')).join('\r\n');
-        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'zhurnal_klass.csv'; a.click();
+        const safeName = activeClsLabel.replace(/[^а-яА-ЯёЁa-zA-Z0-9_-]/g, '_');
+        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = `zhurnal_${safeName}.csv`; a.click();
       };
     }
 
+    function _getRubricState() {
+      if (!_ext.rubricCriteria || !Array.isArray(_ext.rubricCriteria) || !_ext.rubricCriteria.length) {
+        _ext.rubricCriteria = [
+          { id: 'c1', name: 'Точность исторических дат', max: 3 },
+          { id: 'c2', name: 'Указан архивный источник', max: 3 },
+          { id: 'c3', name: 'Полнота и структура ответа', max: 3 },
+          { id: 'c4', name: 'Грамотность и оформление', max: 3 }
+        ];
+      }
+      if (!Array.isArray(_ext.rubricHistory)) _ext.rubricHistory = [];
+      return _ext.rubricCriteria;
+    }
+
     function drawRubric(el) {
-      const quickChips = ['Отличная работа!', 'Добавьте дату и источник', 'Уточните старое название улицы', 'Хороший анализ, раскройте вывод'];
-      el.innerHTML = `
-        <div class="km-edu-grid2">
-          <div class="km-edu-item">
-            <div style="font-weight:700;margin-bottom:8px;">✓ Рубрикатор критериев и быстрые комментарии</div>
-            <label style="display:block;margin-bottom:4px;"><input type="checkbox" class="xr-chk" value="Точность дат" /> Точность исторических дат</label>
-            <label style="display:block;margin-bottom:4px;"><input type="checkbox" class="xr-chk" value="Указан источник" /> Указан архивный источник</label>
-            <label style="display:block;margin-bottom:4px;"><input type="checkbox" class="xr-chk" value="Полнота ответа" /> Полнота и структура ответа</label>
-            <label style="display:block;margin-bottom:8px;"><input type="checkbox" class="xr-chk" value="Грамотность и оформление" /> Грамотность и оформление</label>
-            <div style="margin-bottom:8px;display:flex;flex-wrap:wrap;gap:6px;">
-              ${quickChips.map((c) => `<button type="button" class="km-ex-chip" data-qch="${esc(c)}">${esc(c)}</button>`).join('')}
+      const criteria = _getRubricState();
+      const classes = _getEduClasses();
+      const activeJ = _getJournalBucket(_activeJournalClass);
+      const scores = {};
+      criteria.forEach((c) => { scores[c.id] = c.max; });
+
+      const quickChips = [
+        'Отличная работа!', 'Добавьте дату и источник',
+        'Уточните старое название улицы', 'Хороший анализ, раскройте вывод',
+        'Оформлено аккуратно', 'Доработайте структуру ответа'
+      ];
+
+      const calc = () => {
+        let sum = 0, mx = 0;
+        criteria.forEach((c) => { sum += Number(scores[c.id] || 0); mx += Number(c.max || 3); });
+        const pct = mx ? Math.round((sum / mx) * 100) : 0;
+        const grade = pct >= 85 ? '5' : (pct >= 65 ? '4' : (pct >= 45 ? '3' : '2'));
+        return { sum, mx, pct, grade };
+      };
+
+      const renderInner = () => {
+        const { sum, mx, pct, grade } = calc();
+        el.innerHTML = `
+          <div class="km-edu-grid2">
+            <div class="km-edu-item">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:6px;flex-wrap:wrap;">
+                <strong>✓ Рубрикатор с баллами</strong>
+                <span class="km-edu-badge" style="font-size:13px;">${sum}/${mx} б. (${pct}%) → Оценка: <strong>${grade}</strong></span>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;">
+                ${criteria.map((c, ci) => `
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;background:rgba(44,94,59,0.06);">
+                    <span style="font-size:13px;flex:1;">${esc(c.name)}</span>
+                    <div style="display:flex;gap:4px;align-items:center;">
+                      ${Array.from({ length: c.max + 1 }, (_, v) => `
+                        <button type="button" class="km-edu-btn sm ${scores[c.id]===v?'pri':''}" data-rb-val="${c.id}:${v}" style="padding:2px 8px;min-width:28px;">${v}</button>
+                      `).join('')}
+                      ${criteria.length > 1 ? `<button type="button" data-rb-del="${ci}" title="Удалить критерий" style="border:none;background:none;color:#c33;cursor:pointer;font-size:12px;">✕</button>` : ''}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+              <div class="km-edu-row" style="margin-bottom:10px;gap:6px;">
+                <input class="km-edu-inp" id="xrNewCrit" placeholder="Новый критерий..." style="flex:1;" />
+                <button type="button" class="km-edu-btn sm" id="xrAddCrit">+ Критерий</button>
+              </div>
+              <div style="margin-bottom:8px;display:flex;flex-wrap:wrap;gap:6px;">
+                ${quickChips.map((ch) => `<button type="button" class="km-edu-btn sm" data-chip="${esc(ch)}">${esc(ch)}</button>`).join('')}
+              </div>
+              <textarea class="km-edu-ta" id="xrOut" rows="3" placeholder="Итоговый комментарий для ученика..."></textarea>
+              <div class="km-edu-row" style="margin-top:8px;flex-wrap:wrap;gap:6px;">
+                <select class="km-edu-sel" id="xrStuSel" style="max-width:190px;">
+                  <option value="">Выберите ученика...</option>
+                  ${activeJ.roster.map((st, si) => `<option value="${si}">${esc(st)}</option>`).join('')}
+                </select>
+                <button type="button" class="km-edu-btn pri sm" id="xrSendJournal">В журнал (${grade})</button>
+                <button type="button" class="km-edu-btn sm" id="xrCopy">Скопировать отзыв</button>
+              </div>
             </div>
-            <textarea class="km-edu-ta" id="xrOut" rows="2" placeholder="Сформированный комментарий..."></textarea>
-            <div class="km-edu-row" style="margin-top:8px;">
-              <strong id="xrScore">Итог: —</strong>
-              <button type="button" class="km-edu-btn pri sm" id="xrCopy">Копировать отзыв</button>
+            <div class="km-edu-item">
+              <div style="font-weight:700;margin-bottom:8px;">📋 История проверок (${_ext.rubricHistory.length})</div>
+              <div style="display:flex;flex-direction:column;gap:6px;max-height:300px;overflow-y:auto;">
+                ${_ext.rubricHistory.length ? _ext.rubricHistory.map((h, hi) => `
+                  <div style="padding:8px;border-radius:10px;border:1px solid rgba(128,128,128,.2);font-size:12.5px;">
+                    <div style="display:flex;justify-content:space-between;gap:6px;">
+                      <strong>${esc(h.student || 'Без имени')} · Оценка ${esc(h.grade)}</strong>
+                      <button type="button" data-rh-del="${hi}" style="border:none;background:none;color:#c33;cursor:pointer;">✕</button>
+                    </div>
+                    <div style="opacity:.75;">${esc(h.scoreText)} · ${esc(h.at)}</div>
+                    ${h.comment ? `<div style="margin-top:3px;">${esc(h.comment)}</div>` : ''}
+                  </div>
+                `).join('') : '<div style="opacity:.65;font-size:12.5px;">Сохранённых проверок пока нет. Нажмите «В журнал», чтобы сохранить оценку и отзыв.</div>'}
+              </div>
             </div>
           </div>
-          <div class="km-edu-item">
-            <div style="font-weight:700;margin-bottom:8px;">🏆 Архив лучших работ («Золотой фонд»)</div>
-            <div class="km-edu-row" style="margin-bottom:8px;">
-              <input class="km-edu-inp" id="xgAuthor" placeholder="Автор (ФИО)" style="flex:1;min-width:120px;" />
-              <input class="km-edu-inp" id="xgTitle" placeholder="Название работы" style="flex:1;min-width:140px;" />
-              <button type="button" class="km-edu-btn pri sm" id="xgAdd">+ В фонд</button>
-            </div>
-            ${_ext.goldenWorks.map((w) => `<div style="font-size:13px;display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dashed rgba(128,128,128,.25);"><span>🏅 <strong>${esc(w.title)}</strong> — ${esc(w.author)}</span><button type="button" class="km-edu-btn dng sm" data-gdel="${esc(w.id)}">×</button></div>`).join('') || '<div style="opacity:.7;font-size:12.5px;">Пока пусто — добавьте лучшие работы класса.</div>'}
-          </div>
-        </div>
-      `;
-      const recalc = () => {
-        const chks = Array.from(el.querySelectorAll('.xr-chk'));
-        const done = chks.filter((c) => c.checked).map((c) => c.value);
-        const grade = done.length >= 4 ? '5 (Отлично)' : done.length === 3 ? '4 (Хорошо)' : done.length >= 1 ? '3 (Удовл.)' : 'На доработку';
-        el.querySelector('#xrScore').textContent = `Итог: ${grade} (${done.length}/4)`;
-        el.querySelector('#xrOut').value = done.length ? `Выполнено: ${done.join(', ')}. Оценка: ${grade}.` : '';
+        `;
+
+        const outEl = el.querySelector('#xrOut');
+        const buildText = () => {
+          const lines = criteria.map((c) => `• ${c.name}: ${scores[c.id] || 0}/${c.max}`);
+          return `Итог: ${sum}/${mx} б. (${pct}%), оценка ${grade}.\n` + lines.join('\n');
+        };
+        outEl.value = buildText();
+
+        el.querySelectorAll('[data-rb-val]').forEach((b) => {
+          b.onclick = () => {
+            const [cid, val] = b.dataset.rbVal.split(':');
+            scores[cid] = Number(val);
+            renderInner();
+          };
+        });
+        el.querySelectorAll('[data-rb-del]').forEach((b) => {
+          b.onclick = () => {
+            const idx = Number(b.dataset.rbDel);
+            criteria.splice(idx, 1);
+            syncRemote(); renderInner();
+          };
+        });
+        el.querySelector('#xrAddCrit').onclick = () => {
+          const nm = el.querySelector('#xrNewCrit').value.trim();
+          if (!nm) return;
+          const nc = { id: 'c_' + Date.now(), name: nm, max: 3 };
+          criteria.push(nc);
+          scores[nc.id] = 3;
+          syncRemote(); renderInner();
+        };
+        el.querySelectorAll('[data-chip]').forEach((b) => {
+          b.onclick = () => { outEl.value += (outEl.value ? '\n' : '') + b.dataset.chip; };
+        });
+        el.querySelector('#xrCopy').onclick = () => {
+          navigator.clipboard?.writeText(outEl.value).catch(() => {});
+          toast('Отзыв скопирован');
+        };
+        el.querySelector('#xrSendJournal').onclick = () => {
+          const selVal = el.querySelector('#xrStuSel').value;
+          const { sum: s2, mx: m2, pct: p2, grade: g2 } = calc();
+          const stName = selVal !== '' ? activeJ.roster[Number(selVal)] : 'Ученик';
+          if (selVal !== '') {
+            const si = Number(selVal);
+            const lastLesson = activeJ.lessons.length - 1;
+            activeJ.marks[`${si}_${lastLesson}`] = g2;
+          }
+          _ext.rubricHistory.unshift({
+            student: stName,
+            grade: g2,
+            scoreText: `${s2}/${m2} б. (${p2}%)`,
+            comment: outEl.value.trim(),
+            at: new Date().toLocaleDateString('ru-RU')
+          });
+          if (_ext.rubricHistory.length > 50) _ext.rubricHistory.length = 50;
+          syncRemote();
+          toast(selVal !== '' ? `Оценка ${g2} выставлена в журнал (${stName})` : `Проверка сохранена (оценка ${g2})`);
+          renderInner();
+        };
+        el.querySelectorAll('[data-rh-del]').forEach((b) => {
+          b.onclick = () => {
+            _ext.rubricHistory.splice(Number(b.dataset.rhDel), 1);
+            syncRemote(); renderInner();
+          };
+        });
       };
-      el.querySelectorAll('.xr-chk').forEach((c) => { c.onchange = recalc; });
-      el.querySelectorAll('[data-qch]').forEach((b) => {
-        b.onclick = () => { const ta = el.querySelector('#xrOut'); ta.value = (ta.value ? ta.value + ' ' : '') + b.dataset.qch; };
-      });
-      el.querySelector('#xrCopy').onclick = () => { navigator.clipboard?.writeText(el.querySelector('#xrOut').value).catch(() => {}); toast('Отзыв скопирован'); };
-      el.querySelector('#xgAdd').onclick = () => {
-        const a = el.querySelector('#xgAuthor').value.trim(), t = el.querySelector('#xgTitle').value.trim();
-        if (!a || !t) { toast('Заполните автора и название'); return; }
-        _ext.goldenWorks.unshift({ id: uid(), author: a, title: t });
-        syncRemote(); drawRubric(el);
-      };
-      el.querySelectorAll('[data-gdel]').forEach((b) => {
-        b.onclick = () => { _ext.goldenWorks = _ext.goldenWorks.filter((x) => x.id !== b.dataset.gdel); syncRemote(); drawRubric(el); };
-      });
+
+      renderInner();
     }
 
     function drawSources(el) {
