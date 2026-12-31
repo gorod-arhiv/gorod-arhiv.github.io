@@ -123,10 +123,10 @@
 
   function injectButtons() {
     // Inject next to any Telegram auth button inside modals/forms
-    const tgBtns = document.querySelectorAll('#tgAuthBtn, .tg-auth-btn, [data-tg-auth], button[id*="tgLogin" i], a[href*="t.me/"]');
+    const tgBtns = document.querySelectorAll('#regTgBtn, #tgAuthBtn, .tg-auth-btn, [data-tg-auth], button[id*="tgLogin" i], a[href*="t.me/"]');
     tgBtns.forEach((el) => {
       const parent = el.parentElement;
-      if (!parent || parent.querySelector('.km-max-btn-injected')) return;
+      if (!parent || parent.querySelector('.km-max-btn-injected, #regMaxBtn')) return;
       const text = (el.textContent || '').toLowerCase();
       if (!text.includes('telegram') && !text.includes('телеграм') && !text.includes('tg')) return;
       const btn = document.createElement('button');
