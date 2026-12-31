@@ -607,24 +607,44 @@
             <button type="button" class="km-edu-btn pri" id="ecAdd">Создать класс</button>
           </div>
         </div>
-        ${edu.classes.map((c) => `
-          <div class="km-edu-item" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-            <div>
-              <strong>${esc(c.name)}</strong>
-              <div style="font-size:12.5px;opacity:.8;">Код для учеников: <strong>${esc(c.code)}</strong> · Участников: ${edu.submissions.filter((s) => s.classCode === c.code).length} работ</div>
+        ${edu.classes.map((c) => {
+          const members = Array.isArray(c.members) ? c.members : [];
+          return `
+          <div class="km-edu-item" style="display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+              <div>
+                <strong>👥 ${esc(c.name)}</strong>
+                <div style="font-size:12.5px;opacity:.8;">Код для учеников: <strong>${esc(c.code)}</strong> · В группе: <strong>${members.length}</strong> чел. · Работ: ${edu.submissions.filter((s) => s.classCode === c.code).length}</div>
+              </div>
+              <div class="km-edu-row">
+                <button type="button" class="km-edu-btn sm" data-cp="${esc(c.code)}">Копировать код</button>
+                <button type="button" class="km-edu-btn dng sm" data-cdel="${esc(c.id)}">Удалить</button>
+              </div>
             </div>
-            <div class="km-edu-row">
-              <button type="button" class="km-edu-btn sm" data-cp="${esc(c.code)}">Копировать код</button>
-              <button type="button" class="km-edu-btn dng sm" data-cdel="${esc(c.id)}">Удалить</button>
+            <div style="border-top:1px solid rgba(128,128,128,.2);padding-top:8px;">
+              <div style="font-size:12px;font-weight:700;opacity:.85;margin-bottom:6px;">Состав группы класса:</div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+                ${members.length ? members.map((m, mi) => `
+                  <span style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;font-size:12px;background:rgba(44,94,59,0.12);border:1px solid rgba(44,94,59,0.28);">
+                    ${m.role === 'teacher' ? '👩‍🏫' : '🎓'} ${esc(m.name)}
+                    ${m.role !== 'teacher' ? `<button type="button" data-mdel="${esc(c.id)}:${mi}" style="border:none;background:none;color:#c33;cursor:pointer;font-size:11px;padding:0 2px;" title="Исключить">✕</button>` : ''}
+                  </span>
+                `).join('') : '<span style="font-size:12px;opacity:.65;">Пока никто не вступил — отправьте ученикам код класса.</span>'}
+              </div>
+              <div class="km-edu-row" style="gap:6px;">
+                <input class="km-edu-inp" data-minp="${esc(c.id)}" placeholder="Добавить ученика вручную..." style="max-width:220px;padding:5px 8px;font-size:12.5px;" />
+                <button type="button" class="km-edu-btn sm" data-madd="${esc(c.id)}">+ В группу</button>
+              </div>
             </div>
-          </div>
-        `).join('') || '<div style="opacity:.7;font-size:13px;">Классы ещё не созданы.</div>'}
+          </div>`;
+        }).join('') || '<div style="opacity:.7;font-size:13px;">Классы ещё не созданы.</div>'}
       `;
       const doCreateClass = () => {
         const inp = el.querySelector('#ecName');
         const name = inp ? inp.value.trim() : '';
         if (!name) { toast('Введите название класса'); if (inp) inp.focus(); return; }
-        edu.classes.unshift({ id: uid(), name, code: randCode('KM'), createdAt: new Date().toLocaleDateString('ru-RU') });
+        const tName = (currentUser() && currentUser().name) || 'Учитель';
+        edu.classes.unshift({ id: uid(), name, code: randCode('KM'), teacher: tName, members: [{ name: tName, role: 'teacher', joinedAt: new Date().toLocaleDateString('ru-RU') }], createdAt: new Date().toLocaleDateString('ru-RU') });
         saveEduLocal(edu);
         toast('Класс создан!');
         render();
@@ -639,6 +659,30 @@
       });
       el.querySelectorAll('[data-cdel]').forEach((b) => {
         b.onclick = () => { edu.classes = edu.classes.filter((x) => x.id !== b.dataset.cdel); saveEduLocal(edu); render(); pushEdu(edu); };
+      });
+      el.querySelectorAll('[data-madd]').forEach((b) => {
+        b.onclick = () => {
+          const cid = b.dataset.madd;
+          const inp = el.querySelector(`[data-minp="${cid}"]`);
+          const mname = inp ? inp.value.trim() : '';
+          if (!mname) { toast('Введите имя ученика'); return; }
+          const cls = edu.classes.find((x) => x.id === cid);
+          if (!cls) return;
+          if (!Array.isArray(cls.members)) cls.members = [];
+          cls.members.push({ name: mname, role: 'student', joinedAt: new Date().toLocaleDateString('ru-RU') });
+          saveEduLocal(edu); render(); pushEdu(edu);
+          toast(`Ученик добавлен в группу «${cls.name}»`);
+        };
+      });
+      el.querySelectorAll('[data-mdel]').forEach((b) => {
+        b.onclick = () => {
+          const [cid, mi] = b.dataset.mdel.split(':');
+          const cls = edu.classes.find((x) => x.id === cid);
+          if (cls && Array.isArray(cls.members)) {
+            cls.members.splice(Number(mi), 1);
+            saveEduLocal(edu); render(); pushEdu(edu);
+          }
+        };
       });
     }
 
@@ -959,6 +1003,22 @@
               <button type="button" class="km-edu-btn sm" id="esClassJoin">Войти</button>
             </div>
           </div>
+          ${(() => {
+            if (!stuClass) return '';
+            const cls = edu.classes.find((x) => (x.code || '').toUpperCase() === stuClass);
+            if (!cls) return '';
+            const members = Array.isArray(cls.members) ? cls.members : [];
+            return `<div class="km-edu-item" style="margin-bottom:12px;border-color:rgba(44,94,59,0.4);background:rgba(44,94,59,0.06);">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+                <strong>👥 Группа класса: ${esc(cls.name)} (${esc(cls.code)})</strong>
+                <button type="button" class="km-edu-btn sm" id="esLeaveClass">Выйти</button>
+              </div>
+              <div style="font-size:12px;opacity:.8;margin-bottom:6px;">Участников в группе: <strong>${members.length}</strong></div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                ${members.map((m) => `<span style="padding:3px 8px;border-radius:999px;font-size:12px;background:rgba(44,94,59,0.12);border:1px solid rgba(44,94,59,0.25);">${m.role==='teacher'?'👩‍🏫':'🎓'} ${esc(m.name)}</span>`).join('')}
+              </div>
+            </div>`;
+          })()}
           <div class="km-edu-tabs">
             <button type="button" class="km-edu-tab ${activeTab === 'tasks' ? 'active' : ''}" data-st="tasks">Задания и трекер</button>
             <button type="button" class="km-edu-tab ${activeTab === 'quiz' ? 'active' : ''}" data-st="quiz">Тест по коду</button>
@@ -970,10 +1030,32 @@
         </div>
       `;
       root.querySelector('#esClassJoin').onclick = () => {
-        stuClass = root.querySelector('#esClassCode').value.trim().toUpperCase();
+        const code = root.querySelector('#esClassCode').value.trim().toUpperCase();
+        stuClass = code;
         localStorage.setItem(EDU_CLASS_KEY, stuClass);
-        toast(stuClass ? `Класс сохранён: ${stuClass}` : 'Фильтр класса сброшен');
+        if (code) {
+          const cls = edu.classes.find((x) => (x.code || '').toUpperCase() === code);
+          if (cls) {
+            if (!Array.isArray(cls.members)) cls.members = [];
+            const myName = (me && me.name) || 'Ученик';
+            const exists = cls.members.some((m) => m && m.name === myName && m.role !== 'teacher');
+            if (!exists) {
+              cls.members.push({ name: myName, role: 'student', joinedAt: new Date().toLocaleDateString('ru-RU') });
+              saveEduLocal(edu);
+              pushEdu(edu);
+            }
+            toast(`Вы вступили в группу класса «${cls.name}»!`);
+          } else {
+            toast(`Код класса сохранён: ${code}`);
+          }
+        } else {
+          toast('Вы вышли из класса');
+        }
         render();
+      };
+      const leaveBtn = root.querySelector('#esLeaveClass');
+      if (leaveBtn) leaveBtn.onclick = () => {
+        stuClass = ''; localStorage.setItem(EDU_CLASS_KEY, ''); toast('Вы вышли из группы класса'); render();
       };
       root.querySelectorAll('[data-st]').forEach((b) => { b.onclick = () => { activeTab = b.dataset.st; render(); }; });
       const body = root.querySelector('#kmEduStuBody');

@@ -238,34 +238,131 @@
     function drawJournal(el) {
       const lessons = _ext.attendance.lessons;
       const marks = _ext.attendance.marks;
+      const pullFromClasses = () => {
+        try {
+          const st = JSON.parse(localStorage.getItem('archive_store_cache_v1') || localStorage.getItem('km_edu_cache_v1') || '{}');
+          const classes = (st.siteContent && st.siteContent.edu && Array.isArray(st.siteContent.edu.classes))
+            ? st.siteContent.edu.classes
+            : (Array.isArray(st.classes) ? st.classes : []);
+          const added = [];
+          classes.forEach((c) => {
+            (Array.isArray(c.members) ? c.members : []).forEach((m) => {
+              if (m && m.role !== 'teacher' && m.name && !_ext.roster.includes(m.name)) {
+                _ext.roster.push(m.name);
+                added.push(m.name);
+              }
+            });
+          });
+          if (added.length) { syncRemote(); drawJournal(el); toast(`Добавлено из классов: ${added.length}`); }
+          else toast('Новых учеников из классов нет');
+        } catch (_) { toast('Не удалось загрузить участников классов'); }
+      };
       el.innerHTML = `
-        <div class="km-edu-row" style="margin-bottom:10px;">
-          <input class="km-edu-inp" id="xjNewCol" placeholder="Новая дата/урок (напр. 12.01)" style="max-width:220px;" />
-          <button type="button" class="km-edu-btn pri sm" id="xjAddCol">+ Колонка</button>
+        <div class="km-edu-row" style="margin-bottom:8px;flex-wrap:wrap;gap:6px;">
+          <input class="km-edu-inp" id="xjNewStudent" placeholder="ФИО нового ученика..." style="max-width:220px;" />
+          <button type="button" class="km-edu-btn pri sm" id="xjAddStudent">+ Ученик</button>
+          <button type="button" class="km-edu-btn sm" id="xjPullClasses" title="Подтянуть учеников, вступивших по коду класса">↻ Из классов</button>
+          <button type="button" class="km-edu-btn dng sm" id="xjClearDemo" title="Очистить список">🧹 Очистить</button>
+        </div>
+        <div class="km-edu-row" style="margin-bottom:10px;flex-wrap:wrap;gap:6px;">
+          <input class="km-edu-inp" id="xjNewCol" placeholder="Новый урок/дата (напр. 12.01)" style="max-width:220px;" />
+          <button type="button" class="km-edu-btn pri sm" id="xjAddCol">+ Урок</button>
           <button type="button" class="km-edu-btn sm" id="xjCsv">⬇ Экспорт CSV</button>
         </div>
         <div style="overflow-x:auto;">
           <table class="km-edu-table">
-            <thead><tr><th>Ученик</th>${lessons.map((l) => `<th>${esc(l)}</th>`).join('')}<th>Средний балл</th></tr></thead>
+            <thead><tr>
+              <th style="min-width:150px;">Ученик</th>
+              ${lessons.map((l, li) => `<th style="white-space:nowrap;">
+                <span data-lrename="${li}" title="Нажмите, чтобы переименовать" style="cursor:pointer;border-bottom:1px dashed rgba(128,128,128,.5);">${esc(l)}</span>
+                ${lessons.length > 1 ? `<button type="button" data-ldel="${li}" title="Удалить урок" style="border:none;background:none;color:#c33;cursor:pointer;font-size:11px;padding:0 2px;">✕</button>` : ''}
+              </th>`).join('')}
+              <th>Н/Б</th>
+              <th>Ср. балл</th>
+            </tr></thead>
             <tbody>
               ${_ext.roster.map((st, si) => {
                 const vals = [];
+                let absCount = 0;
                 const cells = lessons.map((l, li) => {
                   const k = `${si}_${li}`;
                   const v = marks[k] || '';
                   if (/^[2-5]$/.test(v)) vals.push(Number(v));
-                  return `<td><select class="km-edu-sel" data-mk="${k}" style="width:68px;padding:4px;">
+                  if (v === 'Н' || v === 'Б') absCount++;
+                  return `<td><select class="km-edu-sel" data-mk="${k}" style="width:62px;padding:4px;">
                     <option value="">—</option><option ${v==='Б'?'selected':''}>Б</option><option ${v==='Н'?'selected':''}>Н</option>
                     <option ${v==='5'?'selected':''}>5</option><option ${v==='4'?'selected':''}>4</option><option ${v==='3'?'selected':''}>3</option><option ${v==='2'?'selected':''}>2</option>
                   </select></td>`;
                 }).join('');
                 const avg = vals.length ? (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2) : '—';
-                return `<tr><td><strong>${esc(st)}</strong></td>${cells}<td><strong>${avg}</strong></td></tr>`;
-              }).join('')}
+                return `<tr>
+                  <td style="white-space:nowrap;">
+                    <strong>${esc(st)}</strong>
+                    <button type="button" data-stdel="${si}" title="Удалить ученика" style="border:none;background:none;color:#c33;cursor:pointer;font-size:12px;margin-left:6px;padding:0 3px;">✕</button>
+                  </td>
+                  ${cells}
+                  <td style="text-align:center;opacity:.85;">${absCount || '0'}</td>
+                  <td><strong>${avg}</strong></td>
+                </tr>`;
+              }).join('') || `<tr><td colspan="${lessons.length + 3}" style="text-align:center;opacity:.7;padding:14px;">Список пуст — добавьте учеников выше или нажмите «↻ Из классов».</td></tr>`}
             </tbody>
           </table>
         </div>
       `;
+      const addStudent = () => {
+        const inp = el.querySelector('#xjNewStudent');
+        const name = inp ? inp.value.trim() : '';
+        if (!name) { toast('Введите ФИО ученика'); if (inp) inp.focus(); return; }
+        _ext.roster.push(name);
+        syncRemote(); drawJournal(el);
+        toast(`Ученик добавлен: ${name}`);
+      };
+      el.querySelector('#xjAddStudent').onclick = addStudent;
+      el.querySelector('#xjNewStudent').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); addStudent(); }
+      });
+      el.querySelector('#xjPullClasses').onclick = pullFromClasses;
+      el.querySelector('#xjClearDemo').onclick = () => {
+        if (!confirm('Очистить весь список учеников в журнале?')) return;
+        _ext.roster = [];
+        _ext.attendance.marks = {};
+        syncRemote(); drawJournal(el);
+      };
+      el.querySelectorAll('[data-stdel]').forEach((b) => {
+        b.onclick = () => {
+          const idx = Number(b.dataset.stdel);
+          _ext.roster.splice(idx, 1);
+          const nextMarks = {};
+          Object.keys(_ext.attendance.marks).forEach((k) => {
+            const [r, c] = k.split('_').map(Number);
+            if (r < idx) nextMarks[k] = _ext.attendance.marks[k];
+            else if (r > idx) nextMarks[`${r - 1}_${c}`] = _ext.attendance.marks[k];
+          });
+          _ext.attendance.marks = nextMarks;
+          syncRemote(); drawJournal(el);
+        };
+      });
+      el.querySelectorAll('[data-lrename]').forEach((sp) => {
+        sp.onclick = () => {
+          const li = Number(sp.dataset.lrename);
+          const nv = prompt('Новое название урока / даты:', lessons[li]);
+          if (nv && nv.trim()) { _ext.attendance.lessons[li] = nv.trim(); syncRemote(); drawJournal(el); }
+        };
+      });
+      el.querySelectorAll('[data-ldel]').forEach((b) => {
+        b.onclick = () => {
+          const li = Number(b.dataset.ldel);
+          _ext.attendance.lessons.splice(li, 1);
+          const nextMarks = {};
+          Object.keys(_ext.attendance.marks).forEach((k) => {
+            const [r, c] = k.split('_').map(Number);
+            if (c < li) nextMarks[k] = _ext.attendance.marks[k];
+            else if (c > li) nextMarks[`${r}_${c - 1}`] = _ext.attendance.marks[k];
+          });
+          _ext.attendance.marks = nextMarks;
+          syncRemote(); drawJournal(el);
+        };
+      });
       el.querySelector('#xjAddCol').onclick = () => {
         const name = el.querySelector('#xjNewCol').value.trim() || `Урок ${lessons.length + 1}`;
         _ext.attendance.lessons.push(name);
@@ -275,8 +372,18 @@
         sel.onchange = () => { _ext.attendance.marks[sel.dataset.mk] = sel.value; syncRemote(); drawJournal(el); };
       });
       el.querySelector('#xjCsv').onclick = () => {
-        const rows = [['Ученик', ...lessons]];
-        _ext.roster.forEach((st, si) => rows.push([st, ...lessons.map((_, li) => marks[`${si}_${li}`] || '')]));
+        const rows = [['Ученик', ...lessons, 'Н/Б', 'Ср. балл']];
+        _ext.roster.forEach((st, si) => {
+          const vals = []; let absCount = 0;
+          const cells = lessons.map((_, li) => {
+            const v = marks[`${si}_${li}`] || '';
+            if (/^[2-5]$/.test(v)) vals.push(Number(v));
+            if (v === 'Н' || v === 'Б') absCount++;
+            return v;
+          });
+          const avg = vals.length ? (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2) : '';
+          rows.push([st, ...cells, absCount, avg]);
+        });
         const csv = '\uFEFF' + rows.map((r) => r.map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(';')).join('\r\n');
         const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'zhurnal_klass.csv'; a.click();
       };
